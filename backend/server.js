@@ -30,7 +30,7 @@ app.use(passport.session());
 mongoose
   .connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB Connected"))
-  .catch((err) => console.log("Mong0 Error:", err));
+  .catch((err) => console.log("MongoDB Error:", err));
 
 app.use("/", healthRoutes);
 app.use("/auth", authRoutes);
