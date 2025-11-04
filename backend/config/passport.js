@@ -9,9 +9,9 @@ passport.use(
       clientSecret: process.env.GITHUB_CLIENT_SECRET,
       callbackURL: "http://localhost:4000/auth/github/callback",
     },
-    async (accessToken, refreshToken, Profiler, done) => {
+    async (accessToken, refreshToken, profile, done) => {
       try {
-        let user = await User.findOne({ githubId: proile.id });
+        let user = await User.findOne({ githubId: profile.id });
         if (!user) {
           user = await User.create({
             githubId: profile.id,

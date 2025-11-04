@@ -10,7 +10,7 @@ router.get("/profile", verifyToken, async (req, res) => {
     if (!user) return res.status(404).json({ message: "User Not Found" });
     res.json(user);
   } catch (error) {
-    res.send(500).json({ message: "Error Fetching profile" });
+    res.status(500).json({ message: "Error Fetching profile", error: error.message });
   }
 });
 

@@ -6,6 +6,22 @@ export default [
   js.configs.recommended,
   prettier, // disables ESLint rules that conflict with Prettier
   {
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "module",
+      globals: {
+        // Node.js globals
+        process: "readonly",
+        console: "readonly",
+        __dirname: "readonly",
+        __filename: "readonly",
+        Buffer: "readonly",
+        module: "readonly",
+        require: "readonly",
+        exports: "readonly",
+        global: "readonly",
+      },
+    },
     plugins: {
       prettier: pluginPrettier,
     },
