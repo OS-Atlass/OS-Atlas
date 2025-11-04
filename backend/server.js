@@ -1,14 +1,17 @@
-import express from "express";
 import dotenv from "dotenv";
+import express from "express";
 import mongoose from "mongoose";
 import session from "express-session";
 import cors from "cors";
-import passport from "./config/passport.js";
-import healthRoutes from "./routes/healthRoutes.js";
-import authRoutes from "./routes/authRoutes.js";
-import userRoutes from "./routes/userRoutes.js";
 
+// Load environment variables first
 dotenv.config();
+
+// Dynamic imports to ensure env vars are loaded
+const passport = (await import("./config/passport.js")).default;
+const healthRoutes = (await import("./routes/healthRoutes.js")).default;
+const authRoutes = (await import("./routes/authRoutes.js")).default;
+const userRoutes = (await import("./routes/userRoutes.js")).default;
 
 const app = express();
 app.use(cors());
