@@ -1,6 +1,6 @@
 import express from 'express';
-import { verifyToken } from '../middleware/authMiddleware';
-import User from "../models/User"
+import { verifyToken } from '../middleware/authMiddleware.js';
+import User from "../models/User.js"
 
 const router = express.Router();
 
