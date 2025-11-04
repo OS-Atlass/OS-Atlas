@@ -12,7 +12,7 @@ router.get(
   "/github/callback",
   passport.authenticate("github", { failureRedirect: "/login" }),
   (req, res) => {
-    const token = jwt.sign({ id: req.user._id }, process.env.JWT_SECERT, { expiresIn: "8h" });
+    const token = jwt.sign({ id: req.user._id }, process.env.JWT_SECRET, { expiresIn: "8h" });
     res.json({ message: "Login Successful", user: req.user, token });
   }
 );
