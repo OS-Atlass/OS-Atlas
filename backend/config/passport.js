@@ -17,7 +17,7 @@ passport.use(
             githubId: profile.id,
             username: profile.username,
             avatar: profile.photos[0].value,
-            email: profile.email?.[0]?.value || "",
+            email: profile.emails?.[0]?.value || "",
           });
         }
         return done(null, user);
