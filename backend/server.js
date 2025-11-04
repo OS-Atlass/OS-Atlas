@@ -13,9 +13,13 @@ dotenv.config();
 const app = express();
 app.use(cors());
 app.use(express.json());
+// Ensure SESSION_SECRET is set
+if (!process.env.SESSION_SECRET) {
+  throw new Error("SESSION_SECRET environment variable is not set.");
+}
 app.use(
   session({
-    secret: "secret",
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: true,
   })
