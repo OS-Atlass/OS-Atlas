@@ -30,10 +30,22 @@ app.use(
 app.use(passport.initialize());
 app.use(passport.session());
 
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB Connected"))
-  .catch((err) => console.log("MongoDB Error:", err));
+// Connect to MongoDB before starting the server
+try {
+  await mongoose.connect(process.env.MONGO_URI, {
+    serverSelectionTimeoutMS: 5000,
+  });
+  console.log("✅ MongoDB Connected Successfully");
+} catch (err) {
+  console.error("❌ MongoDB Connection Failed:", err.message);
+  console.error(
+    "Please check:\n" +
+      "  1. Your MongoDB URI is correct\n" +
+      "  2. Your IP address is whitelisted in MongoDB Atlas\n" +
+      "  3. Your database credentials are valid"
+  );
+  process.exit(1);
+}
 
 app.use("/", healthRoutes);
 app.use("/auth", authRoutes);
