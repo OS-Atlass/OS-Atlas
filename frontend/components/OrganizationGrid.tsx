@@ -1,0 +1,36 @@
+"use client";
+
+import { memo } from "react";
+import { Organization } from "@/lib/api";
+import OrganizationCard from "./OrganizationCard";
+
+interface OrganizationGridProps {
+  organizations: Organization[];
+}
+
+const OrganizationGrid = memo(function OrganizationGrid({
+  organizations,
+}: OrganizationGridProps) {
+  if (organizations.length === 0) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-gray-500 text-lg">
+          No organizations found matching your filters.
+        </p>
+        <p className="text-gray-400 text-sm mt-2">
+          Try adjusting your search or filter criteria.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      {organizations.map((org) => (
+        <OrganizationCard key={org._id} organization={org} />
+      ))}
+    </div>
+  );
+});
+
+export default OrganizationGrid;
