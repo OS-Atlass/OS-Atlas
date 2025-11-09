@@ -8,7 +8,7 @@ export interface AuthRequest extends Request {
 }
 
 export const verifyToken = (
-  req: AuthRequest,
+  req: Request,
   res: Response,
   next: NextFunction
 ): void => {
@@ -26,7 +26,7 @@ export const verifyToken = (
       token,
       process.env.JWT_SECRET!
     ) as { id: string };
-    req.user = { id: decoded.id };
+    (req as AuthRequest).user = { id: decoded.id };
     next();
   } catch (error) {
     res.status(401).json({ message: "Invalid or expired token" });

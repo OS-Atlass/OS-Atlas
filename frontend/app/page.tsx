@@ -76,8 +76,9 @@ export default function Home() {
         setFilterOptions(response.filters);
       }
       setInitialLoad(false);
-    } catch (err: any) {
-      setError(err.message || "Failed to load organizations");
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : "Failed to load organizations";
+      setError(errorMessage);
       console.error("Failed to load organizations:", err);
     } finally {
       setLoading(false);
@@ -89,7 +90,6 @@ export default function Home() {
     selectedCategories,
     selectedTechnologies,
     selectedTopics,
-    initialLoad,
   ]);
 
   // Load organizations on mount and when filters change

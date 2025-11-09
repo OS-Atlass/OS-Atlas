@@ -6,10 +6,14 @@ const router = express.Router();
 
 router.get(
   "/profile",
-  verifyToken,
-  async (req: AuthRequest, res: Response) => {
+  verifyToken as express.RequestHandler,
+  async (req: express.Request, res: Response) => {
     try {
-      const user = await User.findById(req.user!.id);
+      const authReq = req as AuthRequest;
+      if (!authReq.user) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+      const user = await User.findById(authReq.user.id);
       if (!user)
         return res.status(404).json({ message: "User Not Found" });
       res.json(user);
