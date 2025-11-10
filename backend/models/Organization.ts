@@ -116,4 +116,3 @@ OrganizationSchema.index({ "participation.program": 1, "participation.years": 1 
 OrganizationSchema.index({ category: 1, "participation.program": 1 });
 
 export default mongoose.model<IOrganization>("Organization", OrganizationSchema);
-

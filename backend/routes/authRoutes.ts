@@ -5,10 +5,7 @@ import jwt from "jsonwebtoken";
 const router = express.Router();
 
 // Github Login
-router.get(
-  "/github",
-  passport.authenticate("github", { scope: ["user:email"] })
-);
+router.get("/github", passport.authenticate("github", { scope: ["user:email"] }));
 
 // Github CallBack
 router.get(
@@ -24,4 +21,3 @@ router.get(
 );
 
 export default router;
-

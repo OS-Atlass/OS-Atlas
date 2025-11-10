@@ -20,7 +20,10 @@
     "technologies": ["Go", "Kubernetes", "Docker", "Rust", "Python"],
     "participation": [
       { "program": "LFX", "years": [2023, 2024, 2025] },
-      { "program": "GSoC", "years": [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025] }
+      {
+        "program": "GSoC",
+        "years": [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+      }
     ],
     "websiteUrl": "https://www.cncf.io/"
   },
@@ -30,9 +33,7 @@
     "description": "Super private P2P onchain pipeline for RoboSats.",
     "categories": ["Bitcoin", "End user applications"],
     "technologies": ["Python", "Rust", "Bitcoin", "Lightning"],
-    "participation": [
-      { "program": "SoB", "years": [2024] }
-    ],
+    "participation": [{ "program": "SoB", "years": [2024] }],
     "websiteUrl": "https://robosats.com/"
   },
   {
@@ -54,9 +55,7 @@
     "description": "The 3D Toolkit provides algorithms and methods to process 3D point clouds",
     "categories": ["Science and medicine"],
     "technologies": ["c", "c++", "ros", "opencv", "cmake"],
-    "participation": [
-      { "program": "GSoC", "years": [2018] }
-    ],
+    "participation": [{ "program": "GSoC", "years": [2018] }],
     "websiteUrl": "https://github.com/3DTK"
   },
   {
@@ -64,9 +63,18 @@
     "name": "52°North Spatial Information Research GmbH",
     "description": "Innovative ideas & technologies in geoinformatics",
     "categories": ["Science and medicine"],
-    "technologies": ["javascript", "java", "web services", "ogc standards", "web"],
+    "technologies": [
+      "javascript",
+      "java",
+      "web services",
+      "ogc standards",
+      "web"
+    ],
     "participation": [
-      { "program": "GSoC", "years": [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025] }
+      {
+        "program": "GSoC",
+        "years": [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+      }
     ],
     "websiteUrl": "https://52north.org/"
   },
@@ -77,7 +85,10 @@
     "categories": ["End user applications"],
     "technologies": ["scala", "android/ios", "html", "css", "javascript"],
     "participation": [
-      { "program": "GSoC", "years": [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025] }
+      {
+        "program": "GSoC",
+        "years": [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+      }
     ],
     "websiteUrl": "https://aossie.org/"
   },
@@ -87,9 +98,7 @@
     "description": "Bitcoin Core integration/staging tree",
     "categories": ["Bitcoin", "Security"],
     "technologies": ["c++", "Bitcoin", "Cryptography"],
-    "participation": [
-      { "program": "SoB", "years": [2022, 2023, 2024] }
-    ],
+    "participation": [{ "program": "SoB", "years": [2022, 2023, 2024] }],
     "websiteUrl": "https://bitcoincore.org/"
   },
   {
@@ -98,9 +107,7 @@
     "description": "Scalable, instant Bitcoin/blockchain transactions",
     "categories": ["Bitcoin", "Infrastructure and cloud"],
     "technologies": ["c", "Go", "Bitcoin", "Lightning"],
-    "participation": [
-      { "program": "SoB", "years": [2023, 2024] }
-    ],
+    "participation": [{ "program": "SoB", "years": [2023, 2024] }],
     "websiteUrl": "https://lightning.network/"
   },
   {
@@ -111,7 +118,10 @@
     "technologies": ["Go", "Kubernetes", "Docker", "Containers"],
     "participation": [
       { "program": "LFX", "years": [2022, 2023, 2024, 2025] },
-      { "program": "GSoC", "years": [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025] }
+      {
+        "program": "GSoC",
+        "years": [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+      }
     ],
     "websiteUrl": "https://kubernetes.io/"
   },
@@ -122,7 +132,10 @@
     "categories": ["AI", "Data"],
     "technologies": ["Python", "C++", "Machine Learning", "TensorFlow"],
     "participation": [
-      { "program": "GSoC", "years": [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025] }
+      {
+        "program": "GSoC",
+        "years": [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+      }
     ],
     "websiteUrl": "https://www.tensorflow.org/"
   },
@@ -134,9 +147,14 @@
     "technologies": ["Python", "scikit-learn", "numpy", "pandas"],
     "participation": [
       { "program": "ESoC", "years": [2025] },
-      { "program": "GSoC", "years": [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025] }
+      {
+        "program": "GSoC",
+        "years": [
+          2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022,
+          2023, 2024, 2025
+        ]
+      }
     ],
     "websiteUrl": "https://scikit-learn.org/"
   }
 ]
-

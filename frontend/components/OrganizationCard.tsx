@@ -1,28 +1,28 @@
-"use client";
+"use client"
 
-import Image from "next/image";
-import { memo } from "react";
-import { Organization } from "@/lib/api";
+import Image from "next/image"
+import { memo } from "react"
+import { Organization } from "@/lib/api"
 
 interface OrganizationCardProps {
-  organization: Organization;
+  organization: Organization
 }
 
 // Memoize program color function
 const getProgramColor = (program: string) => {
   switch (program) {
     case "GSoC":
-      return "bg-blue-100 text-blue-800 border-blue-200";
+      return "bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 border-blue-200 dark:border-blue-800"
     case "LFX":
-      return "bg-purple-100 text-purple-800 border-purple-200";
+      return "bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-200 border-purple-200 dark:border-purple-800"
     case "SoB":
-      return "bg-orange-100 text-orange-800 border-orange-200";
+      return "bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200 border-orange-200 dark:border-orange-800"
     case "ESoC":
-      return "bg-green-100 text-green-800 border-green-200";
+      return "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 border-green-200 dark:border-green-800"
     default:
-      return "bg-gray-100 text-gray-800 border-gray-200";
+      return "bg-muted text-muted-foreground border-border"
   }
-};
+}
 
 const OrganizationCard = memo(function OrganizationCard({
   organization,
@@ -30,7 +30,7 @@ const OrganizationCard = memo(function OrganizationCard({
   return (
     <a
       href={`/organizations/${organization.slug}`}
-      className="block bg-white rounded-lg p-4 border border-gray-200 shadow-md hover:border-blue-500 hover:shadow-lg transition-all duration-200 h-full"
+      className="block bg-card rounded-lg p-4 border border-border shadow-md hover:border-blue-500 dark:hover:border-blue-400 hover:shadow-lg transition-all duration-200 h-full"
     >
       {/* Logo and Name */}
       <div className="flex items-center gap-3 mb-3">
@@ -43,32 +43,33 @@ const OrganizationCard = memo(function OrganizationCard({
               className="object-contain"
               loading="lazy"
               style={{
-                backgroundColor: organization.image_background_color || "transparent",
+                backgroundColor:
+                  organization.image_background_color || "transparent",
               }}
               onError={(e) => {
-                e.currentTarget.style.display = "none";
+                e.currentTarget.style.display = "none"
               }}
             />
           </div>
         ) : (
-          <div className="flex-shrink-0 w-12 h-12 bg-gray-200 rounded flex items-center justify-center text-gray-500 text-xs font-semibold">
+          <div className="flex-shrink-0 w-12 h-12 bg-muted rounded flex items-center justify-center text-muted-foreground text-xs font-semibold">
             {organization.name.substring(0, 2).toUpperCase()}
           </div>
         )}
-        <h3 className="font-semibold text-lg text-gray-900 line-clamp-2">
+        <h3 className="font-semibold text-lg text-foreground line-clamp-2">
           {organization.name}
         </h3>
       </div>
 
       {/* Description */}
-      <p className="text-sm text-gray-600 mb-4 line-clamp-2">
+      <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
         {organization.description}
       </p>
 
       {/* Category Tags */}
       {organization.category && (
         <div className="flex flex-wrap gap-2 mb-3">
-          <span className="px-2 py-1 text-xs font-medium rounded-full bg-orange-100 text-orange-800 border border-orange-200">
+          <span className="px-2 py-1 text-xs font-medium rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200 border border-orange-200 dark:border-orange-800">
             {organization.category}
           </span>
         </div>
@@ -92,13 +93,13 @@ const OrganizationCard = memo(function OrganizationCard({
                 .map((year) => (
                   <span
                     key={year}
-                    className="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800 border border-blue-200"
+                    className="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-800"
                   >
                     {year}
                   </span>
                 ))}
               {participation.years.length > 5 && (
-                <span className="px-2 py-1 text-xs text-gray-600">
+                <span className="px-2 py-1 text-xs text-muted-foreground">
                   +{participation.years.length - 5} more
                 </span>
               )}
@@ -113,20 +114,21 @@ const OrganizationCard = memo(function OrganizationCard({
           {organization.technologies.slice(0, 6).map((tech, index) => (
             <span
               key={index}
-              className="px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-700 border border-gray-200"
+              className="px-2 py-1 text-xs font-medium rounded-full bg-muted text-foreground border border-border"
             >
               {tech}
             </span>
           ))}
           {organization.technologies.length > 6 && (
-            <span className="px-2 py-1 text-xs text-gray-600">
+            <span className="px-2 py-1 text-xs text-muted-foreground">
               {organization.technologies.length - 6} more
             </span>
           )}
         </div>
       )}
     </a>
-  );
-});
+  )
+})
 
-export default OrganizationCard;
+export default OrganizationCard
+

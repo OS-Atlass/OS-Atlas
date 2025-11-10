@@ -7,4 +7,3 @@ router.get("/health", (req: Request, res: Response) => {
 });
 
 export default router;
-

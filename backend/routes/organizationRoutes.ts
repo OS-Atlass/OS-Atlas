@@ -20,10 +20,7 @@ const ORGS_CACHE_TTL = 2 * 60 * 1000; // 2 minutes
 // Helper function to get filter options using aggregation (much faster)
 async function getFilterOptions() {
   // Return cached data if available and fresh
-  if (
-    filterOptionsCache &&
-    Date.now() - filterOptionsCache.timestamp < CACHE_TTL
-  ) {
+  if (filterOptionsCache && Date.now() - filterOptionsCache.timestamp < CACHE_TTL) {
     return filterOptionsCache.data;
   }
 
@@ -128,9 +125,7 @@ router.get("/", async (req: Request, res: Response) => {
 
     // Filter by technology
     if (technology) {
-      const technologies = Array.isArray(technology)
-        ? technology
-        : [technology];
+      const technologies = Array.isArray(technology) ? technology : [technology];
       query.technologies = { $in: technologies };
     }
 
@@ -149,19 +144,16 @@ router.get("/", async (req: Request, res: Response) => {
     // Only cache if there are NO filters at all (including search)
     const hasNoFilters = !searchString && !program && !year && !category && !technology && !topic;
     const isFirstPage = pageNum === 1;
-    
+
     // Use cache ONLY for completely unfiltered first page requests
     // NEVER cache search queries or filtered queries - always bypass cache for searches
     if (hasNoFilters && isFirstPage && limitNum >= 500) {
-      if (
-        organizationsCache &&
-        Date.now() - organizationsCache.timestamp < ORGS_CACHE_TTL
-      ) {
+      if (organizationsCache && Date.now() - organizationsCache.timestamp < ORGS_CACHE_TTL) {
         res.setHeader("Cache-Control", "public, max-age=120"); // Cache for 2 minutes
         return res.json(organizationsCache.data);
       }
     }
-    
+
     // Clear cache if search is present to ensure fresh results
     if (searchString) {
       organizationsCache = null;
@@ -170,12 +162,14 @@ router.get("/", async (req: Request, res: Response) => {
     // Execute query and get filter options in parallel
     // Exclude yearData to reduce payload size (only include if specifically needed)
     const [organizationsRaw, total, filterOptions] = await Promise.all([
-              Organization.find(query)
-                .sort({ name: 1 })
-                .skip(skip)
-                .limit(limitNum)
-                .lean()
-                .select("name slug url image_url image_background_color description category topics technologies participation.program participation.years irc_channel contact_email mailing_list twitter_url blog_url facebook_url ideas_url guide_url github_url"),
+      Organization.find(query)
+        .sort({ name: 1 })
+        .skip(skip)
+        .limit(limitNum)
+        .lean()
+        .select(
+          "name slug url image_url image_background_color description category topics technologies participation.program participation.years irc_channel contact_email mailing_list twitter_url blog_url facebook_url ideas_url guide_url github_url"
+        ),
       Organization.countDocuments(query),
       getFilterOptions(),
     ]);
@@ -212,7 +206,7 @@ router.get("/", async (req: Request, res: Response) => {
 
     // Set cache headers for better performance
     res.setHeader("Cache-Control", "public, max-age=120"); // Cache for 2 minutes
-    
+
     res.json(responseData);
   } catch (error: any) {
     console.error("Error fetching organizations:", error);
@@ -250,3 +244,4 @@ router.get("/filters/options", async (req: Request, res: Response) => {
 });
 
 export default router;
+

@@ -13,8 +13,7 @@ const passport = (await import("./config/passport.js")).default;
 const healthRoutes = (await import("./routes/healthRoutes.js")).default;
 const authRoutes = (await import("./routes/authRoutes.js")).default;
 const userRoutes = (await import("./routes/userRoutes.js")).default;
-const organizationRoutes = (await import("./routes/organizationRoutes.js"))
-  .default;
+const organizationRoutes = (await import("./routes/organizationRoutes.js")).default;
 
 const app: Express = express();
 
@@ -70,4 +69,3 @@ const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
   console.log(`🚀 Server is running on http://localhost:${PORT}`);
 });
-
