@@ -1,11 +1,11 @@
-"use client";
+"use client"
 
-import { memo } from "react";
-import { Organization } from "@/lib/api";
-import OrganizationCard from "./OrganizationCard";
+import { memo } from "react"
+import { Organization } from "@/lib/api"
+import OrganizationCard from "./OrganizationCard"
 
 interface OrganizationGridProps {
-  organizations: Organization[];
+  organizations: Organization[]
 }
 
 const OrganizationGrid = memo(function OrganizationGrid({
@@ -21,7 +21,7 @@ const OrganizationGrid = memo(function OrganizationGrid({
           Try adjusting your search or filter criteria.
         </p>
       </div>
-    );
+    )
   }
 
   return (
@@ -30,7 +30,7 @@ const OrganizationGrid = memo(function OrganizationGrid({
         <OrganizationCard key={org._id} organization={org} />
       ))}
     </div>
-  );
-});
+  )
+})
 
-export default OrganizationGrid;
+export default OrganizationGrid

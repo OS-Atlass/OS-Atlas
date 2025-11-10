@@ -14,19 +14,15 @@ router.get(
         return res.status(401).json({ message: "Unauthorized" });
       }
       const user = await User.findById(authReq.user.id);
-      if (!user)
-        return res.status(404).json({ message: "User Not Found" });
+      if (!user) return res.status(404).json({ message: "User Not Found" });
       res.json(user);
     } catch (error: any) {
-      res
-        .status(500)
-        .json({
-          message: "Error Fetching profile",
-          error: error.message,
-        });
+      res.status(500).json({
+        message: "Error Fetching profile",
+        error: error.message,
+      });
     }
   }
 );
 
 export default router;
-

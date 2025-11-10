@@ -1,87 +1,91 @@
-"use client";
+"use client"
 
-import { useState, useEffect, useCallback, useMemo } from "react";
-import { fetchOrganizations, Organization } from "@/lib/api";
-import FilterSidebar from "@/components/FilterSidebar";
-import OrganizationGrid from "@/components/OrganizationGrid";
+import { useState, useEffect, useCallback, useMemo } from "react"
+import { fetchOrganizations, Organization } from "@/lib/api"
+import FilterSidebar from "@/components/FilterSidebar"
+import OrganizationGrid from "@/components/OrganizationGrid"
+import { ThemeSwitcher } from "@/components/theme-switcher"
 
-type ProgramName = "GSoC" | "LFX" | "SoB" | "ESoC";
+type ProgramName = "GSoC" | "LFX" | "SoB" | "ESoC"
 
 // Debounce hook
 function useDebounce<T>(value: T, delay: number): T {
-  const [debouncedValue, setDebouncedValue] = useState<T>(value);
+  const [debouncedValue, setDebouncedValue] = useState<T>(value)
 
   useEffect(() => {
     const handler = setTimeout(() => {
-      setDebouncedValue(value);
-    }, delay);
+      setDebouncedValue(value)
+    }, delay)
 
     return () => {
-      clearTimeout(handler);
-    };
-  }, [value, delay]);
+      clearTimeout(handler)
+    }
+  }, [value, delay])
 
-  return debouncedValue;
+  return debouncedValue
 }
 
 export default function Home() {
   // Data states
-  const [organizations, setOrganizations] = useState<Organization[]>([]);
+  const [organizations, setOrganizations] = useState<Organization[]>([])
   const [filterOptions, setFilterOptions] = useState({
     programs: [] as string[],
     years: [] as number[],
     categories: [] as string[],
     technologies: [] as string[],
     topics: [] as string[],
-  });
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [totalResults, setTotalResults] = useState(0);
-  const [initialLoad, setInitialLoad] = useState(true);
+  })
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [totalResults, setTotalResults] = useState(0)
+  const [initialLoad, setInitialLoad] = useState(true)
 
   // Filter states
-  const [searchTerm, setSearchTerm] = useState("");
-  const debouncedSearchTerm = useDebounce(searchTerm, 150); // Debounce search (reduced from 300ms)
-  const [selectedPrograms, setSelectedPrograms] = useState<ProgramName[]>([]);
-  const [selectedYears, setSelectedYears] = useState<number[]>([]);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [selectedTechnologies, setSelectedTechnologies] = useState<string[]>([]);
-  const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
+  const [searchTerm, setSearchTerm] = useState("")
+  const debouncedSearchTerm = useDebounce(searchTerm, 150) // Debounce search (reduced from 300ms)
+  const [selectedPrograms, setSelectedPrograms] = useState<ProgramName[]>([])
+  const [selectedYears, setSelectedYears] = useState<number[]>([])
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([])
+  const [selectedTechnologies, setSelectedTechnologies] = useState<string[]>([])
+  const [selectedTopics, setSelectedTopics] = useState<string[]>([])
 
   // Fetch organizations when filters change
   const loadOrganizations = useCallback(async () => {
     // Show loading state when search/filters change (not just initial load)
-    setLoading(true);
-    setError(null);
-    
+    setLoading(true)
+    setError(null)
+
     try {
       // Convert search term to lowercase for case-insensitive search
-      const searchQuery = debouncedSearchTerm.trim() || undefined;
-      
+      const searchQuery = debouncedSearchTerm.trim() || undefined
+
       const response = await fetchOrganizations({
         search: searchQuery,
         program: selectedPrograms.length > 0 ? selectedPrograms : undefined,
         year: selectedYears.length > 0 ? selectedYears : undefined,
-        category: selectedCategories.length > 0 ? selectedCategories : undefined,
-        technology: selectedTechnologies.length > 0 ? selectedTechnologies : undefined,
+        category:
+          selectedCategories.length > 0 ? selectedCategories : undefined,
+        technology:
+          selectedTechnologies.length > 0 ? selectedTechnologies : undefined,
         topic: selectedTopics.length > 0 ? selectedTopics : undefined,
         page: 1,
         limit: 1000, // Load all organizations at once
-      });
-      
-      setOrganizations(response.organizations);
-      setTotalResults(response.pagination.total);
+      })
+
+      setOrganizations(response.organizations)
+      setTotalResults(response.pagination.total)
       // Update filter options from response (they're included)
       if (response.filters) {
-        setFilterOptions(response.filters);
+        setFilterOptions(response.filters)
       }
-      setInitialLoad(false);
+      setInitialLoad(false)
     } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : "Failed to load organizations";
-      setError(errorMessage);
-      console.error("Failed to load organizations:", err);
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to load organizations"
+      setError(errorMessage)
+      console.error("Failed to load organizations:", err)
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
   }, [
     debouncedSearchTerm,
@@ -90,13 +94,12 @@ export default function Home() {
     selectedCategories,
     selectedTechnologies,
     selectedTopics,
-  ]);
+  ])
 
   // Load organizations on mount and when filters change
   useEffect(() => {
-    loadOrganizations();
-  }, [loadOrganizations]);
-
+    loadOrganizations()
+  }, [loadOrganizations])
 
   // Filter toggle functions
   const handleProgramToggle = useCallback((program: ProgramName) => {
@@ -104,49 +107,45 @@ export default function Home() {
       prev.includes(program)
         ? prev.filter((p) => p !== program)
         : [...prev, program]
-    );
-  }, []);
+    )
+  }, [])
 
   const handleYearToggle = useCallback((year: number) => {
     setSelectedYears((prev) =>
-      prev.includes(year)
-        ? prev.filter((y) => y !== year)
-        : [...prev, year]
-    );
-  }, []);
+      prev.includes(year) ? prev.filter((y) => y !== year) : [...prev, year]
+    )
+  }, [])
 
   const handleCategoryToggle = useCallback((category: string) => {
     setSelectedCategories((prev) =>
       prev.includes(category)
         ? prev.filter((c) => c !== category)
         : [...prev, category]
-    );
-  }, []);
+    )
+  }, [])
 
   const handleTechnologyToggle = useCallback((technology: string) => {
     setSelectedTechnologies((prev) =>
       prev.includes(technology)
         ? prev.filter((t) => t !== technology)
         : [...prev, technology]
-    );
-  }, []);
+    )
+  }, [])
 
   const handleTopicToggle = useCallback((topic: string) => {
     setSelectedTopics((prev) =>
-      prev.includes(topic)
-        ? prev.filter((t) => t !== topic)
-        : [...prev, topic]
-    );
-  }, []);
+      prev.includes(topic) ? prev.filter((t) => t !== topic) : [...prev, topic]
+    )
+  }, [])
 
   const handleClearAll = useCallback(() => {
-    setSelectedPrograms([]);
-    setSelectedYears([]);
-    setSelectedCategories([]);
-    setSelectedTechnologies([]);
-    setSelectedTopics([]);
-    setSearchTerm("");
-  }, []);
+    setSelectedPrograms([])
+    setSelectedYears([])
+    setSelectedCategories([])
+    setSelectedTechnologies([])
+    setSelectedTopics([])
+    setSearchTerm("")
+  }, [])
 
   // Memoize handlers to prevent unnecessary re-renders
   const handlers = useMemo(
@@ -166,23 +165,21 @@ export default function Home() {
       handleTopicToggle,
       handleClearAll,
     ]
-  );
+  )
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       {/* Top Banner */}
-      <div className="bg-green-600 text-white py-3 px-4">
-        <div className="max-w-7xl mx-auto text-sm">
-          <p>
+      <div className="bg-green-600 dark:bg-green-700 text-white py-3 px-4">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+          <p className="text-sm">
             Explore mentorship programs: GSoC, LFX, SoB, and ESoC. Find the
             perfect organization for your open-source journey.{" "}
-            <a
-              href="#"
-              className="underline font-medium hover:text-green-100"
-            >
+            <a href="#" className="underline font-medium hover:text-green-100">
               Learn more
             </a>
           </p>
+          <ThemeSwitcher />
         </div>
       </div>
 
@@ -219,19 +216,19 @@ export default function Home() {
                   placeholder="Search organizations, technologies, categories..."
                   value={searchTerm}
                   onChange={(e) => {
-                    setSearchTerm(e.target.value);
+                    setSearchTerm(e.target.value)
                   }}
                   onKeyDown={(e) => {
                     // Allow Enter key to trigger search immediately
                     if (e.key === "Enter") {
-                      e.preventDefault();
-                      loadOrganizations();
+                      e.preventDefault()
+                      loadOrganizations()
                     }
                   }}
-                  className="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  className="w-full px-4 py-2 pl-10 border border-input bg-background text-foreground rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
                 />
                 <svg
-                  className="absolute left-3 top-2.5 w-5 h-5 text-gray-400"
+                  className="absolute left-3 top-2.5 w-5 h-5 text-muted-foreground"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -247,11 +244,11 @@ export default function Home() {
             </div>
             <div className="flex items-center gap-4">
               {loading && initialLoad ? (
-                <span className="px-4 py-2 bg-gray-100 text-gray-600 rounded-full text-sm font-medium">
+                <span className="px-4 py-2 bg-muted text-muted-foreground rounded-full text-sm font-medium">
                   Loading...
                 </span>
               ) : (
-                <span className="px-4 py-2 bg-orange-100 text-orange-800 rounded-full text-sm font-medium border border-orange-200">
+                <span className="px-4 py-2 bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200 rounded-full text-sm font-medium border border-orange-200 dark:border-orange-800">
                   {totalResults} result{totalResults !== 1 ? "s" : ""}
                 </span>
               )}
@@ -260,7 +257,7 @@ export default function Home() {
 
           {/* Error Message */}
           {error && (
-            <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-800">
+            <div className="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-800 dark:text-red-200">
               {error}
             </div>
           )}
@@ -269,7 +266,9 @@ export default function Home() {
           {loading && initialLoad ? (
             <div className="text-center py-12">
               <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
-              <p className="mt-4 text-gray-600">Loading organizations...</p>
+              <p className="mt-4 text-muted-foreground">
+                Loading organizations...
+              </p>
             </div>
           ) : (
             <>
@@ -277,7 +276,9 @@ export default function Home() {
               {loading && !initialLoad && (
                 <div className="mt-4 text-center opacity-50">
                   <div className="inline-block animate-spin rounded-full h-4 w-4 border-b-2 border-orange-600"></div>
-                  <p className="text-xs text-gray-500 mt-2">Updating results...</p>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Updating results...
+                  </p>
                 </div>
               )}
             </>
@@ -285,5 +286,5 @@ export default function Home() {
         </div>
       </div>
     </div>
-  );
+  )
 }

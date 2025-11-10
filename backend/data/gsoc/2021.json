@@ -16,13 +16,7 @@
         "open standards",
         "geoinformation systems"
       ],
-      "technologies": [
-        "python",
-        "javascript",
-        "java",
-        "web services",
-        "ogc standards"
-      ],
+      "technologies": ["python", "javascript", "java", "web services", "ogc standards"],
       "irc_channel": "https://wiki.52north.org/Projects/GSoC#Contact",
       "contact_email": "mailto:gsoc@52north.org",
       "mailing_list": "https://wiki.52north.org/Projects/GSoC#Contact",
@@ -64,11 +58,7 @@
       "url": "https://www.aboutcode.org",
       "category": "Other",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5677990456852480/",
-      "topics": [
-        "software composition analysis",
-        "software packages",
-        "scanning"
-      ],
+      "topics": ["software composition analysis", "software packages", "scanning"],
       "technologies": ["python", "javascript", "django", "postgres"],
       "irc_channel": "https://gitter.im/aboutcode-org/discuss",
       "contact_email": "mailto:sesser@nexb.com",
@@ -169,13 +159,7 @@
         "cubesats",
         "simulations"
       ],
-      "technologies": [
-        "python",
-        "machine learning",
-        "sdr",
-        "sqlite",
-        "raspberry pi"
-      ],
+      "technologies": ["python", "machine learning", "sdr", "sqlite", "raspberry pi"],
       "irc_channel": "https://aerospaceresearch.zulipchat.com/",
       "contact_email": "mailto:gsoc2021@aerospaceresearch.net",
       "mailing_list": "",
@@ -360,13 +344,7 @@
         "natural language processing",
         "social science"
       ],
-      "technologies": [
-        "javascript",
-        "android",
-        "machine learning",
-        "scala",
-        "ios"
-      ],
+      "technologies": ["javascript", "android", "machine learning", "scala", "ios"],
       "irc_channel": "https://gitter.im/aossie/home",
       "contact_email": "",
       "mailing_list": "",
@@ -472,11 +450,7 @@
       "url": "http://wiki.apertium.org",
       "category": "Other",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5702681049432064/",
-      "topics": [
-        "natural language processing",
-        "machine translation",
-        "less-resourced languages"
-      ],
+      "topics": ["natural language processing", "machine translation", "less-resourced languages"],
       "technologies": ["python", "javascript", "c++", "xml", "bash"],
       "irc_channel": "http://wiki.apertium.org/wiki/IRC",
       "contact_email": "mailto:apertium-contact@lists.sourceforge.net",
@@ -640,13 +614,7 @@
       "url": "https://ardupilot.org",
       "category": "Other",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/4848051277004800/",
-      "topics": [
-        "robotics",
-        "embedded systems",
-        "real-time",
-        "drones",
-        "vison"
-      ],
+      "topics": ["robotics", "embedded systems", "real-time", "drones", "vison"],
       "technologies": ["python", "linux", "c/c++", "drones", "robotics"],
       "irc_channel": "https://ardupilot.org/discord",
       "contact_email": "mailto:ardupilot.devel@gmail.com",
@@ -724,13 +692,7 @@
       "url": "https://beagleboard.org",
       "category": "Programming languages",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5067823478472704/",
-      "topics": [
-        "robotics",
-        "iot",
-        "ai",
-        "open hardware",
-        "process automation"
-      ],
+      "topics": ["robotics", "iot", "ai", "open hardware", "process automation"],
       "technologies": ["linux", "fpga", "arm", "risc-v", "dsp"],
       "irc_channel": "https://bbb.io/gsocchat",
       "contact_email": "mailto:support@beagleboard.org",
@@ -832,13 +794,7 @@
       "url": "http://www.blender.org",
       "category": "Media",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5672605809377280/",
-      "topics": [
-        "virtual reality",
-        "graphics",
-        "rendering",
-        "3d tools",
-        "3d animation"
-      ],
+      "topics": ["virtual reality", "graphics", "rendering", "3d tools", "3d animation"],
       "technologies": ["c", "python", "opengl", "c++", "vulkan"],
       "irc_channel": "https://blender.chat/channel/blender-coders",
       "contact_email": "mailto:foundation@blender.org",
@@ -1083,13 +1039,7 @@
         "science and medicine",
         "data integration"
       ],
-      "technologies": [
-        "python",
-        "javascript",
-        "mongodb",
-        "tensorflow",
-        "medical imaging"
-      ],
+      "technologies": ["python", "javascript", "mongodb", "tensorflow", "medical imaging"],
       "irc_channel": "http://bit.ly/camicroscope",
       "contact_email": "",
       "mailing_list": "https://groups.google.com/g/camicroscope",
@@ -1735,12 +1685,7 @@
       "url": "https://www.cgal.org",
       "category": "Science and medicine",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/6538937723518976/",
-      "topics": [
-        "geometry",
-        "mesh processing",
-        "computation geometry",
-        "geometry processing"
-      ],
+      "topics": ["geometry", "mesh processing", "computation geometry", "geometry processing"],
       "technologies": ["c/c++", "qt"],
       "irc_channel": "",
       "contact_email": "mailto:gsoc-cgal@inria.fr",
@@ -1799,13 +1744,7 @@
       "url": "https://chaoss.community",
       "category": "Other",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5959947107434496/",
-      "topics": [
-        "metrics",
-        "community",
-        "analytics",
-        "dependencies",
-        "diversity and inclusion"
-      ],
+      "topics": ["metrics", "community", "analytics", "dependencies", "diversity and inclusion"],
       "technologies": ["python", "elk", "vue", "nltk", "fossology"],
       "irc_channel": "http://chaoss.community/participate/",
       "contact_email": "mailto:elizabeth@chaoss.community",
@@ -1879,13 +1818,7 @@
         "high performance computing",
         "parallel computing"
       ],
-      "technologies": [
-        "c",
-        "python",
-        "c++",
-        "chapel",
-        "high performance computing"
-      ],
+      "technologies": ["c", "python", "c++", "chapel", "high performance computing"],
       "irc_channel": "https://chapel-lang.org/developers.html",
       "contact_email": "mailto:chapel+info@discoursemail.com",
       "mailing_list": "https://chapel-lang.org/developers.html",
@@ -2101,20 +2034,8 @@
       "url": "https://circuitverse.org/",
       "category": "Web",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/6293580166987776/",
-      "topics": [
-        "education",
-        "web",
-        "simulations",
-        "pedagogy",
-        "digital logic design"
-      ],
-      "technologies": [
-        "javascript",
-        "machine learning",
-        "rails",
-        "canvas",
-        "internationalization"
-      ],
+      "topics": ["education", "web", "simulations", "pedagogy", "digital logic design"],
+      "technologies": ["javascript", "machine learning", "rails", "canvas", "internationalization"],
       "irc_channel": "https://circuitverse.org/slack",
       "contact_email": "mailto:support@circuitverse.org",
       "mailing_list": "",
@@ -2478,18 +2399,8 @@
       "url": "https://cd.foundation/projects/",
       "category": "Programming languages",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5349298455183360/",
-      "topics": [
-        "developer tools",
-        "continuous delivery",
-        "great developer tooling"
-      ],
-      "technologies": [
-        "jenkins",
-        "tekton",
-        "spinnaker",
-        "ortelius",
-        "screwdriver.cd"
-      ],
+      "topics": ["developer tools", "continuous delivery", "great developer tooling"],
+      "technologies": ["jenkins", "tekton", "spinnaker", "ortelius", "screwdriver.cd"],
       "irc_channel": "https://bit.ly/3bfxmFW",
       "contact_email": "mailto:info@cd.foundation",
       "mailing_list": "https://lists.cd.foundation/g/main",
@@ -2555,12 +2466,7 @@
       "url": "https://criu.org",
       "category": "Operating systems",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5396163661922304/",
-      "topics": [
-        "operating systems",
-        "containers",
-        "live migration",
-        "checkpoint-restore"
-      ],
+      "topics": ["operating systems", "containers", "live migration", "checkpoint-restore"],
       "technologies": ["c", "python", "linux kernel"],
       "irc_channel": "",
       "contact_email": "mailto:criu@openvz.org",
@@ -2826,13 +2732,7 @@
       "url": "https://www.debian.org",
       "category": "Operating systems",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5913368723980288/",
-      "topics": [
-        "operating systems",
-        "packaging",
-        "android-sdk",
-        "clojure",
-        "debian-ci"
-      ],
+      "topics": ["operating systems", "packaging", "android-sdk", "clojure", "debian-ci"],
       "technologies": ["python", "javascript", "c/c++", "git", "irc"],
       "irc_channel": "https://wiki.debian.org/IRC",
       "contact_email": "mailto:outreach@debian.org",
@@ -2947,13 +2847,7 @@
         "data integration",
         "workflows"
       ],
-      "technologies": [
-        "python",
-        "java",
-        "tensorflow",
-        "medical imaging",
-        "deeplearning"
-      ],
+      "technologies": ["python", "java", "tensorflow", "medical imaging", "deeplearning"],
       "irc_channel": "http://bit.ly/emory-bmi",
       "contact_email": "",
       "mailing_list": "",
@@ -3019,13 +2913,7 @@
       "url": "https://www.digitalimpactalliance.org/",
       "category": "Other",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5400186335002624/",
-      "topics": [
-        "humanitarian",
-        "nonprofit",
-        "humanrights",
-        "international",
-        "global"
-      ],
+      "topics": ["humanitarian", "nonprofit", "humanrights", "international", "global"],
       "technologies": ["python", "linux", "javascript", "android", "many more"],
       "irc_channel": "",
       "contact_email": "mailto:gsoc-admins@dial.community",
@@ -3457,20 +3345,8 @@
       "url": "https://www.fossi-foundation.org",
       "category": "Other",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/6542389937700864/",
-      "topics": [
-        "hardware",
-        "debug",
-        "web services",
-        "simulation",
-        "electronic design tools"
-      ],
-      "technologies": [
-        "verilog",
-        "risc-v",
-        "compiler",
-        "web development",
-        "jenkins"
-      ],
+      "topics": ["hardware", "debug", "web services", "simulation", "electronic design tools"],
+      "technologies": ["verilog", "risc-v", "compiler", "web development", "jenkins"],
       "irc_channel": "https://gitter.im/librecores/Lobby",
       "contact_email": "mailto:gsoc@fossi-foundation.org",
       "mailing_list": "https://lists.librecores.org/listinfo/discussion",
@@ -3576,13 +3452,7 @@
       "url": "https://www.freebsd.org/",
       "category": "Operating systems",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5255426173566976/",
-      "topics": [
-        "virtualization",
-        "operating systems",
-        "embedded systems",
-        "cloud",
-        "kernel"
-      ],
+      "topics": ["virtualization", "operating systems", "embedded systems", "cloud", "kernel"],
       "technologies": ["llvm", "assembly", "shell script", "make", "c/c+"],
       "irc_channel": "https://wiki.freebsd.org/SummerOfCode/IRC",
       "contact_email": "mailto:soc-admins@FreeBSD.org",
@@ -3782,13 +3652,7 @@
       "url": "http://www.ebi.ac.uk",
       "category": "Science and medicine",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5794597745197056/",
-      "topics": [
-        "genomics",
-        "data science",
-        "cloud",
-        "deep learning",
-        "workflows"
-      ],
+      "topics": ["genomics", "data science", "cloud", "deep learning", "workflows"],
       "technologies": ["python", "mysql", "javascript", "rust", "pytorch"],
       "irc_channel": "",
       "contact_email": "mailto:helpdesk@ensembl.org",
@@ -3831,13 +3695,7 @@
       "url": "http://www.gentoo.org/",
       "category": "Operating systems",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/4842426950221824/",
-      "topics": [
-        "operating systems",
-        "security",
-        "automation",
-        "embedded",
-        "package"
-      ],
+      "topics": ["operating systems", "security", "automation", "embedded", "package"],
       "technologies": ["python", "shell", "linux", "c/c++", "bash"],
       "irc_channel": "https://wiki.gentoo.org/wiki/Google_Summer_of_Code/2021/Application_Guidelines",
       "contact_email": "mailto:gentoo-soc@lists.gentoo.org",
@@ -3938,13 +3796,7 @@
       "category": "Other",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5185060013080576/",
       "topics": ["open hardware", "python", "java", "javascript", "perl"],
-      "technologies": [
-        "python",
-        "mysql",
-        "javascript",
-        "perl",
-        "python deep learning frameworks"
-      ],
+      "technologies": ["python", "mysql", "javascript", "perl", "python deep learning frameworks"],
       "irc_channel": "https://ellak.gr/wiki/index.php?title=How_to_Join_GSOC_Matrix_Server",
       "contact_email": "mailto:info@eellak.gr",
       "mailing_list": "https://lists.ellak.gr/gsoc-developers/listinfo.html",
@@ -4120,13 +3972,7 @@
       "url": "https://ga4gh.org",
       "category": "Science and medicine",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/4716668999172096/",
-      "topics": [
-        "genomics",
-        "cloud",
-        "data discovery",
-        "healthcare",
-        "data security"
-      ],
+      "topics": ["genomics", "cloud", "data discovery", "healthcare", "data security"],
       "technologies": ["python", "java", "sql", "spring", "hl7 fhir"],
       "irc_channel": "",
       "contact_email": "mailto:gsoc@ga4gh.org",
@@ -4201,13 +4047,7 @@
       "url": "https://gnome.org",
       "category": "Operating systems",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/6476318677401600/",
-      "topics": [
-        "desktop",
-        "operating system",
-        "design",
-        "end user application",
-        "application"
-      ],
+      "topics": ["desktop", "operating system", "design", "end user application", "application"],
       "technologies": ["c", "python", "javascript", "rust", "gtk"],
       "irc_channel": "https://wiki.gnome.org/Community/GettingInTouch/IRC",
       "contact_email": "mailto:board@gnome.org",
@@ -4322,13 +4162,7 @@
       "url": "https://gnss-sdr.org/",
       "category": "Science and medicine",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/6204387118022656/",
-      "topics": [
-        "signal processing",
-        "gnss",
-        "navigation",
-        "software defined radio",
-        "geospatial"
-      ],
+      "topics": ["signal processing", "gnss", "navigation", "software defined radio", "geospatial"],
       "technologies": ["c++11", "c++14", "c++17", "c++20", "gnss"],
       "irc_channel": "",
       "contact_email": "",
@@ -4449,11 +4283,7 @@
       "url": "https://www.gnuradio.org/",
       "category": "Science and medicine",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5786120553496576/",
-      "topics": [
-        "signal processing",
-        "software defined radio",
-        "communication"
-      ],
+      "topics": ["signal processing", "software defined radio", "communication"],
       "technologies": ["python", "c++", "qt"],
       "irc_channel": "https://www.gnuradio.org/blog/2020-04-27-moving-to-the-matrix/",
       "contact_email": "",
@@ -4480,12 +4310,7 @@
       "url": "https://godotengine.org",
       "category": "Media",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5744305389436928/",
-      "topics": [
-        "virtual reality",
-        "graphics",
-        "game engines",
-        "cross-platform"
-      ],
+      "topics": ["virtual reality", "graphics", "game engines", "cross-platform"],
       "technologies": ["opengl", "vulkan", "c/c+", "gdscript"],
       "irc_channel": "https://chat.godotengine.org",
       "contact_email": "mailto:gsoc@godotengine.org",
@@ -4544,13 +4369,7 @@
       "url": "https://github.com/google/android-fhir",
       "category": "Science and medicine",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5675929577193472/",
-      "topics": [
-        "global health",
-        "ai",
-        "gis",
-        "precision health",
-        "enteprise analytics"
-      ],
+      "topics": ["global health", "ai", "gis", "precision health", "enteprise analytics"],
       "technologies": ["android", "kotlin", "sqlite", "fhir", "materialui"],
       "irc_channel": "https://github.com/google/android-fhir",
       "contact_email": "mailto:summer-of-fhir@ona.io",
@@ -4609,13 +4428,7 @@
       "url": "http://www.gprmax.com",
       "category": "Science and medicine",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/4979973948964864/",
-      "topics": [
-        "science",
-        "engineering",
-        "geophysics",
-        "electromagnetics",
-        "optimisation"
-      ],
+      "topics": ["science", "engineering", "geophysics", "electromagnetics", "optimisation"],
       "technologies": ["python", "cython", "cuda", "openmp", "mpi"],
       "irc_channel": "http://www.gprmax.com/contact.shtml",
       "contact_email": "mailto:info@gprmax.com",
@@ -4667,13 +4480,7 @@
       "category": "Security",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5763186065670144/",
       "topics": ["computer security", "digital forensics"],
-      "technologies": [
-        "python 3",
-        "angular",
-        "typescript",
-        "materialui",
-        "backend"
-      ],
+      "technologies": ["python 3", "angular", "typescript", "materialui", "backend"],
       "irc_channel": "https://grr-doc.readthedocs.io/en/latest/",
       "contact_email": "mailto:grr-soc-2021@google.com",
       "mailing_list": "https://grr-doc.readthedocs.io/en/latest/",
@@ -4760,12 +4567,7 @@
       "url": "https://halide-lang.org",
       "category": "Programming languages",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5630773431894016/",
-      "topics": [
-        "compilers",
-        "computer vision",
-        "graphics",
-        "high-performance computing"
-      ],
+      "topics": ["compilers", "computer vision", "graphics", "high-performance computing"],
       "technologies": ["llvm", "c++"],
       "irc_channel": "https://gitter.im/halide/Halide",
       "contact_email": "mailto:halide-gsoc2021-mentors@mit.edu",
@@ -4905,13 +4707,7 @@
       "url": "https://www.hydraecosystem.org/",
       "category": "Web",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5753537857847296/",
-      "topics": [
-        "semantic web",
-        "web services",
-        "linked data",
-        "knowledge graphs",
-        "rest apis"
-      ],
+      "topics": ["semantic web", "web services", "linked data", "knowledge graphs", "rest apis"],
       "technologies": ["python", "postgresql", "javascript", "redis", "docker"],
       "irc_channel": "https://join.slack.com/t/hydraecosystem/shared_invite/zt-ly4j3hg3-gVhJxgc6ykpGrel_N4Xvvg",
       "contact_email": "mailto:mentors@hydraecosystem.org",
@@ -5206,12 +5002,7 @@
       "url": "https://ioos.noaa.gov/",
       "category": "Other",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5159672092295168/",
-      "topics": [
-        "open data",
-        "data science",
-        "earth sciences",
-        "data discovery"
-      ],
+      "topics": ["open data", "data science", "earth sciences", "data discovery"],
       "technologies": ["python", "big data science", "ocean technology"],
       "irc_channel": "https://gitter.im/ioos",
       "contact_email": "mailto:ocefpaf@gmail.com",
@@ -5431,13 +5222,7 @@
       "category": "Web",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/6193723385315328/",
       "topics": ["archiving"],
-      "technologies": [
-        "python",
-        "javascript",
-        "golang",
-        "elasticsearch",
-        "hadoop"
-      ],
+      "technologies": ["python", "javascript", "golang", "elasticsearch", "hadoop"],
       "irc_channel": "",
       "contact_email": "mailto:info@archive.org",
       "mailing_list": "",
@@ -5727,13 +5512,7 @@
       "url": "https://www.joomla.org/",
       "category": "Web",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/6265631002853376/",
-      "topics": [
-        "web",
-        "programming languages",
-        "web development",
-        "web applications",
-        "cms"
-      ],
+      "topics": ["web", "programming languages", "web development", "web applications", "cms"],
       "technologies": ["mysql", "javascript", "html", "php", "css"],
       "irc_channel": "https://glip.com/joomla",
       "contact_email": "mailto:gsoc@joomla.org",
@@ -5792,20 +5571,8 @@
       "url": "https://joplinapp.org/",
       "category": "End user applications",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/6548330145906688/",
-      "topics": [
-        "cross-platform",
-        "encryption",
-        "notes",
-        "synchronisation",
-        "sharing"
-      ],
-      "technologies": [
-        "javascript",
-        "react",
-        "node.js",
-        "react native",
-        "electron"
-      ],
+      "topics": ["cross-platform", "encryption", "notes", "synchronisation", "sharing"],
+      "technologies": ["javascript", "react", "node.js", "react native", "electron"],
       "irc_channel": "",
       "contact_email": "",
       "mailing_list": "https://discourse.joplinapp.org/",
@@ -6193,19 +5960,8 @@
       "url": "https://libre.space",
       "category": "Science and medicine",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5144401537400832/",
-      "topics": [
-        "space applications",
-        "satellite data",
-        "orbital dynamics",
-        "space standards"
-      ],
-      "technologies": [
-        "python",
-        "django",
-        "machine learning",
-        "sdr",
-        "embedded systems"
-      ],
+      "topics": ["space applications", "satellite data", "orbital dynamics", "space standards"],
+      "technologies": ["python", "django", "machine learning", "sdr", "embedded systems"],
       "irc_channel": "https://libre.space/community",
       "contact_email": "mailto:info@libre.space",
       "mailing_list": "https://community.libre.space",
@@ -6444,13 +6200,7 @@
       "category": "Media",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5964067927228416/",
       "topics": ["visualization", "linux", "maps", "cluster", "google earth"],
-      "technologies": [
-        "python",
-        "android",
-        "java",
-        "arduino",
-        "machinelearning"
-      ],
+      "technologies": ["python", "android", "java", "arduino", "machinelearning"],
       "irc_channel": "",
       "contact_email": "mailto:liquidgalaxylab@gmail.com",
       "mailing_list": "",
@@ -6556,13 +6306,7 @@
       "url": "http://ml4sci.org",
       "category": "Science and medicine",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5101210708738048/",
-      "topics": [
-        "machine learning",
-        "science and medicine",
-        "algorithms",
-        "physics",
-        "astronomy"
-      ],
+      "topics": ["machine learning", "science and medicine", "algorithms", "physics", "astronomy"],
       "technologies": [
         "python",
         "c/c++",
@@ -6739,20 +6483,8 @@
       "url": "https://mapaction.org/about-us/",
       "category": "Other",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/4875496487124992/",
-      "topics": [
-        "humanitarian",
-        "maps",
-        "geospatial",
-        "data processing",
-        "google cloud"
-      ],
-      "technologies": [
-        "python",
-        "data analysis",
-        "gis",
-        "apache airflow",
-        "visualization"
-      ],
+      "topics": ["humanitarian", "maps", "geospatial", "data processing", "google cloud"],
+      "technologies": ["python", "data analysis", "gis", "apache airflow", "visualization"],
       "irc_channel": "",
       "contact_email": "mailto:gsoc@mapaction.org",
       "mailing_list": "",
@@ -6778,13 +6510,7 @@
       "url": "https://mariadb.org",
       "category": "Data",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/6249801833775104/",
-      "topics": [
-        "databases",
-        "cloud",
-        "distributed systems",
-        "performance",
-        "sql"
-      ],
+      "topics": ["databases", "cloud", "distributed systems", "performance", "sql"],
       "technologies": ["c", "python", "mysql", "mariadb", "c++"],
       "irc_channel": "https://mariadb.com/kb/en/meta/irc/",
       "contact_email": "mailto:maria-discuss@lists.launchpad.net",
@@ -6836,13 +6562,7 @@
       "category": "Social and communication",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/4920269205929984/",
       "topics": ["decentralized", "decentralisation", "json"],
-      "technologies": [
-        "python",
-        "javascript",
-        "c++",
-        "rust",
-        "decentralisation"
-      ],
+      "technologies": ["python", "javascript", "c++", "rust", "decentralisation"],
       "irc_channel": "https://matrix.to/#/#gsoc:matrix.org?via=bpulse.org&via=matrix.org&via=privacytools.io",
       "contact_email": "mailto:support@matrix.org",
       "mailing_list": "",
@@ -7041,13 +6761,7 @@
       "url": "https://mediacloud.org/",
       "category": "Other",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/6194875543846912/",
-      "topics": [
-        "research",
-        "media",
-        "news-media",
-        "media-analytics",
-        "civic-tech"
-      ],
+      "topics": ["research", "media", "news-media", "media-analytics", "civic-tech"],
       "technologies": ["python", "postgresql", "javascript", "react", "docker"],
       "irc_channel": "",
       "contact_email": "mailto:gsoc-support@mediacloud.org",
@@ -7246,12 +6960,7 @@
       "url": "https://metasploit.com/",
       "category": "Security",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/4728495023849472/",
-      "topics": [
-        "security",
-        "penetration testing",
-        "offensive security",
-        "exploitation"
-      ],
+      "topics": ["security", "penetration testing", "offensive security", "exploitation"],
       "technologies": ["c", "python", "postgresql", "ruby", "assembly"],
       "irc_channel": "https://metasploit.com/slack",
       "contact_email": "mailto:msfdev@rapid7.com",
@@ -7278,12 +6987,7 @@
       "url": "https://mggg.org",
       "category": "End user applications",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5759703384064000/",
-      "topics": [
-        "statistics",
-        "civic tech",
-        "mapping and surveying",
-        "graph algorithms"
-      ],
+      "topics": ["statistics", "civic tech", "mapping and surveying", "graph algorithms"],
       "technologies": ["python", "javascript", "julia", "gis", "statistics"],
       "irc_channel": "",
       "contact_email": "mailto:mggg.gsoc@gmail.com",
@@ -7719,12 +7423,7 @@
       "url": "http://numfocus.org/",
       "category": "Science and medicine",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/6176584620310528/",
-      "topics": [
-        "data science",
-        "graphics",
-        "scientific computing",
-        "numerical computation"
-      ],
+      "topics": ["data science", "graphics", "scientific computing", "numerical computation"],
       "technologies": ["python", "javascript", "c/c++", "r", "julia"],
       "irc_channel": "",
       "contact_email": "mailto:info@numfocus.org",
@@ -8186,12 +7885,7 @@
       "url": "https://openchemistry.org/",
       "category": "Science and medicine",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5838773731983360/",
-      "topics": [
-        "data science",
-        "graphics",
-        "scientific visualization",
-        "quantum chemistry"
-      ],
+      "topics": ["data science", "graphics", "scientific visualization", "quantum chemistry"],
       "technologies": ["python", "javascript", "opengl", "c++14", "c++17"],
       "irc_channel": "https://openchemistry.slack.com/",
       "contact_email": "mailto:openchemistry-developers@public.kitware.com",
@@ -8392,12 +8086,7 @@
       "url": "http://www.OpenAstronomy.org",
       "category": "Science and medicine",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/6276607395758080/",
-      "topics": [
-        "astronomy",
-        "solar physics",
-        "high energy astrophysics",
-        "astrophysics"
-      ],
+      "topics": ["astronomy", "solar physics", "high energy astrophysics", "astrophysics"],
       "technologies": ["python", "javascript", "julia", "numba", "spark"],
       "irc_channel": "https://openastronomy.org",
       "contact_email": "mailto:openastronomy.organization@gmail.com",
@@ -8594,13 +8283,7 @@
         "structured transparency",
         "differential privacy"
       ],
-      "technologies": [
-        "python",
-        "javascript",
-        "rust",
-        "pytorch",
-        "hyperledger aries"
-      ],
+      "technologies": ["python", "javascript", "rust", "pytorch", "hyperledger aries"],
       "irc_channel": "https://www.openmined.org/",
       "contact_email": "mailto:contact@openmined.org",
       "mailing_list": "https://www.openmined.org/",
@@ -8658,11 +8341,7 @@
       "url": "https://openmrs.org",
       "category": "Science and medicine",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5663972321132544/",
-      "topics": [
-        "science and medicine",
-        "open source",
-        "electronic medical records"
-      ],
+      "topics": ["science and medicine", "open source", "electronic medical records"],
       "technologies": ["mysql", "javascript", "android", "java", "spring"],
       "irc_channel": "https://wiki.openmrs.org/display/IRC/Home",
       "contact_email": "mailto:community@openmrs.org",
@@ -8827,13 +8506,7 @@
         "devops",
         "containers"
       ],
-      "technologies": [
-        "python",
-        "linux",
-        "rust",
-        "kubernetes",
-        "artificial intelligence"
-      ],
+      "technologies": ["python", "linux", "rust", "kubernetes", "artificial intelligence"],
       "irc_channel": "https://en.opensuse.org/openSUSE:IRC_list",
       "contact_email": "mailto:opensuse-project@opensuse.org",
       "mailing_list": "https://en.opensuse.org/openSUSE:Mailing_lists_subscription",
@@ -9128,13 +8801,7 @@
         "scientific visualization",
         "audio analysis"
       ],
-      "technologies": [
-        "python",
-        "javascript",
-        "react",
-        "raspberry pi",
-        "elixir"
-      ],
+      "technologies": ["python", "javascript", "react", "raspberry pi", "elixir"],
       "irc_channel": "https://join.slack.com/t/orcasound/shared_invite/zt-bd1jk2q9-FjeWr3OzocDBwDgS0g1FdQ",
       "contact_email": "mailto:info@orcasound.net",
       "mailing_list": "http://lists.orcasound.net/listinfo.cgi/dev-orcasound.net",
@@ -9184,13 +8851,7 @@
       "url": "https://www.osgeo.org/",
       "category": "Other",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5115040503431168/",
-      "topics": [
-        "databases",
-        "open science",
-        "routing",
-        "gis",
-        "citizen science"
-      ],
+      "topics": ["databases", "open science", "routing", "gis", "citizen science"],
       "technologies": ["python", "javascript", "c/c++", "java", "sql"],
       "irc_channel": "https://wiki.osgeo.org/wiki/Google_Summer_of_Code_Recommendations_for_Students#How_to_get_in_contact_via_IRC",
       "contact_email": "mailto:gsoc-admin@osgeo.org",
@@ -9305,12 +8966,7 @@
       "url": "https://owasp.org",
       "category": "Security",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5704942551040000/",
-      "topics": [
-        "application security",
-        "cybersecurity",
-        "top 10",
-        "pentesting"
-      ],
+      "topics": ["application security", "cybersecurity", "top 10", "pentesting"],
       "technologies": ["python", "javascript", "c/c++", "golang"],
       "irc_channel": "https://owasp.org/slack/invite",
       "contact_email": "mailto:gsoc-admins@owasp.org",
@@ -9498,13 +9154,7 @@
       "url": "https://pharo.org/",
       "category": "Programming languages",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5738046581899264/",
-      "topics": [
-        "compilers",
-        "visualization",
-        "programming languages",
-        "ide",
-        "virtual machines"
-      ],
+      "topics": ["compilers", "visualization", "programming languages", "ide", "virtual machines"],
       "technologies": ["smalltalk", "roassal", "pharo", "spec"],
       "irc_channel": "https://discord.gg/QewZMZa",
       "contact_email": "",
@@ -9633,11 +9283,7 @@
       "url": "http://p9f.org/",
       "category": "Operating systems",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5118711358291968/",
-      "topics": [
-        "operating systems",
-        "distributed systems",
-        "network programming"
-      ],
+      "topics": ["operating systems", "distributed systems", "network programming"],
       "technologies": ["c", "golang", "distributed systems", "concurrency"],
       "irc_channel": "http://p9f.org/wiki/IRC/index.html",
       "contact_email": "mailto:gsoc@p9f.org",
@@ -9838,13 +9484,7 @@
         "api management",
         "software development"
       ],
-      "technologies": [
-        "javascript",
-        "node.js",
-        "graphql",
-        "openapi",
-        "rest api"
-      ],
+      "technologies": ["javascript", "node.js", "graphql", "openapi", "rest api"],
       "irc_channel": "https://community.postman.com/c/open-technology/gsoc/42",
       "contact_email": "mailto:gsoc@postman.com",
       "mailing_list": "",
@@ -10041,11 +9681,7 @@
       "url": "https://meta.wikimedia.org/wiki/WikiLoop",
       "category": "Other",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5935335233552384/",
-      "topics": [
-        "cultural heritage",
-        "knowledge graphs",
-        "computer-assisted translation"
-      ],
+      "topics": ["cultural heritage", "knowledge graphs", "computer-assisted translation"],
       "technologies": ["python", "java", "mediawiki"],
       "irc_channel": "https://meta.wikimedia.org/wiki/WikiLoop/TibetanInitiative/GSoC",
       "contact_email": "mailto:forestj@google.com",
@@ -10478,13 +10114,7 @@
       "url": "https://qemu.org/",
       "category": "Infrastructure and cloud",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/4837236381581312/",
-      "topics": [
-        "compiler",
-        "lowlevel",
-        "emulator",
-        "hypervisor",
-        "code generation"
-      ],
+      "topics": ["compiler", "lowlevel", "emulator", "hypervisor", "code generation"],
       "technologies": ["c", "python", "linux", "rust"],
       "irc_channel": "https://webchat.oftc.net/?channels=qemu-gsoc",
       "contact_email": "mailto:qemu-devel@nongnu.org",
@@ -10613,13 +10243,7 @@
       "url": "https://reactos.org",
       "category": "Operating systems",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5679527786708992/",
-      "topics": [
-        "operating systems",
-        "applications",
-        "kernel",
-        "drivers",
-        "windows"
-      ],
+      "topics": ["operating systems", "applications", "kernel", "drivers", "windows"],
       "technologies": ["c", "c++", "win32", "nt"],
       "irc_channel": "https://chat.reactos.org",
       "contact_email": "",
@@ -10646,20 +10270,8 @@
       "url": "http://redhenlab.org",
       "category": "Science and medicine",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5946697670197248/",
-      "topics": [
-        "metadata",
-        "media",
-        "language",
-        "multimodal communication",
-        "gesture"
-      ],
-      "technologies": [
-        "python",
-        "big data science",
-        "computer vision",
-        "nlp",
-        "machinelearning"
-      ],
+      "topics": ["metadata", "media", "language", "multimodal communication", "gesture"],
+      "technologies": ["python", "big data science", "computer vision", "nlp", "machinelearning"],
       "irc_channel": "",
       "contact_email": "mailto:redhenlab@gmail.com",
       "mailing_list": "",
@@ -10920,20 +10532,8 @@
       "url": "https://github.com/RocketChat/Rocket.Chat",
       "category": "Social and communication",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/6240940410273792/",
-      "topics": [
-        "collaboration",
-        "community",
-        "instant messaging",
-        "communication",
-        "team"
-      ],
-      "technologies": [
-        "react",
-        "nodejs",
-        "docker",
-        "kubernetes",
-        "react native"
-      ],
+      "topics": ["collaboration", "community", "instant messaging", "communication", "team"],
+      "technologies": ["react", "nodejs", "docker", "kubernetes", "react native"],
       "irc_channel": "https://open.rocket.chat/channel/gsoc2021",
       "contact_email": "mailto:gsoc@rocket.chat",
       "mailing_list": "",
@@ -11047,13 +10647,7 @@
       "url": "https://www.rtems.org/",
       "category": "Operating systems",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5979439984279552/",
-      "topics": [
-        "embedded systems",
-        "kernel",
-        "real-time",
-        "multicore",
-        "iot cps"
-      ],
+      "topics": ["embedded systems", "kernel", "real-time", "multicore", "iot cps"],
       "technologies": ["python", "c/c++", "assembly", "posix", "bsd unix"],
       "irc_channel": "https://devel.rtems.org/wiki/Developer/discord",
       "contact_email": "mailto:gsoc@rtems.org",
@@ -11313,13 +10907,7 @@
       "url": "http://www.scorelab.org/",
       "category": "End user applications",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5416561266917376/",
-      "topics": [
-        "machine learning",
-        "web development",
-        "cloud",
-        "information security",
-        "mobile"
-      ],
+      "topics": ["machine learning", "web development", "cloud", "information security", "mobile"],
       "technologies": ["python", "android", "nodejs", "golang"],
       "irc_channel": "https://gitter.im/scorelab/scorelab",
       "contact_email": "mailto:info@scorelab.org",
@@ -11522,12 +11110,7 @@
       "url": "https://www.scummvm.org/",
       "category": "End user applications",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5723178982178816/",
-      "topics": [
-        "games",
-        "game engines",
-        "software preservation",
-        "software archeology"
-      ],
+      "topics": ["games", "game engines", "software preservation", "software archeology"],
       "technologies": ["opengl", "lua", "c++", "assembly", "sdl"],
       "irc_channel": "https://wiki.scummvm.org/index.php/Summer_of_Code/GSoC_Contact",
       "contact_email": "mailto:admin@scummvm.org",
@@ -11587,13 +11170,7 @@
       "category": "Media",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/4852309401534464/",
       "topics": ["web", "streaming", "video"],
-      "technologies": [
-        "python",
-        "javascript",
-        "web development",
-        "video codecs",
-        "ui/ux"
-      ],
+      "technologies": ["python", "javascript", "web development", "video codecs", "ui/ux"],
       "irc_channel": "",
       "contact_email": "mailto:shaka-player-eng@google.com",
       "mailing_list": "https://groups.google.com/g/shaka-player-users",
@@ -11627,20 +11204,8 @@
       "url": "https://www.softwareheritage.org",
       "category": "Data",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5396997154013184/",
-      "topics": [
-        "big data",
-        "digital preservation",
-        "source code management",
-        "floss",
-        "big code"
-      ],
-      "technologies": [
-        "python",
-        "postgresql",
-        "django",
-        "git",
-        "elasticsearch"
-      ],
+      "topics": ["big data", "digital preservation", "source code management", "floss", "big code"],
+      "technologies": ["python", "postgresql", "django", "git", "elasticsearch"],
       "irc_channel": "https://www.softwareheritage.org/community/developers/",
       "contact_email": "mailto:swh-devel@inria.fr",
       "mailing_list": "https://www.softwareheritage.org/community/developers/",
@@ -11793,20 +11358,8 @@
       "url": "http://sugarlabs.org/",
       "category": "End user applications",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/6572491585093632/",
-      "topics": [
-        "education",
-        "collaboration",
-        "open source",
-        "learning",
-        "software"
-      ],
-      "technologies": [
-        "javascript",
-        "react",
-        "typescript",
-        "vue.js",
-        "python gtk"
-      ],
+      "topics": ["education", "collaboration", "open source", "learning", "software"],
+      "technologies": ["javascript", "react", "typescript", "vue.js", "python gtk"],
       "irc_channel": "https://wiki.sugarlabs.org/go/Google_Code_In_2019#Getting_set_up_on_IRC",
       "contact_email": "mailto:walter@sugarlabs.org",
       "mailing_list": "https://lists.sugarlabs.org/listinfo/sugar-devel",
@@ -12204,11 +11757,7 @@
         "deep learning",
         "cloud computing"
       ],
-      "technologies": [
-        "javascript",
-        "c/c++",
-        "python deep learning frameworks"
-      ],
+      "technologies": ["javascript", "c/c++", "python deep learning frameworks"],
       "irc_channel": "",
       "contact_email": "mailto:tensorflow-gsoc@google.com",
       "mailing_list": "https://github.com/tensorflow/community",
@@ -12605,13 +12154,7 @@
       "url": "https://enigma-dev.org",
       "category": "Programming languages",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5988826467532800/",
-      "topics": [
-        "graphics",
-        "game development",
-        "compiler",
-        "programming",
-        "game design"
-      ],
+      "topics": ["graphics", "game development", "compiler", "programming", "game design"],
       "technologies": ["android", "opengl", "c++", "qt5"],
       "irc_channel": "https://discord.gg/XTzB43C",
       "contact_email": "mailto:enigma-team@googlegroups.com",
@@ -13349,13 +12892,7 @@
         "mobile apps",
         "social impact"
       ],
-      "technologies": [
-        "javascript",
-        "mongodb",
-        "node.js",
-        "flutter",
-        "graphql"
-      ],
+      "technologies": ["javascript", "mongodb", "node.js", "flutter", "graphql"],
       "irc_channel": "http://www.palisadoes.org/gsoc/",
       "contact_email": "mailto:info@palisadoes.org",
       "mailing_list": "",
@@ -13413,13 +12950,7 @@
       "url": "https://www.r-project.org/",
       "category": "Programming languages",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/6564346347388928/",
-      "topics": [
-        "visualization",
-        "machine learning",
-        "data science",
-        "graphics",
-        "statistics"
-      ],
+      "topics": ["visualization", "machine learning", "data science", "graphics", "statistics"],
       "technologies": ["javascript", "c/c++", "r-project", "fortran"],
       "irc_channel": "",
       "contact_email": "mailto:gsoc-r@googlegroups.com",
@@ -13663,13 +13194,7 @@
       "url": "https://www.tianocore.org/",
       "category": "Operating systems",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/6228850043781120/",
-      "topics": [
-        "firmware",
-        "uefi",
-        "bootloader",
-        "edk2",
-        "open system firmware"
-      ],
+      "topics": ["firmware", "uefi", "bootloader", "edk2", "open system firmware"],
       "technologies": ["c", "python", "rust", "golang", "uefi"],
       "irc_channel": "",
       "contact_email": "",
@@ -13728,13 +13253,7 @@
       "url": "https://www.videolan.org/",
       "category": "End user applications",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/6526086241845248/",
-      "topics": [
-        "audio",
-        "video",
-        "network programming",
-        "video decode",
-        "multimedia"
-      ],
+      "topics": ["audio", "video", "network programming", "video decode", "multimedia"],
       "technologies": ["c", "machine learning", "c++", "audio", "video codecs"],
       "irc_channel": "https://www.videolan.org/contact.html",
       "contact_email": "mailto:videolan@videolan.org",
@@ -13825,13 +13344,7 @@
       "url": "https://vitrivr.org",
       "category": "Data",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5714570659758080/",
-      "topics": [
-        "databases",
-        "web",
-        "machine learning",
-        "computer vision",
-        "multimedia retrieval"
-      ],
+      "topics": ["databases", "web", "machine learning", "computer vision", "multimedia retrieval"],
       "technologies": ["java", "kotlin", "tensorflow", "angular", "typescript"],
       "irc_channel": "http://vitrivr.slack.com",
       "contact_email": "mailto:gsoc@vitrivr.org",
@@ -14043,13 +13556,7 @@
       "url": "https://gitlab.freedesktop.org/xrdesktop/xrdesktop/-/wikis/home",
       "category": "Media",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5134539654955008/",
-      "topics": [
-        "virtual reality",
-        "graphics",
-        "real time",
-        "3dui",
-        "window management"
-      ],
+      "topics": ["virtual reality", "graphics", "real time", "3dui", "window management"],
       "technologies": ["c", "vulkan", "wayland", "glib", "openxr"],
       "irc_channel": "https://gitlab.freedesktop.org/xrdesktop/xrdesktop/-/wikis/Contact",
       "contact_email": "mailto:xrdesktop@collabora.com",
@@ -14084,13 +13591,7 @@
       "url": "https://www.xwiki.org/",
       "category": "Web",
       "projects_url": "https://summerofcode.withgoogle.com/archive/2021/organizations/5665151457427456/",
-      "topics": [
-        "web development",
-        "wiki",
-        "platform",
-        "web applications",
-        "structured data"
-      ],
+      "topics": ["web development", "wiki", "platform", "web applications", "structured data"],
       "technologies": ["javascript", "java", "html5", "css3", "velocity"],
       "irc_channel": "https://dev.xwiki.org/xwiki/bin/view/Community/Chat",
       "contact_email": "mailto:committers@xwiki.org",
@@ -14124,13 +13625,7 @@
         "visual design",
         "teaching quality codebase"
       ],
-      "technologies": [
-        "python",
-        "django",
-        "typescript",
-        "react native",
-        "electron"
-      ],
+      "technologies": ["python", "django", "typescript", "react native", "electron"],
       "irc_channel": "https://zulip.readthedocs.io/en/latest/contributing/chat-zulip-org.html",
       "contact_email": "",
       "mailing_list": "",

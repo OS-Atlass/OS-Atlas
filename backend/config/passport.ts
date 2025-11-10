@@ -43,4 +43,3 @@ passport.deserializeUser(async (id: string, done: (err: any, user?: any) => void
 });
 
 export default passport;
-

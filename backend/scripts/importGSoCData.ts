@@ -14,8 +14,7 @@ const __dirname = path.dirname(__filename);
 const nameFilters: Record<string, string> = {
   "The Apertium Project": "Apertium",
   "AOSSIE - Australian Open Source Software Innovation and Education": "AOSSIE",
-  "Berkman Center for Internet and Society":
-    "Berkman Klein Center for Internet and Society",
+  "Berkman Center for Internet and Society": "Berkman Klein Center for Internet and Society",
   "Berkman Klein Center for Internet & Society at Harvard University":
     "Berkman Klein Center for Internet and Society",
   "Berkman Klein Center for Internet and Society at Harvard University":
@@ -171,7 +170,7 @@ async function importGSoCData() {
 
     // Use local data folder in backend directory
     const gsocDataPath = path.join(process.cwd(), "data");
-    
+
     // Verify data folder exists
     if (!fs.existsSync(gsocDataPath)) {
       throw new Error(`Data folder not found at: ${gsocDataPath}`);
@@ -311,4 +310,3 @@ async function importGSoCData() {
 }
 
 importGSoCData();
-
