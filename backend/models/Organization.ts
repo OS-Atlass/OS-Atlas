@@ -41,6 +41,7 @@ export interface IOrganization extends Document {
   facebook_url?: string;
   ideas_url?: string;
   guide_url?: string;
+  github_url?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -95,6 +96,7 @@ const OrganizationSchema = new Schema<IOrganization>(
     facebook_url: String,
     ideas_url: String,
     guide_url: String,
+    github_url: String,
   },
   {
     timestamps: true,
