@@ -99,7 +99,6 @@ function ProjectsChart({ organization }: { organization: Organization }) {
 // Project Card Component
 function ProjectCard({
   project,
-  year,
 }: {
   project: {
     title: string;
@@ -110,7 +109,6 @@ function ProjectCard({
     proposal_id?: string;
     project_url?: string;
   };
-  year: number;
 }) {
   return (
     <div className="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
@@ -210,7 +208,21 @@ export default function OrganizationDetailPage() {
   const displayedProjects = useMemo(() => {
     if (!organization) return [];
     
-    const projects: Array<{ project: any; year: number; program: string }> = [];
+    type ProjectItem = {
+      project: {
+        title: string;
+        short_description?: string;
+        description?: string;
+        student_name?: string;
+        code_url?: string;
+        proposal_id?: string;
+        project_url?: string;
+      };
+      year: number;
+      program: string;
+    };
+    
+    const projects: ProjectItem[] = [];
     
     organization.participation.forEach((participation) => {
       if (participation.yearData) {
@@ -521,7 +533,7 @@ export default function OrganizationDetailPage() {
               {displayedProjects.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {displayedProjects.map((item, index) => (
-                    <ProjectCard key={index} project={item.project} year={item.year} />
+                    <ProjectCard key={index} project={item.project} />
                   ))}
                 </div>
               ) : (
@@ -606,4 +618,5 @@ export default function OrganizationDetailPage() {
     </div>
   );
 }
+
 
