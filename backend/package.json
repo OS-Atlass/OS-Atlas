@@ -10,6 +10,12 @@
     "start": "node dist/server.js",
     "dev": "tsx watch server.ts",
     "import:gsoc": "tsx scripts/importGSoCData.ts",
+    "import:sob2021": "tsx scripts/scrapeSoB2021.ts",
+    "import:sob2021:manual": "tsx scripts/importSoB2021Manual.ts",
+    "import:sob2022:manual": "tsx scripts/importSoB2022Manual.ts",
+    "import:sob2023:manual": "tsx scripts/importSoB2023Manual.ts",
+    "import:sob2024:manual": "tsx scripts/importSoB2024Manual.ts",
+    "import:sob2025:manual": "tsx scripts/importSoB2025Manual.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write ."
@@ -19,6 +25,7 @@
   "license": "ISC",
   "dependencies": {
     "axios": "^1.13.1",
+    "cheerio": "^1.1.2",
     "compression": "^1.8.1",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
@@ -27,10 +34,13 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.19.2",
     "passport": "^0.7.0",
-    "passport-github2": "^0.1.12"
+    "passport-github2": "^0.1.12",
+    "puppeteer": "^24.29.1",
+    "slugify": "^1.6.6"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
+    "@types/cheerio": "^0.22.35",
     "@types/compression": "^1.8.1",
     "@types/cors": "^2.8.17",
     "@types/express": "^4.17.21",
