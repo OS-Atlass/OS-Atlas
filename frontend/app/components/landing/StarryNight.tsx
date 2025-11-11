@@ -162,6 +162,10 @@ export default function StarryNight() {
     return null
   }
 
+  if (!mounted) {
+    return <div className="w-full h-full" />
+  }
+
   return (
     <canvas
       ref={canvasRef}
