@@ -8,13 +8,13 @@ dotenv.config();
 // Helper function to extract GitHub URL from a string
 function extractGitHubUrl(url: string): string | null {
   if (!url) return null;
-  
+
   // Check if it's already a GitHub URL
   const githubMatch = url.match(/github\.com[/:]([^/]+)\/([^/]+)/);
   if (githubMatch) {
     return `https://github.com/${githubMatch[1]}/${githubMatch[2]}`;
   }
-  
+
   return null;
 }
 
@@ -49,64 +49,64 @@ async function searchGitHub(orgName: string): Promise<string | null> {
       await new Promise((resolve) => setTimeout(resolve, 5000));
     } else if (error.response?.status === 429) {
       // Too many requests - wait even longer
-      const retryAfter = error.response.headers['retry-after'] || 60;
+      const retryAfter = error.response.headers["retry-after"] || 60;
       console.log(`⚠️  Rate limit exceeded. Waiting ${retryAfter} seconds...`);
       await new Promise((resolve) => setTimeout(resolve, retryAfter * 1000));
     }
   }
-  
+
   return null;
 }
 
 // Common GitHub URL patterns for known organizations
 const knownGitHubUrls: Record<string, string> = {
   "Bitcoin Core": "https://github.com/bitcoin/bitcoin",
-  "LND": "https://github.com/lightningnetwork/lnd",
+  LND: "https://github.com/lightningnetwork/lnd",
   "Core Lightning": "https://github.com/ElementsProject/lightning",
-  "LDK": "https://github.com/lightningdevkit/rust-lightning",
-  "BDK": "https://github.com/bitcoindevkit/bdk",
+  LDK: "https://github.com/lightningdevkit/rust-lightning",
+  BDK: "https://github.com/bitcoindevkit/bdk",
   "Electrum Wallet": "https://github.com/spesmilo/electrum",
   "BTCPayServer & NBXplorer": "https://github.com/btcpayserver/btcpayserver",
-  "libsecp256k1": "https://github.com/bitcoin-core/secp256k1",
-  "JoinMarket": "https://github.com/JoinMarket-Org/joinmarket",
+  libsecp256k1: "https://github.com/bitcoin-core/secp256k1",
+  JoinMarket: "https://github.com/JoinMarket-Org/joinmarket",
   "Specter Desktop": "https://github.com/cryptoadvance/specter-desktop",
-  "bcoin": "https://github.com/bcoin-org/bcoin",
-  "RTL": "https://github.com/RideTheLightning/RTL",
+  bcoin: "https://github.com/bcoin-org/bcoin",
+  RTL: "https://github.com/RideTheLightning/RTL",
   "Bitcoin-S": "https://github.com/bitcoin-s/bitcoin-s",
-  "Revault": "https://github.com/revault/revault",
+  Revault: "https://github.com/revault/revault",
   "Padawan Wallet": "https://github.com/padawanwallet",
   "node-lightning": "https://github.com/node-lightning/node-lightning",
-  "Utreexo": "https://github.com/mit-dci/utreexo",
-  "Alby": "https://github.com/getAlby/lightning-browser-extension",
-  "Fedimint": "https://github.com/fedimint/fedimint",
-  "Galoy": "https://github.com/GaloyMoney/galoy",
-  "Zeus": "https://github.com/ZeusLN/zeus",
-  "VLS": "https://github.com/lightningdevkit/validating-lightning-signer",
-  "Caravan": "https://github.com/unchained-capital/caravan",
-  "Jam": "https://github.com/jam-apps/jam",
-  "Shopstr": "https://github.com/shopstr",
-  "SeedSigner": "https://github.com/SeedSigner/seedsigner",
-  "P2Pool": "https://github.com/p2pool/p2pool",
-  "Coinswap": "https://github.com/coinswap-space",
-  "Cypherock": "https://github.com/cypherock",
-  "Breez": "https://github.com/breez/breezmobile",
-  "ChatBTC": "https://github.com/chatbtc",
-  "Formstr": "https://github.com/formstr",
+  Utreexo: "https://github.com/mit-dci/utreexo",
+  Alby: "https://github.com/getAlby/lightning-browser-extension",
+  Fedimint: "https://github.com/fedimint/fedimint",
+  Galoy: "https://github.com/GaloyMoney/galoy",
+  Zeus: "https://github.com/ZeusLN/zeus",
+  VLS: "https://github.com/lightningdevkit/validating-lightning-signer",
+  Caravan: "https://github.com/unchained-capital/caravan",
+  Jam: "https://github.com/jam-apps/jam",
+  Shopstr: "https://github.com/shopstr",
+  SeedSigner: "https://github.com/SeedSigner/seedsigner",
+  P2Pool: "https://github.com/p2pool/p2pool",
+  Coinswap: "https://github.com/coinswap-space",
+  Cypherock: "https://github.com/cypherock",
+  Breez: "https://github.com/breez/breezmobile",
+  ChatBTC: "https://github.com/chatbtc",
+  Formstr: "https://github.com/formstr",
   "Nostr Components": "https://github.com/nostr-components",
   "LN History": "https://github.com/lnhistory",
-  "lampo": "https://github.com/vincenzopalazzo/lampo",
-  "Demand": "https://github.com/stratum-mining",
-  "braidpool": "https://github.com/braidpool",
+  lampo: "https://github.com/vincenzopalazzo/lampo",
+  Demand: "https://github.com/stratum-mining",
+  braidpool: "https://github.com/braidpool",
   "Bitcoin-Fuzz": "https://github.com/bitcoin-core/qa-assets",
   "Bitcoin-Tribe": "https://github.com/bitcoin-tribe",
   "Bitcoin-Keeper": "https://github.com/bitcoin-keeper",
   "Saving Satoshi": "https://github.com/saving-satoshi",
-  "Angor": "https://github.com/angor",
-  "Ark": "https://github.com/ark-labs",
+  Angor: "https://github.com/angor",
+  Ark: "https://github.com/ark-labs",
   "Bitcoin Dev Project": "https://github.com/bitcoin-dev-project",
   "Lightning Network": "https://github.com/lightningnetwork",
-  "Eclair": "https://github.com/ACINQ/eclair",
-  "Electrs": "https://github.com/romanz/electrs",
+  Eclair: "https://github.com/ACINQ/eclair",
+  Electrs: "https://github.com/romanz/electrs",
   "Esplora Block Explorer": "https://github.com/Blockstream/esplora",
 };
 
@@ -170,10 +170,7 @@ async function findGitHubUrls() {
       }
 
       if (githubUrl) {
-        await Organization.updateOne(
-          { _id: org._id },
-          { $set: { github_url: githubUrl } }
-        );
+        await Organization.updateOne({ _id: org._id }, { $set: { github_url: githubUrl } });
         updated++;
       } else {
         notFound++;
@@ -195,4 +192,3 @@ async function findGitHubUrls() {
 }
 
 findGitHubUrls();
-

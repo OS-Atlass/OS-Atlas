@@ -37,37 +37,39 @@ interface SQLProject {
 // Parse PostgreSQL COPY format data
 function parseCopyData<T>(lines: string[], columns: string[]): T[] {
   const results: T[] = [];
-  
+
   for (const line of lines) {
-    if (!line.trim() || line.trim() === '\\\.') {
+    if (!line.trim() || line.trim() === "\\\.") {
       continue; // Skip empty lines and end marker
     }
-    
+
     // PostgreSQL COPY format uses tab-separated values
     // But we need to handle escaped values and arrays
     const values = parsePostgreSQLRow(line);
-    
+
     if (values.length === columns.length) {
       const obj: any = {};
       columns.forEach((col, idx) => {
         let value: any = values[idx];
-        
+
         // Handle NULL
-        if (value === '\\N') {
+        if (value === "\\N") {
           value = null;
         }
         // Handle arrays (PostgreSQL array format: {value1,value2})
-        else if (value && value.startsWith('{') && value.endsWith('}')) {
+        else if (value && value.startsWith("{") && value.endsWith("}")) {
           const arrayContent = value.slice(1, -1);
-          if (arrayContent.trim() === '') {
+          if (arrayContent.trim() === "") {
             value = [];
           } else {
             // Split by comma, but handle quoted strings
-            value = arrayContent.split(',').map((v: string) => {
+            value = arrayContent.split(",").map((v: string) => {
               v = v.trim();
               // Remove quotes if present
-              if ((v.startsWith('"') && v.endsWith('"')) || 
-                  (v.startsWith("'") && v.endsWith("'"))) {
+              if (
+                (v.startsWith('"') && v.endsWith('"')) ||
+                (v.startsWith("'") && v.endsWith("'"))
+              ) {
                 return v.slice(1, -1);
               }
               return v;
@@ -75,19 +77,18 @@ function parseCopyData<T>(lines: string[], columns: string[]): T[] {
           }
         }
         // Handle numeric values
-        else if (col === 'id' || col === 'organizationid' || col === 'programyear') {
+        else if (col === "id" || col === "organizationid" || col === "programyear") {
           value = parseInt(value, 10);
-        }
-        else if (col === 'amountraised') {
+        } else if (col === "amountraised") {
           value = parseFloat(value);
         }
-        
+
         obj[col] = value;
       });
       results.push(obj as T);
     }
   }
-  
+
   return results;
 }
 
@@ -96,38 +97,38 @@ function parsePostgreSQLRow(line: string): string[] {
   // PostgreSQL COPY format uses tab-separated values
   // Split by tab, but handle escaped tabs and newlines
   const values: string[] = [];
-  const parts = line.split('\t');
-  
+  const parts = line.split("\t");
+
   for (const part of parts) {
     // Handle NULL values
-    if (part === '\\N') {
-      values.push('');
+    if (part === "\\N") {
+      values.push("");
       continue;
     }
-    
+
     // Unescape common sequences
     let value = part
-      .replace(/\\n/g, '\n')
-      .replace(/\\t/g, '\t')
-      .replace(/\\r/g, '\r')
-      .replace(/\\\\/g, '\\');
-    
+      .replace(/\\n/g, "\n")
+      .replace(/\\t/g, "\t")
+      .replace(/\\r/g, "\r")
+      .replace(/\\\\/g, "\\");
+
     values.push(value);
   }
-  
+
   return values;
 }
 
 // Extract GitHub URL from repository
 function extractGitHubUrl(url: string | null): string | null {
   if (!url) return null;
-  
+
   // Check if it's already a GitHub URL
   const githubMatch = url.match(/github\.com[/:]([^/]+)\/([^/]+)/);
   if (githubMatch) {
     return `https://github.com/${githubMatch[1]}/${githubMatch[2]}`;
   }
-  
+
   return null;
 }
 
@@ -138,7 +139,7 @@ async function importLFXFromSQL() {
 
     const sqlFilePath = path.join(__dirname, "../sql/backup.sql");
     console.log(`📖 Reading SQL file: ${sqlFilePath}`);
-    
+
     if (!fs.existsSync(sqlFilePath)) {
       console.error(`❌ SQL file not found: ${sqlFilePath}`);
       process.exit(1);
@@ -156,17 +157,29 @@ async function importLFXFromSQL() {
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].toLowerCase();
       const trimmed = lines[i].trim();
-      
+
       if (line.includes("copy") && line.includes("parentorgs")) {
         orgStartIdx = i + 1;
         console.log(`Found parentorgs at line ${i + 1}`);
-      } else if (orgStartIdx > 0 && orgEndIdx === -1 && (trimmed === "\\." || trimmed === "." || trimmed.startsWith("\\."))) {
+      } else if (
+        orgStartIdx > 0 &&
+        orgEndIdx === -1 &&
+        (trimmed === "\\." || trimmed === "." || trimmed.startsWith("\\."))
+      ) {
         orgEndIdx = i;
         console.log(`Found parentorgs end at line ${i + 1}`);
-      } else if (line.includes("copy") && line.includes("projects") && !line.includes("parentorgs")) {
+      } else if (
+        line.includes("copy") &&
+        line.includes("projects") &&
+        !line.includes("parentorgs")
+      ) {
         projectStartIdx = i + 1;
         console.log(`Found projects at line ${i + 1}`);
-      } else if (projectStartIdx > 0 && projectEndIdx === -1 && (trimmed === "\\." || trimmed === "." || trimmed.startsWith("\\."))) {
+      } else if (
+        projectStartIdx > 0 &&
+        projectEndIdx === -1 &&
+        (trimmed === "\\." || trimmed === "." || trimmed.startsWith("\\."))
+      ) {
         projectEndIdx = i;
         console.log(`Found projects end at line ${i + 1}`);
         break;
@@ -185,30 +198,30 @@ async function importLFXFromSQL() {
 
     console.log("📊 Parsing organizations...");
     const orgLines = lines.slice(orgStartIdx, orgEndIdx);
-    const organizations = parseCopyData<SQLOrg>(
-      orgLines,
-      ["id", "name", "logo", "description", "skills"]
-    );
+    const organizations = parseCopyData<SQLOrg>(orgLines, [
+      "id",
+      "name",
+      "logo",
+      "description",
+      "skills",
+    ]);
 
     console.log("📊 Parsing projects...");
     const projectLines = lines.slice(projectStartIdx, projectEndIdx);
-    const projects = parseCopyData<SQLProject>(
-      projectLines,
-      [
-        "id",
-        "lfxprojectid",
-        "name",
-        "industry",
-        "description",
-        "skills",
-        "programyear",
-        "programterm",
-        "repository",
-        "website",
-        "amountraised",
-        "organizationid",
-      ]
-    );
+    const projects = parseCopyData<SQLProject>(projectLines, [
+      "id",
+      "lfxprojectid",
+      "name",
+      "industry",
+      "description",
+      "skills",
+      "programyear",
+      "programterm",
+      "repository",
+      "website",
+      "amountraised",
+      "organizationid",
+    ]);
 
     console.log(`✅ Parsed ${organizations.length} organizations and ${projects.length} projects`);
 
@@ -416,4 +429,3 @@ async function importLFXFromSQL() {
 }
 
 importLFXFromSQL();
-

@@ -244,4 +244,3 @@ router.get("/filters/options", async (req: Request, res: Response) => {
 });
 
 export default router;
-

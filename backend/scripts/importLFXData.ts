@@ -49,13 +49,13 @@ interface LFXProject {
 // Helper function to extract GitHub URL
 function extractGitHubUrl(url: string): string | null {
   if (!url) return null;
-  
+
   // Check if it's already a GitHub URL
   const githubMatch = url.match(/github\.com[/:]([^/]+)\/([^/]+)/);
   if (githubMatch) {
     return `https://github.com/${githubMatch[1]}/${githubMatch[2]}`;
   }
-  
+
   return null;
 }
 
@@ -73,30 +73,30 @@ function parseYearAndTerm(createdOn: string): { year: number; term: string } {
     if (!createdOn || createdOn.trim() === "") {
       throw new Error("Empty date");
     }
-    
+
     const date = new Date(createdOn);
-    
+
     // Check if date is valid
     if (isNaN(date.getTime())) {
       throw new Error("Invalid date");
     }
-    
+
     const year = date.getFullYear();
     const month = date.getMonth() + 1; // JavaScript months are 0-indexed
-    
+
     // Validate year is reasonable (between 2010 and 2030)
     if (year < 2010 || year > 2030) {
       throw new Error("Year out of range");
     }
-    
+
     let programYear = year;
     const term = getTermFromMonth(month);
-    
+
     // If created in Q4 (Oct-Dec), it's for next year's Term 1
     if (month >= 10) {
       programYear = year + 1;
     }
-    
+
     return { year: programYear, term };
   } catch (error) {
     // Default to current year if parsing fails
@@ -109,16 +109,13 @@ function parseYearAndTerm(createdOn: string): { year: number; term: string } {
 // Fetch a single LFX project
 async function fetchLFXProject(projectId: string): Promise<LFXProjectResponse | null> {
   try {
-    const response = await axios.get(
-      `${LFX_API_BASE}/projects/${projectId}`,
-      {
-        timeout: 10000,
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-        }
-      }
-    );
-    
+    const response = await axios.get(`${LFX_API_BASE}/projects/${projectId}`, {
+      timeout: 10000,
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      },
+    });
+
     return response.data;
   } catch (error: any) {
     console.error(`❌ Error fetching project ${projectId}:`, error.message);
@@ -130,16 +127,13 @@ async function fetchLFXProject(projectId: string): Promise<LFXProjectResponse | 
 async function fetchLFXOrganizations(): Promise<LFXOrganization[]> {
   try {
     // Try the organizations endpoint (if it exists)
-    const response = await axios.get(
-      `${LFX_API_BASE}/organizations`,
-      {
-        timeout: 10000,
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-        }
-      }
-    );
-    
+    const response = await axios.get(`${LFX_API_BASE}/organizations`, {
+      timeout: 10000,
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      },
+    });
+
     return response.data || [];
   } catch (error: any) {
     // If endpoint doesn't exist, we'll build organizations from projects
@@ -156,30 +150,32 @@ async function fetchAllLFXProjects(): Promise<LFXProjectResponse[]> {
 
   do {
     try {
-      const url: string = nextPageKey 
+      const url: string = nextPageKey
         ? `${LFX_API_BASE}/projects?nextPageKey=${encodeURIComponent(nextPageKey)}`
         : `${LFX_API_BASE}/projects`;
-      
+
       console.log(`📄 Fetching page ${page}...`);
-      
+
       const response = await axios.get<{
         projects?: LFXProjectResponse[];
         nextPageKey?: string;
       }>(url, {
         timeout: 30000,
         headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-        }
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        },
       });
 
       if (response.data && response.data.projects) {
         allProjects.push(...response.data.projects);
         nextPageKey = response.data.nextPageKey || null;
-        console.log(`✅ Fetched ${response.data.projects.length} projects (Total: ${allProjects.length})`);
+        console.log(
+          `✅ Fetched ${response.data.projects.length} projects (Total: ${allProjects.length})`
+        );
         page++;
-        
+
         // Small delay to avoid rate limiting
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        await new Promise((resolve) => setTimeout(resolve, 1000));
       } else {
         break;
       }
@@ -202,7 +198,7 @@ function extractOrgName(projectName: string, knownOrgs: string[] = []): string {
       return orgName;
     }
   }
-  
+
   if (projectName.includes("-")) {
     const parts = projectName.split("-");
     if (parts.length > 1) {
@@ -211,8 +207,10 @@ function extractOrgName(projectName: string, knownOrgs: string[] = []): string {
       if (orgName.length > 2 && orgName.length < 100) {
         // Check if it matches a known org
         for (const knownOrg of knownOrgs) {
-          if (orgName.toLowerCase().includes(knownOrg.toLowerCase()) || 
-              knownOrg.toLowerCase().includes(orgName.toLowerCase())) {
+          if (
+            orgName.toLowerCase().includes(knownOrg.toLowerCase()) ||
+            knownOrg.toLowerCase().includes(orgName.toLowerCase())
+          ) {
             return knownOrg;
           }
         }
@@ -220,18 +218,18 @@ function extractOrgName(projectName: string, knownOrgs: string[] = []): string {
       }
     }
   }
-  
+
   // Try to find in known organizations
   for (const knownOrg of knownOrgs) {
     if (projectName.toLowerCase().includes(knownOrg.toLowerCase())) {
       return knownOrg;
     }
   }
-  
+
   // If no clear separator, try to extract meaningful org name
   // Common patterns: "Project Name", "Organization Project", etc.
   const words = projectName.split(" ");
-  
+
   // If it starts with common org indicators, take first 2-3 words
   if (words.length > 2) {
     // Check for common prefixes that indicate organization
@@ -239,7 +237,14 @@ function extractOrgName(projectName: string, knownOrgs: string[] = []): string {
     for (const indicator of orgIndicators) {
       if (projectName.startsWith(indicator)) {
         // Take words until we hit a verb or project indicator
-        const projectIndicators = ["project", "internship", "mentorship", "bug", "fixing", "development"];
+        const projectIndicators = [
+          "project",
+          "internship",
+          "mentorship",
+          "bug",
+          "fixing",
+          "development",
+        ];
         let orgWords: string[] = [];
         for (let i = 0; i < Math.min(words.length, 4); i++) {
           if (projectIndicators.includes(words[i].toLowerCase())) {
@@ -252,13 +257,13 @@ function extractOrgName(projectName: string, knownOrgs: string[] = []): string {
         }
       }
     }
-    
+
     // Default: take first 2 words if name is long
     if (words.length > 4) {
       return words.slice(0, 2).join(" ");
     }
   }
-  
+
   return projectName;
 }
 
@@ -269,21 +274,20 @@ async function importLFXData() {
 
     console.log("📊 Starting LFX Data Import...");
     console.log("🔍 Fetching all projects from LFX API...\n");
-    
+
     // Fetch all projects from LFX API
     const lfxProjects = await fetchAllLFXProjects();
-    
+
     if (lfxProjects.length === 0) {
       console.log("⚠️  No projects found. Exiting.");
       process.exit(1);
     }
-    
+
     console.log(`\n✅ Fetched ${lfxProjects.length} projects from LFX API`);
     console.log("📊 Processing and importing data...\n");
-    
+
     // Process projects and import
     await importLFXProjectsFromData(lfxProjects);
-    
   } catch (error: any) {
     console.error("❌ Error importing LFX data:", error);
     process.exit(1);
@@ -298,33 +302,36 @@ async function importLFXProjectsFromData(lfxProjects: LFXProjectResponse[]) {
 
     console.log(`📊 Processing ${lfxProjects.length} LFX projects...`);
 
-    const organizationsMap = new Map<string, {
-      name: string;
-      logoUrl?: string;
-      description: string;
-      skills: Set<string>;
-      industries: Set<string>;
-      projects: Array<{
-        lfxProjectId: string;
+    const organizationsMap = new Map<
+      string,
+      {
         name: string;
+        logoUrl?: string;
         description: string;
-        industry: string[];
-        skills: string[];
-        programYear: number;
-        programTerm: string;
-        repository: string;
-        website: string;
-        amountRaised: number;
-      }>;
-    }>();
+        skills: Set<string>;
+        industries: Set<string>;
+        projects: Array<{
+          lfxProjectId: string;
+          name: string;
+          description: string;
+          industry: string[];
+          skills: string[];
+          programYear: number;
+          programTerm: string;
+          repository: string;
+          website: string;
+          amountRaised: number;
+        }>;
+      }
+    >();
 
     // Build list of known organizations as we process
     const knownOrgNames = new Set<string>();
-    
+
     // Process all projects
     for (let i = 0; i < lfxProjects.length; i++) {
       const projectData = lfxProjects[i];
-      
+
       if (i % 50 === 0) {
         console.log(`\n[${i + 1}/${lfxProjects.length}] Processing projects...`);
       }
@@ -333,7 +340,7 @@ async function importLFXProjectsFromData(lfxProjects: LFXProjectResponse[]) {
       const orgName = extractOrgName(projectData.name, Array.from(knownOrgNames));
       knownOrgNames.add(orgName);
       const { year, term } = parseYearAndTerm(projectData.createdOn);
-      
+
       if (!organizationsMap.has(orgName)) {
         organizationsMap.set(orgName, {
           name: orgName,
@@ -346,10 +353,10 @@ async function importLFXProjectsFromData(lfxProjects: LFXProjectResponse[]) {
       }
 
       const org = organizationsMap.get(orgName)!;
-      
+
       // Add skills
       if (projectData.apprenticeNeeds && projectData.apprenticeNeeds.skills) {
-        projectData.apprenticeNeeds.skills.forEach(skill => {
+        projectData.apprenticeNeeds.skills.forEach((skill) => {
           if (skill && skill.trim()) {
             org.skills.add(skill.trim().toLowerCase());
           }
@@ -358,8 +365,8 @@ async function importLFXProjectsFromData(lfxProjects: LFXProjectResponse[]) {
 
       // Add industry
       if (projectData.industry) {
-        const industries = projectData.industry.split(',').map(i => i.trim());
-        industries.forEach(ind => org.industries.add(ind));
+        const industries = projectData.industry.split(",").map((i) => i.trim());
+        industries.forEach((ind) => org.industries.add(ind));
       }
 
       // Add project
@@ -367,8 +374,8 @@ async function importLFXProjectsFromData(lfxProjects: LFXProjectResponse[]) {
         lfxProjectId: projectData.projectId,
         name: projectData.name,
         description: projectData.description || "",
-        industry: projectData.industry ? projectData.industry.split(',').map(i => i.trim()) : [],
-        skills: projectData.apprenticeNeeds?.skills?.map(s => s.trim().toLowerCase()) || [],
+        industry: projectData.industry ? projectData.industry.split(",").map((i) => i.trim()) : [],
+        skills: projectData.apprenticeNeeds?.skills?.map((s) => s.trim().toLowerCase()) || [],
         programYear: year,
         programTerm: term,
         repository: projectData.repoLink || "",
@@ -402,20 +409,20 @@ async function importLFXProjectsFromData(lfxProjects: LFXProjectResponse[]) {
           break;
         }
       }
-      
+
       // Determine category from industries
       const industries = Array.from(orgData.industries);
       const category = industries.length > 0 ? industries[0] : "Other";
 
       // Group projects by year (filter out invalid years)
       const projectsByYear: Record<number, typeof orgData.projects> = {};
-      orgData.projects.forEach(proj => {
+      orgData.projects.forEach((proj) => {
         // Validate year is a valid number
         if (isNaN(proj.programYear) || proj.programYear < 2010 || proj.programYear > 2030) {
           console.log(`⚠️  Skipping project "${proj.name}" with invalid year: ${proj.programYear}`);
           return;
         }
-        
+
         if (!projectsByYear[proj.programYear]) {
           projectsByYear[proj.programYear] = [];
         }
@@ -424,30 +431,30 @@ async function importLFXProjectsFromData(lfxProjects: LFXProjectResponse[]) {
 
       const years = Object.keys(projectsByYear)
         .map(Number)
-        .filter(y => !isNaN(y) && y >= 2010 && y <= 2030)
+        .filter((y) => !isNaN(y) && y >= 2010 && y <= 2030)
         .sort((a, b) => b - a);
-      
+
       if (years.length === 0) {
         console.log(`⚠️  Skipping organization "${orgName}" - no valid years found`);
         continue;
       }
-      
+
       // Check if organization exists
       let existingOrg = await Organization.findOne({ slug: uniqueSlug });
       if (!existingOrg) {
-        existingOrg = await Organization.findOne({ 
-          name: { $regex: new RegExp(`^${orgName}$`, 'i') } 
+        existingOrg = await Organization.findOne({
+          name: { $regex: new RegExp(`^${orgName}$`, "i") },
         });
       }
 
       const yearData: Record<number, any> = {};
-      years.forEach(year => {
+      years.forEach((year) => {
         const yearProjects = projectsByYear[year];
         if (yearProjects && yearProjects.length > 0) {
           yearData[year] = {
-            projects_url: `https://mentorship.lfx.linuxfoundation.org/project/${yearProjects[0]?.lfxProjectId || ''}`,
+            projects_url: `https://mentorship.lfx.linuxfoundation.org/project/${yearProjects[0]?.lfxProjectId || ""}`,
             num_projects: yearProjects.length,
-            projects: yearProjects.map(p => ({
+            projects: yearProjects.map((p) => ({
               title: p.name,
               description: p.description || p.name,
               code_url: p.repository || undefined,
@@ -459,17 +466,17 @@ async function importLFXProjectsFromData(lfxProjects: LFXProjectResponse[]) {
 
       if (existingOrg) {
         // Update existing organization
-        let lfxParticipation = existingOrg.participation.find(p => p.program === "LFX");
-        
+        let lfxParticipation = existingOrg.participation.find((p) => p.program === "LFX");
+
         if (lfxParticipation) {
           // Merge years
-          years.forEach(year => {
+          years.forEach((year) => {
             if (!lfxParticipation!.years.includes(year)) {
               lfxParticipation!.years.push(year);
             }
           });
           lfxParticipation.years.sort((a, b) => b - a);
-          
+
           // Update year data
           if (!lfxParticipation.yearData) {
             lfxParticipation.yearData = {};
@@ -493,11 +500,15 @@ async function importLFXProjectsFromData(lfxProjects: LFXProjectResponse[]) {
         if (githubUrl && !existingOrg.github_url) {
           existingOrg.github_url = githubUrl;
         }
-        
-        existingOrg.technologies = [...new Set([...existingOrg.technologies, ...Array.from(orgData.skills)])];
-        
+
+        existingOrg.technologies = [
+          ...new Set([...existingOrg.technologies, ...Array.from(orgData.skills)]),
+        ];
+
         await existingOrg.save();
-        console.log(`✅ Updated: ${orgName} (${years.length} years, ${orgData.projects.length} projects)`);
+        console.log(
+          `✅ Updated: ${orgName} (${years.length} years, ${orgData.projects.length} projects)`
+        );
       } else {
         // Create new organization
         const newOrg = new Organization({
@@ -510,16 +521,20 @@ async function importLFXProjectsFromData(lfxProjects: LFXProjectResponse[]) {
           category: category,
           topics: industries.slice(0, 10), // Use industries as topics
           technologies: Array.from(orgData.skills),
-          participation: [{
-            program: "LFX",
-            years: years,
-            yearData: yearData,
-          }],
+          participation: [
+            {
+              program: "LFX",
+              years: years,
+              yearData: yearData,
+            },
+          ],
           github_url: githubUrl,
         });
 
         await newOrg.save();
-        console.log(`✅ Created: ${orgName} (${years.length} years, ${orgData.projects.length} projects)`);
+        console.log(
+          `✅ Created: ${orgName} (${years.length} years, ${orgData.projects.length} projects)`
+        );
       }
     }
 

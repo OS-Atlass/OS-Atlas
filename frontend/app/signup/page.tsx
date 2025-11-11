@@ -1,7 +1,26 @@
+"use client"
+
+import { useMemo } from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import { SignupForm } from "./components/signup-form"
 
 export default function Page() {
+  const searchParams = useSearchParams()
+  
+  const error = useMemo(() => {
+    const errorParam = searchParams.get("error")
+    if (!errorParam) return null
+    
+    const errorMessages: Record<string, string> = {
+      github_auth_failed: "GitHub authentication failed. Please try again.",
+      google_auth_failed: "Google authentication failed. Please try again.",
+      authentication_failed: "Authentication failed. Please try again.",
+      no_token: "No authentication token received. Please try again.",
+    }
+    return errorMessages[errorParam] || "An error occurred during authentication."
+  }, [searchParams])
+
   return (
     <div className="bg-muted flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
       <div className="flex w-full max-w-sm flex-col gap-6">
@@ -19,6 +38,11 @@ export default function Page() {
           </svg>
           Open Source Tracker
         </Link>
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg text-sm">
+            {error}
+          </div>
+        )}
         <SignupForm />
       </div>
     </div>
