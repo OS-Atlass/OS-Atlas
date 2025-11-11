@@ -19,8 +19,6 @@ import {
 import { Input } from "@/components/ui/input"
 import { getGitHubAuthUrl, getGoogleAuthUrl } from "@/lib/auth"
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"
-
 export function SignupForm({
   className,
   ...props

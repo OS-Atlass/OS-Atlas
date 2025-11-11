@@ -5,7 +5,6 @@ import { Github, ArrowRight, Sparkles } from "lucide-react"
 import Link from "next/link"
 
 export default function Hero() {
-
   return (
     <section className="relative min-h-screen flex items-center justify-center pt-16">
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
@@ -18,7 +17,9 @@ export default function Hero() {
             className="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 text-white rounded-full text-sm font-semibold mb-8 shadow-lg"
           >
             <Sparkles className="w-4 h-4" />
-            <span>Powered by GitHub • Integrated with GSoCOrganizations.dev</span>
+            <span>
+              Powered by GitHub • Integrated with GSoCOrganizations.dev
+            </span>
           </motion.div>
 
           {/* Main Headline */}
@@ -160,7 +161,9 @@ export default function Hero() {
                   />
                 </svg>
               </div>
-              <span className="text-sm font-medium text-white">Open Source</span>
+              <span className="text-sm font-medium text-white">
+                Open Source
+              </span>
             </motion.div>
             <motion.div
               whileHover={{ scale: 1.15, y: -5 }}
@@ -189,4 +192,3 @@ export default function Hero() {
     </section>
   )
 }
-

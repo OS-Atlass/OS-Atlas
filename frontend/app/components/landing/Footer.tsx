@@ -1,6 +1,5 @@
 "use client"
 
-import { motion } from "framer-motion"
 import Link from "next/link"
 import { Github, Twitter, MessageCircle } from "lucide-react"
 
@@ -116,10 +115,11 @@ export default function Footer() {
 
         {/* Copyright */}
         <div className="pt-8 border-t border-[#0055AA]/30 text-center">
-          <p className="text-white/60 font-medium">© {currentYear} Open Source Tracker. All rights reserved.</p>
+          <p className="text-white/60 font-medium">
+            © {currentYear} Open Source Tracker. All rights reserved.
+          </p>
         </div>
       </div>
     </footer>
   )
 }
-

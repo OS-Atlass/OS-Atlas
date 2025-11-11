@@ -58,92 +58,92 @@
 
 :root {
   --radius: 0.625rem;
-  
+
   /* Brand Colors - Light Mode */
-  --brand-base: #271E37;
-  --brand-darkest: #0F0B18;
-  --brand-darker: #1A1528;
-  --brand-light: #3D2F4F;
-  --brand-lighter: #533F67;
-  --brand-lightest: #6A4F7F;
-  --brand-accent: #8A6FA0;
-  --brand-highlight: #B899D6;
-  
+  --brand-base: #271e37;
+  --brand-darkest: #0f0b18;
+  --brand-darker: #1a1528;
+  --brand-light: #3d2f4f;
+  --brand-lighter: #533f67;
+  --brand-lightest: #6a4f7f;
+  --brand-accent: #8a6fa0;
+  --brand-highlight: #b899d6;
+
   /* Light Mode Theme */
-  --background: #FFFFFF;
-  --foreground: #271E37;
-  --card: #FFFFFF;
-  --card-foreground: #271E37;
-  --popover: #FFFFFF;
-  --popover-foreground: #271E37;
-  --primary: #271E37;
-  --primary-foreground: #FFFFFF;
-  --secondary: #F5F3F7;
-  --secondary-foreground: #271E37;
-  --muted: #F5F3F7;
-  --muted-foreground: #533F67;
-  --accent: #8A6FA0;
-  --accent-foreground: #FFFFFF;
-  --destructive: #DC2626;
-  --border: #E5E1E9;
-  --input: #E5E1E9;
-  --ring: #8A6FA0;
-  
+  --background: #ffffff;
+  --foreground: #271e37;
+  --card: #ffffff;
+  --card-foreground: #271e37;
+  --popover: #ffffff;
+  --popover-foreground: #271e37;
+  --primary: #271e37;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f3f7;
+  --secondary-foreground: #271e37;
+  --muted: #f5f3f7;
+  --muted-foreground: #533f67;
+  --accent: #8a6fa0;
+  --accent-foreground: #ffffff;
+  --destructive: #dc2626;
+  --border: #e5e1e9;
+  --input: #e5e1e9;
+  --ring: #8a6fa0;
+
   /* Chart Colors */
-  --chart-1: #271E37;
-  --chart-2: #3D2F4F;
-  --chart-3: #533F67;
-  --chart-4: #8A6FA0;
-  --chart-5: #B899D6;
-  
+  --chart-1: #271e37;
+  --chart-2: #3d2f4f;
+  --chart-3: #533f67;
+  --chart-4: #8a6fa0;
+  --chart-5: #b899d6;
+
   /* Sidebar Colors */
-  --sidebar: #F5F3F7;
-  --sidebar-foreground: #271E37;
-  --sidebar-primary: #271E37;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #E5E1E9;
-  --sidebar-accent-foreground: #271E37;
-  --sidebar-border: #E5E1E9;
-  --sidebar-ring: #8A6FA0;
+  --sidebar: #f5f3f7;
+  --sidebar-foreground: #271e37;
+  --sidebar-primary: #271e37;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e5e1e9;
+  --sidebar-accent-foreground: #271e37;
+  --sidebar-border: #e5e1e9;
+  --sidebar-ring: #8a6fa0;
 }
 
 .dark {
   /* Dark Mode Theme - Using brand colors */
-  --background: #0F0B18;
-  --foreground: #FFFFFF;
-  --card: #1A1528;
-  --card-foreground: #FFFFFF;
-  --popover: #1A1528;
-  --popover-foreground: #FFFFFF;
-  --primary: #8A6FA0;
-  --primary-foreground: #0F0B18;
-  --secondary: #271E37;
-  --secondary-foreground: #FFFFFF;
-  --muted: #271E37;
-  --muted-foreground: #B899D6;
-  --accent: #533F67;
-  --accent-foreground: #FFFFFF;
-  --destructive: #EF4444;
-  --border: #271E37;
-  --input: #271E37;
-  --ring: #8A6FA0;
-  
+  --background: #0f0b18;
+  --foreground: #ffffff;
+  --card: #1a1528;
+  --card-foreground: #ffffff;
+  --popover: #1a1528;
+  --popover-foreground: #ffffff;
+  --primary: #8a6fa0;
+  --primary-foreground: #0f0b18;
+  --secondary: #271e37;
+  --secondary-foreground: #ffffff;
+  --muted: #271e37;
+  --muted-foreground: #b899d6;
+  --accent: #533f67;
+  --accent-foreground: #ffffff;
+  --destructive: #ef4444;
+  --border: #271e37;
+  --input: #271e37;
+  --ring: #8a6fa0;
+
   /* Chart Colors - Dark Mode */
-  --chart-1: #8A6FA0;
-  --chart-2: #B899D6;
-  --chart-3: #533F67;
-  --chart-4: #3D2F4F;
-  --chart-5: #271E37;
-  
+  --chart-1: #8a6fa0;
+  --chart-2: #b899d6;
+  --chart-3: #533f67;
+  --chart-4: #3d2f4f;
+  --chart-5: #271e37;
+
   /* Sidebar Colors - Dark Mode */
-  --sidebar: #1A1528;
-  --sidebar-foreground: #FFFFFF;
-  --sidebar-primary: #8A6FA0;
-  --sidebar-primary-foreground: #0F0B18;
-  --sidebar-accent: #271E37;
-  --sidebar-accent-foreground: #FFFFFF;
-  --sidebar-border: #271E37;
-  --sidebar-ring: #8A6FA0;
+  --sidebar: #1a1528;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #8a6fa0;
+  --sidebar-primary-foreground: #0f0b18;
+  --sidebar-accent: #271e37;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #271e37;
+  --sidebar-ring: #8a6fa0;
 }
 
 @layer base {
@@ -156,7 +156,8 @@
 }
 
 @keyframes gradient {
-  0%, 100% {
+  0%,
+  100% {
     background-position: 0% 50%;
   }
   50% {

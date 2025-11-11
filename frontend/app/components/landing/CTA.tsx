@@ -16,7 +16,9 @@ export default function CTA() {
           className="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#000000]/40 backdrop-blur-md border border-[#0055AA]/30 text-white rounded-full text-sm font-semibold mb-6 shadow-lg"
         >
           <Users className="w-4 h-4" />
-          <span>Join 1,000+ developers tracking open-source opportunities!</span>
+          <span>
+            Join 1,000+ developers tracking open-source opportunities!
+          </span>
         </motion.div>
 
         <motion.h2
@@ -42,8 +44,9 @@ export default function CTA() {
           transition={{ duration: 0.8, delay: 0.4 }}
           className="text-xl text-white/90 mb-10 max-w-2xl mx-auto leading-relaxed font-medium"
         >
-          Discover thousands of organizations, filter by technologies and programs,
-          and find the perfect open-source opportunity for your journey.
+          Discover thousands of organizations, filter by technologies and
+          programs, and find the perfect open-source opportunity for your
+          journey.
         </motion.p>
 
         <motion.div
@@ -68,4 +71,3 @@ export default function CTA() {
     </section>
   )
 }
-

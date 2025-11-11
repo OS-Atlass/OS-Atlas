@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef } from "react"
 
 interface Star {
   x: number
@@ -12,28 +12,24 @@ interface Star {
 }
 
 export default function StarryNight() {
-  const [isMounted, setIsMounted] = useState(false)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const starsRef = useRef<Star[]>([])
   const animationFrameRef = useRef<number | undefined>(undefined)
   const lastFrameTimeRef = useRef<number>(0)
   const targetFPS = 30 // Limit to 30 FPS for better performance
-  const frameInterval = 1000 / targetFPS
-
-  // Only render on client to avoid hydration mismatch
-  useEffect(() => {
-    setIsMounted(true)
-  }, [])
 
   useEffect(() => {
-    if (!isMounted) return
-    
+    // Only run on client to avoid hydration mismatch
+    if (typeof window === "undefined") return
+
+    const frameInterval = 1000 / targetFPS
+
     const canvas = canvasRef.current
     if (!canvas) return
 
-    const ctx = canvas.getContext("2d", { 
+    const ctx = canvas.getContext("2d", {
       alpha: true,
-      desynchronized: true // Better performance
+      desynchronized: true, // Better performance
     })
     if (!ctx) return
 
@@ -61,7 +57,8 @@ export default function StarryNight() {
 
       for (let i = 0; i < starCount; i++) {
         const angle = Math.random() * Math.PI * 2
-        const distance = Math.random() * Math.min(window.innerWidth, window.innerHeight) * 0.3
+        const distance =
+          Math.random() * Math.min(window.innerWidth, window.innerHeight) * 0.3
         stars.push({
           x: centerX + Math.cos(angle) * distance,
           y: centerY + Math.sin(angle) * distance,
@@ -158,10 +155,10 @@ export default function StarryNight() {
         cancelAnimationFrame(animationFrameRef.current)
       }
     }
-  }, [isMounted])
+  }, [targetFPS])
 
-  // Don't render canvas until mounted to avoid hydration mismatch
-  if (!isMounted) {
+  // Don't render canvas on server to avoid hydration mismatch
+  if (typeof window === "undefined") {
     return null
   }
 
@@ -173,4 +170,3 @@ export default function StarryNight() {
     />
   )
 }
-

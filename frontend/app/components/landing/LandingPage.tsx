@@ -17,15 +17,15 @@ export default function LandingPage() {
       <div className="fixed inset-0 -z-30">
         <StarryNight />
       </div>
-      
+
       {/* Full Page Galaxy Background */}
       <div className="fixed inset-0 -z-20">
         <GalaxyWrapper />
       </div>
-      
+
       {/* Unified Background with Gradient - Brand Purple Theme */}
       <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
-      
+
       {/* Flowing Organic Shapes - Purple */}
       <motion.div
         animate={{
@@ -51,7 +51,7 @@ export default function LandingPage() {
         }}
         className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10"
       />
-      
+
       {/* Radial Gradients for Depth - Purple */}
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
@@ -125,4 +125,3 @@ export default function LandingPage() {
     </div>
   )
 }
-

@@ -7,18 +7,20 @@ import { SignupForm } from "./components/signup-form"
 
 function SignupPageContent() {
   const searchParams = useSearchParams()
-  
+
   const error = useMemo(() => {
     const errorParam = searchParams.get("error")
     if (!errorParam) return null
-    
+
     const errorMessages: Record<string, string> = {
       github_auth_failed: "GitHub authentication failed. Please try again.",
       google_auth_failed: "Google authentication failed. Please try again.",
       authentication_failed: "Authentication failed. Please try again.",
       no_token: "No authentication token received. Please try again.",
     }
-    return errorMessages[errorParam] || "An error occurred during authentication."
+    return (
+      errorMessages[errorParam] || "An error occurred during authentication."
+    )
   }, [searchParams])
 
   return (
@@ -51,13 +53,15 @@ function SignupPageContent() {
 
 export default function Page() {
   return (
-    <Suspense fallback={
-      <div className="bg-muted flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
-        <div className="flex w-full max-w-sm flex-col gap-6">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
+    <Suspense
+      fallback={
+        <div className="bg-muted flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
+          <div className="flex w-full max-w-sm flex-col gap-6">
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
+          </div>
         </div>
-      </div>
-    }>
+      }
+    >
       <SignupPageContent />
     </Suspense>
   )

@@ -19,19 +19,21 @@ export default function About() {
               Your Gateway to Open Source Success
             </h2>
             <p className="text-lg text-white/90 mb-6 leading-relaxed">
-              Open Source Tracker is designed to help developers like you navigate
-              the world of open-source mentorship programs. We aggregate data from
-              major programs including Google Summer of Code, LFX Mentorship, C4GT,
-              MLH Fellowship, and Outreachy.
+              Open Source Tracker is designed to help developers like you
+              navigate the world of open-source mentorship programs. We
+              aggregate data from major programs including Google Summer of
+              Code, LFX Mentorship, C4GT, MLH Fellowship, and Outreachy.
             </p>
             <p className="text-lg text-white/90 mb-8 leading-relaxed">
               By connecting your GitHub account, we provide personalized
-              recommendations based on your coding activity, preferred technologies,
-              and project interests. Our platform integrates seamlessly with{" "}
+              recommendations based on your coding activity, preferred
+              technologies, and project interests. Our platform integrates
+              seamlessly with{" "}
               <span className="font-semibold text-[#0077DD]">
                 GSoCOrganizations.dev
               </span>{" "}
-              to bring you the most comprehensive organization database available.
+              to bring you the most comprehensive organization database
+              available.
             </p>
 
             {/* Stats */}
@@ -40,22 +42,34 @@ export default function About() {
                 whileHover={{ scale: 1.05 }}
                 className="p-4 bg-[#000000]/40 backdrop-blur-md rounded-xl border border-[#0055AA]/30"
               >
-                <div className="text-4xl font-extrabold bg-gradient-to-r from-[#0055AA] to-[#0077DD] bg-clip-text text-transparent mb-2">1000+</div>
-                <div className="text-sm font-medium text-white/70">Organizations</div>
+                <div className="text-4xl font-extrabold bg-gradient-to-r from-[#0055AA] to-[#0077DD] bg-clip-text text-transparent mb-2">
+                  1000+
+                </div>
+                <div className="text-sm font-medium text-white/70">
+                  Organizations
+                </div>
               </motion.div>
               <motion.div
                 whileHover={{ scale: 1.05 }}
                 className="p-4 bg-[#000000]/40 backdrop-blur-md rounded-xl border border-[#0055AA]/30"
               >
-                <div className="text-4xl font-extrabold bg-gradient-to-r from-[#0055AA] to-[#0077DD] bg-clip-text text-transparent mb-2">5+</div>
-                <div className="text-sm font-medium text-white/70">Programs</div>
+                <div className="text-4xl font-extrabold bg-gradient-to-r from-[#0055AA] to-[#0077DD] bg-clip-text text-transparent mb-2">
+                  5+
+                </div>
+                <div className="text-sm font-medium text-white/70">
+                  Programs
+                </div>
               </motion.div>
               <motion.div
                 whileHover={{ scale: 1.05 }}
                 className="p-4 bg-[#000000]/40 backdrop-blur-md rounded-xl border border-[#0055AA]/30"
               >
-                <div className="text-4xl font-extrabold bg-gradient-to-r from-[#0055AA] to-[#0077DD] bg-clip-text text-transparent mb-2">1000+</div>
-                <div className="text-sm font-medium text-white/70">Developers</div>
+                <div className="text-4xl font-extrabold bg-gradient-to-r from-[#0055AA] to-[#0077DD] bg-clip-text text-transparent mb-2">
+                  1000+
+                </div>
+                <div className="text-sm font-medium text-white/70">
+                  Developers
+                </div>
               </motion.div>
             </div>
           </motion.div>
@@ -99,9 +113,12 @@ export default function About() {
               <div className="w-12 h-12 bg-gradient-to-br from-[#002244] to-[#0055AA] rounded-xl flex items-center justify-center mb-4 shadow-lg border border-[#0055AA]/50">
                 <Zap className="w-6 h-6 text-white" />
               </div>
-              <h3 className="font-bold text-white mb-2">Smart Personalization</h3>
+              <h3 className="font-bold text-white mb-2">
+                Smart Personalization
+              </h3>
               <p className="text-sm text-white/70">
-                AI-powered recommendations based on your GitHub activity and preferences
+                AI-powered recommendations based on your GitHub activity and
+                preferences
               </p>
             </motion.div>
           </motion.div>
@@ -110,4 +127,3 @@ export default function About() {
     </section>
   )
 }
-

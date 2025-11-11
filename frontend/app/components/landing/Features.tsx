@@ -103,13 +103,15 @@ export default function Features() {
               >
                 {/* Shine effect on hover */}
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
-                
+
                 <div
                   className={`w-14 h-14 ${feature.color} rounded-xl flex items-center justify-center mb-5 shadow-lg group-hover:scale-110 transition-transform duration-300 border border-[#0055AA]/50`}
                 >
                   <Icon className="w-7 h-7 text-white" />
                 </div>
-                <h3 className="text-xl font-bold text-white mb-3 group-hover:text-[#0077DD] transition-colors">{feature.title}</h3>
+                <h3 className="text-xl font-bold text-white mb-3 group-hover:text-[#0077DD] transition-colors">
+                  {feature.title}
+                </h3>
                 <p className="text-white/70 leading-relaxed">
                   {feature.description}
                 </p>
@@ -121,4 +123,3 @@ export default function Features() {
     </section>
   )
 }
-

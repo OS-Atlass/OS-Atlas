@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
+import Link from "next/link"
 import { fetchOrganizations, Organization } from "@/lib/api"
 import FilterSidebar from "@/components/FilterSidebar"
 import OrganizationGrid from "@/components/OrganizationGrid"
@@ -28,7 +29,7 @@ function useDebounce<T>(value: T, delay: number): T {
 
 function OrganizationsPageContent() {
   const searchParams = useSearchParams()
-  
+
   // Data states
   const [organizations, setOrganizations] = useState<Organization[]>([])
   const [filterOptions, setFilterOptions] = useState({
@@ -46,7 +47,7 @@ function OrganizationsPageContent() {
   // Filter states
   const [searchTerm, setSearchTerm] = useState("")
   const debouncedSearchTerm = useDebounce(searchTerm, 150)
-  
+
   // Initialize selectedPrograms from URL params
   const getInitialPrograms = useCallback((): ProgramName[] => {
     const programParam = searchParams.get("program")
@@ -55,7 +56,7 @@ function OrganizationsPageContent() {
     }
     return []
   }, [searchParams])
-  
+
   const [selectedPrograms, setSelectedPrograms] = useState<ProgramName[]>([])
   const [selectedYears, setSelectedYears] = useState<number[]>([])
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
@@ -188,9 +189,12 @@ function OrganizationsPageContent() {
           <p className="text-sm">
             Explore mentorship programs: GSoC, LFX, SoB, and ESoC. Find the
             perfect organization for your open-source journey.{" "}
-            <a href="/" className="underline font-medium hover:text-green-100">
+            <Link
+              href="/"
+              className="underline font-medium hover:text-green-100"
+            >
               Back to Home
-            </a>
+            </Link>
           </p>
           <ThemeSwitcher />
         </div>
@@ -317,4 +321,3 @@ export default function OrganizationsPage() {
     </Suspense>
   )
 }
-
