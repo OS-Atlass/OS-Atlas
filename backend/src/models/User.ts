@@ -13,9 +13,20 @@ export interface IUser extends Document {
   passwordResetToken?: string;
   passwordResetExpires?: Date;
   isEmailVerified: boolean;
+  emailVerificationToken?: string;
+  emailVerificationExpires?: Date;
+  accountStatus: "active" | "suspended" | "pending_verification";
+  failedLoginAttempts: number;
+  accountLockedUntil?: Date;
+  lastLoginAt?: Date;
+  lastLoginIp?: string;
+  passwordChangedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
+  isAccountLocked(): boolean;
+  incrementFailedLogins(): Promise<void>;
+  resetFailedLogins(): Promise<void>;
 }
 
 const userSchema = new Schema<IUser>(
@@ -31,6 +42,18 @@ const userSchema = new Schema<IUser>(
     passwordResetToken: { type: String, select: false },
     passwordResetExpires: { type: Date, select: false },
     isEmailVerified: { type: Boolean, default: false },
+    emailVerificationToken: { type: String, select: false },
+    emailVerificationExpires: { type: Date, select: false },
+    accountStatus: {
+      type: String,
+      enum: ["active", "suspended", "pending_verification"],
+      default: "pending_verification",
+    },
+    failedLoginAttempts: { type: Number, default: 0 },
+    accountLockedUntil: { type: Date, select: false },
+    lastLoginAt: { type: Date },
+    lastLoginIp: { type: String },
+    passwordChangedAt: { type: Date, select: false },
   },
   {
     timestamps: true,
@@ -62,6 +85,38 @@ userSchema.methods.comparePassword = async function (candidatePassword: string):
     return false;
   }
   return bcrypt.compare(candidatePassword, user.password);
+};
+
+userSchema.methods.isAccountLocked = function (): boolean {
+  const user = this as IUser;
+  if (!user.accountLockedUntil) {
+    return false;
+  }
+  return user.accountLockedUntil > new Date();
+};
+
+userSchema.methods.incrementFailedLogins = async function (): Promise<void> {
+  const user = this as IUser;
+  const MAX_FAILED_ATTEMPTS = 5;
+  const LOCK_TIME = 15 * 60 * 1000; // 15 minutes
+
+  user.failedLoginAttempts += 1;
+
+  if (user.failedLoginAttempts >= MAX_FAILED_ATTEMPTS) {
+    user.accountLockedUntil = new Date(Date.now() + LOCK_TIME);
+  }
+
+  await user.save();
+};
+
+userSchema.methods.resetFailedLogins = async function (): Promise<void> {
+  const user = this as IUser;
+
+  if (user.failedLoginAttempts > 0 || user.accountLockedUntil) {
+    user.failedLoginAttempts = 0;
+    user.accountLockedUntil = undefined;
+    await user.save();
+  }
 };
 
 export default mongoose.model<IUser>("User", userSchema);

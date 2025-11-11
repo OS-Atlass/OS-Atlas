@@ -57,24 +57,27 @@ backend/
 
 ### Prerequisites
 
-- Node.js 18+ 
+- Node.js 18+
 - MongoDB (local or Atlas)
 - npm or yarn
 
 ### Installation
 
 1. Install dependencies:
+
 ```bash
 npm install
 ```
 
 2. Set up environment variables:
+
 ```bash
 cp .env_examples .env
 # Edit .env with your configuration
 ```
 
 3. Start development server:
+
 ```bash
 npm run dev
 ```
@@ -82,11 +85,13 @@ npm run dev
 ## 📝 Available Scripts
 
 ### Development
+
 - `npm run dev` - Start development server with hot reload
 - `npm run build` - Build for production
 - `npm start` - Start production server
 
 ### Data Import Scripts
+
 - `npm run import:gsoc` - Import GSoC data
 - `npm run import:lfx` - Import LFX mentorship data
 - `npm run import:esoc2025` - Import ESoC 2025 data
@@ -97,11 +102,13 @@ npm run dev
 - `npm run import:sob2025:manual` - Import SoB 2025 data
 
 ### Utility Scripts
+
 - `npm run find:github` - Find GitHub URLs
 - `npm run find:github:web` - Find GitHub URLs via web search
 - `npm run find:github:all` - Comprehensive GitHub URL search
 
 ### Code Quality
+
 - `npm run lint` - Run ESLint
 - `npm run lint:fix` - Fix ESLint errors
 - `npm run format` - Format code with Prettier
@@ -120,6 +127,7 @@ npm run dev
 ### Error Handling
 
 Centralized error handling with custom error classes:
+
 - `AppError` - Base application error
 - `ValidationError` - Validation failures
 - `UnauthorizedError` - Authentication failures
@@ -129,6 +137,7 @@ Centralized error handling with custom error classes:
 ### Authentication
 
 Multi-provider authentication support:
+
 - Local (email/password)
 - GitHub OAuth
 - Google OAuth
@@ -162,9 +171,11 @@ FRONTEND_URL=http://localhost:3000
 ## 📚 API Endpoints
 
 ### Health Check
+
 - `GET /health` - Server health status
 
 ### Authentication
+
 - `POST /api/auth/signup` - Register new user
 - `POST /api/auth/login` - Login user
 - `POST /api/auth/logout` - Logout user
@@ -177,11 +188,13 @@ FRONTEND_URL=http://localhost:3000
 - `GET /api/auth/google` - Google OAuth
 
 ### Organizations
+
 - `GET /api/organizations` - Get all organizations (with filtering)
 - `GET /api/organizations/:slug` - Get organization by slug
 - `GET /api/organizations/filters/options` - Get filter options
 
 ### User
+
 - `GET /user/profile` - Get user profile (requires auth)
 
 ## 🛠️ Tech Stack
@@ -197,4 +210,3 @@ FRONTEND_URL=http://localhost:3000
 ## 📄 License
 
 ISC
-

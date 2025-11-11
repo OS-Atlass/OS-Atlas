@@ -18,10 +18,12 @@ const app: Express = express();
 app.use(compression());
 
 // CORS configuration
-app.use(cors({
-  origin: env.FRONTEND_URL,
-  credentials: true,
-}));
+app.use(
+  cors({
+    origin: env.FRONTEND_URL,
+    credentials: true,
+  })
+);
 
 // Body parser
 app.use(express.json());
@@ -56,4 +58,3 @@ app.use(notFoundHandler);
 app.use(errorHandler);
 
 export default app;
-

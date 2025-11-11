@@ -31,4 +31,3 @@ export const notFoundHandler = (req: Request, res: Response): void => {
     path: req.originalUrl,
   });
 };
-

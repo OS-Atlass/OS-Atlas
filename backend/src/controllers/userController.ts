@@ -9,11 +9,10 @@ export const getUserProfile = async (req: AuthRequest, res: Response): Promise<v
   }
 
   const user = await User.findById(req.user.id);
-  
+
   if (!user) {
     throw new NotFoundError("User not found");
   }
 
   res.json(user);
 };
-
