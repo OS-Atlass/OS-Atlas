@@ -18,6 +18,8 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"
+
 export function LoginForm({
   className,
   ...props
@@ -34,8 +36,7 @@ export function LoginForm({
   }
 
   const handleGitHubLogin = () => {
-    // Hardcoded GitHub OAuth URL - replace with your actual GitHub OAuth endpoint
-    window.location.href = "/api/auth/github"
+    window.location.href = `${API_BASE_URL}/auth/github`
   }
 
   const handleGoogleLogin = () => {
