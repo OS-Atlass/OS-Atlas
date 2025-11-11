@@ -17,6 +17,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { getGitHubAuthUrl, getGoogleAuthUrl } from "@/lib/auth"
 
 export function LoginForm({
   className,
@@ -24,6 +25,7 @@ export function LoginForm({
 }: React.ComponentProps<"div">) {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [loading, setLoading] = useState(false)
 
   const handleEmailLogin = (e: React.FormEvent) => {
     e.preventDefault()
@@ -34,13 +36,13 @@ export function LoginForm({
   }
 
   const handleGitHubLogin = () => {
-    // Hardcoded GitHub OAuth URL - replace with your actual GitHub OAuth endpoint
-    window.location.href = "/api/auth/github"
+    setLoading(true)
+    window.location.href = getGitHubAuthUrl()
   }
 
   const handleGoogleLogin = () => {
-    // Hardcoded Google OAuth URL - replace with your actual Google OAuth endpoint
-    window.location.href = "/api/auth/google"
+    setLoading(true)
+    window.location.href = getGoogleAuthUrl()
   }
 
   return (
@@ -92,6 +94,7 @@ export function LoginForm({
                   type="button"
                   className="w-full"
                   onClick={handleGitHubLogin}
+                  disabled={loading}
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -103,13 +106,14 @@ export function LoginForm({
                       fill="currentColor"
                     />
                   </svg>
-                  Continue with GitHub
+                  {loading ? "Redirecting..." : "Continue with GitHub"}
                 </Button>
                 <Button
                   variant="outline"
                   type="button"
                   className="w-full"
                   onClick={handleGoogleLogin}
+                  disabled={loading}
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -133,7 +137,7 @@ export function LoginForm({
                       d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"
                     />
                   </svg>
-                  Continue with Google
+                  {loading ? "Redirecting..." : "Continue with Google"}
                 </Button>
                 <FieldDescription className="text-center">
                   Don&apos;t have an account?{" "}

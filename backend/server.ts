@@ -60,7 +60,7 @@ try {
 
 // Routes
 app.use("/", healthRoutes);
-app.use("/auth", authRoutes);
+app.use("/api/auth", authRoutes);
 app.use("/user", userRoutes);
 app.use("/api/organizations", organizationRoutes);
 

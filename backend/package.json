@@ -16,6 +16,12 @@
     "import:sob2023:manual": "tsx scripts/importSoB2023Manual.ts",
     "import:sob2024:manual": "tsx scripts/importSoB2024Manual.ts",
     "import:sob2025:manual": "tsx scripts/importSoB2025Manual.ts",
+    "find:github": "tsx scripts/findGitHubUrls.ts",
+    "find:github:web": "tsx scripts/findGitHubUrlsWebSearch.ts",
+    "find:github:all": "tsx scripts/findGitHubUrlsComprehensive.ts",
+    "import:lfx": "tsx scripts/importLFXData.ts",
+    "import:lfx:sql": "tsx scripts/importLFXFromSQL.ts",
+    "import:esoc2025": "tsx scripts/importESoC2025.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write ."
@@ -35,6 +41,7 @@
     "mongoose": "^8.19.2",
     "passport": "^0.7.0",
     "passport-github2": "^0.1.12",
+    "passport-google-oauth20": "^2.0.0",
     "puppeteer": "^24.29.1",
     "slugify": "^1.6.6"
   },
@@ -49,6 +56,7 @@
     "@types/node": "^20.11.0",
     "@types/passport": "^1.0.16",
     "@types/passport-github2": "^1.2.7",
+    "@types/passport-google-oauth20": "^2.0.17",
     "eslint": "^9.39.1",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.4",

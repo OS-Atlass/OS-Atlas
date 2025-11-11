@@ -168,7 +168,7 @@ router.get("/", async (req: Request, res: Response) => {
         .limit(limitNum)
         .lean()
         .select(
-          "name slug url image_url image_background_color description category topics technologies participation.program participation.years irc_channel contact_email mailing_list twitter_url blog_url facebook_url ideas_url guide_url"
+          "name slug url image_url image_background_color description category topics technologies participation.program participation.years irc_channel contact_email mailing_list twitter_url blog_url facebook_url ideas_url guide_url github_url"
         ),
       Organization.countDocuments(query),
       getFilterOptions(),
