@@ -3,7 +3,6 @@ import { Strategy as GithubStrategy } from "passport-github2";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import User from "../models/User.js";
 
-// GitHub OAuth Strategy
 passport.use(
   new GithubStrategy(
     {
@@ -20,6 +19,18 @@ passport.use(
       try {
         let user = await User.findOne({ githubId: profile.id });
         if (!user) {
+          if (profile.emails?.[0]?.value) {
+            user = await User.findOne({ email: profile.emails[0].value });
+            if (user) {
+              user.githubId = profile.id;
+              user.provider = user.googleId ? "google" : "github";
+              user.avatar = profile.photos?.[0]?.value || user.avatar;
+              user.username = profile.username || user.username;
+              await user.save();
+              return done(null, user);
+            }
+          }
+
           user = await User.create({
             githubId: profile.id,
             username: profile.username,
@@ -28,7 +39,6 @@ passport.use(
             provider: "github",
           });
         } else {
-          // Update user info if it changed
           user.username = profile.username;
           user.avatar = profile.photos?.[0]?.value || user.avatar;
           if (profile.emails?.[0]?.value && !user.email) {
@@ -44,7 +54,6 @@ passport.use(
   )
 );
 
-// Google OAuth Strategy
 passport.use(
   new GoogleStrategy(
     {
@@ -61,11 +70,9 @@ passport.use(
       try {
         let user = await User.findOne({ googleId: profile.id });
         if (!user) {
-          // Check if user exists with same email
           if (profile.emails?.[0]?.value) {
             user = await User.findOne({ email: profile.emails[0].value });
             if (user) {
-              // Link Google account to existing user
               user.googleId = profile.id;
               user.provider = user.githubId ? "github" : "google";
               user.avatar = profile.photos?.[0]?.value || user.avatar;
@@ -74,7 +81,6 @@ passport.use(
             }
           }
 
-          // Create new user
           const email = profile.emails?.[0]?.value || "";
           const username = profile.displayName || (email ? email.split("@")[0] : "user");
           user = await User.create({
@@ -85,7 +91,6 @@ passport.use(
             provider: "google",
           });
         } else {
-          // Update user info if it changed
           user.username = profile.displayName || user.username;
           user.avatar = profile.photos?.[0]?.value || user.avatar;
           if (profile.emails?.[0]?.value && !user.email) {

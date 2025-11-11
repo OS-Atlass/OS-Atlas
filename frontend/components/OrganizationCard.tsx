@@ -206,4 +206,3 @@ const OrganizationCard = memo(function OrganizationCard({
 })
 
 export default OrganizationCard
-
