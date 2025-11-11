@@ -1,31 +1,334 @@
 import express, { Request, Response } from "express";
 import passport from "passport";
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
+import { authLimiter, refreshLimiter, verifyLimiter } from "../middleware/rateLimiter.js";
+import { generateTokenPair, verifyRefreshToken, verifyAccessToken } from "../utils/tokenUtils.js";
+import { validatePassword, validateEmail, validateUsername } from "../utils/passwordValidator.js";
 
 const router = express.Router();
 
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
+const DEFAULT_AVATAR = "https://api.dicebear.com/7.x/avataaars/svg?seed=";
 
-// Helper function to generate JWT and redirect
-function handleAuthCallback(req: Request, res: Response, provider: string) {
+router.post("/signup", authLimiter, async (req: Request, res: Response) => {
+  try {
+    const { email, password, username } = req.body;
+
+    if (!email || !password || !username) {
+      return res.status(400).json({
+        error: "Email, password, and username are required",
+      });
+    }
+
+    if (!validateEmail(email)) {
+      return res.status(400).json({
+        error: "Invalid email format",
+      });
+    }
+
+    const usernameValidation = validateUsername(username);
+    if (!usernameValidation.isValid) {
+      return res.status(400).json({
+        error: "Invalid username",
+        details: usernameValidation.errors,
+      });
+    }
+
+    const passwordValidation = validatePassword(password);
+    if (!passwordValidation.isValid) {
+      return res.status(400).json({
+        error: "Password does not meet requirements",
+        details: passwordValidation.errors,
+      });
+    }
+
+    const User = (await import("../models/User.js")).default;
+
+    const existingUser = await User.findOne({ email: email.toLowerCase() });
+    if (existingUser) {
+      return res.status(409).json({
+        error: "User with this email already exists",
+      });
+    }
+
+    const existingUsername = await User.findOne({ username });
+    if (existingUsername) {
+      return res.status(409).json({
+        error: "Username is already taken",
+      });
+    }
+
+    const user = await User.create({
+      email: email.toLowerCase(),
+      password,
+      username,
+      avatar: `${DEFAULT_AVATAR}${encodeURIComponent(username)}`,
+      provider: "local",
+      isEmailVerified: false,
+    });
+
+    const { accessToken, refreshToken } = generateTokenPair((user._id as any).toString());
+
+    user.refreshToken = refreshToken;
+    await user.save();
+
+    const userResponse = user.toObject();
+    delete userResponse.password;
+    delete userResponse.refreshToken;
+
+    res.status(201).json({
+      message: "User created successfully",
+      user: userResponse,
+      accessToken,
+      refreshToken,
+    });
+  } catch (error: any) {
+    console.error("Signup error:", error);
+    res.status(500).json({
+      error: "Error creating user",
+      message: error.message,
+    });
+  }
+});
+
+router.post("/login", authLimiter, async (req: Request, res: Response) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({
+        error: "Email and password are required",
+      });
+    }
+
+    const User = (await import("../models/User.js")).default;
+    const user = await User.findOne({ email: email.toLowerCase() }).select("+password");
+
+    if (!user) {
+      return res.status(401).json({
+        error: "Invalid email or password",
+      });
+    }
+
+    if (user.provider !== "local") {
+      return res.status(401).json({
+        error: `This account was registered using ${user.provider}. Please use ${user.provider} to log in.`,
+      });
+    }
+
+    const isPasswordValid = await user.comparePassword(password);
+    if (!isPasswordValid) {
+      return res.status(401).json({
+        error: "Invalid email or password",
+      });
+    }
+
+    const { accessToken, refreshToken } = generateTokenPair((user._id as any).toString());
+
+    user.refreshToken = refreshToken;
+    await user.save();
+
+    const userResponse = user.toObject();
+    delete userResponse.password;
+    delete userResponse.refreshToken;
+
+    res.json({
+      message: "Login successful",
+      user: userResponse,
+      accessToken,
+      refreshToken,
+    });
+  } catch (error: any) {
+    console.error("Login error:", error);
+    res.status(500).json({
+      error: "Error during login",
+      message: error.message,
+    });
+  }
+});
+
+router.post("/forgot-password", authLimiter, async (req: Request, res: Response) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({
+        error: "Email is required",
+      });
+    }
+
+    const User = (await import("../models/User.js")).default;
+    const user = await User.findOne({ email: email.toLowerCase() });
+
+    if (!user || user.provider !== "local") {
+      return res.json({
+        message: "If an account with that email exists, a password reset link has been sent",
+      });
+    }
+
+    const resetToken = crypto.randomBytes(32).toString("hex");
+    const resetTokenHash = crypto.createHash("sha256").update(resetToken).digest("hex");
+
+    user.passwordResetToken = resetTokenHash;
+    user.passwordResetExpires = new Date(Date.now() + 3600000);
+    await user.save();
+
+    const resetUrl = `${FRONTEND_URL}/reset-password?token=${resetToken}`;
+
+    console.log("Password reset URL:", resetUrl);
+
+    res.json({
+      message: "If an account with that email exists, a password reset link has been sent",
+      resetUrl,
+      resetToken,
+    });
+  } catch (error: any) {
+    console.error("Forgot password error:", error);
+    res.status(500).json({
+      error: "Error processing password reset request",
+      message: error.message,
+    });
+  }
+});
+
+router.post("/reset-password", authLimiter, async (req: Request, res: Response) => {
+  try {
+    const { token, newPassword } = req.body;
+
+    if (!token || !newPassword) {
+      return res.status(400).json({
+        error: "Token and new password are required",
+      });
+    }
+
+    const passwordValidation = validatePassword(newPassword);
+    if (!passwordValidation.isValid) {
+      return res.status(400).json({
+        error: "Password does not meet requirements",
+        details: passwordValidation.errors,
+      });
+    }
+
+    const resetTokenHash = crypto.createHash("sha256").update(token).digest("hex");
+
+    const User = (await import("../models/User.js")).default;
+    const user = await User.findOne({
+      passwordResetToken: resetTokenHash,
+      passwordResetExpires: { $gt: Date.now() },
+    }).select("+password +passwordResetToken +passwordResetExpires");
+
+    if (!user) {
+      return res.status(400).json({
+        error: "Invalid or expired reset token",
+      });
+    }
+
+    user.password = newPassword;
+    user.passwordResetToken = undefined;
+    user.passwordResetExpires = undefined;
+    user.refreshToken = undefined;
+    await user.save();
+
+    res.json({
+      message: "Password reset successful. You can now log in with your new password.",
+    });
+  } catch (error: any) {
+    console.error("Reset password error:", error);
+    res.status(500).json({
+      error: "Error resetting password",
+      message: error.message,
+    });
+  }
+});
+
+router.post("/change-password", authLimiter, async (req: Request, res: Response) => {
+  try {
+    const token = req.headers.authorization?.replace("Bearer ", "");
+    if (!token) {
+      return res.status(401).json({ error: "No token provided" });
+    }
+
+    const decoded = verifyAccessToken(token);
+    const { currentPassword, newPassword } = req.body;
+
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({
+        error: "Current password and new password are required",
+      });
+    }
+
+    const passwordValidation = validatePassword(newPassword);
+    if (!passwordValidation.isValid) {
+      return res.status(400).json({
+        error: "New password does not meet requirements",
+        details: passwordValidation.errors,
+      });
+    }
+
+    const User = (await import("../models/User.js")).default;
+    const user = await User.findById(decoded.id).select("+password");
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    if (user.provider !== "local") {
+      return res.status(400).json({
+        error: "Cannot change password for OAuth accounts",
+      });
+    }
+
+    const isPasswordValid = await user.comparePassword(currentPassword);
+    if (!isPasswordValid) {
+      return res.status(401).json({
+        error: "Current password is incorrect",
+      });
+    }
+
+    user.password = newPassword;
+    user.refreshToken = undefined;
+    await user.save();
+
+    const { accessToken, refreshToken } = generateTokenPair((user._id as any).toString());
+    user.refreshToken = refreshToken;
+    await user.save();
+
+    res.json({
+      message: "Password changed successfully",
+      accessToken,
+      refreshToken,
+    });
+  } catch (error: any) {
+    console.error("Change password error:", error);
+    res.status(500).json({
+      error: "Error changing password",
+      message: error.message,
+    });
+  }
+});
+
+async function handleAuthCallback(req: Request, res: Response, provider: string) {
   const user = req.user as any;
   if (!user) {
     return res.redirect(`${FRONTEND_URL}/login?error=authentication_failed`);
   }
 
-  const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET!, {
-    expiresIn: "7d",
-  });
+  const { accessToken, refreshToken } = generateTokenPair(user._id.toString());
 
-  // Redirect to frontend with token
-  res.redirect(`${FRONTEND_URL}/auth/callback?token=${token}&provider=${provider}`);
+  const User = (await import("../models/User.js")).default;
+  await User.findByIdAndUpdate(user._id, { refreshToken });
+
+  res.redirect(
+    `${FRONTEND_URL}/auth/callback?token=${accessToken}&refreshToken=${refreshToken}&provider=${provider}`
+  );
 }
 
-// GitHub OAuth Routes
-router.get("/github", passport.authenticate("github", { scope: ["user:email"] }));
+router.get("/github", authLimiter, passport.authenticate("github", { scope: ["user:email"] }));
 
 router.get(
   "/github/callback",
+  authLimiter,
   passport.authenticate("github", {
     failureRedirect: `${FRONTEND_URL}/login?error=github_auth_failed`,
   }),
@@ -34,9 +337,9 @@ router.get(
   }
 );
 
-// Google OAuth Routes
 router.get(
   "/google",
+  authLimiter,
   passport.authenticate("google", {
     scope: ["profile", "email"],
   })
@@ -44,6 +347,7 @@ router.get(
 
 router.get(
   "/google/callback",
+  authLimiter,
   passport.authenticate("google", {
     failureRedirect: `${FRONTEND_URL}/login?error=google_auth_failed`,
   }),
@@ -52,17 +356,16 @@ router.get(
   }
 );
 
-// Verify token endpoint
-router.get("/verify", async (req: Request, res: Response) => {
+router.get("/verify", verifyLimiter, async (req: Request, res: Response) => {
   try {
     const token = req.headers.authorization?.replace("Bearer ", "");
     if (!token) {
       return res.status(401).json({ error: "No token provided" });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { id: string };
+    const decoded = verifyAccessToken(token);
     const User = (await import("../models/User.js")).default;
-    const user = await User.findById(decoded.id).select("-__v");
+    const user = await User.findById(decoded.id).select("-__v -refreshToken");
 
     if (!user) {
       return res.status(401).json({ error: "User not found" });
@@ -74,9 +377,56 @@ router.get("/verify", async (req: Request, res: Response) => {
   }
 });
 
-// Logout endpoint (client-side token removal)
-router.post("/logout", (req: Request, res: Response) => {
-  res.json({ message: "Logged out successfully" });
+router.post("/refresh", refreshLimiter, async (req: Request, res: Response) => {
+  try {
+    const { refreshToken } = req.body;
+
+    if (!refreshToken) {
+      return res.status(401).json({ error: "Refresh token required" });
+    }
+
+    const decoded = verifyRefreshToken(refreshToken);
+
+    const User = (await import("../models/User.js")).default;
+    const user = await User.findById(decoded.id);
+
+    if (!user || user.refreshToken !== refreshToken) {
+      return res.status(401).json({ error: "Invalid refresh token" });
+    }
+
+    const { accessToken, refreshToken: newRefreshToken } = generateTokenPair(
+      (user._id as any).toString()
+    );
+
+    user.refreshToken = newRefreshToken;
+    await user.save();
+
+    res.json({
+      accessToken,
+      refreshToken: newRefreshToken,
+      message: "Tokens refreshed successfully",
+    });
+  } catch (error: any) {
+    res.status(401).json({ error: "Invalid or expired refresh token", message: error.message });
+  }
+});
+
+router.post("/logout", async (req: Request, res: Response) => {
+  try {
+    const token = req.headers.authorization?.replace("Bearer ", "");
+
+    if (token) {
+      const decoded = jwt.decode(token) as { id: string } | null;
+      if (decoded?.id) {
+        const User = (await import("../models/User.js")).default;
+        await User.findByIdAndUpdate(decoded.id, { refreshToken: null });
+      }
+    }
+
+    res.json({ message: "Logged out successfully" });
+  } catch {
+    res.json({ message: "Logged out successfully" });
+  }
 });
 
 export default router;

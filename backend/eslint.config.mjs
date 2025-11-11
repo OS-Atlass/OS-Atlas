@@ -3,14 +3,16 @@ import prettier from "eslint-config-prettier";
 import pluginPrettier from "eslint-plugin-prettier";
 
 export default [
+  {
+    ignores: ["dist/**", "node_modules/**"],
+  },
   js.configs.recommended,
-  prettier, // disables ESLint rules that conflict with Prettier
+  prettier,
   {
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
       globals: {
-        // Node.js globals
         process: "readonly",
         console: "readonly",
         __dirname: "readonly",
@@ -26,7 +28,7 @@ export default [
       prettier: pluginPrettier,
     },
     rules: {
-      "prettier/prettier": "error", // show prettier issues as ESLint errors
+      "prettier/prettier": "error",
       "no-unused-vars": "warn",
       "no-console": "off",
     },
