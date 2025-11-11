@@ -106,42 +106,6 @@ function parseYearAndTerm(createdOn: string): { year: number; term: string } {
   }
 }
 
-// Fetch a single LFX project
-async function fetchLFXProject(projectId: string): Promise<LFXProjectResponse | null> {
-  try {
-    const response = await axios.get(`${LFX_API_BASE}/projects/${projectId}`, {
-      timeout: 10000,
-      headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-      },
-    });
-
-    return response.data;
-  } catch (error: any) {
-    console.error(`❌ Error fetching project ${projectId}:`, error.message);
-    return null;
-  }
-}
-
-// Try to get all organizations from LFX API (if available)
-async function fetchLFXOrganizations(): Promise<LFXOrganization[]> {
-  try {
-    // Try the organizations endpoint (if it exists)
-    const response = await axios.get(`${LFX_API_BASE}/organizations`, {
-      timeout: 10000,
-      headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-      },
-    });
-
-    return response.data || [];
-  } catch (error: any) {
-    // If endpoint doesn't exist, we'll build organizations from projects
-    console.log("⚠️  Organizations endpoint not available, will build from projects");
-    return [];
-  }
-}
-
 // Fetch all projects from LFX API with pagination
 async function fetchAllLFXProjects(): Promise<LFXProjectResponse[]> {
   const allProjects: LFXProjectResponse[] = [];

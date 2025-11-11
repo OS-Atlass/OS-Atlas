@@ -42,7 +42,7 @@ const esoC2025Projects: ESoCProject[] = [
     name: "pgmpy - The Causal Learning Library for Python",
     organization: "pgmpy",
     description:
-      "Contribute to pgmpy, the Python library for causal learning! Help implementing cutting edge causal learning algorithms, improve interopability, and enhance the user experience.",
+      "Contribute to pgmpy, the Python library for causal learning! Help implementing cutting edge causal learning algorithms, improve interoperability, and enhance the user experience.",
     categories: ["AI", "Machine Learning", "Causal Learning"],
     technologies: ["Python", "Machine Learning", "Causal Learning"],
     github: "https://github.com/pgmpy/pgmpy",
@@ -124,40 +124,6 @@ const esoC2025Projects: ESoCProject[] = [
     github: "https://github.com/jdb78/pytorch-forecasting",
     website: "https://pytorch-forecasting.readthedocs.io/",
     applicationDeadline: "Apr 7",
-  },
-];
-
-// Affiliated organizations (for reference, may not have projects)
-const affiliatedOrgs = [
-  {
-    name: "prophetverse",
-    github: "https://github.com/ourownstory/prophetverse",
-    website: "https://github.com/ourownstory/prophetverse",
-  },
-  {
-    name: "pykalman",
-    github: "https://github.com/pykalman/pykalman",
-    website: "https://pykalman.github.io/",
-  },
-  {
-    name: "scikit-base",
-    github: "https://github.com/sktime/skbase",
-    website: "https://www.skbase.org/",
-  },
-  {
-    name: "scikit-learn",
-    github: "https://github.com/scikit-learn/scikit-learn",
-    website: "https://scikit-learn.org/",
-  },
-  {
-    name: "skpro",
-    github: "https://github.com/sktime/skpro",
-    website: "https://github.com/sktime/skpro",
-  },
-  {
-    name: "skrub",
-    github: "https://github.com/skrub-data/skrub",
-    website: "https://skrub-data.github.io/skrub/",
   },
 ];
 
