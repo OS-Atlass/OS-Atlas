@@ -8,7 +8,7 @@ const router = express.Router();
 
 router.get(
   "/profile",
-  verifyToken as express.RequestHandler,
+  asyncHandler(verifyToken),
   asyncHandler((req, res, next) => userController.getUserProfile(req as AuthRequest, res))
 );
 

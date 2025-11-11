@@ -21,6 +21,17 @@ export interface IUser extends Document {
   lastLoginAt?: Date;
   lastLoginIp?: string;
   passwordChangedAt?: Date;
+  // 2FA fields
+  twoFactorEnabled: boolean;
+  twoFactorSecret?: string;
+  twoFactorBackupCodes?: string[];
+  // Security fields
+  loginNotifications: boolean;
+  trustedDevices: Array<{
+    deviceId: string;
+    deviceInfo: string;
+    lastUsed: Date;
+  }>;
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -54,6 +65,19 @@ const userSchema = new Schema<IUser>(
     lastLoginAt: { type: Date },
     lastLoginIp: { type: String },
     passwordChangedAt: { type: Date, select: false },
+    // 2FA fields
+    twoFactorEnabled: { type: Boolean, default: false },
+    twoFactorSecret: { type: String, select: false },
+    twoFactorBackupCodes: { type: [String], select: false },
+    // Security fields
+    loginNotifications: { type: Boolean, default: true },
+    trustedDevices: [
+      {
+        deviceId: String,
+        deviceInfo: String,
+        lastUsed: Date,
+      },
+    ],
   },
   {
     timestamps: true,

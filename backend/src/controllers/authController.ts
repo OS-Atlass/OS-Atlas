@@ -272,10 +272,13 @@ export const resetPassword = async (req: Request, res: Response): Promise<void> 
     throw new ValidationError("Invalid or expired reset token");
   }
 
+  // Note: We can't blacklist specific tokens here since we don't have them
+  // The refresh token invalidation handles this
   user.password = newPassword;
   user.passwordResetToken = undefined;
   user.passwordResetExpires = undefined;
   user.refreshToken = undefined;
+  user.passwordChangedAt = new Date();
   await user.save();
 
   res.json({ message: SUCCESS_MESSAGES.PASSWORD_RESET_SUCCESS });
@@ -315,6 +318,10 @@ export const changePassword = async (req: Request, res: Response): Promise<void>
   if (!isPasswordValid) {
     throw new UnauthorizedError("Current password is incorrect");
   }
+
+  // Blacklist the current access token
+  const { blacklistToken } = await import("../utils/tokenBlacklist.js");
+  await blacklistToken(token, decoded.id, "password_change");
 
   user.password = newPassword;
   user.passwordChangedAt = new Date();
@@ -392,6 +399,11 @@ export const logout = async (req: Request, res: Response): Promise<void> => {
     if (token) {
       const decoded = jwt.decode(token) as { id: string } | null;
       if (decoded?.id) {
+        // Blacklist the access token
+        const { blacklistToken } = await import("../utils/tokenBlacklist.js");
+        await blacklistToken(token, decoded.id, "logout");
+
+        // Clear refresh token from database
         await User.findByIdAndUpdate(decoded.id, { refreshToken: null });
       }
     }
@@ -527,33 +539,6 @@ export const checkEmailAvailability = async (req: Request, res: Response): Promi
     res.json({
       available: true,
       message: SUCCESS_MESSAGES.EMAIL_AVAILABLE,
-    });
-  }
-};
-
-export const checkUsernameAvailability = async (req: Request, res: Response): Promise<void> => {
-  const { username } = req.body;
-
-  if (!username) {
-    throw new ValidationError("Username is required");
-  }
-
-  const usernameValidation = validateUsername(username);
-  if (!usernameValidation.isValid) {
-    throw new ValidationError(ERROR_MESSAGES.INVALID_USERNAME, usernameValidation.errors);
-  }
-
-  const existingUser = await User.findOne({ username });
-
-  if (existingUser) {
-    res.json({
-      available: false,
-      message: ERROR_MESSAGES.USERNAME_TAKEN,
-    });
-  } else {
-    res.json({
-      available: true,
-      message: SUCCESS_MESSAGES.USERNAME_AVAILABLE,
     });
   }
 };

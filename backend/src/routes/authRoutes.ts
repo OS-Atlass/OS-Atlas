@@ -12,7 +12,6 @@ import {
   resetPasswordValidator,
   changePasswordValidator,
   emailValidator,
-  usernameValidator,
 } from "../validators/authValidators.js";
 import { handleValidationErrors, sanitizeInput } from "../middleware/validationMiddleware.js";
 
@@ -89,15 +88,6 @@ router.post(
   emailValidator,
   handleValidationErrors,
   asyncHandler(authController.checkEmailAvailability)
-);
-
-router.post(
-  "/check-username",
-  authLimiter,
-  sanitizeInput,
-  usernameValidator,
-  handleValidationErrors,
-  asyncHandler(authController.checkUsernameAvailability)
 );
 
 // GitHub OAuth

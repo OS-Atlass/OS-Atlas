@@ -1,0 +1,30 @@
+import mongoose, { Document, Schema } from "mongoose";
+
+export interface ITokenBlacklist extends Document {
+  token: string;
+  userId: string;
+  expiresAt: Date;
+  reason: "logout" | "password_change" | "security" | "manual";
+  createdAt: Date;
+}
+
+const tokenBlacklistSchema = new Schema<ITokenBlacklist>(
+  {
+    token: { type: String, required: true, unique: true, index: true },
+    userId: { type: String, required: true, index: true },
+    expiresAt: { type: Date, required: true, index: { expireAfterSeconds: 0 } },
+    reason: {
+      type: String,
+      enum: ["logout", "password_change", "security", "manual"],
+      default: "logout",
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+// Automatically delete expired tokens
+tokenBlacklistSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+
+export default mongoose.model<ITokenBlacklist>("TokenBlacklist", tokenBlacklistSchema);

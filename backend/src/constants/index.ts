@@ -32,6 +32,7 @@ export const ERROR_MESSAGES = {
   EMAIL_NOT_VERIFIED: "Please verify your email address before logging in.",
   INVALID_VERIFICATION_TOKEN: "Invalid or expired verification token",
   EMAIL_ALREADY_VERIFIED: "Email is already verified",
+  TOKEN_BLACKLISTED: "This token has been revoked. Please log in again.",
 
   // Server errors
   SERVER_ERROR: "Internal server error",
@@ -49,7 +50,6 @@ export const SUCCESS_MESSAGES = {
   EMAIL_VERIFIED: "Email verified successfully! You can now log in.",
   VERIFICATION_EMAIL_SENT: "Verification email sent. Please check your inbox.",
   EMAIL_AVAILABLE: "Email is available",
-  USERNAME_AVAILABLE: "Username is available",
 } as const;
 
 export const TOKEN_CONFIG = {
