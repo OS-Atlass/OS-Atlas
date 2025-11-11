@@ -22,16 +22,28 @@ function AuthCallbackContent() {
     }
 
     if (token) {
+      console.log("✅ Auth callback: Token received", token.substring(0, 20) + "...");
+      console.log("✅ Auth callback: Provider:", provider);
+      
       // Store token
       setToken(token);
       localStorage.setItem("authProvider", provider || "github");
       
+      console.log("✅ Auth callback: Token stored in localStorage");
+      console.log("✅ Auth callback: Refreshing user data...");
+      
       // Refresh user data
       refreshUser().then(() => {
+        console.log("✅ Auth callback: User data refreshed successfully");
+        console.log("✅ Auth callback: Redirecting to home page");
         // Redirect to home page
         router.push("/");
+      }).catch((err) => {
+        console.error("❌ Auth callback: Failed to refresh user:", err);
+        router.push("/login?error=failed_to_load_user");
       });
     } else {
+      console.error("❌ Auth callback: No token received");
       // No token, redirect to login
       router.push("/login?error=no_token");
     }

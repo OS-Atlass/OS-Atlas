@@ -25,35 +25,69 @@ async function getFilterOptions() {
   }
 
   // Use MongoDB aggregation for efficient filtering
-  const [programsResult, yearsResult, categoriesResult, technologiesResult, topicsResult] =
-    await Promise.all([
-      // Get unique programs
-      Organization.distinct("participation.program"),
-      // Get unique years
-      Organization.aggregate([
-        { $unwind: "$participation" },
-        { $unwind: "$participation.years" },
-        { $group: { _id: "$participation.years" } },
-        { $sort: { _id: -1 } },
-        { $project: { _id: 0, year: "$_id" } },
-      ]),
-      // Get unique categories
-      Organization.distinct("category", { category: { $ne: null } }),
-      // Get unique technologies
-      Organization.aggregate([
-        { $unwind: "$technologies" },
-        { $group: { _id: "$technologies" } },
-        { $sort: { _id: 1 } },
-        { $project: { _id: 0, technology: "$_id" } },
-      ]),
-      // Get unique topics
-      Organization.aggregate([
-        { $unwind: "$topics" },
-        { $group: { _id: "$topics" } },
-        { $sort: { _id: 1 } },
-        { $project: { _id: 0, topic: "$_id" } },
-      ]),
-    ]);
+  const [
+    programsResult,
+    yearsResult,
+    categoriesResult,
+    technologiesResult,
+    topicsResult,
+    contributionTypesResult,
+    difficultiesResult,
+    eligibilityResult,
+    communicationChannelsResult,
+  ] = await Promise.all([
+    // Get unique programs
+    Organization.distinct("participation.program"),
+    // Get unique years
+    Organization.aggregate([
+      { $unwind: "$participation" },
+      { $unwind: "$participation.years" },
+      { $group: { _id: "$participation.years" } },
+      { $sort: { _id: -1 } },
+      { $project: { _id: 0, year: "$_id" } },
+    ]),
+    // Get unique categories
+    Organization.distinct("category", { category: { $ne: null } }),
+    // Get unique technologies
+    Organization.aggregate([
+      { $unwind: "$technologies" },
+      { $group: { _id: "$technologies" } },
+      { $sort: { _id: 1 } },
+      { $project: { _id: 0, technology: "$_id" } },
+    ]),
+    // Get unique topics
+    Organization.aggregate([
+      { $unwind: "$topics" },
+      { $group: { _id: "$topics" } },
+      { $sort: { _id: 1 } },
+      { $project: { _id: 0, topic: "$_id" } },
+    ]),
+    // Get unique contribution types
+    Organization.aggregate([
+      { $unwind: "$contribution_types" },
+      { $group: { _id: "$contribution_types" } },
+      { $sort: { _id: 1 } },
+      { $project: { _id: 0, type: "$_id" } },
+    ]),
+    // Get unique difficulties
+    Organization.distinct("project_scope.difficulty", {
+      "project_scope.difficulty": { $ne: null },
+    }),
+    // Get unique eligibility options
+    Organization.aggregate([
+      { $unwind: "$eligibility" },
+      { $group: { _id: "$eligibility" } },
+      { $sort: { _id: 1 } },
+      { $project: { _id: 0, option: "$_id" } },
+    ]),
+    // Get unique communication channels
+    Organization.aggregate([
+      { $unwind: "$communication_channels" },
+      { $group: { _id: "$communication_channels" } },
+      { $sort: { _id: 1 } },
+      { $project: { _id: 0, channel: "$_id" } },
+    ]),
+  ]);
 
   const filterOptions = {
     programs: programsResult.sort(),
@@ -61,6 +95,10 @@ async function getFilterOptions() {
     categories: categoriesResult.sort(),
     technologies: technologiesResult.map((r: any) => r.technology).sort(),
     topics: topicsResult.map((r: any) => r.topic).sort(),
+    contribution_types: contributionTypesResult.map((r: any) => r.type).sort(),
+    difficulties: difficultiesResult.sort(),
+    eligibility: eligibilityResult.map((r: any) => r.option).sort(),
+    communication_channels: communicationChannelsResult.map((r: any) => r.channel).sort(),
   };
 
   // Cache the result
@@ -82,6 +120,11 @@ router.get("/", async (req: Request, res: Response) => {
       category,
       technology,
       topic,
+      contribution_type,
+      difficulty,
+      eligibility,
+      communication_channel,
+      min_score,
       page = "1",
       limit = "50",
     } = req.query;
@@ -133,6 +176,40 @@ router.get("/", async (req: Request, res: Response) => {
     if (topic) {
       const topics = Array.isArray(topic) ? topic : [topic];
       query.topics = { $in: topics };
+    }
+
+    // Filter by contribution type
+    if (contribution_type) {
+      const types = Array.isArray(contribution_type) ? contribution_type : [contribution_type];
+      query.contribution_types = { $in: types };
+    }
+
+    // Filter by difficulty
+    if (difficulty) {
+      const difficulties = Array.isArray(difficulty) ? difficulty : [difficulty];
+      query["project_scope.difficulty"] = { $in: difficulties };
+    }
+
+    // Filter by eligibility
+    if (eligibility) {
+      const eligibilities = Array.isArray(eligibility) ? eligibility : [eligibility];
+      query.eligibility = { $in: eligibilities };
+    }
+
+    // Filter by communication channel
+    if (communication_channel) {
+      const channels = Array.isArray(communication_channel)
+        ? communication_channel
+        : [communication_channel];
+      query.communication_channels = { $in: channels };
+    }
+
+    // Filter by minimum beginner-friendly score
+    if (min_score) {
+      const minScore = parseInt(min_score as string);
+      if (!isNaN(minScore)) {
+        query["community_health.beginner_friendly_score"] = { $gte: minScore };
+      }
     }
 
     // Pagination
@@ -240,6 +317,40 @@ router.get("/filters/options", async (req: Request, res: Response) => {
   } catch (error: any) {
     console.error("Error fetching filter options:", error);
     res.status(500).json({ error: "Failed to fetch filter options" });
+  }
+});
+
+// POST compare multiple organizations
+router.post("/compare", async (req: Request, res: Response) => {
+  try {
+    const { slugs } = req.body;
+
+    if (!slugs || !Array.isArray(slugs) || slugs.length === 0) {
+      return res.status(400).json({ error: "slugs array is required" });
+    }
+
+    if (slugs.length > 5) {
+      return res.status(400).json({ error: "Maximum 5 organizations can be compared at once" });
+    }
+
+    // Fetch all organizations
+    const organizations = await Organization.find({
+      slug: { $in: slugs },
+    }).lean();
+
+    if (organizations.length === 0) {
+      return res.status(404).json({ error: "No organizations found" });
+    }
+
+    // Return in the same order as requested
+    const orderedOrgs = slugs.map((slug) =>
+      organizations.find((org) => org.slug === slug)
+    ).filter(Boolean);
+
+    res.json({ organizations: orderedOrgs, count: orderedOrgs.length });
+  } catch (error: any) {
+    console.error("Error comparing organizations:", error);
+    res.status(500).json({ error: "Failed to compare organizations", message: error.message });
   }
 });
 

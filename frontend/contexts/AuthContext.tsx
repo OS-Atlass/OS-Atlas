@@ -22,22 +22,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const checkAuth = async () => {
     try {
+      console.log("🔍 AuthContext: Checking authentication...");
       const token = getToken();
+      
       if (!token) {
+        console.log("❌ AuthContext: No token found");
         setUser(null);
         setLoading(false);
         return;
       }
 
+      console.log("✅ AuthContext: Token found, verifying...");
       const response = await verifyToken();
+      
       if (response && response.valid) {
+        console.log("✅ AuthContext: Token valid, user:", response.user.username);
         setUser(response.user);
+        // Store user for persistence
+        localStorage.setItem("user", JSON.stringify(response.user));
       } else {
+        console.log("❌ AuthContext: Token invalid");
         setUser(null);
         removeToken();
       }
     } catch (error) {
-      console.error("Auth check failed:", error);
+      console.error("❌ AuthContext: Auth check failed:", error);
       setUser(null);
       removeToken();
     } finally {
@@ -50,12 +59,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const handleLogout = async () => {
+    console.log("🔄 AuthContext: Logging out...");
     await authLogout();
     setUser(null);
     router.push("/");
   };
 
   const handleRefresh = async () => {
+    console.log("🔄 AuthContext: Refreshing user...");
     await checkAuth();
   };
 

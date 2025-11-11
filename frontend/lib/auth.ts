@@ -22,20 +22,23 @@ export interface AuthResponse {
 // Get stored token
 export function getToken(): string | null {
   if (typeof window === "undefined") return null;
-  return localStorage.getItem("token");
+  return localStorage.getItem("auth_token");
 }
 
 // Set token
 export function setToken(token: string): void {
   if (typeof window === "undefined") return;
-  localStorage.setItem("token", token);
+  localStorage.setItem("auth_token", token);
+  console.log("✅ Token stored with key 'auth_token'");
 }
 
 // Remove token
 export function removeToken(): void {
   if (typeof window === "undefined") return;
-  localStorage.removeItem("token");
+  localStorage.removeItem("auth_token");
   localStorage.removeItem("authProvider");
+  localStorage.removeItem("user");
+  console.log("✅ Auth data cleared from localStorage");
 }
 
 // Check if user is authenticated

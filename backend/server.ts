@@ -14,6 +14,7 @@ const healthRoutes = (await import("./routes/healthRoutes.js")).default;
 const authRoutes = (await import("./routes/authRoutes.js")).default;
 const userRoutes = (await import("./routes/userRoutes.js")).default;
 const organizationRoutes = (await import("./routes/organizationRoutes.js")).default;
+const wishlistRoutes = (await import("./routes/wishlistRoutes.js")).default;
 
 const app: Express = express();
 
@@ -63,6 +64,7 @@ app.use("/", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/user", userRoutes);
 app.use("/api/organizations", organizationRoutes);
+app.use("/api/wishlist", wishlistRoutes);
 
 const PORT = process.env.PORT || 4000;
 

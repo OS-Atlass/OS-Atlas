@@ -42,6 +42,41 @@ export interface Organization {
   ideas_url?: string
   guide_url?: string
   github_url?: string
+  
+  // Advanced features
+  contribution_types?: string[]
+  project_scope?: {
+    sizes?: string[]
+    difficulty?: string
+  }
+  mentor_profile?: {
+    timezone?: string
+    availability?: string[]
+    languages?: string[]
+  }
+  stipend?: {
+    min?: number
+    max?: number
+    currency?: string
+  }
+  eligibility?: string[]
+  communication_channels?: string[]
+  onboarding_tags?: string[]
+  community_health?: {
+    avg_response_time_days?: number
+    last_commit_date?: string
+    last_pr_merged_date?: string
+    open_issues_count?: number
+    closed_issues_last_30_days?: number
+    contributors_count?: number
+    beginner_friendly_score?: number // 1-5 rating
+    response_time_score?: number // 1-100 rating
+    activity_score?: number // 1-100 rating
+    good_first_issues_count?: number
+    has_contributing_guide?: boolean
+    has_code_of_conduct?: boolean
+    last_updated?: string
+  }
 }
 
 export interface OrganizationsResponse {
@@ -58,6 +93,10 @@ export interface OrganizationsResponse {
     categories: string[]
     technologies: string[]
     topics: string[]
+    contribution_types: string[]
+    difficulties: string[]
+    eligibility: string[]
+    communication_channels: string[]
   }
 }
 
@@ -67,6 +106,10 @@ export interface FilterOptions {
   categories: string[]
   technologies: string[]
   topics: string[]
+  contribution_types: string[]
+  difficulties: string[]
+  eligibility: string[]
+  communication_channels: string[]
 }
 
 export async function fetchOrganizations(params: {
@@ -76,6 +119,11 @@ export async function fetchOrganizations(params: {
   category?: string | string[]
   technology?: string | string[]
   topic?: string | string[]
+  contribution_type?: string | string[]
+  difficulty?: string | string[]
+  eligibility?: string | string[]
+  communication_channel?: string | string[]
+  min_score?: number
   page?: number
   limit?: number
 }): Promise<OrganizationsResponse> {
@@ -110,6 +158,33 @@ export async function fetchOrganizations(params: {
   if (params.topic) {
     const topics = Array.isArray(params.topic) ? params.topic : [params.topic]
     topics.forEach((t) => queryParams.append("topic", t))
+  }
+  if (params.contribution_type) {
+    const types = Array.isArray(params.contribution_type)
+      ? params.contribution_type
+      : [params.contribution_type]
+    types.forEach((t) => queryParams.append("contribution_type", t))
+  }
+  if (params.difficulty) {
+    const difficulties = Array.isArray(params.difficulty)
+      ? params.difficulty
+      : [params.difficulty]
+    difficulties.forEach((d) => queryParams.append("difficulty", d))
+  }
+  if (params.eligibility) {
+    const eligibilities = Array.isArray(params.eligibility)
+      ? params.eligibility
+      : [params.eligibility]
+    eligibilities.forEach((e) => queryParams.append("eligibility", e))
+  }
+  if (params.communication_channel) {
+    const channels = Array.isArray(params.communication_channel)
+      ? params.communication_channel
+      : [params.communication_channel]
+    channels.forEach((c) => queryParams.append("communication_channel", c))
+  }
+  if (params.min_score) {
+    queryParams.append("min_score", params.min_score.toString())
   }
   if (params.page) queryParams.append("page", params.page.toString())
   if (params.limit) queryParams.append("limit", params.limit.toString())

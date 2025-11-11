@@ -17,7 +17,6 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { getGitHubAuthUrl, getGoogleAuthUrl } from "@/lib/auth"
 
 export function SignupForm({
   className,
@@ -27,7 +26,6 @@ export function SignupForm({
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
-  const [loading, setLoading] = useState(false)
 
   const handleEmailSignup = (e: React.FormEvent) => {
     e.preventDefault()
@@ -45,13 +43,13 @@ export function SignupForm({
   }
 
   const handleGitHubSignup = () => {
-    setLoading(true)
-    window.location.href = getGitHubAuthUrl()
+    // Hardcoded GitHub OAuth URL - replace with your actual GitHub OAuth endpoint
+    window.location.href = "/api/auth/github"
   }
 
   const handleGoogleSignup = () => {
-    setLoading(true)
-    window.location.href = getGoogleAuthUrl()
+    // Hardcoded Google OAuth URL - replace with your actual Google OAuth endpoint
+    window.location.href = "/api/auth/google"
   }
 
   return (
@@ -123,7 +121,6 @@ export function SignupForm({
                   type="button"
                   className="w-full"
                   onClick={handleGitHubSignup}
-                  disabled={loading}
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -135,14 +132,13 @@ export function SignupForm({
                       fill="currentColor"
                     />
                   </svg>
-                  {loading ? "Redirecting..." : "Sign up with GitHub"}
+                  Sign up with GitHub
                 </Button>
                 <Button
                   variant="outline"
                   type="button"
                   className="w-full"
                   onClick={handleGoogleSignup}
-                  disabled={loading}
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -166,7 +162,7 @@ export function SignupForm({
                       d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"
                     />
                   </svg>
-                  {loading ? "Redirecting..." : "Sign up with Google"}
+                  Sign up with Google
                 </Button>
                 <FieldDescription className="text-center">
                   Already have an account?{" "}

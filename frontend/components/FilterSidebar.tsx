@@ -11,17 +11,31 @@ interface FilterSidebarProps {
     categories: string[]
     technologies: string[]
     topics: string[]
+    contribution_types?: string[]
+    difficulties?: string[]
+    eligibility?: string[]
+    communication_channels?: string[]
   }
   selectedPrograms: ProgramName[]
   selectedYears: number[]
   selectedCategories: string[]
   selectedTechnologies: string[]
   selectedTopics: string[]
+  selectedContributionTypes: string[]
+  selectedDifficulties: string[]
+  selectedEligibility: string[]
+  selectedCommunicationChannels: string[]
+  minScore: number | null
   onProgramToggle: (program: ProgramName) => void
   onYearToggle: (year: number) => void
   onCategoryToggle: (category: string) => void
   onTechnologyToggle: (technology: string) => void
   onTopicToggle: (topic: string) => void
+  onContributionTypeToggle: (type: string) => void
+  onDifficultyToggle: (difficulty: string) => void
+  onEligibilityToggle: (eligibility: string) => void
+  onCommunicationChannelToggle: (channel: string) => void
+  onMinScoreChange: (score: number | null) => void
   onClearAll: () => void
 }
 
@@ -32,11 +46,21 @@ export default function FilterSidebar({
   selectedCategories,
   selectedTechnologies,
   selectedTopics,
+  selectedContributionTypes,
+  selectedDifficulties,
+  selectedEligibility,
+  selectedCommunicationChannels,
+  minScore,
   onProgramToggle,
   onYearToggle,
   onCategoryToggle,
   onTechnologyToggle,
   onTopicToggle,
+  onContributionTypeToggle,
+  onDifficultyToggle,
+  onEligibilityToggle,
+  onCommunicationChannelToggle,
+  onMinScoreChange,
   onClearAll,
 }: FilterSidebarProps) {
   const [programSearch, setProgramSearch] = useState("")
@@ -44,6 +68,26 @@ export default function FilterSidebar({
   const [categorySearch, setCategorySearch] = useState("")
   const [technologySearch, setTechnologySearch] = useState("")
   const [topicSearch, setTopicSearch] = useState("")
+  const [contributionTypeSearch, setContributionTypeSearch] = useState("")
+  const [communicationChannelSearch, setCommunicationChannelSearch] = useState("")
+
+  // Sections expand/collapse state
+  const [expandedSections, setExpandedSections] = useState({
+    programs: true,
+    years: false,
+    categories: false,
+    technologies: false,
+    topics: false,
+    contributionTypes: false,
+    difficulty: false,
+    eligibility: false,
+    communicationChannels: false,
+    beginnerScore: false,
+  })
+
+  const toggleSection = (section: keyof typeof expandedSections) => {
+    setExpandedSections((prev) => ({ ...prev, [section]: !prev[section] }))
+  }
 
   // Get unique values from filterOptions
   const allPrograms: ProgramName[] = ["GSoC", "LFX", "SoB", "ESoC"]
@@ -51,6 +95,10 @@ export default function FilterSidebar({
   const allCategories = filterOptions.categories || []
   const allTechnologies = filterOptions.technologies || []
   const allTopics = filterOptions.topics || []
+  const allContributionTypes = filterOptions.contribution_types || []
+  const allDifficulties = filterOptions.difficulties || []
+  const allEligibility = filterOptions.eligibility || []
+  const allCommunicationChannels = filterOptions.communication_channels || []
 
   const filteredPrograms = allPrograms.filter((p) =>
     p.toLowerCase().includes(programSearch.toLowerCase())
@@ -67,19 +115,88 @@ export default function FilterSidebar({
   const filteredTopics = allTopics.filter((t) =>
     t.toLowerCase().includes(topicSearch.toLowerCase())
   )
+  const filteredContributionTypes = allContributionTypes.filter((t) =>
+    t.toLowerCase().includes(contributionTypeSearch.toLowerCase())
+  )
+  const filteredCommunicationChannels = allCommunicationChannels.filter((c) =>
+    c.toLowerCase().includes(communicationChannelSearch.toLowerCase())
+  )
 
   const hasActiveFilters =
     selectedPrograms.length > 0 ||
     selectedYears.length > 0 ||
     selectedCategories.length > 0 ||
     selectedTechnologies.length > 0 ||
-    selectedTopics.length > 0
+    selectedTopics.length > 0 ||
+    selectedContributionTypes.length > 0 ||
+    selectedDifficulties.length > 0 ||
+    selectedEligibility.length > 0 ||
+    selectedCommunicationChannels.length > 0 ||
+    minScore !== null
+
+  const renderFilterSection = (
+    title: string,
+    sectionKey: keyof typeof expandedSections,
+    items: string[] | number[],
+    selectedItems: string[] | number[],
+    onToggle: (item: any) => void,
+    searchValue: string,
+    onSearchChange: (value: string) => void,
+    emptyMessage = "No options available"
+  ) => (
+    <div className="mb-4 border-b border-border pb-4">
+      <button
+        onClick={() => toggleSection(sectionKey)}
+        className="w-full flex items-center justify-between text-sm font-semibold text-foreground mb-2 hover:text-primary transition-colors"
+      >
+        <span>{title}</span>
+        <span className="text-xs">{expandedSections[sectionKey] ? "▼" : "▶"}</span>
+      </button>
+
+      {expandedSections[sectionKey] && (
+        <>
+          {items.length > 5 && (
+            <div className="relative mb-2">
+              <input
+                type="text"
+                value={searchValue}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder="Search..."
+                className="w-full px-2 py-1 text-xs border border-input rounded bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+              />
+            </div>
+          )}
+
+          <div className="space-y-1 max-h-40 overflow-y-auto">
+            {items.length === 0 ? (
+              <p className="text-xs text-muted-foreground italic">{emptyMessage}</p>
+            ) : (
+              items.map((item) => (
+                <label
+                  key={item}
+                  className="flex items-center space-x-2 cursor-pointer hover:bg-accent rounded px-2 py-1"
+                >
+                  <input
+                    type="checkbox"
+                    checked={selectedItems.includes(item)}
+                    onChange={() => onToggle(item)}
+                    className="w-3 h-3 text-primary border-gray-300 dark:border-gray-600 rounded focus:ring-primary"
+                  />
+                  <span className="text-xs text-foreground">{item}</span>
+                </label>
+              ))
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  )
 
   return (
     <div className="w-64 bg-muted p-4 h-screen overflow-y-auto sticky top-0 border-r border-border">
       {/* Title */}
       <h2 className="text-xl font-bold text-foreground mb-4">
-        Mentorship Programs
+        Filter Organizations
       </h2>
 
       {/* Clear all filters button */}
@@ -93,230 +210,260 @@ export default function FilterSidebar({
       )}
 
       {/* Programs Section */}
-      <div className="mb-6">
-        <h3 className="text-sm font-semibold text-foreground mb-2">Programs</h3>
-        <div className="relative mb-2">
-          <input
-            type="text"
-            placeholder="Search programs"
-            value={programSearch}
-            onChange={(e) => setProgramSearch(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-input bg-background text-foreground rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-          />
-          <svg
-            className="absolute right-2 top-2.5 w-4 h-4 text-muted-foreground"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-            />
-          </svg>
-        </div>
-        <div className="space-y-1 max-h-48 overflow-y-auto">
-          {filteredPrograms.map((program) => (
-            <label
-              key={program}
-              className="flex items-center gap-2 text-sm text-foreground cursor-pointer hover:bg-accent hover:text-accent-foreground p-1 rounded"
-            >
-              <input
-                type="checkbox"
-                checked={selectedPrograms.includes(program)}
-                onChange={() => onProgramToggle(program)}
-                className="w-4 h-4 text-orange-600 border-input rounded focus:ring-orange-500"
-              />
-              <span>{program}</span>
-            </label>
-          ))}
-        </div>
-      </div>
+      {renderFilterSection(
+        "Programs",
+        "programs",
+        filteredPrograms,
+        selectedPrograms,
+        onProgramToggle,
+        programSearch,
+        setProgramSearch
+      )}
 
       {/* Years Section */}
-      <div className="mb-6">
-        <h3 className="text-sm font-semibold text-foreground mb-2">Years</h3>
-        <div className="relative mb-2">
-          <input
-            type="text"
-            placeholder="Search years"
-            value={yearSearch}
-            onChange={(e) => setYearSearch(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-input bg-background text-foreground rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-          />
-          <svg
-            className="absolute right-2 top-2.5 w-4 h-4 text-muted-foreground"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
+      {renderFilterSection(
+        "Years",
+        "years",
+        filteredYears,
+        selectedYears,
+        onYearToggle,
+        yearSearch,
+        setYearSearch,
+        "No years available"
+      )}
+
+      {/* Contribution Type Section */}
+      {allContributionTypes.length > 0 && (
+        <div className="mb-4 border-b border-border pb-4">
+          <button
+            onClick={() => toggleSection("contributionTypes")}
+            className="w-full flex items-center justify-between text-sm font-semibold text-foreground mb-2 hover:text-primary transition-colors"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+            <span>🎯 Contribution Type</span>
+            <span className="text-xs">{expandedSections.contributionTypes ? "▼" : "▶"}</span>
+          </button>
+
+          {expandedSections.contributionTypes && (
+            <>
+              {allContributionTypes.length > 5 && (
+                <div className="relative mb-2">
+                  <input
+                    type="text"
+                    value={contributionTypeSearch}
+                    onChange={(e) => setContributionTypeSearch(e.target.value)}
+                    placeholder="Search..."
+                    className="w-full px-2 py-1 text-xs border border-input rounded bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                  />
+                </div>
+              )}
+
+              <div className="space-y-1 max-h-40 overflow-y-auto">
+                {filteredContributionTypes.map((type) => (
+                  <label
+                    key={type}
+                    className="flex items-center space-x-2 cursor-pointer hover:bg-accent rounded px-2 py-1"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedContributionTypes.includes(type)}
+                      onChange={() => onContributionTypeToggle(type)}
+                      className="w-3 h-3 text-primary border-gray-300 dark:border-gray-600 rounded focus:ring-primary"
+                    />
+                    <span className="text-xs text-foreground">{type}</span>
+                  </label>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* Difficulty Section */}
+      {allDifficulties.length > 0 && (
+        <div className="mb-4 border-b border-border pb-4">
+          <button
+            onClick={() => toggleSection("difficulty")}
+            className="w-full flex items-center justify-between text-sm font-semibold text-foreground mb-2 hover:text-primary transition-colors"
+          >
+            <span>📊 Difficulty Level</span>
+            <span className="text-xs">{expandedSections.difficulty ? "▼" : "▶"}</span>
+          </button>
+
+          {expandedSections.difficulty && (
+            <div className="space-y-1">
+              {allDifficulties.map((difficulty) => (
+                <label
+                  key={difficulty}
+                  className="flex items-center space-x-2 cursor-pointer hover:bg-accent rounded px-2 py-1"
+                >
+                  <input
+                    type="checkbox"
+                    checked={selectedDifficulties.includes(difficulty)}
+                    onChange={() => onDifficultyToggle(difficulty)}
+                    className="w-3 h-3 text-primary border-gray-300 dark:border-gray-600 rounded focus:ring-primary"
+                  />
+                  <span className="text-xs text-foreground">{difficulty}</span>
+                </label>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Eligibility Section */}
+      {allEligibility.length > 0 && (
+        <div className="mb-4 border-b border-border pb-4">
+          <button
+            onClick={() => toggleSection("eligibility")}
+            className="w-full flex items-center justify-between text-sm font-semibold text-foreground mb-2 hover:text-primary transition-colors"
+          >
+            <span>✅ Eligibility</span>
+            <span className="text-xs">{expandedSections.eligibility ? "▼" : "▶"}</span>
+          </button>
+
+          {expandedSections.eligibility && (
+            <div className="space-y-1">
+              {allEligibility.map((option) => (
+                <label
+                  key={option}
+                  className="flex items-center space-x-2 cursor-pointer hover:bg-accent rounded px-2 py-1"
+                >
+                  <input
+                    type="checkbox"
+                    checked={selectedEligibility.includes(option)}
+                    onChange={() => onEligibilityToggle(option)}
+                    className="w-3 h-3 text-primary border-gray-300 dark:border-gray-600 rounded focus:ring-primary"
+                  />
+                  <span className="text-xs text-foreground">{option}</span>
+                </label>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Communication Channels Section */}
+      {allCommunicationChannels.length > 0 && (
+        <div className="mb-4 border-b border-border pb-4">
+          <button
+            onClick={() => toggleSection("communicationChannels")}
+            className="w-full flex items-center justify-between text-sm font-semibold text-foreground mb-2 hover:text-primary transition-colors"
+          >
+            <span>💬 Communication</span>
+            <span className="text-xs">{expandedSections.communicationChannels ? "▼" : "▶"}</span>
+          </button>
+
+          {expandedSections.communicationChannels && (
+            <>
+              {allCommunicationChannels.length > 5 && (
+                <div className="relative mb-2">
+                  <input
+                    type="text"
+                    value={communicationChannelSearch}
+                    onChange={(e) => setCommunicationChannelSearch(e.target.value)}
+                    placeholder="Search..."
+                    className="w-full px-2 py-1 text-xs border border-input rounded bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                  />
+                </div>
+              )}
+
+              <div className="space-y-1 max-h-40 overflow-y-auto">
+                {filteredCommunicationChannels.map((channel) => (
+                  <label
+                    key={channel}
+                    className="flex items-center space-x-2 cursor-pointer hover:bg-accent rounded px-2 py-1"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedCommunicationChannels.includes(channel)}
+                      onChange={() => onCommunicationChannelToggle(channel)}
+                      className="w-3 h-3 text-primary border-gray-300 dark:border-gray-600 rounded focus:ring-primary"
+                    />
+                    <span className="text-xs text-foreground">{channel}</span>
+                  </label>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* Beginner-Friendly Score Section */}
+      <div className="mb-4 border-b border-border pb-4">
+        <button
+          onClick={() => toggleSection("beginnerScore")}
+          className="w-full flex items-center justify-between text-sm font-semibold text-foreground mb-2 hover:text-primary transition-colors"
+        >
+          <span>⭐ Min. Beginner Score</span>
+          <span className="text-xs">{expandedSections.beginnerScore ? "▼" : "▶"}</span>
+        </button>
+
+        {expandedSections.beginnerScore && (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>1 (Any)</span>
+              <span>5 (Best)</span>
+            </div>
+            <input
+              type="range"
+              min="1"
+              max="5"
+              value={minScore || 1}
+              onChange={(e) => onMinScoreChange(parseInt(e.target.value))}
+              className="w-full h-2 bg-accent rounded-lg appearance-none cursor-pointer"
             />
-          </svg>
-        </div>
-        <div className="space-y-1 max-h-64 overflow-y-auto">
-          {filteredYears.map((year) => (
-            <label
-              key={year}
-              className="flex items-center gap-2 text-sm text-foreground cursor-pointer hover:bg-accent hover:text-accent-foreground p-1 rounded"
-            >
-              <input
-                type="checkbox"
-                checked={selectedYears.includes(year)}
-                onChange={() => onYearToggle(year)}
-                className="w-4 h-4 text-orange-600 border-input rounded focus:ring-orange-500"
-              />
-              <span>{year}</span>
-            </label>
-          ))}
-        </div>
+            <div className="text-center">
+              <span className="text-sm font-medium text-foreground">
+                {minScore ? `${minScore}+ ⭐` : "Any"}
+              </span>
+            </div>
+            {minScore && (
+              <button
+                onClick={() => onMinScoreChange(null)}
+                className="w-full text-xs text-orange-600 dark:text-orange-400 hover:underline"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Categories Section */}
-      <div className="mb-6">
-        <h3 className="text-sm font-semibold text-foreground mb-2">
-          Categories
-        </h3>
-        <div className="relative mb-2">
-          <input
-            type="text"
-            placeholder="Search categories"
-            value={categorySearch}
-            onChange={(e) => setCategorySearch(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-input bg-background text-foreground rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-          />
-          <svg
-            className="absolute right-2 top-2.5 w-4 h-4 text-muted-foreground"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-            />
-          </svg>
-        </div>
-        <div className="space-y-1 max-h-64 overflow-y-auto">
-          {filteredCategories.map((category) => (
-            <label
-              key={category}
-              className="flex items-center gap-2 text-sm text-foreground cursor-pointer hover:bg-accent hover:text-accent-foreground p-1 rounded"
-            >
-              <input
-                type="checkbox"
-                checked={selectedCategories.includes(category)}
-                onChange={() => onCategoryToggle(category)}
-                className="w-4 h-4 text-orange-600 border-input rounded focus:ring-orange-500"
-              />
-              <span>{category}</span>
-            </label>
-          ))}
-        </div>
-      </div>
+      {renderFilterSection(
+        "Categories",
+        "categories",
+        filteredCategories,
+        selectedCategories,
+        onCategoryToggle,
+        categorySearch,
+        setCategorySearch,
+        "No categories available"
+      )}
 
       {/* Technologies Section */}
-      <div className="mb-6">
-        <h3 className="text-sm font-semibold text-foreground mb-2">
-          Technologies
-        </h3>
-        <div className="relative mb-2">
-          <input
-            type="text"
-            placeholder="Search technologies"
-            value={technologySearch}
-            onChange={(e) => setTechnologySearch(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-input bg-background text-foreground rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-          />
-          <svg
-            className="absolute right-2 top-2.5 w-4 h-4 text-muted-foreground"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-            />
-          </svg>
-        </div>
-        <div className="space-y-1 max-h-64 overflow-y-auto">
-          {filteredTechnologies.slice(0, 50).map((technology) => (
-            <label
-              key={technology}
-              className="flex items-center gap-2 text-sm text-foreground cursor-pointer hover:bg-accent hover:text-accent-foreground p-1 rounded"
-            >
-              <input
-                type="checkbox"
-                checked={selectedTechnologies.includes(technology)}
-                onChange={() => onTechnologyToggle(technology)}
-                className="w-4 h-4 text-orange-600 border-input rounded focus:ring-orange-500"
-              />
-              <span>{technology}</span>
-            </label>
-          ))}
-        </div>
-      </div>
+      {renderFilterSection(
+        "Technologies",
+        "technologies",
+        filteredTechnologies,
+        selectedTechnologies,
+        onTechnologyToggle,
+        technologySearch,
+        setTechnologySearch,
+        "No technologies available"
+      )}
 
       {/* Topics Section */}
-      <div className="mb-6">
-        <h3 className="text-sm font-semibold text-foreground mb-2">Topics</h3>
-        <div className="relative mb-2">
-          <input
-            type="text"
-            placeholder="Search topics"
-            value={topicSearch}
-            onChange={(e) => setTopicSearch(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-input bg-background text-foreground rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-          />
-          <svg
-            className="absolute right-2 top-2.5 w-4 h-4 text-muted-foreground"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-            />
-          </svg>
-        </div>
-        <div className="space-y-1 max-h-64 overflow-y-auto">
-          {filteredTopics.slice(0, 50).map((topic) => (
-            <label
-              key={topic}
-              className="flex items-center gap-2 text-sm text-foreground cursor-pointer hover:bg-accent hover:text-accent-foreground p-1 rounded"
-            >
-              <input
-                type="checkbox"
-                checked={selectedTopics.includes(topic)}
-                onChange={() => onTopicToggle(topic)}
-                className="w-4 h-4 text-orange-600 border-input rounded focus:ring-orange-500"
-              />
-              <span>{topic}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {/* Footer */}
-      <div className="mt-8 pt-4 border-t border-border">
-        <p className="text-xs text-muted-foreground text-center">
-          Made with ❤️ by open-source-tracker
-        </p>
-      </div>
+      {renderFilterSection(
+        "Topics",
+        "topics",
+        filteredTopics,
+        selectedTopics,
+        onTopicToggle,
+        topicSearch,
+        setTopicSearch,
+        "No topics available"
+      )}
     </div>
   )
 }

@@ -22,6 +22,9 @@
     "import:lfx": "tsx scripts/importLFXData.ts",
     "import:lfx:sql": "tsx scripts/importLFXFromSQL.ts",
     "import:esoc2025": "tsx scripts/importESoC2025.ts",
+    "update:health": "tsx scripts/updateCommunityHealth.ts",
+    "sample:data": "tsx scripts/addSampleAdvancedData.ts",
+    "enrich:orgs": "tsx scripts/enrichOrganizationData.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write ."

@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useMemo } from "react"
 import { fetchOrganizations, Organization } from "@/lib/api"
 import FilterSidebar from "@/components/FilterSidebar"
 import OrganizationGrid from "@/components/OrganizationGrid"
-import { ThemeSwitcher } from "@/components/theme-switcher"
+import Header from "@/components/Header"
 
 type ProgramName = "GSoC" | "LFX" | "SoB" | "ESoC"
 
@@ -34,6 +34,10 @@ export default function Home() {
     categories: [] as string[],
     technologies: [] as string[],
     topics: [] as string[],
+    contribution_types: [] as string[],
+    difficulties: [] as string[],
+    eligibility: [] as string[],
+    communication_channels: [] as string[],
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -48,6 +52,37 @@ export default function Home() {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
   const [selectedTechnologies, setSelectedTechnologies] = useState<string[]>([])
   const [selectedTopics, setSelectedTopics] = useState<string[]>([])
+  
+  // New advanced filter states
+  const [selectedContributionTypes, setSelectedContributionTypes] = useState<string[]>([])
+  const [selectedDifficulties, setSelectedDifficulties] = useState<string[]>([])
+  const [selectedEligibility, setSelectedEligibility] = useState<string[]>([])
+  const [selectedCommunicationChannels, setSelectedCommunicationChannels] = useState<string[]>([])
+  const [minScore, setMinScore] = useState<number | null>(null)
+
+  // Compare feature states
+  const [selectedForCompare, setSelectedForCompare] = useState<Set<string>>(new Set())
+  
+  const handleCompareToggle = useCallback((orgId: string, checked: boolean) => {
+    setSelectedForCompare((prev) => {
+      const newSet = new Set(prev)
+      if (checked && newSet.size < 5) {
+        newSet.add(orgId)
+      } else if (!checked) {
+        newSet.delete(orgId)
+      }
+      return newSet
+    })
+  }, [])
+
+  const handleCompare = useCallback(() => {
+    if (selectedForCompare.size >= 2) {
+      const slugs = Array.from(selectedForCompare)
+        .map((id) => organizations.find((org) => org._id === id)?.slug)
+        .filter(Boolean)
+      window.location.href = `/compare?orgs=${slugs.join(",")}`
+    }
+  }, [selectedForCompare, organizations])
 
   // Fetch organizations when filters change
   const loadOrganizations = useCallback(async () => {
@@ -68,6 +103,15 @@ export default function Home() {
         technology:
           selectedTechnologies.length > 0 ? selectedTechnologies : undefined,
         topic: selectedTopics.length > 0 ? selectedTopics : undefined,
+        contribution_type:
+          selectedContributionTypes.length > 0 ? selectedContributionTypes : undefined,
+        difficulty:
+          selectedDifficulties.length > 0 ? selectedDifficulties : undefined,
+        eligibility:
+          selectedEligibility.length > 0 ? selectedEligibility : undefined,
+        communication_channel:
+          selectedCommunicationChannels.length > 0 ? selectedCommunicationChannels : undefined,
+        min_score: minScore || undefined,
         page: 1,
         limit: 1000, // Load all organizations at once
       })
@@ -94,6 +138,11 @@ export default function Home() {
     selectedCategories,
     selectedTechnologies,
     selectedTopics,
+    selectedContributionTypes,
+    selectedDifficulties,
+    selectedEligibility,
+    selectedCommunicationChannels,
+    minScore,
   ])
 
   // Load organizations on mount and when filters change
@@ -138,12 +187,45 @@ export default function Home() {
     )
   }, [])
 
+  const handleContributionTypeToggle = useCallback((type: string) => {
+    setSelectedContributionTypes((prev) =>
+      prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]
+    )
+  }, [])
+
+  const handleDifficultyToggle = useCallback((difficulty: string) => {
+    setSelectedDifficulties((prev) =>
+      prev.includes(difficulty) ? prev.filter((d) => d !== difficulty) : [...prev, difficulty]
+    )
+  }, [])
+
+  const handleEligibilityToggle = useCallback((eligibility: string) => {
+    setSelectedEligibility((prev) =>
+      prev.includes(eligibility) ? prev.filter((e) => e !== eligibility) : [...prev, eligibility]
+    )
+  }, [])
+
+  const handleCommunicationChannelToggle = useCallback((channel: string) => {
+    setSelectedCommunicationChannels((prev) =>
+      prev.includes(channel) ? prev.filter((c) => c !== channel) : [...prev, channel]
+    )
+  }, [])
+
+  const handleMinScoreChange = useCallback((score: number | null) => {
+    setMinScore(score)
+  }, [])
+
   const handleClearAll = useCallback(() => {
     setSelectedPrograms([])
     setSelectedYears([])
     setSelectedCategories([])
     setSelectedTechnologies([])
     setSelectedTopics([])
+    setSelectedContributionTypes([])
+    setSelectedDifficulties([])
+    setSelectedEligibility([])
+    setSelectedCommunicationChannels([])
+    setMinScore(null)
     setSearchTerm("")
   }, [])
 
@@ -155,6 +237,11 @@ export default function Home() {
       onCategoryToggle: handleCategoryToggle,
       onTechnologyToggle: handleTechnologyToggle,
       onTopicToggle: handleTopicToggle,
+      onContributionTypeToggle: handleContributionTypeToggle,
+      onDifficultyToggle: handleDifficultyToggle,
+      onEligibilityToggle: handleEligibilityToggle,
+      onCommunicationChannelToggle: handleCommunicationChannelToggle,
+      onMinScoreChange: handleMinScoreChange,
       onClearAll: handleClearAll,
     }),
     [
@@ -163,23 +250,26 @@ export default function Home() {
       handleCategoryToggle,
       handleTechnologyToggle,
       handleTopicToggle,
+      handleContributionTypeToggle,
+      handleDifficultyToggle,
+      handleEligibilityToggle,
+      handleCommunicationChannelToggle,
+      handleMinScoreChange,
       handleClearAll,
     ]
   )
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Top Banner */}
-      <div className="bg-green-600 dark:bg-green-700 text-white py-3 px-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <p className="text-sm">
-            Explore mentorship programs: GSoC, LFX, SoB, and ESoC. Find the
-            perfect organization for your open-source journey.{" "}
-            <a href="#" className="underline font-medium hover:text-green-100">
-              Learn more
-            </a>
+      {/* Header with Navigation */}
+      <Header />
+      
+      {/* Info Banner */}
+      <div className="bg-blue-50 dark:bg-blue-900/20 border-b border-blue-200 dark:border-blue-800 py-2 px-4">
+        <div className="max-w-7xl mx-auto">
+          <p className="text-sm text-blue-800 dark:text-blue-200 text-center">
+            🎓 Explore mentorship programs: GSoC, LFX Mentorship, Summer of Bitcoin, and ESoC
           </p>
-          <ThemeSwitcher />
         </div>
       </div>
 
@@ -194,6 +284,11 @@ export default function Home() {
             selectedCategories={selectedCategories}
             selectedTechnologies={selectedTechnologies}
             selectedTopics={selectedTopics}
+            selectedContributionTypes={selectedContributionTypes}
+            selectedDifficulties={selectedDifficulties}
+            selectedEligibility={selectedEligibility}
+            selectedCommunicationChannels={selectedCommunicationChannels}
+            minScore={minScore}
             {...handlers}
           />
         </div>
@@ -243,6 +338,20 @@ export default function Home() {
               </div>
             </div>
             <div className="flex items-center gap-4">
+              {selectedForCompare.size > 0 && (
+                <button
+                  onClick={handleCompare}
+                  disabled={selectedForCompare.size < 2}
+                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-colors flex items-center gap-2"
+                  title={
+                    selectedForCompare.size < 2
+                      ? "Select at least 2 organizations"
+                      : `Compare ${selectedForCompare.size} organizations`
+                  }
+                >
+                  🔄 Compare ({selectedForCompare.size})
+                </button>
+              )}
               {loading && initialLoad ? (
                 <span className="px-4 py-2 bg-muted text-muted-foreground rounded-full text-sm font-medium">
                   Loading...
@@ -272,7 +381,11 @@ export default function Home() {
             </div>
           ) : (
             <>
-              <OrganizationGrid organizations={organizations} />
+              <OrganizationGrid
+                organizations={organizations}
+                onCompareToggle={handleCompareToggle}
+                selectedForCompare={selectedForCompare}
+              />
               {loading && !initialLoad && (
                 <div className="mt-4 text-center opacity-50">
                   <div className="inline-block animate-spin rounded-full h-4 w-4 border-b-2 border-orange-600"></div>

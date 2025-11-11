@@ -6,10 +6,14 @@ import OrganizationCard from "./OrganizationCard"
 
 interface OrganizationGridProps {
   organizations: Organization[]
+  onCompareToggle?: (orgId: string, checked: boolean) => void
+  selectedForCompare?: Set<string>
 }
 
 const OrganizationGrid = memo(function OrganizationGrid({
   organizations,
+  onCompareToggle,
+  selectedForCompare,
 }: OrganizationGridProps) {
   if (organizations.length === 0) {
     return (
@@ -27,7 +31,12 @@ const OrganizationGrid = memo(function OrganizationGrid({
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
       {organizations.map((org) => (
-        <OrganizationCard key={org._id} organization={org} />
+        <OrganizationCard
+          key={org._id}
+          organization={org}
+          onCompareToggle={onCompareToggle}
+          isSelected={selectedForCompare?.has(org._id)}
+        />
       ))}
     </div>
   )

@@ -3,9 +3,12 @@
 import Image from "next/image"
 import { memo } from "react"
 import { Organization } from "@/lib/api"
+import WishlistButton from "./WishlistButton"
 
 interface OrganizationCardProps {
   organization: Organization
+  onCompareToggle?: (orgId: string, checked: boolean) => void
+  isSelected?: boolean
 }
 
 // Memoize program color function
@@ -26,13 +29,41 @@ const getProgramColor = (program: string) => {
 
 const OrganizationCard = memo(function OrganizationCard({
   organization,
+  onCompareToggle,
+  isSelected = false,
 }: OrganizationCardProps) {
+  const handleCompareChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    e.stopPropagation()
+    onCompareToggle?.(organization._id, e.target.checked)
+  }
+
   return (
-    <a
-      href={`/organizations/${organization.slug}`}
-      className="block bg-card rounded-lg p-4 border border-border shadow-md hover:border-blue-500 dark:hover:border-blue-400 hover:shadow-lg transition-all duration-200 h-full"
-    >
-      {/* Logo and Name */}
+    <div className="relative bg-card rounded-lg p-4 border border-border shadow-md hover:border-blue-500 dark:hover:border-blue-400 hover:shadow-lg transition-all duration-200 h-full">
+      {/* Top-right actions */}
+      <div className="absolute top-3 right-3 flex items-center gap-2 z-10">
+        {onCompareToggle && (
+          <label
+            className="flex items-center gap-1 px-2 py-1 rounded bg-background/80 backdrop-blur-sm border border-border hover:bg-accent cursor-pointer text-xs"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <input
+              type="checkbox"
+              checked={isSelected}
+              onChange={handleCompareChange}
+              className="w-3 h-3 text-primary border-gray-300 dark:border-gray-600 rounded focus:ring-primary"
+            />
+            <span className="text-foreground">Compare</span>
+          </label>
+        )}
+        <WishlistButton
+          organizationId={organization._id}
+          organizationName={organization.name}
+          variant="icon"
+        />
+      </div>
+
+      <a href={`/organizations/${organization.slug}`} className="block">
+        {/* Logo and Name */}
       <div className="flex items-center gap-3 mb-3">
         {organization.image_url ? (
           <div className="flex-shrink-0 w-12 h-12 relative">
@@ -62,9 +93,52 @@ const OrganizationCard = memo(function OrganizationCard({
       </div>
 
       {/* Description */}
-      <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
+      <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
         {organization.description}
       </p>
+
+      {/* Community Health Badges */}
+      {organization.community_health && (
+        <div className="flex flex-wrap gap-2 mb-3">
+          {organization.community_health.beginner_friendly_score !== undefined && (
+            <div
+              className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800"
+              title={`Beginner Friendliness Score: ${organization.community_health.beginner_friendly_score}/5`}
+            >
+              <span>🌱</span>
+              <span>{organization.community_health.beginner_friendly_score}/5</span>
+            </div>
+          )}
+          {organization.community_health.response_time_score !== undefined && (
+            <div
+              className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-800"
+              title={`Response Time Score: ${organization.community_health.response_time_score}/100`}
+            >
+              <span>⚡</span>
+              <span>{organization.community_health.response_time_score}/100</span>
+            </div>
+          )}
+          {organization.community_health.activity_score !== undefined && (
+            <div
+              className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-200 border border-purple-200 dark:border-purple-800"
+              title={`Activity Score: ${organization.community_health.activity_score}/100`}
+            >
+              <span>📊</span>
+              <span>{organization.community_health.activity_score}/100</span>
+            </div>
+          )}
+          {organization.community_health.good_first_issues_count !== undefined && 
+           organization.community_health.good_first_issues_count > 0 && (
+            <div
+              className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800"
+              title={`Good First Issues: ${organization.community_health.good_first_issues_count}`}
+            >
+              <span>🎯</span>
+              <span>{organization.community_health.good_first_issues_count} issues</span>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Category Tags */}
       {organization.category && (
@@ -126,7 +200,8 @@ const OrganizationCard = memo(function OrganizationCard({
           )}
         </div>
       )}
-    </a>
+      </a>
+    </div>
   )
 })
 
