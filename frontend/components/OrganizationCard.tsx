@@ -29,9 +29,7 @@ const OrganizationCard = memo(function OrganizationCard({
 }: OrganizationCardProps) {
   return (
     <a
-      href={organization.url}
-      target="_blank"
-      rel="noopener noreferrer"
+      href={`/organizations/${organization.slug}`}
       className="block bg-card rounded-lg p-4 border border-border shadow-md hover:border-blue-500 dark:hover:border-blue-400 hover:shadow-lg transition-all duration-200 h-full"
     >
       {/* Logo and Name */}
@@ -133,3 +131,4 @@ const OrganizationCard = memo(function OrganizationCard({
 })
 
 export default OrganizationCard
+
