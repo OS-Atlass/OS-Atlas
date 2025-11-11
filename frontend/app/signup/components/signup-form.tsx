@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
@@ -17,31 +18,57 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { getGitHubAuthUrl, getGoogleAuthUrl } from "@/lib/auth"
+import { signup, getGitHubAuthUrl, getGoogleAuthUrl, type ErrorResponse } from "@/lib/auth"
 
 export function SignupForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
-  const [name, setName] = useState("")
+  const router = useRouter()
+  const [username, setUsername] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [validationErrors, setValidationErrors] = useState<string[]>([])
 
-  const handleEmailSignup = (e: React.FormEvent) => {
+  const handleEmailSignup = async (e: React.FormEvent) => {
     e.preventDefault()
+    setError(null)
+    setValidationErrors([])
 
     // Validate passwords match
     if (password !== confirmPassword) {
-      alert("Passwords don't match!")
+      setError("Passwords don't match!")
       return
     }
 
-    // Hardcoded email/password signup - replace with your actual authentication logic
-    console.log("Email signup:", { name, email, password })
-    // You would typically send this to your backend API
-    // fetch("/api/auth/signup", { method: "POST", body: JSON.stringify({ name, email, password }) })
+    // Validate required fields
+    if (!username || !email || !password) {
+      setError("All fields are required")
+      return
+    }
+
+    setLoading(true)
+
+    try {
+      const response = await signup(email, password, username)
+      
+      // Successfully signed up, redirect to home/dashboard
+      console.log("Signup successful:", response.user)
+      router.push("/") // or wherever you want to redirect after signup
+    } catch (err) {
+      const error = err as ErrorResponse
+      setError(error.error || "An error occurred during signup")
+      
+      // Display detailed validation errors if available
+      if (error.details && error.details.length > 0) {
+        setValidationErrors(error.details)
+      }
+    } finally {
+      setLoading(false)
+    }
   }
 
   const handleGitHubSignup = () => {
@@ -66,16 +93,34 @@ export function SignupForm({
         <CardContent>
           <form onSubmit={handleEmailSignup}>
             <FieldGroup>
+              {error && (
+                <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg text-sm">
+                  <p className="font-medium">{error}</p>
+                  {validationErrors.length > 0 && (
+                    <ul className="mt-2 list-disc list-inside space-y-1">
+                      {validationErrors.map((err, index) => (
+                        <li key={index} className="text-xs">{err}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
               <Field>
-                <FieldLabel htmlFor="name">Full Name</FieldLabel>
+                <FieldLabel htmlFor="username">Username</FieldLabel>
                 <Input
-                  id="name"
+                  id="username"
                   type="text"
-                  placeholder="Enter your full name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Choose a username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
                   required
+                  disabled={loading}
+                  minLength={3}
+                  maxLength={30}
                 />
+                <FieldDescription>
+                  3-30 characters, alphanumeric and underscores only
+                </FieldDescription>
               </Field>
               <Field>
                 <FieldLabel htmlFor="email">Email</FieldLabel>
@@ -86,6 +131,7 @@ export function SignupForm({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
+                  disabled={loading}
                 />
               </Field>
               <Field>
@@ -97,8 +143,12 @@ export function SignupForm({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
+                  disabled={loading}
                   minLength={8}
                 />
+                <FieldDescription>
+                  At least 8 characters with uppercase, lowercase, number, and special character
+                </FieldDescription>
               </Field>
               <Field>
                 <FieldLabel htmlFor="confirmPassword">
@@ -111,12 +161,13 @@ export function SignupForm({
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
+                  disabled={loading}
                   minLength={8}
                 />
               </Field>
               <Field>
-                <Button type="submit" className="w-full">
-                  Create account
+                <Button type="submit" className="w-full" disabled={loading}>
+                  {loading ? "Creating account..." : "Create account"}
                 </Button>
                 <Button
                   variant="outline"

@@ -2,7 +2,7 @@
 
 import { useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { setToken } from "@/lib/auth";
+import { setToken, setRefreshToken } from "@/lib/auth";
 import { useAuth } from "@/contexts/AuthContext";
 
 function AuthCallbackContent() {
@@ -12,18 +12,22 @@ function AuthCallbackContent() {
 
   useEffect(() => {
     const token = searchParams.get("token");
+    const refreshToken = searchParams.get("refreshToken");
     const provider = searchParams.get("provider");
     const error = searchParams.get("error");
 
     if (error) {
-      // Handle error
-      router.push(`/login?error=${error}`);
+      // Handle error - redirect back to signup or login based on the flow
+      router.push(`/signup?error=${error}`);
       return;
     }
 
     if (token) {
-      // Store token
+      // Store tokens
       setToken(token);
+      if (refreshToken) {
+        setRefreshToken(refreshToken);
+      }
       localStorage.setItem("authProvider", provider || "github");
       
       // Refresh user data
@@ -32,8 +36,8 @@ function AuthCallbackContent() {
         router.push("/");
       });
     } else {
-      // No token, redirect to login
-      router.push("/login?error=no_token");
+      // No token, redirect to signup
+      router.push("/signup?error=no_token");
     }
   }, [searchParams, router, refreshUser]);
 
