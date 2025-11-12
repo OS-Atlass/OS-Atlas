@@ -50,13 +50,16 @@ function CompareContent() {
     setError(null)
 
     try {
-      const response = await fetch(`${API_BASE_URL}/api/organizations/compare`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ slugs }),
-      })
+      const response = await fetch(
+        `${API_BASE_URL}/api/organizations/compare`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ slugs }),
+        }
+      )
 
       if (!response.ok) {
         throw new Error("Failed to fetch organizations")
@@ -64,8 +67,10 @@ function CompareContent() {
 
       const data = await response.json()
       setOrganizations(data.organizations)
-    } catch (err: any) {
-      setError(err.message)
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to fetch organizations"
+      )
       console.error("Error fetching organizations:", err)
     } finally {
       setLoading(false)
@@ -88,7 +93,10 @@ function CompareContent() {
       <div className="min-h-screen bg-background">
         <div className="bg-green-600 dark:bg-green-700 text-white py-3 px-4">
           <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-            <Link href={getBackUrl()} className="text-white hover:text-green-100">
+            <Link
+              href={getBackUrl()}
+              className="text-white hover:text-green-100"
+            >
               ← Back to Organizations
             </Link>
             <ThemeSwitcher />
@@ -134,7 +142,10 @@ function CompareContent() {
       <div className="bg-green-600 dark:bg-green-700 text-white py-3 px-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <Link href={getBackUrl()} className="text-white hover:text-green-100">
+            <Link
+              href={getBackUrl()}
+              className="text-white hover:text-green-100"
+            >
               ← Back to Organizations
             </Link>
             <span className="text-sm opacity-80">|</span>
@@ -201,7 +212,10 @@ function CompareContent() {
                   Description
                 </td>
                 {organizations.map((org) => (
-                  <td key={org._id} className="p-4 text-sm text-muted-foreground">
+                  <td
+                    key={org._id}
+                    className="p-4 text-sm text-muted-foreground"
+                  >
                     {org.description.substring(0, 150)}
                     {org.description.length > 150 && "..."}
                   </td>
@@ -314,7 +328,9 @@ function CompareContent() {
                           View Repository →
                         </a>
                       ) : (
-                        <span className="text-muted-foreground text-sm">N/A</span>
+                        <span className="text-muted-foreground text-sm">
+                          N/A
+                        </span>
                       )}
                     </td>
                   ))}
@@ -373,5 +389,3 @@ export default function ComparePage() {
     </Suspense>
   )
 }
-
-

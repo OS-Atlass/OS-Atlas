@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { useRouter } from "next/navigation"
+import Link from "next/link"
 import { Organization } from "@/lib/api"
 import OrganizationCard from "@/components/OrganizationCard"
 import { ThemeSwitcher } from "@/components/theme-switcher"
@@ -54,8 +55,8 @@ export default function WishlistPage() {
 
       const data = await response.json()
       setWishlist(data.wishlist?.items || [])
-    } catch (err: any) {
-      setError(err.message)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to fetch wishlist")
       console.error("Error fetching wishlist:", err)
     } finally {
       setLoading(false)
@@ -102,15 +103,15 @@ export default function WishlistPage() {
       <div className="bg-green-600 dark:bg-green-700 text-white py-3 px-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <a
+            <Link
               href="/organizations"
               className="text-white hover:text-green-100 transition-colors"
             >
               ← Back to Organizations
-            </a>
+            </Link>
             <span className="text-sm opacity-80">|</span>
             <p className="text-sm">
-              Your saved organizations - Apply when you're ready!
+              Your saved organizations - Apply when you&apos;re ready!
             </p>
           </div>
           <ThemeSwitcher />
@@ -142,14 +143,14 @@ export default function WishlistPage() {
               Your wishlist is empty
             </h2>
             <p className="text-muted-foreground mb-6">
-              Start adding organizations you're interested in!
+              Start adding organizations you&apos;re interested in!
             </p>
-            <a
+            <Link
               href="/organizations"
               className="inline-block px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-medium transition-colors"
             >
               Explore Organizations
-            </a>
+            </Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -178,5 +179,3 @@ export default function WishlistPage() {
     </div>
   )
 }
-
-

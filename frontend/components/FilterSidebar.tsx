@@ -69,7 +69,8 @@ export default function FilterSidebar({
   const [technologySearch, setTechnologySearch] = useState("")
   const [topicSearch, setTopicSearch] = useState("")
   const [contributionTypeSearch, setContributionTypeSearch] = useState("")
-  const [communicationChannelSearch, setCommunicationChannelSearch] = useState("")
+  const [communicationChannelSearch, setCommunicationChannelSearch] =
+    useState("")
 
   // Sections expand/collapse state
   const [expandedSections, setExpandedSections] = useState({
@@ -150,7 +151,9 @@ export default function FilterSidebar({
         className="w-full flex items-center justify-between text-sm font-semibold text-foreground mb-2 hover:text-primary transition-colors"
       >
         <span>{title}</span>
-        <span className="text-xs">{expandedSections[sectionKey] ? "▼" : "▶"}</span>
+        <span className="text-xs">
+          {expandedSections[sectionKey] ? "▼" : "▶"}
+        </span>
       </button>
 
       {expandedSections[sectionKey] && (
@@ -169,7 +172,9 @@ export default function FilterSidebar({
 
           <div className="space-y-1 max-h-40 overflow-y-auto">
             {items.length === 0 ? (
-              <p className="text-xs text-muted-foreground italic">{emptyMessage}</p>
+              <p className="text-xs text-muted-foreground italic">
+                {emptyMessage}
+              </p>
             ) : (
               items.map((item) => (
                 <label
@@ -240,7 +245,9 @@ export default function FilterSidebar({
             className="w-full flex items-center justify-between text-sm font-semibold text-foreground mb-2 hover:text-primary transition-colors"
           >
             <span>Contribution Type</span>
-            <span className="text-xs">{expandedSections.contributionTypes ? "▼" : "▶"}</span>
+            <span className="text-xs">
+              {expandedSections.contributionTypes ? "▼" : "▶"}
+            </span>
           </button>
 
           {expandedSections.contributionTypes && (
@@ -286,7 +293,9 @@ export default function FilterSidebar({
             className="w-full flex items-center justify-between text-sm font-semibold text-foreground mb-2 hover:text-primary transition-colors"
           >
             <span>Difficulty Level</span>
-            <span className="text-xs">{expandedSections.difficulty ? "▼" : "▶"}</span>
+            <span className="text-xs">
+              {expandedSections.difficulty ? "▼" : "▶"}
+            </span>
           </button>
 
           {expandedSections.difficulty && (
@@ -318,7 +327,9 @@ export default function FilterSidebar({
             className="w-full flex items-center justify-between text-sm font-semibold text-foreground mb-2 hover:text-primary transition-colors"
           >
             <span>Eligibility</span>
-            <span className="text-xs">{expandedSections.eligibility ? "▼" : "▶"}</span>
+            <span className="text-xs">
+              {expandedSections.eligibility ? "▼" : "▶"}
+            </span>
           </button>
 
           {expandedSections.eligibility && (
@@ -350,7 +361,9 @@ export default function FilterSidebar({
             className="w-full flex items-center justify-between text-sm font-semibold text-foreground mb-2 hover:text-primary transition-colors"
           >
             <span>Communication Channels</span>
-            <span className="text-xs">{expandedSections.communicationChannels ? "▼" : "▶"}</span>
+            <span className="text-xs">
+              {expandedSections.communicationChannels ? "▼" : "▶"}
+            </span>
           </button>
 
           {expandedSections.communicationChannels && (
@@ -360,7 +373,9 @@ export default function FilterSidebar({
                   <input
                     type="text"
                     value={communicationChannelSearch}
-                    onChange={(e) => setCommunicationChannelSearch(e.target.value)}
+                    onChange={(e) =>
+                      setCommunicationChannelSearch(e.target.value)
+                    }
                     placeholder="Search..."
                     className="w-full px-2 py-1 text-xs border border-input rounded bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
                   />
@@ -395,7 +410,9 @@ export default function FilterSidebar({
           className="w-full flex items-center justify-between text-sm font-semibold text-foreground mb-2 hover:text-primary transition-colors"
         >
           <span>Minimum Beginner Score</span>
-          <span className="text-xs">{expandedSections.beginnerScore ? "▼" : "▶"}</span>
+          <span className="text-xs">
+            {expandedSections.beginnerScore ? "▼" : "▶"}
+          </span>
         </button>
 
         {expandedSections.beginnerScore && (

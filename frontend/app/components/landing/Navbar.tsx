@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { Menu, X, LogOut } from "lucide-react"
 import Link from "next/link"
+import Image from "next/image"
 import { useAuth } from "@/contexts/AuthContext"
 
 export default function Navbar() {
@@ -97,16 +98,24 @@ export default function Navbar() {
                 {/* User info */}
                 <div className="flex items-center gap-2 bg-white/10 rounded-full px-3 py-1.5 backdrop-blur-sm border border-[#8A6FA0]/30">
                   {user.avatar && (
-                    <img
+                    <Image
                       src={user.avatar}
                       alt={user.username}
+                      width={24}
+                      height={24}
                       className="w-6 h-6 rounded-full"
+                      unoptimized
                     />
                   )}
-                  <span className="text-sm font-medium text-white">{user.username}</span>
+                  <span className="text-sm font-medium text-white">
+                    {user.username}
+                  </span>
                 </div>
                 {/* Logout button */}
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
                   <button
                     onClick={logout}
                     className="px-4 py-2 bg-gradient-to-r from-[#533F67] via-[#8A6FA0] to-[#533F67] bg-[length:200%_auto] text-white rounded-xl hover:bg-[position:100%_0] transition-all duration-500 shadow-lg hover:shadow-xl font-semibold border border-[#8A6FA0]/50 backdrop-blur-sm flex items-center gap-2"
@@ -124,7 +133,10 @@ export default function Navbar() {
                 >
                   Login
                 </Link>
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
                   <Link
                     href="/signup"
                     className="px-6 py-2.5 bg-gradient-to-r from-[#533F67] via-[#8A6FA0] to-[#533F67] bg-[length:200%_auto] text-white rounded-xl hover:bg-[position:100%_0] transition-all duration-500 shadow-lg hover:shadow-xl font-semibold border border-[#8A6FA0]/50 backdrop-blur-sm"
@@ -202,18 +214,25 @@ export default function Navbar() {
               </Link>
             )}
             {loading ? (
-              <div className="px-4 py-2 text-white/60 text-sm text-center">Loading...</div>
+              <div className="px-4 py-2 text-white/60 text-sm text-center">
+                Loading...
+              </div>
             ) : isAuthenticated && user ? (
               <>
                 <div className="flex items-center gap-2 bg-white/10 rounded-lg px-4 py-2 backdrop-blur-sm border border-[#8A6FA0]/30">
                   {user.avatar && (
-                    <img
+                    <Image
                       src={user.avatar}
                       alt={user.username}
+                      width={24}
+                      height={24}
                       className="w-6 h-6 rounded-full"
+                      unoptimized
                     />
                   )}
-                  <span className="text-sm font-medium text-white">{user.username}</span>
+                  <span className="text-sm font-medium text-white">
+                    {user.username}
+                  </span>
                 </div>
                 <button
                   onClick={() => {

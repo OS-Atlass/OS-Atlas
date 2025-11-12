@@ -22,7 +22,7 @@ export default function WishlistButton({
   variant = "icon",
   className = "",
 }: WishlistButtonProps) {
-  const { isAuthenticated, user, refreshUser, loading: authLoading } = useAuth()
+  const { loading: authLoading } = useAuth()
   const router = useRouter()
   const [isInWishlist, setIsInWishlist] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -86,10 +86,17 @@ export default function WishlistButton({
         } else {
           console.warn("Failed to check wishlist status:", response.status)
         }
-      } catch (error: any) {
+      } catch (error) {
         // Only log network errors, don't show alerts for background checks
-        if (error.name === "TypeError" && error.message === "Failed to fetch") {
-          console.warn("Backend server may not be running or network error:", error.message)
+        if (
+          error instanceof Error &&
+          error.name === "TypeError" &&
+          error.message === "Failed to fetch"
+        ) {
+          console.warn(
+            "Backend server may not be running or network error:",
+            error.message
+          )
         } else {
           console.error("Error checking wishlist:", error)
         }
@@ -123,7 +130,7 @@ export default function WishlistButton({
     }
 
     // Quick token validation
-    const tokenParts = token.split('.')
+    const tokenParts = token.split(".")
     if (tokenParts.length !== 3) {
       console.error("❌ Invalid token format")
       localStorage.removeItem("auth_token")
@@ -167,7 +174,7 @@ export default function WishlistButton({
       } else {
         // Revert optimistic update on error
         setIsInWishlist(previousState)
-        
+
         let errorMessage = `HTTP ${response.status}: ${response.statusText}`
         try {
           const error = await response.json()
@@ -175,9 +182,11 @@ export default function WishlistButton({
         } catch {
           // Ignore parse errors
         }
-        
+
         // Show user-friendly error
-        alert(`Failed to ${previousState ? "remove from" : "add to"} wishlist: ${errorMessage}`)
+        alert(
+          `Failed to ${previousState ? "remove from" : "add to"} wishlist: ${errorMessage}`
+        )
       }
     } catch (error) {
       // Revert optimistic update on network error
@@ -191,7 +200,8 @@ export default function WishlistButton({
   }
 
   // Check if token exists (more reliable than isAuthenticated state)
-  const hasToken = typeof window !== "undefined" && !!localStorage.getItem("auth_token")
+  const hasToken =
+    typeof window !== "undefined" && !!localStorage.getItem("auth_token")
 
   if (variant === "icon") {
     return (
@@ -203,8 +213,8 @@ export default function WishlistButton({
           !hasToken
             ? "Sign in to save to wishlist"
             : isInWishlist
-            ? "Remove from wishlist"
-            : "Add to wishlist"
+              ? "Remove from wishlist"
+              : "Add to wishlist"
         }
         aria-label={
           isInWishlist
@@ -269,12 +279,11 @@ export default function WishlistButton({
             {!hasToken
               ? "Sign in to save"
               : isInWishlist
-              ? "Saved"
-              : "Save to Wishlist"}
+                ? "Saved"
+                : "Save to Wishlist"}
           </span>
         </>
       )}
     </button>
   )
 }
-

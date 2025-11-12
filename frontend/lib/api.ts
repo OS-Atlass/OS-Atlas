@@ -45,7 +45,7 @@ export interface Organization {
   ideas_url?: string
   guide_url?: string
   github_url?: string
-  
+
   // Advanced features
   contribution_types?: string[]
   project_scope?: {
@@ -211,24 +211,35 @@ export async function fetchOrganizations(params: {
       )
       clearTimeout(timeoutId)
       return response
-    } catch (error: any) {
+    } catch (error) {
       clearTimeout(timeoutId)
-      
+
       // If it's an abort (timeout) or network error and we have retries left
-      if ((error.name === "AbortError" || error.message === "Failed to fetch") && retries > 0) {
+      const errorName = error instanceof Error ? error.name : String(error)
+      const errorMessage =
+        error instanceof Error ? error.message : String(error)
+      if (
+        (errorName === "AbortError" || errorMessage === "Failed to fetch") &&
+        retries > 0
+      ) {
         console.warn(`Fetch failed, retrying... (${retries} retries left)`)
         await new Promise((resolve) => setTimeout(resolve, 1000)) // Wait 1 second before retry
         return fetchWithRetry(retries - 1)
       }
-      
+
       // Provide more specific error messages
-      if (error.name === "AbortError") {
-        throw new Error("Request timeout: Backend server is not responding. Please check if the server is running.")
+      if (errorName === "AbortError") {
+        throw new Error(
+          "Request timeout: Backend server is not responding. Please check if the server is running."
+        )
       }
-      if (error.message === "Failed to fetch") {
-        throw new Error("Network error: Unable to connect to backend server. Please check if the server is running at " + API_BASE_URL)
+      if (errorMessage === "Failed to fetch") {
+        throw new Error(
+          "Network error: Unable to connect to backend server. Please check if the server is running at " +
+            API_BASE_URL
+        )
       }
-      throw error
+      throw error instanceof Error ? error : new Error(String(error))
     }
   }
 
@@ -236,7 +247,9 @@ export async function fetchOrganizations(params: {
 
   if (!response.ok) {
     const errorText = await response.text().catch(() => "Unknown error")
-    throw new Error(`Failed to fetch organizations: ${response.status} ${response.statusText} - ${errorText}`)
+    throw new Error(
+      `Failed to fetch organizations: ${response.status} ${response.statusText} - ${errorText}`
+    )
   }
 
   return response.json()

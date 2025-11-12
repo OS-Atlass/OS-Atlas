@@ -1,13 +1,19 @@
 "use client"
 
-import { useState, useEffect, useCallback, useMemo, useRef, Suspense } from "react"
+import {
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+  useRef,
+  Suspense,
+} from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { Home, ChevronRight } from "lucide-react"
 import { fetchOrganizations, Organization } from "@/lib/api"
 import FilterSidebar from "@/components/FilterSidebar"
 import OrganizationGrid from "@/components/OrganizationGrid"
-import { ThemeSwitcher } from "@/components/theme-switcher"
 import Header from "@/components/Header"
 
 type ProgramName = "GSoC" | "LFX" | "SoB" | "ESoC"
@@ -70,17 +76,22 @@ function OrganizationsPageContent() {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
   const [selectedTechnologies, setSelectedTechnologies] = useState<string[]>([])
   const [selectedTopics, setSelectedTopics] = useState<string[]>([])
-  
+
   // Advanced filter states
-  const [selectedContributionTypes, setSelectedContributionTypes] = useState<string[]>([])
+  const [selectedContributionTypes, setSelectedContributionTypes] = useState<
+    string[]
+  >([])
   const [selectedDifficulties, setSelectedDifficulties] = useState<string[]>([])
   const [selectedEligibility, setSelectedEligibility] = useState<string[]>([])
-  const [selectedCommunicationChannels, setSelectedCommunicationChannels] = useState<string[]>([])
+  const [selectedCommunicationChannels, setSelectedCommunicationChannels] =
+    useState<string[]>([])
   const [minScore, setMinScore] = useState<number | null>(null)
 
   // Compare feature states
-  const [selectedForCompare, setSelectedForCompare] = useState<Set<string>>(new Set())
-  
+  const [selectedForCompare, setSelectedForCompare] = useState<Set<string>>(
+    new Set()
+  )
+
   const handleCompareToggle = useCallback((orgId: string, checked: boolean) => {
     setSelectedForCompare((prev) => {
       const newSet = new Set(prev)
@@ -111,7 +122,7 @@ function OrganizationsPageContent() {
       const ids = slugs
         .map((slug) => organizations.find((org) => org.slug === slug)?._id)
         .filter(Boolean) as string[]
-      
+
       if (ids.length > 0) {
         setSelectedForCompare(new Set(ids))
         // Remove the compare param from URL without reloading
@@ -158,13 +169,17 @@ function OrganizationsPageContent() {
           selectedTechnologies.length > 0 ? selectedTechnologies : undefined,
         topic: selectedTopics.length > 0 ? selectedTopics : undefined,
         contribution_type:
-          selectedContributionTypes.length > 0 ? selectedContributionTypes : undefined,
+          selectedContributionTypes.length > 0
+            ? selectedContributionTypes
+            : undefined,
         difficulty:
           selectedDifficulties.length > 0 ? selectedDifficulties : undefined,
         eligibility:
           selectedEligibility.length > 0 ? selectedEligibility : undefined,
         communication_channel:
-          selectedCommunicationChannels.length > 0 ? selectedCommunicationChannels : undefined,
+          selectedCommunicationChannels.length > 0
+            ? selectedCommunicationChannels
+            : undefined,
         min_score: minScore || undefined,
         page: 1,
         limit: 1000,
@@ -182,7 +197,7 @@ function OrganizationsPageContent() {
         console.log("Request was aborted")
         return
       }
-      
+
       const errorMessage =
         err instanceof Error ? err.message : "Failed to load organizations"
       setError(errorMessage)
@@ -207,11 +222,13 @@ function OrganizationsPageContent() {
 
   useEffect(() => {
     loadOrganizations()
-    
+
     // Cleanup: cancel any pending requests on unmount
+    // Capture the ref value at the time the effect runs
+    const currentController = abortControllerRef.current
     return () => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort()
+      if (currentController) {
+        currentController.abort()
       }
       isFetchingRef.current = false
     }
@@ -261,19 +278,25 @@ function OrganizationsPageContent() {
 
   const handleDifficultyToggle = useCallback((difficulty: string) => {
     setSelectedDifficulties((prev) =>
-      prev.includes(difficulty) ? prev.filter((d) => d !== difficulty) : [...prev, difficulty]
+      prev.includes(difficulty)
+        ? prev.filter((d) => d !== difficulty)
+        : [...prev, difficulty]
     )
   }, [])
 
   const handleEligibilityToggle = useCallback((eligibility: string) => {
     setSelectedEligibility((prev) =>
-      prev.includes(eligibility) ? prev.filter((e) => e !== eligibility) : [...prev, eligibility]
+      prev.includes(eligibility)
+        ? prev.filter((e) => e !== eligibility)
+        : [...prev, eligibility]
     )
   }, [])
 
   const handleCommunicationChannelToggle = useCallback((channel: string) => {
     setSelectedCommunicationChannels((prev) =>
-      prev.includes(channel) ? prev.filter((c) => c !== channel) : [...prev, channel]
+      prev.includes(channel)
+        ? prev.filter((c) => c !== channel)
+        : [...prev, channel]
     )
   }, [])
 
@@ -333,7 +356,8 @@ function OrganizationsPageContent() {
       <div className="bg-blue-50 dark:bg-blue-900/20 border-b border-blue-200 dark:border-blue-800 py-2 px-4">
         <div className="max-w-7xl mx-auto">
           <p className="text-sm text-blue-800 dark:text-blue-200 text-center">
-            🎓 Explore mentorship programs: GSoC, LFX Mentorship, Summer of Bitcoin, and ESoC
+            🎓 Explore mentorship programs: GSoC, LFX Mentorship, Summer of
+            Bitcoin, and ESoC
           </p>
         </div>
       </div>
