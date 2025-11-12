@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { useRouter } from "next/navigation"
 
@@ -22,25 +22,48 @@ export default function WishlistButton({
   variant = "icon",
   className = "",
 }: WishlistButtonProps) {
-  const { isAuthenticated, user } = useAuth()
+  const { isAuthenticated, user, refreshUser, loading: authLoading } = useAuth()
   const router = useRouter()
   const [isInWishlist, setIsInWishlist] = useState(false)
   const [loading, setLoading] = useState(false)
+  const isProcessingRef = useRef(false) // Prevent duplicate requests
+  const lastCheckRef = useRef<number>(0) // Track last check time to prevent excessive checks
 
   // Check if organization is in wishlist
   useEffect(() => {
-    if (!isAuthenticated) {
+    // Don't check if missing organizationId
+    if (!organizationId) {
       setIsInWishlist(false)
+      return
+    }
+
+    // Only check on client side
+    if (typeof window === "undefined") {
+      return
+    }
+
+    // Skip check if we just updated (optimistic update)
+    if (isProcessingRef.current) {
+      return
+    }
+
+    // Debounce: Don't check too frequently (max once per 2 seconds)
+    const now = Date.now()
+    if (now - lastCheckRef.current < 2000) {
       return
     }
 
     const checkWishlist = async () => {
       try {
+        // Check for token - if token exists, check wishlist status
+        // Don't rely on isAuthenticated state which might be stale
         const token = localStorage.getItem("auth_token")
         if (!token) {
-          console.log("No token, user not authenticated")
+          setIsInWishlist(false)
           return
         }
+
+        lastCheckRef.current = now
 
         const response = await fetch(
           `${API_BASE_URL}/api/wishlist/check/${organizationId}`,
@@ -54,46 +77,71 @@ export default function WishlistButton({
         if (response.ok) {
           const data = await response.json()
           setIsInWishlist(data.in_wishlist)
+        } else if (response.status === 401) {
+          // Token expired or invalid - clear auth state
+          setIsInWishlist(false)
+          localStorage.removeItem("auth_token")
+          localStorage.removeItem("user")
+          window.dispatchEvent(new Event("auth-token-removed"))
         } else {
           console.warn("Failed to check wishlist status:", response.status)
         }
-      } catch (error) {
-        console.error("Error checking wishlist:", error)
+      } catch (error: any) {
+        // Only log network errors, don't show alerts for background checks
+        if (error.name === "TypeError" && error.message === "Failed to fetch") {
+          console.warn("Backend server may not be running or network error:", error.message)
+        } else {
+          console.error("Error checking wishlist:", error)
+        }
       }
     }
 
     checkWishlist()
-  }, [isAuthenticated, organizationId])
+  }, [organizationId, authLoading])
 
   const handleClick = async (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
 
-    if (!isAuthenticated) {
-      console.log("User not authenticated, redirecting to login")
+    // Prevent duplicate clicks
+    if (isProcessingRef.current || loading) {
+      return
+    }
+
+    // Check if auth is still loading - wait a bit if so
+    if (authLoading) {
+      console.log("⏳ Auth still loading, please wait...")
+      return
+    }
+
+    // Check for token first - if token exists, proceed (even if user state isn't set yet)
+    const token = localStorage.getItem("auth_token")
+    if (!token) {
+      console.log("❌ No token found, redirecting to login")
       router.push("/login")
       return
     }
 
+    // Quick token validation
+    const tokenParts = token.split('.')
+    if (tokenParts.length !== 3) {
+      console.error("❌ Invalid token format")
+      localStorage.removeItem("auth_token")
+      localStorage.removeItem("user")
+      router.push("/login")
+      return
+    }
+
+    // Optimistic UI update - update immediately for better UX
+    const previousState = isInWishlist
+    setIsInWishlist(!isInWishlist)
     setLoading(true)
+    isProcessingRef.current = true
 
     try {
-      const token = localStorage.getItem("auth_token")
-      if (!token) {
-        console.error("No auth token found")
-        router.push("/login")
-        return
-      }
-
-      const endpoint = isInWishlist
+      const endpoint = previousState
         ? `${API_BASE_URL}/api/wishlist/remove`
         : `${API_BASE_URL}/api/wishlist/add`
-
-      console.log("Wishlist action:", {
-        action: isInWishlist ? "remove" : "add",
-        endpoint,
-        organizationId,
-      })
 
       const response = await fetch(endpoint, {
         method: "POST",
@@ -104,44 +152,55 @@ export default function WishlistButton({
         body: JSON.stringify({ organization_id: organizationId }),
       })
 
-      console.log("Response status:", response.status)
-
       if (response.ok) {
-        const data = await response.json()
-        console.log("Wishlist updated successfully:", data)
-        setIsInWishlist(!isInWishlist)
+        // Success - state already updated optimistically
+        // Update last check time to prevent immediate re-check
+        lastCheckRef.current = Date.now()
+      } else if (response.status === 401) {
+        // Revert optimistic update on auth error
+        setIsInWishlist(previousState)
+        // Token expired or invalid - clear auth state
+        localStorage.removeItem("auth_token")
+        localStorage.removeItem("user")
+        window.dispatchEvent(new Event("auth-token-removed"))
+        router.push("/login")
       } else {
+        // Revert optimistic update on error
+        setIsInWishlist(previousState)
+        
         let errorMessage = `HTTP ${response.status}: ${response.statusText}`
         try {
           const error = await response.json()
-          console.error("Wishlist action failed:", {
-            status: response.status,
-            error,
-          })
           errorMessage = error.error || error.message || errorMessage
-        } catch (parseError) {
-          console.error("Could not parse error response:", parseError)
+        } catch {
+          // Ignore parse errors
         }
         
         // Show user-friendly error
-        alert(`Failed to ${isInWishlist ? "remove from" : "add to"} wishlist: ${errorMessage}`)
+        alert(`Failed to ${previousState ? "remove from" : "add to"} wishlist: ${errorMessage}`)
       }
     } catch (error) {
+      // Revert optimistic update on network error
+      setIsInWishlist(previousState)
       console.error("Error updating wishlist:", error)
       alert("Network error. Please check your connection and try again.")
     } finally {
       setLoading(false)
+      isProcessingRef.current = false
     }
   }
+
+  // Check if token exists (more reliable than isAuthenticated state)
+  const hasToken = typeof window !== "undefined" && !!localStorage.getItem("auth_token")
 
   if (variant === "icon") {
     return (
       <button
         onClick={handleClick}
-        disabled={loading}
+        disabled={loading || authLoading}
         className={`p-2 rounded-full hover:bg-accent transition-colors ${className}`}
         title={
-          !isAuthenticated
+          !hasToken
             ? "Sign in to save to wishlist"
             : isInWishlist
             ? "Remove from wishlist"
@@ -178,7 +237,7 @@ export default function WishlistButton({
   return (
     <button
       onClick={handleClick}
-      disabled={loading}
+      disabled={loading || authLoading}
       className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg border transition-colors ${
         isInWishlist
           ? "bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/30"
@@ -207,7 +266,7 @@ export default function WishlistButton({
             />
           </svg>
           <span>
-            {!isAuthenticated
+            {!hasToken
               ? "Sign in to save"
               : isInWishlist
               ? "Saved"

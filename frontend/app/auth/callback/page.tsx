@@ -3,12 +3,10 @@
 import { useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { setToken } from "@/lib/auth";
-import { useAuth } from "@/contexts/AuthContext";
 
 function AuthCallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { refreshUser } = useAuth();
 
   useEffect(() => {
     const token = searchParams.get("token");
@@ -30,24 +28,21 @@ function AuthCallbackContent() {
       localStorage.setItem("authProvider", provider || "github");
       
       console.log("✅ Auth callback: Token stored in localStorage");
-      console.log("✅ Auth callback: Refreshing user data...");
       
-      // Refresh user data
-      refreshUser().then(() => {
-        console.log("✅ Auth callback: User data refreshed successfully");
-        console.log("✅ Auth callback: Redirecting to home page");
-        // Redirect to home page
+      // Dispatch custom event to notify AuthContext (with detail to indicate new login)
+      window.dispatchEvent(new CustomEvent("auth-token-stored", { detail: { isNewLogin: true } }));
+      
+      // Longer delay to ensure storage, event propagation, and AuthContext processing
+      setTimeout(() => {
+        console.log("✅ Auth callback: Redirecting to home page (AuthContext will verify token)");
         router.push("/");
-      }).catch((err) => {
-        console.error("❌ Auth callback: Failed to refresh user:", err);
-        router.push("/login?error=failed_to_load_user");
-      });
+      }, 500);
     } else {
       console.error("❌ Auth callback: No token received");
       // No token, redirect to login
       router.push("/login?error=no_token");
     }
-  }, [searchParams, router, refreshUser]);
+  }, [searchParams, router]);
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">

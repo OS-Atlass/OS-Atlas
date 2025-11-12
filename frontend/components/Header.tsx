@@ -8,7 +8,7 @@ export default function Header() {
   const { user, isAuthenticated, logout, loading } = useAuth()
 
   return (
-    <header className="bg-green-600 dark:bg-green-700 text-white py-3 px-4 sticky top-0 z-50 shadow-md">
+    <header className="bg-gradient-to-r from-[#271E37] to-[#8A6FA0] dark:from-[#271E37] dark:to-[#533F67] text-white py-3 px-4 sticky top-0 z-50 shadow-md">
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
         {/* Left side - Logo and title */}
         <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
@@ -26,14 +26,20 @@ export default function Header() {
         <nav className="flex items-center gap-4 text-sm">
           <Link 
             href="/" 
-            className="hover:text-green-100 transition-colors"
+            className="hover:text-[#B899D6] transition-colors"
+          >
+            Home
+          </Link>
+          <Link 
+            href="/organizations" 
+            className="hover:text-[#B899D6] transition-colors"
           >
             Organizations
           </Link>
           {isAuthenticated && (
             <Link 
               href="/wishlist" 
-              className="hover:text-green-100 transition-colors flex items-center gap-1"
+              className="hover:text-[#B899D6] transition-colors flex items-center gap-1"
             >
               ❤️ <span className="hidden sm:inline">Wishlist</span>
             </Link>
@@ -76,7 +82,7 @@ export default function Header() {
               </Link>
               <Link
                 href="/signup"
-                className="px-3 py-1.5 bg-white hover:bg-white/90 text-green-600 rounded-lg text-sm font-medium transition-colors"
+                className="px-3 py-1.5 bg-white hover:bg-white/90 text-[#533F67] rounded-lg text-sm font-medium transition-colors"
               >
                 Sign Up
               </Link>

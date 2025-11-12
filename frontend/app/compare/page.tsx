@@ -2,6 +2,7 @@
 
 import { useState, useEffect, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
+import Link from "next/link"
 import { Organization } from "@/lib/api"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 import Image from "next/image"
@@ -34,6 +35,15 @@ function CompareContent() {
 
     fetchOrganizations(slugs)
   }, [searchParams])
+
+  // Get the back URL with compare param to preserve selection
+  const getBackUrl = () => {
+    const orgsParam = searchParams.get("orgs")
+    if (orgsParam) {
+      return `/organizations?compare=${orgsParam}`
+    }
+    return "/organizations"
+  }
 
   const fetchOrganizations = async (slugs: string[]) => {
     setLoading(true)
@@ -78,9 +88,9 @@ function CompareContent() {
       <div className="min-h-screen bg-background">
         <div className="bg-green-600 dark:bg-green-700 text-white py-3 px-4">
           <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-            <a href="/" className="text-white hover:text-green-100">
+            <Link href={getBackUrl()} className="text-white hover:text-green-100">
               ← Back to Organizations
-            </a>
+            </Link>
             <ThemeSwitcher />
           </div>
         </div>
@@ -92,12 +102,12 @@ function CompareContent() {
           <p className="text-muted-foreground mb-6">
             Please select at least 2 organizations to compare
           </p>
-          <a
-            href="/"
+          <Link
+            href="/organizations"
             className="inline-block px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-medium transition-colors"
           >
             Browse Organizations
-          </a>
+          </Link>
         </div>
       </div>
     )
@@ -124,9 +134,9 @@ function CompareContent() {
       <div className="bg-green-600 dark:bg-green-700 text-white py-3 px-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <a href="/" className="text-white hover:text-green-100">
+            <Link href={getBackUrl()} className="text-white hover:text-green-100">
               ← Back to Organizations
-            </a>
+            </Link>
             <span className="text-sm opacity-80">|</span>
             <p className="text-sm">
               Comparing {organizations.length} organizations
@@ -335,12 +345,12 @@ function CompareContent() {
 
         {/* Action Buttons */}
         <div className="mt-8 flex justify-center gap-4">
-          <a
-            href="/"
+          <Link
+            href={getBackUrl()}
             className="px-6 py-3 bg-gray-200 dark:bg-gray-800 text-foreground rounded-lg font-medium hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
           >
             Compare More
-          </a>
+          </Link>
         </div>
       </div>
     </div>

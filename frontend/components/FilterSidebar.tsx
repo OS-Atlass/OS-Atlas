@@ -134,12 +134,12 @@ export default function FilterSidebar({
     selectedCommunicationChannels.length > 0 ||
     minScore !== null
 
-  const renderFilterSection = (
+  const renderFilterSection = <T extends string | number>(
     title: string,
     sectionKey: keyof typeof expandedSections,
-    items: string[] | number[],
-    selectedItems: string[] | number[],
-    onToggle: (item: any) => void,
+    items: T[],
+    selectedItems: T[],
+    onToggle: (item: T) => void,
     searchValue: string,
     onSearchChange: (value: string) => void,
     emptyMessage = "No options available"
@@ -239,7 +239,7 @@ export default function FilterSidebar({
             onClick={() => toggleSection("contributionTypes")}
             className="w-full flex items-center justify-between text-sm font-semibold text-foreground mb-2 hover:text-primary transition-colors"
           >
-            <span>🎯 Contribution Type</span>
+            <span>Contribution Type</span>
             <span className="text-xs">{expandedSections.contributionTypes ? "▼" : "▶"}</span>
           </button>
 
@@ -285,7 +285,7 @@ export default function FilterSidebar({
             onClick={() => toggleSection("difficulty")}
             className="w-full flex items-center justify-between text-sm font-semibold text-foreground mb-2 hover:text-primary transition-colors"
           >
-            <span>📊 Difficulty Level</span>
+            <span>Difficulty Level</span>
             <span className="text-xs">{expandedSections.difficulty ? "▼" : "▶"}</span>
           </button>
 
@@ -317,7 +317,7 @@ export default function FilterSidebar({
             onClick={() => toggleSection("eligibility")}
             className="w-full flex items-center justify-between text-sm font-semibold text-foreground mb-2 hover:text-primary transition-colors"
           >
-            <span>✅ Eligibility</span>
+            <span>Eligibility</span>
             <span className="text-xs">{expandedSections.eligibility ? "▼" : "▶"}</span>
           </button>
 
@@ -349,7 +349,7 @@ export default function FilterSidebar({
             onClick={() => toggleSection("communicationChannels")}
             className="w-full flex items-center justify-between text-sm font-semibold text-foreground mb-2 hover:text-primary transition-colors"
           >
-            <span>💬 Communication</span>
+            <span>Communication Channels</span>
             <span className="text-xs">{expandedSections.communicationChannels ? "▼" : "▶"}</span>
           </button>
 
@@ -394,7 +394,7 @@ export default function FilterSidebar({
           onClick={() => toggleSection("beginnerScore")}
           className="w-full flex items-center justify-between text-sm font-semibold text-foreground mb-2 hover:text-primary transition-colors"
         >
-          <span>⭐ Min. Beginner Score</span>
+          <span>Minimum Beginner Score</span>
           <span className="text-xs">{expandedSections.beginnerScore ? "▼" : "▶"}</span>
         </button>
 

@@ -59,13 +59,21 @@ export async function verifyToken(): Promise<AuthResponse | null> {
     });
 
     if (!response.ok) {
+      // Don't clear token on 429 (rate limit) - let AuthContext handle it
+      if (response.status === 429) {
+        throw new Error("429 Too Many Requests");
+      }
       removeToken();
       return null;
     }
 
     const data: AuthResponse = await response.json();
     return data;
-  } catch (error) {
+  } catch (error: any) {
+    // Re-throw 429 errors so AuthContext can handle them gracefully
+    if (error.message?.includes("429") || error.message?.includes("Too Many Requests")) {
+      throw error;
+    }
     console.error("Token verification failed:", error);
     removeToken();
     return null;

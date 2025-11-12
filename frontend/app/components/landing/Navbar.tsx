@@ -2,10 +2,12 @@
 
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { Menu, X } from "lucide-react"
+import { Menu, X, LogOut } from "lucide-react"
 import Link from "next/link"
+import { useAuth } from "@/contexts/AuthContext"
 
 export default function Navbar() {
+  const { user, isAuthenticated, logout, loading } = useAuth()
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
@@ -79,20 +81,59 @@ export default function Navbar() {
               Community
               <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] group-hover:w-full transition-all duration-300" />
             </Link>
-            <Link
-              href="/login"
-              className="px-4 py-2 text-white/80 hover:text-[#B899D6] transition-colors font-semibold"
-            >
-              Login
-            </Link>
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+            {isAuthenticated && (
               <Link
-                href="/signup"
-                className="px-6 py-2.5 bg-gradient-to-r from-[#533F67] via-[#8A6FA0] to-[#533F67] bg-[length:200%_auto] text-white rounded-xl hover:bg-[position:100%_0] transition-all duration-500 shadow-lg hover:shadow-xl font-semibold border border-[#8A6FA0]/50 backdrop-blur-sm"
+                href="/wishlist"
+                className="text-white/80 hover:text-[#B899D6] transition-colors font-medium relative group"
               >
-                Sign Up
+                Wishlist
+                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] group-hover:w-full transition-all duration-300" />
               </Link>
-            </motion.div>
+            )}
+            {loading ? (
+              <div className="px-4 py-2 text-white/60 text-sm">Loading...</div>
+            ) : isAuthenticated && user ? (
+              <div className="flex items-center gap-3">
+                {/* User info */}
+                <div className="flex items-center gap-2 bg-white/10 rounded-full px-3 py-1.5 backdrop-blur-sm border border-[#8A6FA0]/30">
+                  {user.avatar && (
+                    <img
+                      src={user.avatar}
+                      alt={user.username}
+                      className="w-6 h-6 rounded-full"
+                    />
+                  )}
+                  <span className="text-sm font-medium text-white">{user.username}</span>
+                </div>
+                {/* Logout button */}
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                  <button
+                    onClick={logout}
+                    className="px-4 py-2 bg-gradient-to-r from-[#533F67] via-[#8A6FA0] to-[#533F67] bg-[length:200%_auto] text-white rounded-xl hover:bg-[position:100%_0] transition-all duration-500 shadow-lg hover:shadow-xl font-semibold border border-[#8A6FA0]/50 backdrop-blur-sm flex items-center gap-2"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    Logout
+                  </button>
+                </motion.div>
+              </div>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="px-4 py-2 text-white/80 hover:text-[#B899D6] transition-colors font-semibold"
+                >
+                  Login
+                </Link>
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                  <Link
+                    href="/signup"
+                    className="px-6 py-2.5 bg-gradient-to-r from-[#533F67] via-[#8A6FA0] to-[#533F67] bg-[length:200%_auto] text-white rounded-xl hover:bg-[position:100%_0] transition-all duration-500 shadow-lg hover:shadow-xl font-semibold border border-[#8A6FA0]/50 backdrop-blur-sm"
+                  >
+                    Sign Up
+                  </Link>
+                </motion.div>
+              </>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -151,20 +192,58 @@ export default function Navbar() {
             >
               Community
             </Link>
-            <Link
-              href="/login"
-              className="block px-4 py-2 text-white/80 hover:text-blue-300 transition-colors font-medium text-center"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              Login
-            </Link>
-            <Link
-              href="/signup"
-              className="block w-full text-center px-4 py-2 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] text-white rounded-lg hover:from-[#8A6FA0] hover:to-[#533F67] transition-all font-medium border border-[#8A6FA0]/50 backdrop-blur-sm"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              Sign Up
-            </Link>
+            {isAuthenticated && (
+              <Link
+                href="/wishlist"
+                className="block text-white/80 hover:text-[#B899D6] transition-colors"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                Wishlist
+              </Link>
+            )}
+            {loading ? (
+              <div className="px-4 py-2 text-white/60 text-sm text-center">Loading...</div>
+            ) : isAuthenticated && user ? (
+              <>
+                <div className="flex items-center gap-2 bg-white/10 rounded-lg px-4 py-2 backdrop-blur-sm border border-[#8A6FA0]/30">
+                  {user.avatar && (
+                    <img
+                      src={user.avatar}
+                      alt={user.username}
+                      className="w-6 h-6 rounded-full"
+                    />
+                  )}
+                  <span className="text-sm font-medium text-white">{user.username}</span>
+                </div>
+                <button
+                  onClick={() => {
+                    logout()
+                    setIsMobileMenuOpen(false)
+                  }}
+                  className="block w-full text-center px-4 py-2 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] text-white rounded-lg hover:from-[#8A6FA0] hover:to-[#533F67] transition-all font-medium border border-[#8A6FA0]/50 backdrop-blur-sm flex items-center justify-center gap-2"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="block px-4 py-2 text-white/80 hover:text-blue-300 transition-colors font-medium text-center"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/signup"
+                  className="block w-full text-center px-4 py-2 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] text-white rounded-lg hover:from-[#8A6FA0] hover:to-[#533F67] transition-all font-medium border border-[#8A6FA0]/50 backdrop-blur-sm"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Sign Up
+                </Link>
+              </>
+            )}
           </motion.div>
         )}
       </div>

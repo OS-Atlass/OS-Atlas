@@ -43,21 +43,40 @@ app.use(passport.initialize());
 app.use(passport.session());
 
 // Connect to MongoDB before starting the server
-try {
-  await mongoose.connect(process.env.MONGO_URI!, {
-    serverSelectionTimeoutMS: 5000,
-  });
-  console.log("✅ MongoDB Connected Successfully");
-} catch (err: any) {
-  console.error("❌ MongoDB Connection Failed:", err.message);
-  console.error(
-    "Please check:\n" +
-      "  1. Your MongoDB URI is correct\n" +
-      "  2. Your IP address is whitelisted in MongoDB Atlas\n" +
-      "  3. Your database credentials are valid"
-  );
-  process.exit(1);
-}
+const connectToMongoDB = async () => {
+  const mongoUri = process.env.MONGO_URI;
+  
+  if (!mongoUri) {
+    console.error("❌ MONGO_URI environment variable is not set!");
+    console.error("Please set MONGO_URI in your .env file");
+    process.exit(1);
+  }
+
+  try {
+    console.log("🔄 Attempting to connect to MongoDB...");
+    await mongoose.connect(mongoUri, {
+      serverSelectionTimeoutMS: 10000, // Increased timeout to 10 seconds
+      socketTimeoutMS: 45000,
+    });
+    console.log("✅ MongoDB Connected Successfully");
+  } catch (err: any) {
+    console.error("❌ MongoDB Connection Failed:", err.message);
+    console.error("\n📋 Troubleshooting Steps:");
+    console.error("  1. Check your MongoDB URI in .env file");
+    console.error("  2. For MongoDB Atlas:");
+    console.error("     - Verify your IP address is whitelisted: https://www.mongodb.com/docs/atlas/security-whitelist/");
+    console.error("     - Check your database user credentials");
+    console.error("     - Ensure your cluster is running");
+    console.error("  3. For local MongoDB:");
+    console.error("     - Ensure MongoDB is running: brew services start mongodb-community (Mac)");
+    console.error("     - Use: mongodb://localhost:27017/your-database-name");
+    console.error("  4. Check your network connection");
+    console.error("\n💡 Tip: You can whitelist all IPs (0.0.0.0/0) in Atlas for development (not recommended for production)");
+    process.exit(1);
+  }
+};
+
+await connectToMongoDB();
 
 // Routes
 app.use("/", healthRoutes);

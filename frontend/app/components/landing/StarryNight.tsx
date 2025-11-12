@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 
 interface Star {
   x: number
@@ -17,6 +17,11 @@ export default function StarryNight() {
   const animationFrameRef = useRef<number | undefined>(undefined)
   const lastFrameTimeRef = useRef<number>(0)
   const targetFPS = 30 // Limit to 30 FPS for better performance
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   useEffect(() => {
     // Only run on client to avoid hydration mismatch
@@ -157,11 +162,7 @@ export default function StarryNight() {
     }
   }, [targetFPS])
 
-  // Don't render canvas on server to avoid hydration mismatch
-  if (typeof window === "undefined") {
-    return null
-  }
-
+  // Always return same structure to avoid hydration mismatch
   if (!mounted) {
     return <div className="w-full h-full" />
   }

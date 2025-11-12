@@ -1,8 +1,9 @@
 "use client"
 
-import { useState, useEffect, useCallback, useMemo, Suspense } from "react"
+import { useState, useEffect, useCallback, useMemo, useRef, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
+import { Home, ChevronRight } from "lucide-react"
 import { fetchOrganizations, Organization } from "@/lib/api"
 import FilterSidebar from "@/components/FilterSidebar"
 import OrganizationGrid from "@/components/OrganizationGrid"
@@ -30,6 +31,8 @@ function useDebounce<T>(value: T, delay: number): T {
 
 function OrganizationsPageContent() {
   const searchParams = useSearchParams()
+  const isFetchingRef = useRef(false)
+  const abortControllerRef = useRef<AbortController | null>(null)
 
   // Data states
   const [organizations, setOrganizations] = useState<Organization[]>([])
@@ -99,6 +102,26 @@ function OrganizationsPageContent() {
     }
   }, [selectedForCompare, organizations])
 
+  // Restore selected organizations from URL param when coming back from compare page
+  useEffect(() => {
+    const compareParam = searchParams.get("compare")
+    if (compareParam && organizations.length > 0) {
+      const slugs = compareParam.split(",").filter(Boolean)
+      // Convert slugs to IDs
+      const ids = slugs
+        .map((slug) => organizations.find((org) => org.slug === slug)?._id)
+        .filter(Boolean) as string[]
+      
+      if (ids.length > 0) {
+        setSelectedForCompare(new Set(ids))
+        // Remove the compare param from URL without reloading
+        const newUrl = new URL(window.location.href)
+        newUrl.searchParams.delete("compare")
+        window.history.replaceState({}, "", newUrl.toString())
+      }
+    }
+  }, [searchParams, organizations])
+
   // Initialize selectedPrograms when URL params change
   useEffect(() => {
     const programs = getInitialPrograms()
@@ -107,6 +130,18 @@ function OrganizationsPageContent() {
 
   // Fetch organizations when filters change
   const loadOrganizations = useCallback(async () => {
+    // Prevent concurrent requests
+    if (isFetchingRef.current) {
+      console.log("Request already in progress, skipping...")
+      return
+    }
+
+    // Cancel previous request if any
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort()
+    }
+
+    isFetchingRef.current = true
     setLoading(true)
     setError(null)
 
@@ -142,12 +177,19 @@ function OrganizationsPageContent() {
       }
       setInitialLoad(false)
     } catch (err: unknown) {
+      // Don't set error if request was aborted
+      if (err instanceof Error && err.name === "AbortError") {
+        console.log("Request was aborted")
+        return
+      }
+      
       const errorMessage =
         err instanceof Error ? err.message : "Failed to load organizations"
       setError(errorMessage)
       console.error("Failed to load organizations:", err)
     } finally {
       setLoading(false)
+      isFetchingRef.current = false
     }
   }, [
     debouncedSearchTerm,
@@ -165,6 +207,14 @@ function OrganizationsPageContent() {
 
   useEffect(() => {
     loadOrganizations()
+    
+    // Cleanup: cancel any pending requests on unmount
+    return () => {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort()
+      }
+      isFetchingRef.current = false
+    }
   }, [loadOrganizations])
 
   const handleProgramToggle = useCallback((program: ProgramName) => {
@@ -285,6 +335,23 @@ function OrganizationsPageContent() {
           <p className="text-sm text-blue-800 dark:text-blue-200 text-center">
             🎓 Explore mentorship programs: GSoC, LFX Mentorship, Summer of Bitcoin, and ESoC
           </p>
+        </div>
+      </div>
+
+      {/* Breadcrumb Navigation */}
+      <div className="bg-muted/50 border-b border-border py-3 px-4">
+        <div className="max-w-7xl mx-auto">
+          <nav className="flex items-center gap-2 text-sm">
+            <Link
+              href="/"
+              className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <Home className="w-4 h-4" />
+              <span>Home</span>
+            </Link>
+            <ChevronRight className="w-4 h-4 text-muted-foreground" />
+            <span className="text-foreground font-medium">Organizations</span>
+          </nav>
         </div>
       </div>
 

@@ -103,7 +103,7 @@ export default function WishlistPage() {
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <a
-              href="/"
+              href="/organizations"
               className="text-white hover:text-green-100 transition-colors"
             >
               ← Back to Organizations
@@ -145,7 +145,7 @@ export default function WishlistPage() {
               Start adding organizations you're interested in!
             </p>
             <a
-              href="/"
+              href="/organizations"
               className="inline-block px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-medium transition-colors"
             >
               Explore Organizations

@@ -40,31 +40,33 @@ const OrganizationCard = memo(function OrganizationCard({
   return (
     <div className="relative bg-card rounded-lg p-4 border border-border shadow-md hover:border-blue-500 dark:hover:border-blue-400 hover:shadow-lg transition-all duration-200 h-full">
       {/* Top-right actions */}
-      <div className="absolute top-3 right-3 flex items-center gap-2 z-10">
+      <div className="absolute top-2 right-2 flex flex-col items-end gap-1.5 z-20">
+        <div className="flex-shrink-0">
+          <WishlistButton
+            organizationId={organization._id}
+            organizationName={organization.name}
+            variant="icon"
+          />
+        </div>
         {onCompareToggle && (
           <label
-            className="flex items-center gap-1 px-2 py-1 rounded bg-background/80 backdrop-blur-sm border border-border hover:bg-accent cursor-pointer text-xs"
+            className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-background/95 backdrop-blur-sm border border-border hover:bg-accent cursor-pointer text-xs whitespace-nowrap shadow-sm"
             onClick={(e) => e.stopPropagation()}
           >
             <input
               type="checkbox"
               checked={isSelected}
               onChange={handleCompareChange}
-              className="w-3 h-3 text-primary border-gray-300 dark:border-gray-600 rounded focus:ring-primary"
+              className="w-3 h-3 text-primary border-gray-300 dark:border-gray-600 rounded focus:ring-primary flex-shrink-0"
             />
-            <span className="text-foreground">Compare</span>
+            <span className="text-foreground text-[10px] leading-tight">Compare</span>
           </label>
         )}
-        <WishlistButton
-          organizationId={organization._id}
-          organizationName={organization.name}
-          variant="icon"
-        />
       </div>
 
       <a href={`/organizations/${organization.slug}`} className="block">
         {/* Logo and Name */}
-      <div className="flex items-center gap-3 mb-3">
+      <div className="flex items-start gap-3 mb-3">
         {organization.image_url ? (
           <div className="flex-shrink-0 w-12 h-12 relative">
             <Image
@@ -87,7 +89,7 @@ const OrganizationCard = memo(function OrganizationCard({
             {organization.name.substring(0, 2).toUpperCase()}
           </div>
         )}
-        <h3 className="font-semibold text-lg text-foreground line-clamp-2">
+        <h3 className="font-semibold text-lg text-foreground line-clamp-2 flex-1 min-w-0 pr-28">
           {organization.name}
         </h3>
       </div>

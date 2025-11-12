@@ -321,7 +321,7 @@ export default function OrganizationDetailPage() {
             {error || "The organization you're looking for doesn't exist."}
           </p>
           <Link
-            href="/"
+            href="/organizations"
             className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
           >
             Back to Organizations
@@ -338,7 +338,7 @@ export default function OrganizationDetailPage() {
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <Link
-              href="/"
+              href="/organizations"
               className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
             >
               ← Back to Organizations

@@ -12,18 +12,31 @@ router.get("/", authMiddleware, async (req: AuthRequest, res: Response) => {
       return res.status(401).json({ error: "Unauthorized" });
     }
 
-    let wishlist = await Wishlist.findOne({ user_id: userId }).populate(
+    // Use findOneAndUpdate with upsert to atomically get or create wishlist
+    let wishlist = await Wishlist.findOneAndUpdate(
+      { user_id: userId },
+      { $setOnInsert: { user_id: userId, items: [] } },
+      { upsert: true, new: true }
+    );
+    
+    // Populate after getting the document
+    await wishlist.populate(
       "items.organization_id",
       "name slug url image_url description category topics technologies participation github_url community_health"
     );
 
-    if (!wishlist) {
-      // Create empty wishlist if it doesn't exist
-      wishlist = await Wishlist.create({ user_id: userId, items: [] });
-    }
-
     res.json({ wishlist });
   } catch (error: any) {
+    // Handle duplicate key error gracefully (race condition)
+    if (error.code === 11000) {
+      // Wishlist was created by another request, just fetch it
+      const userId = req.user?._id;
+      const wishlist = await Wishlist.findOne({ user_id: userId }).populate(
+        "items.organization_id",
+        "name slug url image_url description category topics technologies participation github_url community_health"
+      );
+      return res.json({ wishlist });
+    }
     console.error("Error fetching wishlist:", error);
     res.status(500).json({ error: "Failed to fetch wishlist", message: error.message });
   }
@@ -42,28 +55,26 @@ router.post("/add", authMiddleware, async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ error: "organization_id is required" });
     }
 
-    let wishlist = await Wishlist.findOne({ user_id: userId });
+    // Use findOneAndUpdate with upsert to atomically get or create wishlist
+    // First, ensure wishlist exists
+    let wishlist = await Wishlist.findOneAndUpdate(
+      { user_id: userId },
+      { $setOnInsert: { user_id: userId, items: [] } },
+      { upsert: true, new: true }
+    );
 
-    if (!wishlist) {
-      // Create new wishlist with this item
-      wishlist = await Wishlist.create({
-        user_id: userId,
-        items: [{ organization_id, notes, added_at: new Date() }],
-      });
-    } else {
-      // Check if already in wishlist
-      const exists = wishlist.items.some(
-        (item) => item.organization_id.toString() === organization_id
-      );
+    // Check if already in wishlist
+    const exists = wishlist.items.some(
+      (item) => item.organization_id.toString() === organization_id
+    );
 
-      if (exists) {
-        return res.status(400).json({ error: "Organization already in wishlist" });
-      }
-
-      // Add to wishlist
-      wishlist.items.push({ organization_id, notes, added_at: new Date() });
-      await wishlist.save();
+    if (exists) {
+      return res.status(400).json({ error: "Organization already in wishlist" });
     }
+
+    // Add to wishlist
+    wishlist.items.push({ organization_id, notes, added_at: new Date() });
+    await wishlist.save();
 
     // Populate and return updated wishlist
     await wishlist.populate(
@@ -73,6 +84,41 @@ router.post("/add", authMiddleware, async (req: AuthRequest, res: Response) => {
 
     res.json({ message: "Added to wishlist", wishlist });
   } catch (error: any) {
+    // Handle duplicate key error gracefully (race condition)
+    if (error.code === 11000) {
+      // Wishlist was created by another request, retry the operation
+      const userId = req.user?._id;
+      const { organization_id, notes } = req.body;
+      
+      const wishlist = await Wishlist.findOne({ user_id: userId });
+      if (!wishlist) {
+        return res.status(500).json({ error: "Failed to create wishlist" });
+      }
+
+      // Check if already in wishlist
+      const exists = wishlist.items.some(
+        (item) => item.organization_id.toString() === organization_id
+      );
+
+      if (exists) {
+        await wishlist.populate(
+          "items.organization_id",
+          "name slug url image_url description category topics technologies participation github_url community_health"
+        );
+        return res.json({ message: "Already in wishlist", wishlist });
+      }
+
+      // Add to wishlist
+      wishlist.items.push({ organization_id, notes, added_at: new Date() });
+      await wishlist.save();
+
+      await wishlist.populate(
+        "items.organization_id",
+        "name slug url image_url description category topics technologies participation github_url community_health"
+      );
+
+      return res.json({ message: "Added to wishlist", wishlist });
+    }
     console.error("Error adding to wishlist:", error);
     res.status(500).json({ error: "Failed to add to wishlist", message: error.message });
   }
