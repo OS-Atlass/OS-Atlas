@@ -294,7 +294,7 @@ async function main() {
 
     // Get all organizations with GitHub URLs
     const organizations = await Organization.find({
-      github_url: { $exists: true, $ne: null, $ne: "" },
+      github_url: { $exists: true, $type: "string", $ne: "" },
     }).lean();
 
     console.log(`\n📦 Found ${organizations.length} organizations with GitHub URLs`);
