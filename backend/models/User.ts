@@ -12,7 +12,7 @@ export interface IUser extends Document {
   refreshToken?: string;
   passwordResetToken?: string;
   passwordResetExpires?: Date;
-  isEmailVerified: boolean;
+  isEmailVerified?: boolean;
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -20,48 +20,78 @@ export interface IUser extends Document {
 
 const userSchema = new Schema<IUser>(
   {
-    githubId: { type: String, sparse: true, unique: true },
-    googleId: { type: String, sparse: true, unique: true },
-    username: { type: String, required: true },
-    avatar: { type: String, default: "" },
-    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    password: { type: String, select: false },
-    provider: { type: String, enum: ["github", "google", "local"], required: true },
-    refreshToken: { type: String, default: null, select: false },
-    passwordResetToken: { type: String, select: false },
-    passwordResetExpires: { type: Date, select: false },
-    isEmailVerified: { type: Boolean, default: false },
+    githubId: {
+      type: String,
+      sparse: true,
+      unique: true,
+    },
+    googleId: {
+      type: String,
+      sparse: true,
+      unique: true,
+    },
+    username: { type: String, required: true, unique: true },
+    avatar: { type: String, required: true },
+    email: { type: String, required: true, unique: true, lowercase: true },
+    password: {
+      type: String,
+      select: false,
+    },
+    provider: {
+      type: String,
+      enum: ["github", "google", "local"],
+      default: "github",
+    },
+    refreshToken: {
+      type: String,
+      select: false,
+    },
+    passwordResetToken: {
+      type: String,
+      select: false,
+    },
+    passwordResetExpires: {
+      type: Date,
+      select: false,
+    },
+    isEmailVerified: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,
   }
 );
 
-userSchema.index({ githubId: 1 }, { sparse: true, unique: true });
-userSchema.index({ googleId: 1 }, { sparse: true, unique: true });
+// Create compound indexes
+userSchema.index({ githubId: 1 }, { unique: true, sparse: true });
+userSchema.index({ googleId: 1 }, { unique: true, sparse: true });
+userSchema.index({ email: 1 }, { unique: true });
+userSchema.index({ username: 1 }, { unique: true });
 
+// Hash password before saving
 userSchema.pre("save", async function (next) {
-  const user = this as IUser;
+  if (!this.isModified("password")) return next();
 
-  if (!user.isModified("password") || !user.password) {
-    return next();
+  if (this.password) {
+    try {
+      const salt = await bcrypt.genSalt(12);
+      this.password = await bcrypt.hash(this.password, salt);
+    } catch (error) {
+      return next(error as Error);
+    }
   }
 
-  try {
-    const salt = await bcrypt.genSalt(10);
-    user.password = await bcrypt.hash(user.password, salt);
-    next();
-  } catch (error: any) {
-    next(error);
-  }
+  next();
 });
 
-userSchema.methods.comparePassword = async function (candidatePassword: string): Promise<boolean> {
-  const user = this as IUser;
-  if (!user.password) {
-    return false;
-  }
-  return bcrypt.compare(candidatePassword, user.password);
+// Method to compare password
+userSchema.methods.comparePassword = async function (
+  candidatePassword: string
+): Promise<boolean> {
+  if (!this.password) return false;
+  return bcrypt.compare(candidatePassword, this.password);
 };
 
 export default mongoose.model<IUser>("User", userSchema);

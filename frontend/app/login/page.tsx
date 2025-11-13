@@ -1,28 +1,7 @@
-"use client"
-
-import { useMemo, Suspense } from "react"
 import Link from "next/link"
-import { useSearchParams } from "next/navigation"
 import { LoginForm } from "@/app/login/components/login-form"
 
-function LoginPageContent() {
-  const searchParams = useSearchParams()
-
-  const error = useMemo(() => {
-    const errorParam = searchParams.get("error")
-    if (!errorParam) return null
-
-    const errorMessages: Record<string, string> = {
-      github_auth_failed: "GitHub authentication failed. Please try again.",
-      google_auth_failed: "Google authentication failed. Please try again.",
-      authentication_failed: "Authentication failed. Please try again.",
-      no_token: "No authentication token received. Please try again.",
-    }
-    return (
-      errorMessages[errorParam] || "An error occurred during authentication."
-    )
-  }, [searchParams])
-
+export default function Page() {
   return (
     <div className="bg-muted flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
       <div className="flex w-full max-w-sm flex-col gap-6">
@@ -40,29 +19,8 @@ function LoginPageContent() {
           </svg>
           Open Source Tracker
         </Link>
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg text-sm">
-            {error}
-          </div>
-        )}
         <LoginForm />
       </div>
     </div>
-  )
-}
-
-export default function Page() {
-  return (
-    <Suspense
-      fallback={
-        <div className="bg-muted flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
-          <div className="flex w-full max-w-sm flex-col gap-6">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
-          </div>
-        </div>
-      }
-    >
-      <LoginPageContent />
-    </Suspense>
   )
 }

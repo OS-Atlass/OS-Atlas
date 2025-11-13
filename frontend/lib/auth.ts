@@ -25,20 +25,23 @@ export interface AuthResponse {
 // Get stored token
 export function getToken(): string | null {
   if (typeof window === "undefined") return null
-  return localStorage.getItem("token")
+  return localStorage.getItem("auth_token")
 }
 
 // Set token
 export function setToken(token: string): void {
   if (typeof window === "undefined") return
-  localStorage.setItem("token", token)
+  localStorage.setItem("auth_token", token)
+  console.log("✅ Token stored with key 'auth_token'")
 }
 
 // Remove token
 export function removeToken(): void {
   if (typeof window === "undefined") return
-  localStorage.removeItem("token")
+  localStorage.removeItem("auth_token")
   localStorage.removeItem("authProvider")
+  localStorage.removeItem("user")
+  console.log("✅ Auth data cleared from localStorage")
 }
 
 // Check if user is authenticated
@@ -59,6 +62,10 @@ export async function verifyToken(): Promise<AuthResponse | null> {
     })
 
     if (!response.ok) {
+      // Don't clear token on 429 (rate limit) - let AuthContext handle it
+      if (response.status === 429) {
+        throw new Error("429 Too Many Requests")
+      }
       removeToken()
       return null
     }
@@ -66,6 +73,14 @@ export async function verifyToken(): Promise<AuthResponse | null> {
     const data: AuthResponse = await response.json()
     return data
   } catch (error) {
+    // Re-throw 429 errors so AuthContext can handle them gracefully
+    const errorMessage = error instanceof Error ? error.message : String(error)
+    if (
+      errorMessage.includes("429") ||
+      errorMessage.includes("Too Many Requests")
+    ) {
+      throw error
+    }
     console.error("Token verification failed:", error)
     removeToken()
     return null
