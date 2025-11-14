@@ -37,6 +37,7 @@ interface FilterSidebarProps {
   onCommunicationChannelToggle: (channel: string) => void
   onMinScoreChange: (score: number | null) => void
   onClearAll: () => void
+  hideProgramFilter?: boolean // Hide program filter when coming from landing page
 }
 
 export default function FilterSidebar({
@@ -62,6 +63,7 @@ export default function FilterSidebar({
   onCommunicationChannelToggle,
   onMinScoreChange,
   onClearAll,
+  hideProgramFilter = false,
 }: FilterSidebarProps) {
   const [programSearch, setProgramSearch] = useState("")
   const [yearSearch, setYearSearch] = useState("")
@@ -145,22 +147,27 @@ export default function FilterSidebar({
     onSearchChange: (value: string) => void,
     emptyMessage = "No options available"
   ) => (
-    <div className="mb-5 border-b border-border/50 pb-5 last:border-0">
+    <div className="mb-6 pb-6 border-b border-[#8A6FA0]/20 last:border-0 last:pb-0 last:mb-0">
       <button
         onClick={() => toggleSection(sectionKey)}
-        className="w-full flex items-center justify-between text-sm font-bold text-foreground mb-3 hover:text-orange-600 dark:hover:text-orange-400 transition-colors group"
+        className="w-full flex items-center justify-between text-sm font-semibold text-white mb-3 hover:text-[#B899D6] transition-colors"
       >
         <span className="flex items-center gap-2">
           <span>{title}</span>
           {selectedItems.length > 0 && (
-            <span className="px-2 py-0.5 text-xs font-semibold bg-orange-500/20 text-orange-700 dark:text-orange-300 rounded-full">
+            <span className="px-2 py-0.5 text-xs font-medium bg-[#8A6FA0]/30 text-[#B899D6] border border-[#8A6FA0]/50 rounded-full">
               {selectedItems.length}
             </span>
           )}
         </span>
-        <span className="text-xs group-hover:scale-110 transition-transform">
-          {expandedSections[sectionKey] ? "▼" : "▶"}
-        </span>
+        <svg
+          className={`w-4 h-4 transition-transform ${expandedSections[sectionKey] ? "rotate-180" : ""}`}
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+        </svg>
       </button>
 
       {expandedSections[sectionKey] && (
@@ -172,29 +179,29 @@ export default function FilterSidebar({
                 value={searchValue}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search..."
-                className="w-full px-3 py-2 text-xs border-2 border-border/50 rounded-xl bg-background/80 backdrop-blur-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500/50 transition-all"
+                className="w-full px-3 py-2 text-sm border border-[#8A6FA0]/30 rounded-lg bg-[#271E37]/40 backdrop-blur-sm text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:border-[#8A6FA0]/50 transition-all"
               />
             </div>
           )}
 
-          <div className="space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar">
+          <div className="space-y-1 max-h-64 overflow-y-auto">
             {items.length === 0 ? (
-              <p className="text-xs text-muted-foreground italic px-2">
+              <p className="text-sm text-white/50 italic">
                 {emptyMessage}
               </p>
             ) : (
               items.map((item) => (
                 <label
                   key={item}
-                  className="flex items-center space-x-2.5 cursor-pointer hover:bg-accent/50 rounded-lg px-2.5 py-1.5 transition-colors group/item"
+                  className="flex items-center space-x-2 cursor-pointer hover:bg-[#271E37]/60 rounded-lg px-2 py-1.5 transition-colors"
                 >
                   <input
                     type="checkbox"
                     checked={selectedItems.includes(item)}
                     onChange={() => onToggle(item)}
-                    className="w-4 h-4 text-primary border-2 border-border rounded focus:ring-2 focus:ring-orange-500/50 transition-all group-hover/item:border-orange-500/50"
+                    className="w-4 h-4 text-[#8A6FA0] border-[#8A6FA0]/50 rounded focus:ring-2 focus:ring-[#8A6FA0]/50 transition-all"
                   />
-                  <span className="text-xs text-foreground font-medium group-hover/item:text-orange-600 dark:group-hover/item:text-orange-400 transition-colors">
+                  <span className="text-sm text-white/90">
                     {item}
                   </span>
                 </label>
@@ -207,13 +214,13 @@ export default function FilterSidebar({
   )
 
   return (
-    <div className="w-72 bg-background/80 backdrop-blur-sm p-5 h-screen overflow-y-auto sticky top-0 border-r border-border/50 shadow-sm">
+    <div className="bg-[#271E37]/40 backdrop-blur-md rounded-2xl border border-[#8A6FA0]/30 p-6 h-fit sticky top-8 shadow-lg">
       {/* Title */}
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-foreground mb-1">
+        <h2 className="text-xl font-bold text-white mb-1">
           Filters
         </h2>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-white/70">
           Refine your search
         </p>
       </div>
@@ -222,22 +229,23 @@ export default function FilterSidebar({
       {hasActiveFilters && (
         <button
           onClick={onClearAll}
-          className="w-full mb-5 px-4 py-2.5 text-sm font-semibold text-orange-600 dark:text-orange-400 border-2 border-orange-600/50 dark:border-orange-400/50 rounded-xl hover:bg-gradient-to-r hover:from-orange-50 hover:to-orange-100 dark:hover:from-orange-900/20 dark:hover:to-orange-800/20 transition-all duration-200 shadow-sm hover:shadow-md"
+          className="w-full mb-6 px-4 py-2.5 text-sm font-medium text-white bg-[#533F67]/50 hover:bg-[#533F67]/70 border border-[#8A6FA0]/30 rounded-lg transition-colors"
         >
           Clear all filters
         </button>
       )}
 
-      {/* Programs Section */}
-      {renderFilterSection(
-        "Programs",
-        "programs",
-        filteredPrograms,
-        selectedPrograms,
-        onProgramToggle,
-        programSearch,
-        setProgramSearch
-      )}
+      {/* Programs Section - Hide when coming from landing page */}
+      {!hideProgramFilter &&
+        renderFilterSection(
+          "Programs",
+          "programs",
+          filteredPrograms,
+          selectedPrograms,
+          onProgramToggle,
+          programSearch,
+          setProgramSearch
+        )}
 
       {/* Years Section */}
       {renderFilterSection(
@@ -253,22 +261,27 @@ export default function FilterSidebar({
 
       {/* Contribution Type Section */}
       {allContributionTypes.length > 0 && (
-        <div className="mb-5 border-b border-border/50 pb-5">
+        <div className="mb-6 pb-6 border-b border-[#8A6FA0]/20">
           <button
             onClick={() => toggleSection("contributionTypes")}
-            className="w-full flex items-center justify-between text-sm font-bold text-foreground mb-3 hover:text-orange-600 dark:hover:text-orange-400 transition-colors group"
+            className="w-full flex items-center justify-between text-sm font-semibold text-white mb-3 hover:text-[#B899D6] transition-colors"
           >
             <span className="flex items-center gap-2">
               <span>Contribution Type</span>
               {selectedContributionTypes.length > 0 && (
-                <span className="px-2 py-0.5 text-xs font-semibold bg-orange-500/20 text-orange-700 dark:text-orange-300 rounded-full">
+                <span className="px-2 py-0.5 text-xs font-medium bg-[#8A6FA0]/30 text-[#B899D6] border border-[#8A6FA0]/50 rounded-full">
                   {selectedContributionTypes.length}
                 </span>
               )}
             </span>
-            <span className="text-xs group-hover:scale-110 transition-transform">
-              {expandedSections.contributionTypes ? "▼" : "▶"}
-            </span>
+            <svg
+              className={`w-4 h-4 transition-transform ${expandedSections.contributionTypes ? "rotate-180" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
           </button>
 
           {expandedSections.contributionTypes && (
@@ -280,24 +293,24 @@ export default function FilterSidebar({
                     value={contributionTypeSearch}
                     onChange={(e) => setContributionTypeSearch(e.target.value)}
                     placeholder="Search..."
-                    className="w-full px-3 py-2 text-xs border-2 border-border/50 rounded-xl bg-background/80 backdrop-blur-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500/50 transition-all"
+                    className="w-full px-3 py-2 text-sm border border-[#8A6FA0]/30 rounded-lg bg-[#271E37]/40 backdrop-blur-sm text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:border-[#8A6FA0]/50 transition-all"
                   />
                 </div>
               )}
 
-              <div className="space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar">
+              <div className="space-y-1 max-h-64 overflow-y-auto">
                 {filteredContributionTypes.map((type) => (
                   <label
                     key={type}
-                    className="flex items-center space-x-2.5 cursor-pointer hover:bg-accent/50 rounded-lg px-2.5 py-1.5 transition-colors group/item"
+                    className="flex items-center space-x-2 cursor-pointer hover:bg-[#271E37]/60 rounded-lg px-2 py-1.5 transition-colors"
                   >
                     <input
                       type="checkbox"
                       checked={selectedContributionTypes.includes(type)}
                       onChange={() => onContributionTypeToggle(type)}
-                      className="w-4 h-4 text-primary border-2 border-border rounded focus:ring-2 focus:ring-orange-500/50 transition-all group-hover/item:border-orange-500/50"
+                      className="w-4 h-4 text-[#8A6FA0] border-[#8A6FA0]/50 rounded focus:ring-2 focus:ring-[#8A6FA0]/50 transition-all"
                     />
-                    <span className="text-xs text-foreground font-medium group-hover/item:text-orange-600 dark:group-hover/item:text-orange-400 transition-colors">
+                    <span className="text-sm text-white/90">
                       {type}
                     </span>
                   </label>
@@ -310,38 +323,43 @@ export default function FilterSidebar({
 
       {/* Difficulty Section */}
       {allDifficulties.length > 0 && (
-        <div className="mb-5 border-b border-border/50 pb-5">
+        <div className="mb-6 pb-6 border-b border-[#8A6FA0]/20">
           <button
             onClick={() => toggleSection("difficulty")}
-            className="w-full flex items-center justify-between text-sm font-bold text-foreground mb-3 hover:text-orange-600 dark:hover:text-orange-400 transition-colors group"
+            className="w-full flex items-center justify-between text-sm font-semibold text-white mb-3 hover:text-[#B899D6] transition-colors"
           >
             <span className="flex items-center gap-2">
               <span>Difficulty Level</span>
               {selectedDifficulties.length > 0 && (
-                <span className="px-2 py-0.5 text-xs font-semibold bg-orange-500/20 text-orange-700 dark:text-orange-300 rounded-full">
+                <span className="px-2 py-0.5 text-xs font-medium bg-[#8A6FA0]/30 text-[#B899D6] border border-[#8A6FA0]/50 rounded-full">
                   {selectedDifficulties.length}
                 </span>
               )}
             </span>
-            <span className="text-xs group-hover:scale-110 transition-transform">
-              {expandedSections.difficulty ? "▼" : "▶"}
-            </span>
+            <svg
+              className={`w-4 h-4 transition-transform ${expandedSections.difficulty ? "rotate-180" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
           </button>
 
           {expandedSections.difficulty && (
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               {allDifficulties.map((difficulty) => (
                 <label
                   key={difficulty}
-                  className="flex items-center space-x-2.5 cursor-pointer hover:bg-accent/50 rounded-lg px-2.5 py-1.5 transition-colors group/item"
+                  className="flex items-center space-x-2 cursor-pointer hover:bg-[#271E37]/60 rounded-lg px-2 py-1.5 transition-colors"
                 >
                   <input
                     type="checkbox"
                     checked={selectedDifficulties.includes(difficulty)}
                     onChange={() => onDifficultyToggle(difficulty)}
-                    className="w-4 h-4 text-primary border-2 border-border rounded focus:ring-2 focus:ring-orange-500/50 transition-all group-hover/item:border-orange-500/50"
+                    className="w-4 h-4 text-[#8A6FA0] border-[#8A6FA0]/50 rounded focus:ring-2 focus:ring-[#8A6FA0]/50 transition-all"
                   />
-                  <span className="text-xs text-foreground font-medium group-hover/item:text-orange-600 dark:group-hover/item:text-orange-400 transition-colors">
+                  <span className="text-sm text-white/90">
                     {difficulty}
                   </span>
                 </label>
@@ -353,38 +371,43 @@ export default function FilterSidebar({
 
       {/* Eligibility Section */}
       {allEligibility.length > 0 && (
-        <div className="mb-5 border-b border-border/50 pb-5">
+        <div className="mb-6 pb-6 border-b border-[#8A6FA0]/20">
           <button
             onClick={() => toggleSection("eligibility")}
-            className="w-full flex items-center justify-between text-sm font-bold text-foreground mb-3 hover:text-orange-600 dark:hover:text-orange-400 transition-colors group"
+            className="w-full flex items-center justify-between text-sm font-semibold text-white mb-3 hover:text-[#B899D6] transition-colors"
           >
             <span className="flex items-center gap-2">
               <span>Eligibility</span>
               {selectedEligibility.length > 0 && (
-                <span className="px-2 py-0.5 text-xs font-semibold bg-orange-500/20 text-orange-700 dark:text-orange-300 rounded-full">
+                <span className="px-2 py-0.5 text-xs font-medium bg-[#8A6FA0]/30 text-[#B899D6] border border-[#8A6FA0]/50 rounded-full">
                   {selectedEligibility.length}
                 </span>
               )}
             </span>
-            <span className="text-xs group-hover:scale-110 transition-transform">
-              {expandedSections.eligibility ? "▼" : "▶"}
-            </span>
+            <svg
+              className={`w-4 h-4 transition-transform ${expandedSections.eligibility ? "rotate-180" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
           </button>
 
           {expandedSections.eligibility && (
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               {allEligibility.map((option) => (
                 <label
                   key={option}
-                  className="flex items-center space-x-2.5 cursor-pointer hover:bg-accent/50 rounded-lg px-2.5 py-1.5 transition-colors group/item"
+                  className="flex items-center space-x-2 cursor-pointer hover:bg-[#271E37]/60 rounded-lg px-2 py-1.5 transition-colors"
                 >
                   <input
                     type="checkbox"
                     checked={selectedEligibility.includes(option)}
                     onChange={() => onEligibilityToggle(option)}
-                    className="w-4 h-4 text-primary border-2 border-border rounded focus:ring-2 focus:ring-orange-500/50 transition-all group-hover/item:border-orange-500/50"
+                    className="w-4 h-4 text-[#8A6FA0] border-[#8A6FA0]/50 rounded focus:ring-2 focus:ring-[#8A6FA0]/50 transition-all"
                   />
-                  <span className="text-xs text-foreground font-medium group-hover/item:text-orange-600 dark:group-hover/item:text-orange-400 transition-colors">
+                  <span className="text-sm text-white/90">
                     {option}
                   </span>
                 </label>
@@ -396,22 +419,27 @@ export default function FilterSidebar({
 
       {/* Communication Channels Section */}
       {allCommunicationChannels.length > 0 && (
-        <div className="mb-5 border-b border-border/50 pb-5">
+        <div className="mb-6 pb-6 border-b border-[#8A6FA0]/20">
           <button
             onClick={() => toggleSection("communicationChannels")}
-            className="w-full flex items-center justify-between text-sm font-bold text-foreground mb-3 hover:text-orange-600 dark:hover:text-orange-400 transition-colors group"
+            className="w-full flex items-center justify-between text-sm font-semibold text-white mb-3 hover:text-[#B899D6] transition-colors"
           >
             <span className="flex items-center gap-2">
               <span>Communication Channels</span>
               {selectedCommunicationChannels.length > 0 && (
-                <span className="px-2 py-0.5 text-xs font-semibold bg-orange-500/20 text-orange-700 dark:text-orange-300 rounded-full">
+                <span className="px-2 py-0.5 text-xs font-medium bg-[#8A6FA0]/30 text-[#B899D6] border border-[#8A6FA0]/50 rounded-full">
                   {selectedCommunicationChannels.length}
                 </span>
               )}
             </span>
-            <span className="text-xs group-hover:scale-110 transition-transform">
-              {expandedSections.communicationChannels ? "▼" : "▶"}
-            </span>
+            <svg
+              className={`w-4 h-4 transition-transform ${expandedSections.communicationChannels ? "rotate-180" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
           </button>
 
           {expandedSections.communicationChannels && (
@@ -425,24 +453,24 @@ export default function FilterSidebar({
                       setCommunicationChannelSearch(e.target.value)
                     }
                     placeholder="Search..."
-                    className="w-full px-3 py-2 text-xs border-2 border-border/50 rounded-xl bg-background/80 backdrop-blur-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500/50 transition-all"
+                    className="w-full px-3 py-2 text-sm border border-[#8A6FA0]/30 rounded-lg bg-[#271E37]/40 backdrop-blur-sm text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:border-[#8A6FA0]/50 transition-all"
                   />
                 </div>
               )}
 
-              <div className="space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar">
+              <div className="space-y-1 max-h-64 overflow-y-auto">
                 {filteredCommunicationChannels.map((channel) => (
                   <label
                     key={channel}
-                    className="flex items-center space-x-2.5 cursor-pointer hover:bg-accent/50 rounded-lg px-2.5 py-1.5 transition-colors group/item"
+                    className="flex items-center space-x-2 cursor-pointer hover:bg-[#271E37]/60 rounded-lg px-2 py-1.5 transition-colors"
                   >
                     <input
                       type="checkbox"
                       checked={selectedCommunicationChannels.includes(channel)}
                       onChange={() => onCommunicationChannelToggle(channel)}
-                      className="w-4 h-4 text-primary border-2 border-border rounded focus:ring-2 focus:ring-orange-500/50 transition-all group-hover/item:border-orange-500/50"
+                      className="w-4 h-4 text-[#8A6FA0] border-[#8A6FA0]/50 rounded focus:ring-2 focus:ring-[#8A6FA0]/50 transition-all"
                     />
-                    <span className="text-xs text-foreground font-medium group-hover/item:text-orange-600 dark:group-hover/item:text-orange-400 transition-colors">
+                    <span className="text-sm text-white/90">
                       {channel}
                     </span>
                   </label>
@@ -454,27 +482,32 @@ export default function FilterSidebar({
       )}
 
       {/* Beginner-Friendly Score Section */}
-      <div className="mb-5 border-b border-border/50 pb-5">
+      <div className="mb-6 pb-6 border-b border-[#8A6FA0]/20 last:border-0 last:pb-0 last:mb-0">
         <button
           onClick={() => toggleSection("beginnerScore")}
-          className="w-full flex items-center justify-between text-sm font-bold text-foreground mb-3 hover:text-orange-600 dark:hover:text-orange-400 transition-colors group"
+          className="w-full flex items-center justify-between text-sm font-semibold text-white mb-3 hover:text-[#B899D6] transition-colors"
         >
           <span className="flex items-center gap-2">
             <span>Minimum Beginner Score</span>
             {minScore !== null && (
-              <span className="px-2 py-0.5 text-xs font-semibold bg-orange-500/20 text-orange-700 dark:text-orange-300 rounded-full">
+              <span className="px-2 py-0.5 text-xs font-medium bg-[#8A6FA0]/30 text-[#B899D6] border border-[#8A6FA0]/50 rounded-full">
                 {minScore}+
               </span>
             )}
           </span>
-          <span className="text-xs group-hover:scale-110 transition-transform">
-            {expandedSections.beginnerScore ? "▼" : "▶"}
-          </span>
+          <svg
+            className={`w-4 h-4 transition-transform ${expandedSections.beginnerScore ? "rotate-180" : ""}`}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+          </svg>
         </button>
 
         {expandedSections.beginnerScore && (
           <div className="space-y-3">
-            <div className="flex items-center justify-between text-xs text-muted-foreground font-medium">
+            <div className="flex items-center justify-between text-xs text-white/60">
               <span>1 (Any)</span>
               <span>5 (Best)</span>
             </div>
@@ -484,17 +517,17 @@ export default function FilterSidebar({
               max="5"
               value={minScore || 1}
               onChange={(e) => onMinScoreChange(parseInt(e.target.value))}
-              className="w-full h-2 bg-accent rounded-lg appearance-none cursor-pointer accent-orange-500"
+              className="w-full h-2 bg-[#271E37]/60 rounded-lg appearance-none cursor-pointer accent-[#8A6FA0]"
             />
             <div className="text-center">
-              <span className="text-sm font-bold text-foreground">
+              <span className="text-sm font-semibold text-white">
                 {minScore ? `${minScore}+ ⭐` : "Any"}
               </span>
             </div>
             {minScore && (
               <button
                 onClick={() => onMinScoreChange(null)}
-                className="w-full text-xs text-orange-600 dark:text-orange-400 hover:text-orange-700 dark:hover:text-orange-300 font-medium hover:underline transition-colors"
+                className="w-full text-xs text-[#B899D6] hover:text-white font-medium hover:underline transition-colors"
               >
                 Clear
               </button>
