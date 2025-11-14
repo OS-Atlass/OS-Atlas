@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from "express";
+import mongoose from "mongoose";
 import { verifyAccessToken } from "../utils/tokenUtils.js";
 import { supabaseAdmin } from "../config/supabase.js";
 import User from "../models/User.js";
@@ -50,7 +51,8 @@ export const authMiddleware = async (req: Request, res: Response, next: NextFunc
         });
 
         if (user) {
-          (req as AuthRequest).user = { _id: user._id.toString(), id: user._id.toString() };
+          const userId = user._id instanceof mongoose.Types.ObjectId ? user._id.toString() : String(user._id);
+          (req as AuthRequest).user = { _id: userId, id: userId };
           next();
           return;
         } else {

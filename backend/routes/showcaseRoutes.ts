@@ -1,4 +1,5 @@
 import express, { Request, Response } from "express";
+import mongoose from "mongoose";
 import ShowcaseProject from "../models/ShowcaseProject.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 
@@ -37,7 +38,7 @@ router.get("/", async (req: Request, res: Response) => {
                 ],
               });
               if (user) {
-                userId = user._id.toString();
+                userId = user._id instanceof mongoose.Types.ObjectId ? user._id.toString() : String(user._id);
               }
             }
           }
@@ -218,8 +219,10 @@ router.patch("/:id/status", authMiddleware, async (req: Request, res: Response) 
     }
 
     project.status = status;
-    project.reviewedBy = userId;
-    project.reviewedAt = new Date();
+    if (status === "approved") {
+      project.approvedBy = userId as any;
+      project.approvedAt = new Date();
+    }
     if (reviewNotes) {
       (project as any).reviewNotes = reviewNotes;
     }
