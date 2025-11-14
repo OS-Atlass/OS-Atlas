@@ -2,6 +2,7 @@ import mongoose, { Document, Schema } from "mongoose";
 import bcrypt from "bcrypt";
 
 export interface IUser extends Document {
+  supabaseId?: string; // Supabase user ID for syncing
   githubId?: string;
   googleId?: string;
   username: string;
@@ -20,6 +21,11 @@ export interface IUser extends Document {
 
 const userSchema = new Schema<IUser>(
   {
+    supabaseId: {
+      type: String,
+      sparse: true,
+      unique: true,
+    },
     githubId: {
       type: String,
       sparse: true,
@@ -65,6 +71,7 @@ const userSchema = new Schema<IUser>(
 );
 
 // Create compound indexes
+userSchema.index({ supabaseId: 1 }, { unique: true, sparse: true });
 userSchema.index({ githubId: 1 }, { unique: true, sparse: true });
 userSchema.index({ googleId: 1 }, { unique: true, sparse: true });
 userSchema.index({ email: 1 }, { unique: true });

@@ -12,9 +12,15 @@ dotenv.config();
 const passport = (await import("./config/passport.js")).default;
 const healthRoutes = (await import("./routes/healthRoutes.js")).default;
 const authRoutes = (await import("./routes/authRoutes.js")).default;
+const supabaseAuthRoutes = (await import("./routes/supabaseAuthRoutes.js")).default;
 const userRoutes = (await import("./routes/userRoutes.js")).default;
 const organizationRoutes = (await import("./routes/organizationRoutes.js")).default;
 const wishlistRoutes = (await import("./routes/wishlistRoutes.js")).default;
+const timelineRoutes = (await import("./routes/timelineRoutes.js")).default;
+const statisticsRoutes = (await import("./routes/statisticsRoutes.js")).default;
+const emailAlertRoutes = (await import("./routes/emailAlertRoutes.js")).default;
+const showcaseRoutes = (await import("./routes/showcaseRoutes.js")).default;
+const communitySuggestionRoutes = (await import("./routes/communitySuggestionRoutes.js")).default;
 
 const app: Express = express();
 
@@ -80,10 +86,16 @@ await connectToMongoDB();
 
 // Routes
 app.use("/", healthRoutes);
-app.use("/api/auth", authRoutes);
+app.use("/api/auth", authRoutes); // Keep old routes for backward compatibility
+app.use("/api/supabase-auth", supabaseAuthRoutes); // New Supabase auth routes
 app.use("/user", userRoutes);
 app.use("/api/organizations", organizationRoutes);
 app.use("/api/wishlist", wishlistRoutes);
+app.use("/api/timeline", timelineRoutes);
+app.use("/api/statistics", statisticsRoutes);
+app.use("/api/email-alerts", emailAlertRoutes);
+app.use("/api/showcase", showcaseRoutes);
+app.use("/api/community-suggestions", communitySuggestionRoutes);
 
 const PORT = process.env.PORT || 4000;
 

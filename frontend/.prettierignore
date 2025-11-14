@@ -10,7 +10,6 @@ dist
 
 # Environment files
 .env
-.env*.local
 
 # Cache
 .cache

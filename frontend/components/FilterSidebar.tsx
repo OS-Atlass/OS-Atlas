@@ -73,6 +73,8 @@ export default function FilterSidebar({
   const [contributionTypeSearch, setContributionTypeSearch] = useState("")
   const [communicationChannelSearch, setCommunicationChannelSearch] =
     useState("")
+  
+  const allContributionTypes = filterOptions.contribution_types || []
 
   // Sections expand/collapse state
   const [expandedSections, setExpandedSections] = useState({
@@ -98,7 +100,6 @@ export default function FilterSidebar({
   const allCategories = filterOptions.categories || []
   const allTechnologies = filterOptions.technologies || []
   const allTopics = filterOptions.topics || []
-  const allContributionTypes = filterOptions.contribution_types || []
   const allDifficulties = filterOptions.difficulties || []
   const allEligibility = filterOptions.eligibility || []
   const allCommunicationChannels = filterOptions.communication_channels || []
@@ -145,73 +146,83 @@ export default function FilterSidebar({
     onToggle: (item: T) => void,
     searchValue: string,
     onSearchChange: (value: string) => void,
-    emptyMessage = "No options available"
-  ) => (
-    <div className="mb-6 pb-6 border-b border-[#8A6FA0]/20 last:border-0 last:pb-0 last:mb-0">
-      <button
-        onClick={() => toggleSection(sectionKey)}
-        className="w-full flex items-center justify-between text-sm font-semibold text-white mb-3 hover:text-[#B899D6] transition-colors"
-      >
-        <span className="flex items-center gap-2">
-          <span>{title}</span>
-          {selectedItems.length > 0 && (
-            <span className="px-2 py-0.5 text-xs font-medium bg-[#8A6FA0]/30 text-[#B899D6] border border-[#8A6FA0]/50 rounded-full">
-              {selectedItems.length}
-            </span>
-          )}
-        </span>
-        <svg
-          className={`w-4 h-4 transition-transform ${expandedSections[sectionKey] ? "rotate-180" : ""}`}
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
+    emptyMessage = "No options available",
+    originalItemsLength?: number
+  ) => {
+    // Use originalItemsLength if provided, otherwise fall back to items.length
+    // This ensures the search bar doesn't disappear when filtering reduces results
+    const shouldShowSearch = originalItemsLength !== undefined 
+      ? originalItemsLength > 5 
+      : items.length > 5
+    
+    return (
+      <div className="mb-6 pb-6 border-b border-[#8A6FA0]/20 last:border-0 last:pb-0 last:mb-0">
+        <button
+          onClick={() => toggleSection(sectionKey)}
+          className="w-full flex items-center justify-between text-sm font-semibold text-white mb-3 hover:text-[#B899D6] transition-colors"
         >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
-      </button>
-
-      {expandedSections[sectionKey] && (
-        <>
-          {items.length > 5 && (
-            <div className="relative mb-3">
-              <input
-                type="text"
-                value={searchValue}
-                onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search..."
-                className="w-full px-3 py-2 text-sm border border-[#8A6FA0]/30 rounded-lg bg-[#271E37]/40 backdrop-blur-sm text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:border-[#8A6FA0]/50 transition-all"
-              />
-            </div>
-          )}
-
-          <div className="space-y-1 max-h-64 overflow-y-auto">
-            {items.length === 0 ? (
-              <p className="text-sm text-white/50 italic">
-                {emptyMessage}
-              </p>
-            ) : (
-              items.map((item) => (
-                <label
-                  key={item}
-                  className="flex items-center space-x-2 cursor-pointer hover:bg-[#271E37]/60 rounded-lg px-2 py-1.5 transition-colors"
-                >
-                  <input
-                    type="checkbox"
-                    checked={selectedItems.includes(item)}
-                    onChange={() => onToggle(item)}
-                    className="w-4 h-4 text-[#8A6FA0] border-[#8A6FA0]/50 rounded focus:ring-2 focus:ring-[#8A6FA0]/50 transition-all"
-                  />
-                  <span className="text-sm text-white/90">
-                    {item}
-                  </span>
-                </label>
-              ))
+          <span className="flex items-center gap-2">
+            <span>{title}</span>
+            {selectedItems.length > 0 && (
+              <span className="px-2 py-0.5 text-xs font-medium bg-[#8A6FA0]/30 text-[#B899D6] border border-[#8A6FA0]/50 rounded-full">
+                {selectedItems.length}
+              </span>
             )}
-          </div>
-        </>
-      )}
-    </div>
-  )
+          </span>
+          <svg
+            className={`w-4 h-4 transition-transform ${expandedSections[sectionKey] ? "rotate-180" : ""}`}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        {expandedSections[sectionKey] && (
+          <>
+            {shouldShowSearch && (
+              <div className="relative mb-3">
+                <input
+                  type="text"
+                  value={searchValue}
+                  onChange={(e) => onSearchChange(e.target.value)}
+                  placeholder="Search..."
+                  className="w-full px-3 py-2 text-sm border border-[#8A6FA0]/30 rounded-lg bg-[#271E37]/40 backdrop-blur-sm text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:border-[#8A6FA0]/50 transition-all"
+                  autoComplete="off"
+                />
+              </div>
+            )}
+
+            <div className="space-y-1 max-h-64 overflow-y-auto">
+              {items.length === 0 ? (
+                <p className="text-sm text-white/50 italic">
+                  {emptyMessage}
+                </p>
+              ) : (
+                items.map((item) => (
+                  <label
+                    key={item}
+                    className="flex items-center space-x-2 cursor-pointer hover:bg-[#271E37]/60 rounded-lg px-2 py-1.5 transition-colors"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedItems.includes(item)}
+                      onChange={() => onToggle(item)}
+                      className="w-4 h-4 text-[#8A6FA0] border-[#8A6FA0]/50 rounded focus:ring-2 focus:ring-[#8A6FA0]/50 transition-all"
+                    />
+                    <span className="text-sm text-white/90">
+                      {item}
+                    </span>
+                  </label>
+                ))
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div className="bg-[#271E37]/40 backdrop-blur-md rounded-2xl border border-[#8A6FA0]/30 p-6 h-fit sticky top-8 shadow-lg">
@@ -244,7 +255,9 @@ export default function FilterSidebar({
           selectedPrograms,
           onProgramToggle,
           programSearch,
-          setProgramSearch
+          setProgramSearch,
+          "No programs available",
+          allPrograms.length
         )}
 
       {/* Years Section */}
@@ -256,7 +269,8 @@ export default function FilterSidebar({
         onYearToggle,
         yearSearch,
         setYearSearch,
-        "No years available"
+        "No years available",
+        allYears.length
       )}
 
       {/* Contribution Type Section */}
@@ -294,6 +308,7 @@ export default function FilterSidebar({
                     onChange={(e) => setContributionTypeSearch(e.target.value)}
                     placeholder="Search..."
                     className="w-full px-3 py-2 text-sm border border-[#8A6FA0]/30 rounded-lg bg-[#271E37]/40 backdrop-blur-sm text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:border-[#8A6FA0]/50 transition-all"
+                    autoComplete="off"
                   />
                 </div>
               )}
@@ -454,6 +469,7 @@ export default function FilterSidebar({
                     }
                     placeholder="Search..."
                     className="w-full px-3 py-2 text-sm border border-[#8A6FA0]/30 rounded-lg bg-[#271E37]/40 backdrop-blur-sm text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:border-[#8A6FA0]/50 transition-all"
+                    autoComplete="off"
                   />
                 </div>
               )}
@@ -545,7 +561,8 @@ export default function FilterSidebar({
         onCategoryToggle,
         categorySearch,
         setCategorySearch,
-        "No categories available"
+        "No categories available",
+        allCategories.length
       )}
 
       {/* Technologies Section */}
@@ -557,7 +574,8 @@ export default function FilterSidebar({
         onTechnologyToggle,
         technologySearch,
         setTechnologySearch,
-        "No technologies available"
+        "No technologies available",
+        allTechnologies.length
       )}
 
       {/* Topics Section */}
@@ -569,7 +587,8 @@ export default function FilterSidebar({
         onTopicToggle,
         topicSearch,
         setTopicSearch,
-        "No topics available"
+        "No topics available",
+        allTopics.length
       )}
     </div>
   )

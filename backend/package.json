@@ -25,6 +25,7 @@
     "update:health": "tsx scripts/updateCommunityHealth.ts",
     "sample:data": "tsx scripts/addSampleAdvancedData.ts",
     "enrich:orgs": "tsx scripts/enrichOrganizationData.ts",
+    "seed:timeline": "tsx scripts/seedTimelineData.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write ."
@@ -33,6 +34,8 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@supabase/supabase-js": "^2.81.1",
+    "@types/nodemailer": "^7.0.3",
     "axios": "^1.13.1",
     "bcrypt": "^6.0.0",
     "cheerio": "^1.1.2",
@@ -44,6 +47,7 @@
     "express-session": "^1.18.2",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.19.2",
+    "nodemailer": "^7.0.10",
     "passport": "^0.7.0",
     "passport-github2": "^0.1.12",
     "passport-google-oauth20": "^2.0.0",

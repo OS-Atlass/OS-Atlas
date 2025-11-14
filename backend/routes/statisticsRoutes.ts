@@ -1,0 +1,223 @@
+import express, { Request, Response } from "express";
+import Organization from "../models/Organization.js";
+
+const router = express.Router();
+
+// Simple in-memory cache (5 minute TTL)
+const cache = new Map<string, { data: unknown; expires: number }>();
+const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
+function getCached<T>(key: string): T | null {
+  const cached = cache.get(key);
+  if (cached && cached.expires > Date.now()) {
+    return cached.data as T;
+  }
+  cache.delete(key);
+  return null;
+}
+
+function setCache(key: string, data: unknown): void {
+  cache.set(key, { data, expires: Date.now() + CACHE_TTL });
+}
+
+// GET statistics and analytics
+router.get("/", async (req: Request, res: Response) => {
+  try {
+    const { program, year, technology } = req.query;
+
+    // Create cache key
+    const cacheKey = `stats:${program || "all"}:${year || "all"}:${technology || "none"}`;
+    const cached = getCached<unknown>(cacheKey);
+    if (cached) {
+      return res.json(cached);
+    }
+
+    // Get all organizations (limit fields to reduce memory usage)
+    const organizations = await Organization.find({})
+      .select("participation technologies name slug")
+      .lean();
+
+    // Pre-process data once for all calculations
+    const programParam = program as string | undefined;
+    const yearParam = year ? parseInt(year as string) : undefined;
+    const techParam = technology as string | undefined;
+
+    // Single pass to build all data structures
+    const techCount: Record<string, number> = {};
+    const programMap: Record<string, Set<string>> = {
+      GSoC: new Set(),
+      LFX: new Set(),
+      SoB: new Set(),
+      ESoC: new Set(),
+    };
+    const yearData: Record<number, Record<string, number>> = {};
+    const orgActivity: Array<{ name: string; slug: string; years: number; programs: string[] }> = [];
+    const techLower = techParam ? techParam.toLowerCase().trim() : null;
+    const techGrowthData: Record<number, number> = {};
+
+    // Single pass through organizations
+    organizations.forEach((org) => {
+      const programs = new Set<string>();
+      let totalYears = 0;
+
+      org.participation.forEach((participation) => {
+        programs.add(participation.program);
+        programMap[participation.program]?.add(org.slug);
+
+        participation.years.forEach((y) => {
+          totalYears++;
+          if (!yearData[y]) {
+            yearData[y] = { GSoC: 0, LFX: 0, SoB: 0, ESoC: 0 };
+          }
+          yearData[y][participation.program] = (yearData[y][participation.program] || 0) + 1;
+
+          // Technology growth calculation
+          if (techLower && org.technologies) {
+            const hasTech = org.technologies.some((tech) =>
+              tech.toLowerCase().includes(techLower)
+            );
+            if (hasTech && y >= 2020 && y <= 2025) {
+              techGrowthData[y] = (techGrowthData[y] || 0) + 1;
+            }
+          }
+        });
+
+        // Popular technologies
+        if ((!programParam || participation.program === programParam) &&
+            (!yearParam || participation.years.includes(yearParam))) {
+          org.technologies?.forEach((tech) => {
+            const normalizedTech = tech.trim();
+            if (normalizedTech) {
+              techCount[normalizedTech] = (techCount[normalizedTech] || 0) + 1;
+            }
+          });
+        }
+      });
+
+      orgActivity.push({
+        name: org.name,
+        slug: org.slug,
+        years: totalYears,
+        programs: Array.from(programs),
+      });
+    });
+
+    // 1. Most popular technologies
+    const popularTechnologies = Object.entries(techCount)
+      .map(([tech, count]) => ({ technology: tech, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 20);
+
+    // 2. Technology growth
+    const technologyGrowth = techParam && techParam.trim()
+      ? Array.from({ length: 6 }, (_, i) => 2020 + i).map((y) => ({
+          year: y,
+          count: techGrowthData[y] || 0,
+        }))
+      : null;
+
+    // 3. Cross-program participation
+    const crossProgram: Array<{
+      programs: string[];
+      organizations: string[];
+      count: number;
+    }> = [];
+
+    // Check all combinations
+    const programPairs = [
+      ["GSoC", "LFX"],
+      ["GSoC", "SoB"],
+      ["GSoC", "ESoC"],
+      ["LFX", "SoB"],
+      ["LFX", "ESoC"],
+      ["SoB", "ESoC"],
+    ];
+
+    programPairs.forEach(([prog1, prog2]) => {
+      const intersection = new Set(
+        [...programMap[prog1]].filter((x) => programMap[prog2].has(x))
+      );
+      if (intersection.size > 0) {
+        crossProgram.push({
+          programs: [prog1, prog2],
+          organizations: Array.from(intersection),
+          count: intersection.size,
+        });
+      }
+    });
+
+    // Three programs
+    const threePrograms = [
+      ["GSoC", "LFX", "SoB"],
+      ["GSoC", "LFX", "ESoC"],
+      ["GSoC", "SoB", "ESoC"],
+      ["LFX", "SoB", "ESoC"],
+    ];
+
+    threePrograms.forEach(([prog1, prog2, prog3]) => {
+      const intersection = new Set(
+        [...programMap[prog1]].filter(
+          (x) => programMap[prog2].has(x) && programMap[prog3].has(x)
+        )
+      );
+      if (intersection.size > 0) {
+        crossProgram.push({
+          programs: [prog1, prog2, prog3],
+          organizations: Array.from(intersection),
+          count: intersection.size,
+        });
+      }
+    });
+
+    // All four programs
+    const allFour = new Set(
+      [...programMap["GSoC"]].filter(
+        (x) =>
+          programMap["LFX"].has(x) && programMap["SoB"].has(x) && programMap["ESoC"].has(x)
+      )
+    );
+    if (allFour.size > 0) {
+      crossProgram.push({
+        programs: ["GSoC", "LFX", "SoB", "ESoC"],
+        organizations: Array.from(allFour),
+        count: allFour.size,
+      });
+    }
+
+    const crossProgramParticipation = crossProgram.sort((a, b) => b.count - a.count);
+
+    // 4. Program participation by year
+    const programParticipationByYear = Object.entries(yearData)
+      .map(([y, programs]) => ({
+        year: parseInt(y),
+        programs,
+      }))
+      .sort((a, b) => b.year - a.year);
+
+    // 5. Most active organizations
+    const mostActiveOrganizations = orgActivity
+      .sort((a, b) => b.years - a.years)
+      .slice(0, 20);
+
+    // Build response
+    const stats = {
+      popularTechnologies,
+      technologyGrowth,
+      crossProgramParticipation,
+      programParticipationByYear,
+      mostActiveOrganizations,
+    };
+
+    // Cache the result
+    setCache(cacheKey, stats);
+
+    res.json(stats);
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
+    console.error("Error fetching statistics:", error);
+    res.status(500).json({ error: "Failed to fetch statistics", message: errorMessage });
+  }
+});
+
+export default router;
+

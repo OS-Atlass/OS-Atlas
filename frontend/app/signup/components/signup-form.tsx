@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, useMemo } from "react"
+import { useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
@@ -17,39 +18,209 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { signUpWithEmail, signInWithOAuth } from "@/lib/supabaseAuth"
 
 export function SignupForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const router = useRouter()
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
+  const [emailLoading, setEmailLoading] = useState(false)
+  const [githubLoading, setGithubLoading] = useState(false)
+  const [googleLoading, setGoogleLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [lastSignupAttempt, setLastSignupAttempt] = useState<number>(0)
+  const [currentTime, setCurrentTime] = useState<number>(() => Date.now())
 
-  const handleEmailSignup = (e: React.FormEvent) => {
+  // Update current time periodically to check cooldown status
+  useEffect(() => {
+    if (lastSignupAttempt > 0) {
+      const interval = setInterval(() => {
+        setCurrentTime(Date.now())
+        // Clear error if cooldown period has passed
+        if (Date.now() - lastSignupAttempt >= 2000 && error?.includes("wait")) {
+          setError(null)
+        }
+      }, 100) // Update every 100ms for smooth cooldown tracking
+
+      // Clear interval when cooldown is over
+      const timeout = setTimeout(
+        () => {
+          clearInterval(interval)
+        },
+        2000 - (currentTime - lastSignupAttempt)
+      )
+
+      return () => {
+        clearInterval(interval)
+        clearTimeout(timeout)
+      }
+    }
+  }, [lastSignupAttempt, error, currentTime])
+
+  // Calculate cooldown status based on lastSignupAttempt (derived state)
+  const isCooldownActive = useMemo(() => {
+    return lastSignupAttempt > 0 && currentTime - lastSignupAttempt < 2000
+  }, [lastSignupAttempt, currentTime])
+
+  const handleEmailSignup = async (e: React.FormEvent) => {
     e.preventDefault()
+    setError(null)
 
-    // Validate passwords match
-    if (password !== confirmPassword) {
-      alert("Passwords don't match!")
+    // Prevent multiple rapid submissions (rate limiting protection)
+    const now = Date.now()
+    const timeSinceLastAttempt = now - lastSignupAttempt
+    if (timeSinceLastAttempt < 2000) {
+      const remainingTime = ((2000 - timeSinceLastAttempt) / 1000).toFixed(1)
+      setError(`Please wait ${remainingTime} seconds before trying again.`)
       return
     }
 
-    // Hardcoded email/password signup - replace with your actual authentication logic
-    console.log("Email signup:", { name, email, password })
-    // You would typically send this to your backend API
-    // fetch("/api/auth/signup", { method: "POST", body: JSON.stringify({ name, email, password }) })
+    // Prevent if already loading
+    if (emailLoading || githubLoading || googleLoading) {
+      return
+    }
+
+    // Validate passwords match
+    if (password !== confirmPassword) {
+      setError("Passwords don't match!")
+      return
+    }
+
+    // Validate password requirements
+    const passwordErrors: string[] = []
+    if (password.length < 8) {
+      passwordErrors.push("Password must be at least 8 characters long")
+    }
+    if (!/[A-Z]/.test(password)) {
+      passwordErrors.push("Password must contain at least one uppercase letter")
+    }
+    if (!/[a-z]/.test(password)) {
+      passwordErrors.push("Password must contain at least one lowercase letter")
+    }
+    if (!/[0-9]/.test(password)) {
+      passwordErrors.push("Password must contain at least one number")
+    }
+    if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password)) {
+      passwordErrors.push(
+        "Password must contain at least one special character"
+      )
+    }
+
+    if (passwordErrors.length > 0) {
+      setError("Password requirements:\n" + passwordErrors.join("\n"))
+      return
+    }
+
+    // Generate username from name (remove spaces, lowercase, keep only alphanumeric, underscore, hyphen)
+    let username = name.trim().toLowerCase().replace(/\s+/g, "")
+    // Remove any special characters except underscore and hyphen
+    username = username.replace(/[^a-z0-9_-]/g, "")
+
+    if (!username || username.length < 3) {
+      setError(
+        "Name must be at least 3 characters long and contain only letters, numbers, spaces, underscores, or hyphens"
+      )
+      return
+    }
+
+    if (username.length > 30) {
+      setError(
+        "Name is too long. Please use a shorter name (max 30 characters)."
+      )
+      return
+    }
+
+    setEmailLoading(true)
+    setError(null)
+    setLastSignupAttempt(now)
+
+    try {
+      await signUpWithEmail(email.trim(), password, username)
+
+      // Dispatch event to notify AuthContext
+      window.dispatchEvent(
+        new CustomEvent("auth-token-stored", { detail: { isNewLogin: true } })
+      )
+
+      // Redirect to home page
+      router.push("/")
+    } catch (err) {
+      console.error("Signup error:", err)
+
+      const errorMessage =
+        err instanceof Error ? err.message : "Signup failed. Please try again."
+
+      // Handle rate limiting errors
+      if (
+        errorMessage.includes("2 seconds") ||
+        errorMessage.includes("rate limit") ||
+        errorMessage.includes("Too Many Requests") ||
+        errorMessage.includes("security purposes")
+      ) {
+        setError(
+          "Too many signup attempts. Please wait a few seconds before trying again."
+        )
+        setEmailLoading(false)
+        // Set a longer cooldown for rate limit errors
+        setLastSignupAttempt(Date.now() + 3000) // Add 3 seconds penalty
+        return
+      }
+
+      // If account already exists and auto-signin failed, show error
+      if (
+        errorMessage.includes("already exists") ||
+        errorMessage.includes("already registered") ||
+        errorMessage.includes("use the login page")
+      ) {
+        setError(
+          errorMessage ||
+            "An account with this email already exists. Please use the login page to sign in."
+        )
+        // Don't redirect automatically - let user decide
+        setEmailLoading(false)
+        return
+      }
+
+      setError(errorMessage)
+      setEmailLoading(false)
+    }
   }
 
-  const handleGitHubSignup = () => {
-    // Hardcoded GitHub OAuth URL - replace with your actual GitHub OAuth endpoint
-    window.location.href = "/api/auth/github"
+  const handleGitHubSignup = async (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setGithubLoading(true)
+    setError(null)
+    try {
+      await signInWithOAuth("github", true) // true indicates this is signup
+      // Note: signInWithOAuth redirects, so we don't need to set loading to false
+    } catch (err) {
+      const errorMessage =
+        err instanceof Error ? err.message : "GitHub signup failed"
+      setError(errorMessage)
+      setGithubLoading(false)
+    }
   }
 
-  const handleGoogleSignup = () => {
-    // Hardcoded Google OAuth URL - replace with your actual Google OAuth endpoint
-    window.location.href = "/api/auth/google"
+  const handleGoogleSignup = async (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setGoogleLoading(true)
+    setError(null)
+    try {
+      await signInWithOAuth("google", true) // true indicates this is signup
+      // Note: signInWithOAuth redirects, so we don't need to set loading to false
+    } catch (err) {
+      const errorMessage =
+        err instanceof Error ? err.message : "Google signup failed"
+      setError(errorMessage)
+      setGoogleLoading(false)
+    }
   }
 
   return (
@@ -62,6 +233,11 @@ export function SignupForm({
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {error && (
+            <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-800 rounded-lg text-sm whitespace-pre-line">
+              {error}
+            </div>
+          )}
           <form onSubmit={handleEmailSignup}>
             <FieldGroup>
               <Field>
@@ -71,8 +247,12 @@ export function SignupForm({
                   type="text"
                   placeholder="Enter your full name"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => {
+                    setName(e.target.value)
+                    setError(null)
+                  }}
                   required
+                  minLength={3}
                 />
               </Field>
               <Field>
@@ -82,7 +262,10 @@ export function SignupForm({
                   type="email"
                   placeholder="Enter your email address"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value)
+                    setError(null)
+                  }}
                   required
                 />
               </Field>
@@ -91,12 +274,19 @@ export function SignupForm({
                 <Input
                   id="password"
                   type="password"
-                  placeholder="Create a password"
+                  placeholder="Create a password (min 8 chars, include uppercase, lowercase, number, special char)"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value)
+                    setError(null)
+                  }}
                   required
                   minLength={8}
                 />
+                <FieldDescription className="text-xs text-muted-foreground mt-1">
+                  Password must be at least 8 characters and include: uppercase,
+                  lowercase, number, and special character
+                </FieldDescription>
               </Field>
               <Field>
                 <FieldLabel htmlFor="confirmPassword">
@@ -107,72 +297,103 @@ export function SignupForm({
                   type="password"
                   placeholder="Confirm your password"
                   value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  onChange={(e) => {
+                    setConfirmPassword(e.target.value)
+                    setError(null)
+                  }}
                   required
                   minLength={8}
                 />
               </Field>
               <Field>
-                <Button type="submit" className="w-full">
-                  Create account
-                </Button>
                 <Button
-                  variant="outline"
-                  type="button"
+                  type="submit"
                   className="w-full"
-                  onClick={handleGitHubSignup}
+                  disabled={
+                    emailLoading ||
+                    githubLoading ||
+                    googleLoading ||
+                    isCooldownActive
+                  }
                 >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    className="mr-2 size-5"
-                  >
-                    <path
-                      d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
-                      fill="currentColor"
-                    />
-                  </svg>
-                  Sign up with GitHub
+                  {emailLoading ? "Creating account..." : "Create account"}
                 </Button>
-                <Button
-                  variant="outline"
-                  type="button"
-                  className="w-full"
-                  onClick={handleGoogleSignup}
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 48 48"
-                    className="mr-2 size-5"
-                  >
-                    <path
-                      fill="#FFC107"
-                      d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"
-                    />
-                    <path
-                      fill="#FF3D00"
-                      d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"
-                    />
-                    <path
-                      fill="#4CAF50"
-                      d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"
-                    />
-                    <path
-                      fill="#1976D2"
-                      d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"
-                    />
-                  </svg>
-                  Sign up with Google
-                </Button>
-                <FieldDescription className="text-center">
-                  Already have an account?{" "}
-                  <a href="/login" className="underline underline-offset-4">
-                    Sign in
-                  </a>
-                </FieldDescription>
               </Field>
             </FieldGroup>
           </form>
+
+          <div className="mt-4">
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">
+                  Or continue with
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-4 space-y-2">
+              <Button
+                variant="outline"
+                type="button"
+                className="w-full"
+                onClick={handleGitHubSignup}
+                disabled={emailLoading || githubLoading || googleLoading}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  className="mr-2 size-5"
+                >
+                  <path
+                    d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
+                    fill="currentColor"
+                  />
+                </svg>
+                {githubLoading ? "Redirecting..." : "Sign up with GitHub"}
+              </Button>
+              <Button
+                variant="outline"
+                type="button"
+                className="w-full"
+                onClick={handleGoogleSignup}
+                disabled={emailLoading || githubLoading || googleLoading}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 48 48"
+                  className="mr-2 size-5"
+                >
+                  <path
+                    fill="#FFC107"
+                    d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"
+                  />
+                  <path
+                    fill="#FF3D00"
+                    d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"
+                  />
+                  <path
+                    fill="#4CAF50"
+                    d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"
+                  />
+                  <path
+                    fill="#1976D2"
+                    d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"
+                  />
+                </svg>
+                {googleLoading ? "Redirecting..." : "Sign up with Google"}
+              </Button>
+            </div>
+
+            <FieldDescription className="text-center mt-4">
+              Already have an account?{" "}
+              <a href="/login" className="underline underline-offset-4">
+                Sign in
+              </a>
+            </FieldDescription>
+          </div>
         </CardContent>
       </Card>
     </div>
