@@ -222,10 +222,22 @@ export default function ShowcasePage() {
                     <label className="block text-sm font-medium mb-2">Year *</label>
                     <input
                       type="number"
-                      value={formData.year}
-                      onChange={(e) => setFormData({ ...formData, year: parseInt(e.target.value) })}
+                      value={isNaN(formData.year) ? "" : formData.year}
+                      onChange={(e) => {
+                        const inputValue = e.target.value
+                        if (inputValue === "") {
+                          setFormData({ ...formData, year: new Date().getFullYear() - 1 })
+                        } else {
+                          const yearValue = parseInt(inputValue, 10)
+                          if (!isNaN(yearValue)) {
+                            setFormData({ ...formData, year: yearValue })
+                          }
+                        }
+                      }}
                       className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                       required
+                      min="2020"
+                      max={new Date().getFullYear() + 1}
                     />
                   </div>
                   <div>
