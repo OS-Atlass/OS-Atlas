@@ -329,9 +329,28 @@ router.get("/github", authLimiter, passport.authenticate("github", { scope: ["us
 router.get(
   "/github/callback",
   authLimiter,
-  passport.authenticate("github", {
-    failureRedirect: `${FRONTEND_URL}/login?error=github_auth_failed`,
-  }),
+  (req: Request, res: Response, next: any) => {
+    passport.authenticate("github", (err: any, user: any, info: any) => {
+      if (err) {
+        console.error("GitHub OAuth callback error:", err);
+        // Check for specific OAuth errors
+        if (err.message?.includes("redirect_uri")) {
+          return res.redirect(
+            `${FRONTEND_URL}/login?error=invalid_redirect_uri&message=${encodeURIComponent(
+              "The redirect URI is not registered in your GitHub OAuth app. Please add: " +
+                `${process.env.BACKEND_URL || "http://localhost:4000"}/api/auth/github/callback`
+            )}`
+          );
+        }
+        return res.redirect(`${FRONTEND_URL}/login?error=github_auth_failed`);
+      }
+      if (!user) {
+        return res.redirect(`${FRONTEND_URL}/login?error=github_auth_failed`);
+      }
+      req.user = user;
+      next();
+    })(req, res, next);
+  },
   (req: Request, res: Response) => {
     handleAuthCallback(req, res, "github");
   }
