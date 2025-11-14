@@ -71,6 +71,8 @@ export default function FilterSidebar({
   const [contributionTypeSearch, setContributionTypeSearch] = useState("")
   const [communicationChannelSearch, setCommunicationChannelSearch] =
     useState("")
+  
+  const allContributionTypes = filterOptions.contribution_types || []
 
   // Sections expand/collapse state
   const [expandedSections, setExpandedSections] = useState({
@@ -96,7 +98,6 @@ export default function FilterSidebar({
   const allCategories = filterOptions.categories || []
   const allTechnologies = filterOptions.technologies || []
   const allTopics = filterOptions.topics || []
-  const allContributionTypes = filterOptions.contribution_types || []
   const allDifficulties = filterOptions.difficulties || []
   const allEligibility = filterOptions.eligibility || []
   const allCommunicationChannels = filterOptions.communication_channels || []
@@ -143,59 +144,69 @@ export default function FilterSidebar({
     onToggle: (item: T) => void,
     searchValue: string,
     onSearchChange: (value: string) => void,
-    emptyMessage = "No options available"
-  ) => (
-    <div className="mb-4 border-b border-border pb-4">
-      <button
-        onClick={() => toggleSection(sectionKey)}
-        className="w-full flex items-center justify-between text-sm font-semibold text-foreground mb-2 hover:text-primary transition-colors"
-      >
-        <span>{title}</span>
-        <span className="text-xs">
-          {expandedSections[sectionKey] ? "▼" : "▶"}
-        </span>
-      </button>
+    emptyMessage = "No options available",
+    originalItemsLength?: number
+  ) => {
+    // Use originalItemsLength if provided, otherwise fall back to items.length
+    // This ensures the search bar doesn't disappear when filtering reduces results
+    const shouldShowSearch = originalItemsLength !== undefined 
+      ? originalItemsLength > 5 
+      : items.length > 5
+    
+    return (
+      <div className="mb-4 border-b border-border pb-4">
+        <button
+          onClick={() => toggleSection(sectionKey)}
+          className="w-full flex items-center justify-between text-sm font-semibold text-foreground mb-2 hover:text-primary transition-colors"
+        >
+          <span>{title}</span>
+          <span className="text-xs">
+            {expandedSections[sectionKey] ? "▼" : "▶"}
+          </span>
+        </button>
 
-      {expandedSections[sectionKey] && (
-        <>
-          {items.length > 5 && (
-            <div className="relative mb-2">
-              <input
-                type="text"
-                value={searchValue}
-                onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search..."
-                className="w-full px-2 py-1 text-xs border border-input rounded bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-              />
-            </div>
-          )}
-
-          <div className="space-y-1 max-h-40 overflow-y-auto">
-            {items.length === 0 ? (
-              <p className="text-xs text-muted-foreground italic">
-                {emptyMessage}
-              </p>
-            ) : (
-              items.map((item) => (
-                <label
-                  key={item}
-                  className="flex items-center space-x-2 cursor-pointer hover:bg-accent rounded px-2 py-1"
-                >
+        {expandedSections[sectionKey] && (
+          <>
+            {shouldShowSearch && (
+              <div className="relative mb-2">
                   <input
-                    type="checkbox"
-                    checked={selectedItems.includes(item)}
-                    onChange={() => onToggle(item)}
-                    className="w-3 h-3 text-primary border-gray-300 dark:border-gray-600 rounded focus:ring-primary"
+                    type="text"
+                    value={searchValue}
+                    onChange={(e) => onSearchChange(e.target.value)}
+                    placeholder="Search..."
+                    className="w-full px-2 py-1 text-xs border border-input rounded bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                    autoComplete="off"
                   />
-                  <span className="text-xs text-foreground">{item}</span>
-                </label>
-              ))
+              </div>
             )}
-          </div>
-        </>
-      )}
-    </div>
-  )
+
+            <div className="space-y-1 max-h-40 overflow-y-auto">
+              {items.length === 0 ? (
+                <p className="text-xs text-muted-foreground italic">
+                  {emptyMessage}
+                </p>
+              ) : (
+                items.map((item) => (
+                  <label
+                    key={item}
+                    className="flex items-center space-x-2 cursor-pointer hover:bg-accent rounded px-2 py-1"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedItems.includes(item)}
+                      onChange={() => onToggle(item)}
+                      className="w-3 h-3 text-primary border-gray-300 dark:border-gray-600 rounded focus:ring-primary"
+                    />
+                    <span className="text-xs text-foreground">{item}</span>
+                  </label>
+                ))
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div className="w-64 bg-muted p-4 h-screen overflow-y-auto sticky top-0 border-r border-border">
@@ -222,7 +233,9 @@ export default function FilterSidebar({
         selectedPrograms,
         onProgramToggle,
         programSearch,
-        setProgramSearch
+        setProgramSearch,
+        "No programs available",
+        allPrograms.length
       )}
 
       {/* Years Section */}
@@ -234,7 +247,8 @@ export default function FilterSidebar({
         onYearToggle,
         yearSearch,
         setYearSearch,
-        "No years available"
+        "No years available",
+        allYears.length
       )}
 
       {/* Contribution Type Section */}
@@ -260,6 +274,7 @@ export default function FilterSidebar({
                     onChange={(e) => setContributionTypeSearch(e.target.value)}
                     placeholder="Search..."
                     className="w-full px-2 py-1 text-xs border border-input rounded bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                    autoComplete="off"
                   />
                 </div>
               )}
@@ -378,6 +393,7 @@ export default function FilterSidebar({
                     }
                     placeholder="Search..."
                     className="w-full px-2 py-1 text-xs border border-input rounded bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                    autoComplete="off"
                   />
                 </div>
               )}
@@ -455,7 +471,8 @@ export default function FilterSidebar({
         onCategoryToggle,
         categorySearch,
         setCategorySearch,
-        "No categories available"
+        "No categories available",
+        allCategories.length
       )}
 
       {/* Technologies Section */}
@@ -467,7 +484,8 @@ export default function FilterSidebar({
         onTechnologyToggle,
         technologySearch,
         setTechnologySearch,
-        "No technologies available"
+        "No technologies available",
+        allTechnologies.length
       )}
 
       {/* Topics Section */}
@@ -479,7 +497,8 @@ export default function FilterSidebar({
         onTopicToggle,
         topicSearch,
         setTopicSearch,
-        "No topics available"
+        "No topics available",
+        allTopics.length
       )}
     </div>
   )
