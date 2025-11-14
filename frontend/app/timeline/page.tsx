@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { Home, Calendar, ExternalLink } from "lucide-react"
@@ -471,7 +471,7 @@ function GanttChart({ timelines }: { timelines: ProgramTimeline[] }) {
   )
 }
 
-export default function TimelinePage() {
+function TimelinePageContent() {
   const searchParams = useSearchParams()
   const [timelines, setTimelines] = useState<ProgramTimeline[]>([])
   const [loading, setLoading] = useState(true)
@@ -569,5 +569,25 @@ export default function TimelinePage() {
         )}
       </div>
     </div>
+  )
+}
+
+export default function TimelinePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-background">
+          <Header />
+          <div className="max-w-7xl mx-auto px-4 py-8">
+            <div className="text-center py-12">
+              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
+              <p className="mt-4 text-muted-foreground">Loading timelines...</p>
+            </div>
+          </div>
+        </div>
+      }
+    >
+      <TimelinePageContent />
+    </Suspense>
   )
 }
