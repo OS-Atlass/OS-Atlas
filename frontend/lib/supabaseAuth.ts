@@ -34,7 +34,9 @@ export function getToken(): string | null {
 // Get Supabase session
 export async function getSupabaseSession() {
   if (!supabase) return null
-  const { data: { session } } = await supabase.auth.getSession()
+  const {
+    data: { session },
+  } = await supabase.auth.getSession()
   return session
 }
 
@@ -63,7 +65,11 @@ export async function isAuthenticated(): Promise<boolean> {
 }
 
 // Sign up with email/password
-export async function signUpWithEmail(email: string, password: string, username: string) {
+export async function signUpWithEmail(
+  email: string,
+  password: string,
+  username: string
+) {
   if (!supabase) {
     throw new Error("Supabase is not configured")
   }
@@ -83,43 +89,56 @@ export async function signUpWithEmail(email: string, password: string, username:
 
     if (authError) {
       // Handle rate limiting errors
-      if (authError.message?.includes("2 seconds") || 
-          authError.message?.includes("rate limit") || 
-          authError.status === 429 ||
-          authError.message?.includes("security purposes") ||
-          authError.message?.includes("Too Many Requests")) {
-        throw new Error("Too many signup attempts. Please wait a few seconds before trying again.")
+      if (
+        authError.message?.includes("2 seconds") ||
+        authError.message?.includes("rate limit") ||
+        authError.status === 429 ||
+        authError.message?.includes("security purposes") ||
+        authError.message?.includes("Too Many Requests")
+      ) {
+        throw new Error(
+          "Too many signup attempts. Please wait a few seconds before trying again."
+        )
       }
-      
+
       // If user already exists in Supabase, try to sign them in automatically
-      if (authError.message?.includes("already registered") || 
-          authError.message?.includes("already exists") ||
-          authError.message?.includes("User already registered") ||
-          authError.message?.includes("A user with this email address has already been registered")) {
-        
+      if (
+        authError.message?.includes("already registered") ||
+        authError.message?.includes("already exists") ||
+        authError.message?.includes("User already registered") ||
+        authError.message?.includes(
+          "A user with this email address has already been registered"
+        )
+      ) {
         // Try to sign in with the provided credentials
         console.log("User exists in Supabase, attempting to sign in...")
-        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-          email: email.toLowerCase(),
-          password,
-        })
+        const { data: signInData, error: signInError } =
+          await supabase.auth.signInWithPassword({
+            email: email.toLowerCase(),
+            password,
+          })
 
         if (signInError) {
           // Password is wrong or account issue
-          throw new Error("An account with this email already exists. Please use the login page to sign in.")
+          throw new Error(
+            "An account with this email already exists. Please use the login page to sign in."
+          )
         }
 
         if (signInData.user && signInData.session) {
           // Sign in successful, sync with backend
-          const response = await fetch(`${API_BASE_URL}/api/supabase-auth/verify-session`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              access_token: signInData.session.access_token,
-            }),
-          })
+          const response = await fetch(
+            `${API_BASE_URL}/api/supabase-auth/verify-session`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                access_token: signInData.session.access_token,
+              }),
+            }
+          )
 
           const data = await response.json()
 
@@ -128,16 +147,23 @@ export async function signUpWithEmail(email: string, password: string, username:
             setToken(data.accessToken)
             localStorage.setItem("authProvider", "local")
             if (signInData.session.access_token) {
-              localStorage.setItem("supabase_session", signInData.session.access_token)
+              localStorage.setItem(
+                "supabase_session",
+                signInData.session.access_token
+              )
             }
             return data
           } else {
             // Backend sync failed, but user exists in Supabase
-            throw new Error("Account found but sync failed. Please try logging in.")
+            throw new Error(
+              "Account found but sync failed. Please try logging in."
+            )
           }
         }
-        
-        throw new Error("An account with this email already exists. Please use the login page to sign in.")
+
+        throw new Error(
+          "An account with this email already exists. Please use the login page to sign in."
+        )
       }
       throw new Error(authError.message)
     }
@@ -146,15 +172,18 @@ export async function signUpWithEmail(email: string, password: string, username:
     if (authData.user) {
       // If we have a session, use it to sync
       if (authData.session) {
-        const response = await fetch(`${API_BASE_URL}/api/supabase-auth/verify-session`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            access_token: authData.session.access_token,
-          }),
-        })
+        const response = await fetch(
+          `${API_BASE_URL}/api/supabase-auth/verify-session`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              access_token: authData.session.access_token,
+            }),
+          }
+        )
 
         const data = await response.json()
 
@@ -163,15 +192,21 @@ export async function signUpWithEmail(email: string, password: string, username:
           setToken(data.accessToken)
           localStorage.setItem("authProvider", "local")
           if (authData.session.access_token) {
-            localStorage.setItem("supabase_session", authData.session.access_token)
+            localStorage.setItem(
+              "supabase_session",
+              authData.session.access_token
+            )
           }
           return data
         } else {
           // Sync failed, but user exists in Supabase - try fallback
-          console.warn("verify-session failed, trying signup endpoint as fallback:", data)
+          console.warn(
+            "verify-session failed, trying signup endpoint as fallback:",
+            data
+          )
         }
       }
-      
+
       // If no session or verify-session failed, use signup endpoint with user ID
       // This will sync the existing Supabase user to MongoDB
       const response = await fetch(`${API_BASE_URL}/api/supabase-auth/signup`, {
@@ -194,38 +229,51 @@ export async function signUpWithEmail(email: string, password: string, username:
         setToken(data.accessToken)
         localStorage.setItem("authProvider", "local")
         if (authData.session?.access_token) {
-          localStorage.setItem("supabase_session", authData.session.access_token)
+          localStorage.setItem(
+            "supabase_session",
+            authData.session.access_token
+          )
         }
         return data
       } else {
         // Sync failed, but user exists in Supabase
-        throw new Error(data.message || data.error || "Account created but sync failed. Please try logging in.")
+        throw new Error(
+          data.message ||
+            data.error ||
+            "Account created but sync failed. Please try logging in."
+        )
       }
     }
 
     // If no user returned but no error, user might already exist
     if (!authData.user) {
       // Check if user exists by trying to sign in
-      const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-        email: email.toLowerCase(),
-        password,
-      })
+      const { data: signInData, error: signInError } =
+        await supabase.auth.signInWithPassword({
+          email: email.toLowerCase(),
+          password,
+        })
 
       if (signInError) {
-        throw new Error("An account with this email already exists. Please try logging in instead.")
+        throw new Error(
+          "An account with this email already exists. Please try logging in instead."
+        )
       }
 
       if (signInData.user && signInData.session) {
         // User exists, sync with backend and return
-        const response = await fetch(`${API_BASE_URL}/api/supabase-auth/verify-session`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            access_token: signInData.session.access_token,
-          }),
-        })
+        const response = await fetch(
+          `${API_BASE_URL}/api/supabase-auth/verify-session`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              access_token: signInData.session.access_token,
+            }),
+          }
+        )
 
         const data = await response.json()
 
@@ -233,21 +281,29 @@ export async function signUpWithEmail(email: string, password: string, username:
           setToken(data.accessToken)
           localStorage.setItem("authProvider", "local")
           if (signInData.session.access_token) {
-            localStorage.setItem("supabase_session", signInData.session.access_token)
+            localStorage.setItem(
+              "supabase_session",
+              signInData.session.access_token
+            )
           }
           return data
         }
       }
 
-      throw new Error("An account with this email already exists. Please try logging in instead.")
+      throw new Error(
+        "An account with this email already exists. Please try logging in instead."
+      )
     }
 
     // This code should never be reached if authData.user exists (handled above)
     // But keeping as a safety fallback
-    throw new Error("Unexpected error: User creation completed but no user data returned")
-  } catch (error: any) {
+    throw new Error(
+      "Unexpected error: User creation completed but no user data returned"
+    )
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error)
     console.error("Signup error:", error)
-    throw error
+    throw new Error(errorMessage)
   }
 }
 
@@ -259,13 +315,18 @@ export async function signInWithEmail(email: string, password: string) {
 
   try {
     // Authenticate with Supabase
-    const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
-      email: email.toLowerCase(),
-      password,
-    })
+    const { data: authData, error: authError } =
+      await supabase.auth.signInWithPassword({
+        email: email.toLowerCase(),
+        password,
+      })
 
     // If email not confirmed, use backend to auto-confirm and login
-    if (authError && (authError.message?.includes("Email not confirmed") || authError.message?.includes("email_not_confirmed"))) {
+    if (
+      authError &&
+      (authError.message?.includes("Email not confirmed") ||
+        authError.message?.includes("email_not_confirmed"))
+    ) {
       // Use backend login endpoint which will auto-confirm email
       const response = await fetch(`${API_BASE_URL}/api/supabase-auth/login`, {
         method: "POST",
@@ -285,7 +346,10 @@ export async function signInWithEmail(email: string, password: string) {
         setToken(data.accessToken)
         localStorage.setItem("authProvider", "local")
         if (data.supabaseSession?.access_token) {
-          localStorage.setItem("supabase_session", data.supabaseSession.access_token)
+          localStorage.setItem(
+            "supabase_session",
+            data.supabaseSession.access_token
+          )
           // Also set the session in Supabase client so getSupabaseSession() can find it
           if (supabase) {
             await supabase.auth.setSession({
@@ -331,9 +395,11 @@ export async function signInWithEmail(email: string, password: string) {
       setToken(data.accessToken)
       localStorage.setItem("authProvider", "local")
       // Use Supabase session from backend response, or from frontend authData
-      const supabaseAccessToken = data.supabaseSession?.access_token || authData.session?.access_token
-      const supabaseRefreshToken = data.supabaseSession?.refresh_token || authData.session?.refresh_token
-      
+      const supabaseAccessToken =
+        data.supabaseSession?.access_token || authData.session?.access_token
+      const supabaseRefreshToken =
+        data.supabaseSession?.refresh_token || authData.session?.refresh_token
+
       if (supabaseAccessToken) {
         localStorage.setItem("supabase_session", supabaseAccessToken)
         // Also set the session in Supabase client so getSupabaseSession() can find it
@@ -347,14 +413,18 @@ export async function signInWithEmail(email: string, password: string) {
     }
 
     return data
-  } catch (error: any) {
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error)
     console.error("Login error:", error)
-    throw error
+    throw new Error(errorMessage)
   }
 }
 
 // Sign in with OAuth (GitHub/Google)
-export async function signInWithOAuth(provider: "github" | "google", isSignup: boolean = false) {
+export async function signInWithOAuth(
+  provider: "github" | "google",
+  isSignup: boolean = false
+) {
   if (!supabase) {
     throw new Error("Supabase is not configured")
   }
@@ -363,10 +433,10 @@ export async function signInWithOAuth(provider: "github" | "google", isSignup: b
     // Store in localStorage to track if this is signup or login
     // This is more reliable than query params which might not be preserved
     localStorage.setItem("oauth_flow_type", isSignup ? "signup" : "login")
-    
+
     // Add a parameter to indicate if this is signup or login (as backup)
-    const redirectTo = `${window.location.origin}/auth/callback?${isSignup ? 'signup=true' : 'login=true'}`
-    
+    const redirectTo = `${window.location.origin}/auth/callback?${isSignup ? "signup=true" : "login=true"}`
+
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
@@ -382,9 +452,10 @@ export async function signInWithOAuth(provider: "github" | "google", isSignup: b
     if (data.url) {
       window.location.href = data.url
     }
-  } catch (error: any) {
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error)
     console.error("OAuth error:", error)
-    throw error
+    throw new Error(errorMessage)
   }
 }
 
@@ -398,21 +469,24 @@ export async function verifyToken(): Promise<AuthResponse | null> {
     const session = await getSupabaseSession()
     if (session && session.access_token) {
       // Verify with our backend using Supabase session
-      const response = await fetch(`${API_BASE_URL}/api/supabase-auth/verify-session`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          access_token: session.access_token,
-        }),
-      })
+      const response = await fetch(
+        `${API_BASE_URL}/api/supabase-auth/verify-session`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            access_token: session.access_token,
+          }),
+        }
+      )
 
       if (response.ok) {
         const data: AuthResponse = await response.json()
         return data
       }
-      
+
       // If verify-session fails, fall through to try backend token verification
       if (response.status === 429) {
         throw new Error("429 Too Many Requests")
@@ -423,15 +497,18 @@ export async function verifyToken(): Promise<AuthResponse | null> {
     const storedSupabaseSession = localStorage.getItem("supabase_session")
     if (storedSupabaseSession) {
       try {
-        const response = await fetch(`${API_BASE_URL}/api/supabase-auth/verify-session`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            access_token: storedSupabaseSession,
-          }),
-        })
+        const response = await fetch(
+          `${API_BASE_URL}/api/supabase-auth/verify-session`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              access_token: storedSupabaseSession,
+            }),
+          }
+        )
 
         if (response.ok) {
           const data: AuthResponse = await response.json()
@@ -439,7 +516,10 @@ export async function verifyToken(): Promise<AuthResponse | null> {
         }
       } catch (err) {
         // Continue to try backend token verification
-        console.warn("Supabase session verification failed, trying backend token:", err)
+        console.warn(
+          "Supabase session verification failed, trying backend token:",
+          err
+        )
       }
     }
 
@@ -451,7 +531,10 @@ export async function verifyToken(): Promise<AuthResponse | null> {
     return null
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error)
-    if (errorMessage.includes("429") || errorMessage.includes("Too Many Requests")) {
+    if (
+      errorMessage.includes("429") ||
+      errorMessage.includes("Too Many Requests")
+    ) {
       throw error
     }
     console.error("Token verification failed:", error)
@@ -492,4 +575,3 @@ export function getGitHubAuthUrl(): string {
 export function getGoogleAuthUrl(): string {
   return "#" // Will be handled by signInWithOAuth
 }
-

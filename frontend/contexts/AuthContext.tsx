@@ -17,7 +17,6 @@ import {
   removeToken,
   logout as authLogout,
 } from "@/lib/supabaseAuth"
-import { supabase } from "@/lib/supabase"
 
 interface AuthContextType {
   user: User | null

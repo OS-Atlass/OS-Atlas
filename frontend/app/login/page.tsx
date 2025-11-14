@@ -11,11 +11,11 @@ function LoginPageContent() {
   const error = useMemo(() => {
     const errorParam = searchParams.get("error")
     const errorMessage = searchParams.get("message")
-    
+
     if (errorMessage) {
       return decodeURIComponent(errorMessage)
     }
-    
+
     if (!errorParam) return null
 
     const errorMessages: Record<string, string> = {

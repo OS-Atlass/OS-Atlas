@@ -28,20 +28,30 @@ function AuthCallbackContent() {
         if (oauthFlowType) {
           localStorage.removeItem("oauth_flow_type")
         }
-        
+
         // Fallback to query parameters if localStorage not available
         const isSignupParam = searchParams.get("signup") === "true"
-        const isLoginParam = searchParams.get("login") === "true"
-        
+
         // Determine if this is signup or login
         const isSignup = oauthFlowType === "signup" || isSignupParam
         // If signup is explicitly true, it's signup. Otherwise, assume it's login
         const isLogin = !isSignup
-        
-        console.log("OAuth callback - oauthFlowType:", oauthFlowType, "isSignup:", isSignup, "isLogin:", isLogin, "query params:", Array.from(searchParams.entries()))
+
+        console.log(
+          "OAuth callback - oauthFlowType:",
+          oauthFlowType,
+          "isSignup:",
+          isSignup,
+          "isLogin:",
+          isLogin,
+          "query params:",
+          Array.from(searchParams.entries())
+        )
 
         // Handle Supabase OAuth callback - check URL hash first
-        const hashParams = new URLSearchParams(window.location.hash.substring(1))
+        const hashParams = new URLSearchParams(
+          window.location.hash.substring(1)
+        )
         const hashAccessToken = hashParams.get("access_token")
         const hashError = hashParams.get("error")
 
@@ -56,11 +66,16 @@ function AuthCallbackContent() {
         let accessToken = hashAccessToken
 
         if (!accessToken) {
-          const { data: { session: supabaseSession }, error: sessionError } = await supabase.auth.getSession()
-          
+          const {
+            data: { session: supabaseSession },
+            error: sessionError,
+          } = await supabase.auth.getSession()
+
           if (sessionError) {
             console.error("Supabase getSession error:", sessionError)
-            router.push(`/login?error=${encodeURIComponent(sessionError.message)}`)
+            router.push(
+              `/login?error=${encodeURIComponent(sessionError.message)}`
+            )
             return
           }
 
@@ -79,37 +94,46 @@ function AuthCallbackContent() {
         // Exchange Supabase token for our backend token
         try {
           console.log("Sending verify-session request with isLogin:", isLogin)
-          const response = await fetch(`${API_BASE_URL}/api/supabase-auth/verify-session`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              access_token: accessToken,
-              isLogin: isLogin, // Pass whether this is a login attempt
-            }),
-          })
+          const response = await fetch(
+            `${API_BASE_URL}/api/supabase-auth/verify-session`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                access_token: accessToken,
+                isLogin: isLogin, // Pass whether this is a login attempt
+              }),
+            }
+          )
 
           const data = await response.json()
 
           if (!response.ok) {
             console.error("Backend verification failed:", data)
-            
+
             // If user not found during login, redirect with specific error
             if (response.status === 404 && isLogin) {
               // Determine provider name for better error message
               let providerName = "OAuth"
               if (session?.user?.identities?.[0]?.provider === "github") {
                 providerName = "GitHub"
-              } else if (session?.user?.identities?.[0]?.provider === "google") {
+              } else if (
+                session?.user?.identities?.[0]?.provider === "google"
+              ) {
                 providerName = "Google"
               }
-              
-              router.push(`/login?error=user_not_found&message=${encodeURIComponent(data.message || `No account found with this ${providerName} account. Please sign up first.`)}`)
+
+              router.push(
+                `/login?error=user_not_found&message=${encodeURIComponent(data.message || `No account found with this ${providerName} account. Please sign up first.`)}`
+              )
               return
             }
-            
-            router.push(`/login?error=${encodeURIComponent(data.error || data.message || "verification_failed")}`)
+
+            router.push(
+              `/login?error=${encodeURIComponent(data.error || data.message || "verification_failed")}`
+            )
             return
           }
 
@@ -121,7 +145,9 @@ function AuthCallbackContent() {
 
             if (isSignup && isNewUser === false) {
               // User tried to sign up but account already exists
-              router.push(`/signup?error=account_exists&message=${encodeURIComponent("An account with this email already exists. Please use the login page to sign in.")}`)
+              router.push(
+                `/signup?error=account_exists&message=${encodeURIComponent("An account with this email already exists. Please use the login page to sign in.")}`
+              )
               return
             }
 
@@ -130,14 +156,17 @@ function AuthCallbackContent() {
             if (accessToken) {
               localStorage.setItem("supabase_session", accessToken)
             }
-            const provider = session?.user?.app_metadata?.provider || 
-                           session?.user?.identities?.[0]?.provider || 
-                           "local"
+            const provider =
+              session?.user?.app_metadata?.provider ||
+              session?.user?.identities?.[0]?.provider ||
+              "local"
             localStorage.setItem("authProvider", provider)
 
             // Dispatch event to notify AuthContext
             window.dispatchEvent(
-              new CustomEvent("auth-token-stored", { detail: { isNewLogin: true } })
+              new CustomEvent("auth-token-stored", {
+                detail: { isNewLogin: true },
+              })
             )
 
             router.push("/")
@@ -147,14 +176,20 @@ function AuthCallbackContent() {
             router.push("/login?error=invalid_response")
             return
           }
-        } catch (err: any) {
+        } catch (err) {
+          const errorMessage = err instanceof Error ? err.message : String(err)
           console.error("Error verifying session:", err)
-          router.push(`/login?error=${encodeURIComponent(err.message || "verification_failed")}`)
+          router.push(
+            `/login?error=${encodeURIComponent(errorMessage || "verification_failed")}`
+          )
           return
         }
-      } catch (err: any) {
+      } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : String(err)
         console.error("Callback error:", err)
-        router.push(`/login?error=${encodeURIComponent(err.message || "callback_failed")}`)
+        router.push(
+          `/login?error=${encodeURIComponent(errorMessage || "callback_failed")}`
+        )
       }
     }
 
