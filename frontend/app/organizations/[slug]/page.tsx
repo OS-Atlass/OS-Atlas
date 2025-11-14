@@ -9,6 +9,7 @@ import {
   Organization,
   fetchOrganizations,
 } from "@/lib/api"
+import SuggestEditButton from "@/components/SuggestEditButton"
 
 // Helper function to extract GitHub URL
 function extractGitHubUrl(url: string): string | null {
@@ -106,9 +107,11 @@ function ProjectsChart({ organization }: { organization: Organization }) {
   )
 }
 
-// Project Card Component
+// Project Card Component with Program-Specific Details
 function ProjectCard({
   project,
+  program,
+  organization,
 }: {
   project: {
     title: string
@@ -118,26 +121,172 @@ function ProjectCard({
     code_url?: string
     proposal_id?: string
     project_url?: string
+    // Program-specific fields (extended)
+    project_size?: string // GSoC: "175h" or "350h"
+    difficulty?: string // GSoC: "Beginner", "Intermediate", "Advanced"
+    track?: string // SoB: "Developer" or "Designer"
+    mentor_name?: string // SoB, LFX
+    sponsor?: string // ESoC
+    hub?: string // ESoC
+    skills?: string[] // LFX
   }
+  program: "GSoC" | "LFX" | "SoB" | "ESoC"
+  organization: Organization
 }) {
+  const programColors = {
+    GSoC: "bg-blue-100 text-blue-800 border-blue-200",
+    LFX: "bg-purple-100 text-purple-800 border-purple-200",
+    SoB: "bg-orange-100 text-orange-800 border-orange-200",
+    ESoC: "bg-green-100 text-green-800 border-green-200",
+  }
+
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
-      <h4 className="font-semibold text-gray-900 mb-2">{project.title}</h4>
+    <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow">
+      {/* Program Badge */}
+      <div className="flex items-center justify-between mb-2">
+        <span
+          className={`px-2 py-1 text-xs font-semibold rounded-full ${programColors[program]}`}
+        >
+          {program}
+        </span>
+      </div>
+
+      <h4 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">
+        {project.title}
+      </h4>
       {project.student_name && (
-        <p className="text-sm text-gray-600 mb-2">By {project.student_name}</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+          By {project.student_name}
+        </p>
       )}
+
+      {/* Program-Specific Details */}
+      <div className="mb-3 space-y-2">
+        {/* GSoC Specific */}
+        {program === "GSoC" && (
+          <div className="flex flex-wrap gap-2">
+            {organization.project_scope?.sizes &&
+              organization.project_scope.sizes.length > 0 && (
+                <span className="text-xs px-2 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded border border-blue-200 dark:border-blue-700">
+                  📏 {organization.project_scope.sizes.join(", ")}
+                </span>
+              )}
+            {organization.project_scope?.difficulty && (
+              <span className="text-xs px-2 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded border border-blue-200 dark:border-blue-700">
+                ⚡ {organization.project_scope.difficulty}
+              </span>
+            )}
+            {project.project_size && (
+              <span className="text-xs px-2 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded border border-blue-200 dark:border-blue-700">
+                ⏱️ {project.project_size}
+              </span>
+            )}
+            {project.difficulty && (
+              <span className="text-xs px-2 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded border border-blue-200 dark:border-blue-700">
+                📊 {project.difficulty}
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* SoB Specific */}
+        {program === "SoB" && (
+          <div className="flex flex-wrap gap-2">
+            {project.track && (
+              <span className="text-xs px-2 py-1 bg-orange-50 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded border border-orange-200 dark:border-orange-700">
+                🎯 Track: {project.track}
+              </span>
+            )}
+            {project.mentor_name && (
+              <span className="text-xs px-2 py-1 bg-orange-50 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded border border-orange-200 dark:border-orange-700">
+                👤 Mentor: {project.mentor_name}
+              </span>
+            )}
+            {organization.mentor_profile && (
+              <div className="text-xs text-gray-600 dark:text-gray-400">
+                {organization.mentor_profile.timezone && (
+                  <span>🌍 {organization.mentor_profile.timezone}</span>
+                )}
+                {organization.mentor_profile.availability &&
+                  organization.mentor_profile.availability.length > 0 && (
+                    <span className="ml-2">
+                      ✅ {organization.mentor_profile.availability.join(", ")}
+                    </span>
+                  )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ESoC Specific */}
+        {program === "ESoC" && (
+          <div className="flex flex-wrap gap-2">
+            {project.sponsor && (
+              <span className="text-xs px-2 py-1 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded border border-green-200 dark:border-green-700">
+                💰 Sponsor: {project.sponsor}
+              </span>
+            )}
+            {project.hub && (
+              <span className="text-xs px-2 py-1 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded border border-green-200 dark:border-green-700">
+                🏢 Hub: {project.hub}
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* LFX Specific */}
+        {program === "LFX" && (
+          <div className="space-y-1">
+            {project.skills && project.skills.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                  Skills:
+                </span>
+                {project.skills.map((skill, idx) => (
+                  <span
+                    key={idx}
+                    className="text-xs px-2 py-1 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded border border-purple-200 dark:border-purple-700"
+                  >
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            )}
+            {project.mentor_name && (
+              <div className="text-xs text-gray-600 dark:text-gray-400">
+                👤 Mentor: {project.mentor_name}
+              </div>
+            )}
+            {organization.mentor_profile && (
+              <div className="text-xs text-gray-600 dark:text-gray-400">
+                {organization.mentor_profile.timezone && (
+                  <span>🌍 {organization.mentor_profile.timezone}</span>
+                )}
+                {organization.mentor_profile.languages &&
+                  organization.mentor_profile.languages.length > 0 && (
+                    <span className="ml-2">
+                      🗣️ {organization.mentor_profile.languages.join(", ")}
+                    </span>
+                  )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
       {(project.short_description || project.description) && (
-        <p className="text-sm text-gray-700 mb-3 line-clamp-3">
+        <p className="text-sm text-gray-700 dark:text-gray-300 mb-3 line-clamp-3">
           {project.short_description || project.description}
         </p>
       )}
+
       <div className="flex flex-wrap gap-2">
         {project.code_url && (
           <a
             href={project.code_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs px-3 py-1 bg-blue-100 text-blue-800 rounded-full hover:bg-blue-200 transition-colors"
+            className="text-xs px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 rounded-full hover:bg-blue-200 dark:hover:bg-blue-800 transition-colors"
           >
             View Code
           </a>
@@ -147,13 +296,13 @@ function ProjectCard({
             href={project.project_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs px-3 py-1 bg-green-100 text-green-800 rounded-full hover:bg-green-200 transition-colors"
+            className="text-xs px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 rounded-full hover:bg-green-200 dark:hover:bg-green-800 transition-colors"
           >
             Project Details
           </a>
         )}
         {project.proposal_id && (
-          <span className="text-xs px-3 py-1 bg-gray-100 text-gray-700 rounded-full">
+          <span className="text-xs px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">
             Proposal #{project.proposal_id}
           </span>
         )}
@@ -357,33 +506,39 @@ export default function OrganizationDetailPage() {
           <div className="lg:col-span-2 space-y-6">
             {/* Organization Header */}
             <div className="bg-white rounded-lg p-6 border border-gray-200">
-              <div className="flex items-start gap-4 mb-4">
-                {organization.image_url ? (
-                  <div className="flex-shrink-0 w-20 h-20 relative">
-                    <Image
-                      src={organization.image_url}
-                      alt={`${organization.name} logo`}
-                      fill
-                      className="object-contain rounded"
-                      style={{
-                        backgroundColor:
-                          organization.image_background_color || "transparent",
-                      }}
-                      onError={(e) => {
-                        e.currentTarget.style.display = "none"
-                      }}
-                    />
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex items-start gap-4 flex-1">
+                  {organization.image_url ? (
+                    <div className="flex-shrink-0 w-20 h-20 relative">
+                      <Image
+                        src={organization.image_url}
+                        alt={`${organization.name} logo`}
+                        fill
+                        className="object-contain rounded"
+                        style={{
+                          backgroundColor:
+                            organization.image_background_color ||
+                            "transparent",
+                        }}
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none"
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <div className="flex-shrink-0 w-20 h-20 bg-gray-200 rounded flex items-center justify-center text-gray-500 text-xl font-semibold">
+                      {organization.name.substring(0, 2).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="flex-1">
+                    <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                      {organization.name}
+                    </h2>
+                    <p className="text-gray-700">{organization.description}</p>
                   </div>
-                ) : (
-                  <div className="flex-shrink-0 w-20 h-20 bg-gray-200 rounded flex items-center justify-center text-gray-500 text-xl font-semibold">
-                    {organization.name.substring(0, 2).toUpperCase()}
-                  </div>
-                )}
-                <div className="flex-1">
-                  <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                    {organization.name}
-                  </h2>
-                  <p className="text-gray-700">{organization.description}</p>
+                </div>
+                <div className="flex-shrink-0">
+                  <SuggestEditButton organization={organization} />
                 </div>
               </div>
 
@@ -582,14 +737,19 @@ export default function OrganizationDetailPage() {
             )}
 
             {/* Past Projects */}
-            <div className="bg-white rounded-lg p-6 border border-gray-200">
-              <h3 className="text-xl font-semibold text-gray-900 mb-4">
+            <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+              <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-4">
                 Past Projects
               </h3>
               {displayedProjects.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {displayedProjects.map((item, index) => (
-                    <ProjectCard key={index} project={item.project} />
+                    <ProjectCard
+                      key={index}
+                      project={item.project}
+                      program={item.program as "GSoC" | "LFX" | "SoB" | "ESoC"}
+                      organization={organization}
+                    />
                   ))}
                 </div>
               ) : (

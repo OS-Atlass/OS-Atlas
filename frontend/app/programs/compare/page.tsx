@@ -1,0 +1,561 @@
+"use client"
+
+import { useState } from "react"
+import Link from "next/link"
+import { ArrowLeft, ExternalLink, CheckCircle2, Info } from "lucide-react"
+import Header from "@/components/Header"
+
+interface ProgramComparison {
+  program: "GSoC" | "LFX" | "SoB" | "ESoC"
+  name: string
+  eligibility: string[]
+  stipend: {
+    amount: string
+    currency: string
+    notes?: string
+  }
+  programFocus: string[]
+  applicationProcess: {
+    steps: string[]
+    timeline: string
+    requirements: string[]
+  }
+  officialUrl: string
+  color: {
+    bg: string
+    text: string
+    border: string
+    solid: string
+  }
+}
+
+const programData: ProgramComparison[] = [
+  {
+    program: "GSoC",
+    name: "Google Summer of Code",
+    eligibility: [
+      "University students (18+)",
+      "Open to students worldwide",
+      "Must be eligible to work in their country",
+      "Can participate multiple times",
+    ],
+    stipend: {
+      amount: "$2,400 - $6,000",
+      currency: "USD",
+      notes: "Amount varies by project size (175h or 350h) and location",
+    },
+    programFocus: [
+      "General Open Source",
+      "All programming languages",
+      "Web, Mobile, AI/ML, Systems, etc.",
+      "Diverse project types",
+    ],
+    applicationProcess: {
+      steps: [
+        "Browse accepted organizations",
+        "Discuss project ideas with mentors",
+        "Submit proposal (1-2 pages)",
+        "Mentors review and rank proposals",
+        "Google selects final contributors",
+      ],
+      timeline: "Applications open late March, close early April",
+      requirements: [
+        "Proposal describing your project",
+        "Previous coding experience",
+        "Communication with mentors",
+        "No formal application form (proposal-based)",
+      ],
+    },
+    officialUrl: "https://summerofcode.withgoogle.com/",
+    color: {
+      bg: "bg-blue-100 dark:bg-blue-900/30",
+      text: "text-blue-800 dark:text-blue-200",
+      border: "border-blue-300 dark:border-blue-700",
+      solid: "bg-blue-600",
+    },
+  },
+  {
+    program: "LFX",
+    name: "LFX Mentorship",
+    eligibility: [
+      "Open to all (students and professionals)",
+      "No age restrictions",
+      "Global participation",
+      "Can participate multiple times",
+    ],
+    stipend: {
+      amount: "$3,000 - $6,000",
+      currency: "USD",
+      notes: "Varies by project and mentorship term (Spring/Summer/Fall)",
+    },
+    programFocus: [
+      "Cloud Native Technologies",
+      "Kubernetes, CNCF projects",
+      "Linux Kernel",
+      "Open Source Infrastructure",
+    ],
+    applicationProcess: {
+      steps: [
+        "Browse available mentorships",
+        "Review project requirements",
+        "Submit application via LFX platform",
+        "Mentors review applications",
+        "Selected mentees announced",
+      ],
+      timeline:
+        "Three terms per year (Spring, Summer, Fall) - Applications open ~4 weeks before term starts",
+      requirements: [
+        "Application form on LFX platform",
+        "Resume/CV",
+        "Cover letter",
+        "Technical skills matching project",
+      ],
+    },
+    officialUrl: "https://lfx.linuxfoundation.org/tools/mentorship/",
+    color: {
+      bg: "bg-purple-100 dark:bg-purple-900/30",
+      text: "text-purple-800 dark:text-purple-200",
+      border: "border-purple-300 dark:border-purple-700",
+      solid: "bg-purple-600",
+    },
+  },
+  {
+    program: "SoB",
+    name: "Summer of Bitcoin",
+    eligibility: [
+      "University students",
+      "Open to students worldwide",
+      "Must be enrolled in a degree program",
+      "Bitcoin/cryptocurrency interest required",
+    ],
+    stipend: {
+      amount: "$3,000 - $6,000",
+      currency: "USD",
+      notes:
+        "Amount varies by project complexity and track (Developer/Designer)",
+    },
+    programFocus: [
+      "Bitcoin & Cryptocurrency",
+      "Blockchain Development",
+      "Bitcoin Core",
+      "Lightning Network",
+      "Bitcoin Infrastructure",
+    ],
+    applicationProcess: {
+      steps: [
+        "Browse available projects",
+        "Review mentor profiles",
+        "Submit application with proposal",
+        "Mentors review applications",
+        "Selected students announced",
+      ],
+      timeline: "Applications typically open January-March",
+      requirements: [
+        "Project proposal",
+        "Portfolio/GitHub profile",
+        "Bitcoin knowledge demonstration",
+        "Track selection (Developer or Designer)",
+      ],
+    },
+    officialUrl: "https://www.summerofbitcoin.org/",
+    color: {
+      bg: "bg-orange-100 dark:bg-orange-900/30",
+      text: "text-orange-800 dark:text-orange-200",
+      border: "border-orange-300 dark:border-orange-700",
+      solid: "bg-orange-600",
+    },
+  },
+  {
+    program: "ESoC",
+    name: "European Summer of Code",
+    eligibility: [
+      "Open to all (students and professionals)",
+      "No age restrictions",
+      "Global participation",
+      "Focus on European timezone-friendly collaboration",
+    ],
+    stipend: {
+      amount: "€1,000 - €5,000",
+      currency: "EUR",
+      notes:
+        "Varies by project and sponsor (e.g., prefix.dev, German Center for Open Source AI)",
+    },
+    programFocus: [
+      "AI & Machine Learning",
+      "Applied Open Source",
+      "European Open Source Projects",
+      "Scientific Computing",
+      "Data Science",
+    ],
+    applicationProcess: {
+      steps: [
+        "Browse released projects (batches)",
+        "Review project-specific requirements",
+        "Follow project-specific application steps",
+        "Submit application",
+        "Results announced within 6 weeks",
+      ],
+      timeline:
+        "Projects released in batches (March-April), Applications close mid-May",
+      requirements: [
+        "Project-specific application steps",
+        "Technical skills demonstration",
+        "Registration on ESoC platform",
+        "Varies by project and sponsor",
+      ],
+    },
+    officialUrl: "https://www.esoc.dev/",
+    color: {
+      bg: "bg-green-100 dark:bg-green-900/30",
+      text: "text-green-800 dark:text-green-200",
+      border: "border-green-300 dark:border-green-700",
+      solid: "bg-green-600",
+    },
+  },
+]
+
+export default function CompareProgramsPage() {
+  const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set())
+
+  const toggleRow = (rowKey: string) => {
+    setExpandedRows((prev) => {
+      const newSet = new Set(prev)
+      if (newSet.has(rowKey)) {
+        newSet.delete(rowKey)
+      } else {
+        newSet.add(rowKey)
+      }
+      return newSet
+    })
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+
+      {/* Breadcrumb Navigation */}
+      <div className="bg-muted/50 border-b border-border py-3 px-4">
+        <div className="max-w-7xl mx-auto">
+          <nav className="flex items-center gap-2 text-sm">
+            <Link
+              href="/"
+              className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Home</span>
+            </Link>
+            <span className="text-muted-foreground">/</span>
+            <Link
+              href="/programs"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Programs
+            </Link>
+            <span className="text-muted-foreground">/</span>
+            <span className="text-foreground font-medium">
+              Compare Programs
+            </span>
+          </nav>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold text-foreground mb-3">
+            Compare Open Source Programs
+          </h1>
+          <p className="text-lg text-muted-foreground">
+            Find the perfect program for you by comparing eligibility, stipends,
+            focus areas, and application processes
+          </p>
+        </div>
+
+        {/* Comparison Table */}
+        <div className="bg-card border border-border rounded-lg shadow-lg overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="bg-muted border-b-2 border-border">
+                  <th className="text-left p-4 font-semibold text-foreground sticky left-0 bg-muted z-10 min-w-[200px]">
+                    Feature
+                  </th>
+                  {programData.map((program) => (
+                    <th
+                      key={program.program}
+                      className={`p-4 text-center min-w-[250px] ${program.color.bg} ${program.color.border} border-l`}
+                    >
+                      <div className="flex flex-col items-center gap-2">
+                        <div
+                          className={`px-4 py-2 rounded-full font-bold text-sm ${program.color.solid} text-white`}
+                        >
+                          {program.program}
+                        </div>
+                        <div className="text-xs font-medium text-muted-foreground">
+                          {program.name}
+                        </div>
+                      </div>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {/* Eligibility Row */}
+                <tr className="border-b border-border hover:bg-muted/50 transition-colors">
+                  <td className="p-4 font-semibold text-foreground sticky left-0 bg-background z-10">
+                    <div className="flex items-center gap-2">
+                      <Info className="w-4 h-4 text-muted-foreground" />
+                      Eligibility
+                    </div>
+                  </td>
+                  {programData.map((program) => (
+                    <td
+                      key={program.program}
+                      className="p-4 border-l border-border"
+                    >
+                      <ul className="space-y-2">
+                        {program.eligibility.map((item, idx) => (
+                          <li
+                            key={idx}
+                            className="flex items-start gap-2 text-sm"
+                          >
+                            <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
+                            <span className="text-foreground">{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Stipend Amount Row */}
+                <tr className="border-b border-border hover:bg-muted/50 transition-colors">
+                  <td className="p-4 font-semibold text-foreground sticky left-0 bg-background z-10">
+                    <div className="flex items-center gap-2">
+                      <Info className="w-4 h-4 text-muted-foreground" />
+                      Stipend Amount
+                    </div>
+                  </td>
+                  {programData.map((program) => (
+                    <td
+                      key={program.program}
+                      className="p-4 border-l border-border"
+                    >
+                      <div className="space-y-2">
+                        <div className="text-lg font-bold text-foreground">
+                          {program.stipend.amount}
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                          {program.stipend.currency}
+                        </div>
+                        {program.stipend.notes && (
+                          <div className="text-xs text-muted-foreground italic mt-1">
+                            {program.stipend.notes}
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Program Focus Row */}
+                <tr className="border-b border-border hover:bg-muted/50 transition-colors">
+                  <td className="p-4 font-semibold text-foreground sticky left-0 bg-background z-10">
+                    <div className="flex items-center gap-2">
+                      <Info className="w-4 h-4 text-muted-foreground" />
+                      Program Focus
+                    </div>
+                  </td>
+                  {programData.map((program) => (
+                    <td
+                      key={program.program}
+                      className="p-4 border-l border-border"
+                    >
+                      <div className="flex flex-wrap gap-2">
+                        {program.programFocus.map((focus, idx) => (
+                          <span
+                            key={idx}
+                            className={`px-3 py-1 rounded-full text-xs font-medium ${program.color.bg} ${program.color.text} ${program.color.border} border`}
+                          >
+                            {focus}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Application Process Row */}
+                <tr className="border-b border-border">
+                  <td className="p-4 font-semibold text-foreground sticky left-0 bg-background z-10 align-top">
+                    <div className="flex items-center gap-2">
+                      <Info className="w-4 h-4 text-muted-foreground" />
+                      Application Process
+                    </div>
+                  </td>
+                  {programData.map((program) => {
+                    const rowKey = `app-process-${program.program}`
+                    const isExpanded = expandedRows.has(rowKey)
+                    return (
+                      <td
+                        key={program.program}
+                        className="p-4 border-l border-border"
+                      >
+                        <button
+                          onClick={() => toggleRow(rowKey)}
+                          className="w-full text-left flex items-center justify-between group mb-2"
+                        >
+                          <span className="font-medium text-foreground group-hover:text-primary transition-colors">
+                            View Details
+                          </span>
+                          <span className="text-muted-foreground">
+                            {isExpanded ? "▼" : "▶"}
+                          </span>
+                        </button>
+                        {isExpanded && (
+                          <div className="mt-4 space-y-4">
+                            <div>
+                              <h4 className="font-semibold text-sm text-foreground mb-2">
+                                Steps:
+                              </h4>
+                              <ol className="list-decimal list-inside space-y-1 text-sm text-foreground">
+                                {program.applicationProcess.steps.map(
+                                  (step, idx) => (
+                                    <li key={idx}>{step}</li>
+                                  )
+                                )}
+                              </ol>
+                            </div>
+                            <div>
+                              <h4 className="font-semibold text-sm text-foreground mb-1">
+                                Timeline:
+                              </h4>
+                              <p className="text-sm text-muted-foreground">
+                                {program.applicationProcess.timeline}
+                              </p>
+                            </div>
+                            <div>
+                              <h4 className="font-semibold text-sm text-foreground mb-2">
+                                Requirements:
+                              </h4>
+                              <ul className="space-y-1 text-sm text-foreground">
+                                {program.applicationProcess.requirements.map(
+                                  (req, idx) => (
+                                    <li
+                                      key={idx}
+                                      className="flex items-start gap-2"
+                                    >
+                                      <span className="text-primary">•</span>
+                                      <span>{req}</span>
+                                    </li>
+                                  )
+                                )}
+                              </ul>
+                            </div>
+                            <a
+                              href={program.officialUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white ${program.color.solid} hover:opacity-90 transition-opacity`}
+                            >
+                              Visit Official Site
+                              <ExternalLink className="w-4 h-4" />
+                            </a>
+                          </div>
+                        )}
+                      </td>
+                    )
+                  })}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Additional Information */}
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-card border border-border rounded-lg p-6">
+            <h3 className="text-xl font-bold text-foreground mb-4">
+              💡 Tips for Choosing
+            </h3>
+            <ul className="space-y-3 text-muted-foreground">
+              <li className="flex items-start gap-2">
+                <span className="text-primary mt-0.5">•</span>
+                <span className="flex-1">
+                  <strong className="text-foreground">GSoC</strong> is best if
+                  you want a wide variety of projects and technologies. Great
+                  for beginners exploring different domains.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-primary mt-0.5">•</span>
+                <span className="flex-1">
+                  <strong className="text-foreground">LFX</strong> is ideal for
+                  cloud native and infrastructure projects. Perfect if you want
+                  to work with Kubernetes, CNCF, or Linux kernel.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-primary mt-0.5">•</span>
+                <span className="flex-1">
+                  <strong className="text-foreground">SoB</strong> is perfect if
+                  you&apos;re passionate about Bitcoin and blockchain. Ideal for
+                  developers interested in cryptocurrency and decentralized
+                  systems.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-primary mt-0.5">•</span>
+                <span className="flex-1">
+                  <strong className="text-foreground">ESoC</strong> focuses on
+                  AI/ML and European open source projects. Best for those
+                  interested in machine learning, data science, and scientific
+                  computing.
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          <div className="bg-card border border-border rounded-lg p-6">
+            <h3 className="text-xl font-bold text-foreground mb-3">
+              📅 Application Timeline
+            </h3>
+            <div className="space-y-3 text-sm">
+              <div>
+                <div className="font-semibold text-foreground">GSoC</div>
+                <div className="text-muted-foreground">
+                  March - April (Applications)
+                </div>
+              </div>
+              <div>
+                <div className="font-semibold text-foreground">LFX</div>
+                <div className="text-muted-foreground">
+                  Three terms: Spring (Jan), Summer (Apr), Fall (Jul)
+                </div>
+              </div>
+              <div>
+                <div className="font-semibold text-foreground">SoB</div>
+                <div className="text-muted-foreground">
+                  January - March (Applications)
+                </div>
+              </div>
+              <div>
+                <div className="font-semibold text-foreground">ESoC</div>
+                <div className="text-muted-foreground">
+                  March - May (Applications)
+                </div>
+              </div>
+            </div>
+            <Link
+              href="/timeline"
+              className="mt-4 inline-flex items-center gap-2 text-primary hover:underline text-sm font-medium"
+            >
+              View detailed timeline →
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

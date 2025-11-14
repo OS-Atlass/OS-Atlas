@@ -9,6 +9,7 @@ import LandingCTA from "./CTA"
 import Footer from "./Footer"
 import GalaxyWrapper from "./GalaxyWrapper"
 import StarryNight from "./StarryNight"
+import ActiveProgramsBanner from "@/components/ActiveProgramsBanner"
 
 export default function LandingPage() {
   return (
@@ -116,6 +117,7 @@ export default function LandingPage() {
       {/* Content */}
       <div className="relative z-0">
         <Navbar />
+        <ActiveProgramsBanner />
         <Hero />
         <About />
         <Features />
