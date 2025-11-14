@@ -348,14 +348,15 @@ function OrganizationsPageContent() {
   )
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
       {/* Header */}
       <Header />
 
-      {/* Top Banner */}
-      <div className="bg-blue-50 dark:bg-blue-900/20 border-b border-blue-200 dark:border-blue-800 py-2 px-4">
-        <div className="max-w-7xl mx-auto">
-          <p className="text-sm text-blue-800 dark:text-blue-200 text-center">
+      {/* Top Banner with Gradient */}
+      <div className="relative bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-orange-500/10 border-b border-border/50 backdrop-blur-sm">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]" />
+        <div className="relative max-w-7xl mx-auto py-3 px-4">
+          <p className="text-sm text-foreground/80 text-center font-medium">
             🎓 Explore mentorship programs: GSoC, LFX Mentorship, Summer of
             Bitcoin, and ESoC
           </p>
@@ -363,14 +364,14 @@ function OrganizationsPageContent() {
       </div>
 
       {/* Breadcrumb Navigation */}
-      <div className="bg-muted/50 border-b border-border py-3 px-4">
+      <div className="bg-background/80 backdrop-blur-sm border-b border-border/50 py-3 px-4">
         <div className="max-w-7xl mx-auto">
           <nav className="flex items-center gap-2 text-sm">
             <Link
               href="/"
-              className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors"
+              className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors group"
             >
-              <Home className="w-4 h-4" />
+              <Home className="w-4 h-4 group-hover:scale-110 transition-transform" />
               <span>Home</span>
             </Link>
             <ChevronRight className="w-4 h-4 text-muted-foreground" />
@@ -401,7 +402,7 @@ function OrganizationsPageContent() {
 
         {/* Mobile Filter Button */}
         <div className="lg:hidden p-4">
-          <button className="w-full px-4 py-2 bg-orange-600 text-white rounded-lg font-medium hover:bg-orange-700 transition-colors">
+          <button className="w-full px-4 py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-xl font-medium hover:from-orange-600 hover:to-orange-700 transition-all duration-200 shadow-lg hover:shadow-xl">
             Filters
           </button>
         </div>
@@ -409,80 +410,97 @@ function OrganizationsPageContent() {
         {/* Main Content */}
         <div className="flex-1 p-4 lg:p-6">
           {/* Search Bar and Results Count */}
-          <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex-1 max-w-md">
-              <div className="relative">
-                <input
-                  type="text"
-                  placeholder="Search organizations, technologies, categories..."
-                  value={searchTerm}
-                  onChange={(e) => {
-                    setSearchTerm(e.target.value)
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault()
-                      loadOrganizations()
-                    }
-                  }}
-                  className="w-full px-4 py-2 pl-10 border border-input bg-background text-foreground rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-                />
-                <svg
-                  className="absolute left-3 top-2.5 w-5 h-5 text-muted-foreground"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+          <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex-1 max-w-2xl">
+              <div className="relative group">
+                <div className="absolute inset-0 bg-gradient-to-r from-orange-500/20 via-purple-500/20 to-blue-500/20 rounded-2xl blur opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="relative">
+                  <input
+                    type="text"
+                    placeholder="Search organizations, technologies, categories..."
+                    value={searchTerm}
+                    onChange={(e) => {
+                      setSearchTerm(e.target.value)
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault()
+                        loadOrganizations()
+                      }
+                    }}
+                    className="w-full px-5 py-3 pl-12 border-2 border-border bg-background/80 backdrop-blur-sm text-foreground rounded-2xl focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500/50 transition-all duration-200 shadow-sm hover:shadow-md"
                   />
-                </svg>
+                  <svg
+                    className="absolute left-4 top-3.5 w-5 h-5 text-muted-foreground group-hover:text-orange-500 transition-colors"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                    />
+                  </svg>
+                </div>
               </div>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
               {selectedForCompare.size > 0 && (
                 <button
                   onClick={handleCompare}
                   disabled={selectedForCompare.size < 2}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-colors flex items-center gap-2"
+                  className="px-5 py-2.5 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed text-white rounded-xl font-medium transition-all duration-200 flex items-center gap-2 shadow-lg hover:shadow-xl hover:scale-105 disabled:hover:scale-100"
                   title={
                     selectedForCompare.size < 2
                       ? "Select at least 2 organizations"
                       : `Compare ${selectedForCompare.size} organizations`
                   }
                 >
-                  🔄 Compare ({selectedForCompare.size})
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  Compare ({selectedForCompare.size})
                 </button>
               )}
               {loading && initialLoad ? (
-                <span className="px-4 py-2 bg-muted text-muted-foreground rounded-full text-sm font-medium">
+                <div className="px-5 py-2.5 bg-muted/80 backdrop-blur-sm text-muted-foreground rounded-xl text-sm font-medium border border-border flex items-center gap-2">
+                  <div className="w-4 h-4 border-2 border-muted-foreground/30 border-t-muted-foreground rounded-full animate-spin" />
                   Loading...
-                </span>
+                </div>
               ) : (
-                <span className="px-4 py-2 bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200 rounded-full text-sm font-medium border border-orange-200 dark:border-orange-800">
+                <div className="px-5 py-2.5 bg-gradient-to-r from-orange-500/10 to-orange-600/10 backdrop-blur-sm text-orange-700 dark:text-orange-300 rounded-xl text-sm font-semibold border border-orange-500/20 shadow-sm">
                   {totalResults} result{totalResults !== 1 ? "s" : ""}
-                </span>
+                </div>
               )}
             </div>
           </div>
 
           {/* Error Message */}
           {error && (
-            <div className="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-800 dark:text-red-200">
-              {error}
+            <div className="mb-6 p-4 bg-gradient-to-r from-red-50 to-red-100/50 dark:from-red-900/20 dark:to-red-800/20 border-2 border-red-300 dark:border-red-800 rounded-xl text-red-800 dark:text-red-200 shadow-lg backdrop-blur-sm">
+              <div className="flex items-center gap-2">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span className="font-medium">{error}</span>
+              </div>
             </div>
           )}
 
           {/* Organization Grid */}
           {loading && initialLoad ? (
-            <div className="text-center py-12">
-              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
-              <p className="mt-4 text-muted-foreground">
-                Loading organizations...
-              </p>
+            <div className="text-center py-20">
+              <div className="inline-flex flex-col items-center gap-4">
+                <div className="relative">
+                  <div className="w-16 h-16 border-4 border-orange-200 dark:border-orange-900/30 rounded-full"></div>
+                  <div className="absolute top-0 left-0 w-16 h-16 border-4 border-orange-600 border-t-transparent rounded-full animate-spin"></div>
+                </div>
+                <p className="text-muted-foreground font-medium">
+                  Loading organizations...
+                </p>
+              </div>
             </div>
           ) : (
             <>
@@ -492,11 +510,11 @@ function OrganizationsPageContent() {
                 selectedForCompare={selectedForCompare}
               />
               {loading && !initialLoad && (
-                <div className="mt-4 text-center opacity-50">
-                  <div className="inline-block animate-spin rounded-full h-4 w-4 border-b-2 border-orange-600"></div>
-                  <p className="text-xs text-muted-foreground mt-2">
-                    Updating results...
-                  </p>
+                <div className="mt-6 text-center">
+                  <div className="inline-flex items-center gap-2 text-muted-foreground">
+                    <div className="w-4 h-4 border-2 border-orange-600/30 border-t-orange-600 rounded-full animate-spin"></div>
+                    <p className="text-sm">Updating results...</p>
+                  </div>
                 </div>
               )}
             </>
