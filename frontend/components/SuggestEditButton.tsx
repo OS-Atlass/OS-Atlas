@@ -41,15 +41,20 @@ export default function SuggestEditButton({
       const suggestion: {
         organization: string
         organizationName: string
-        suggestionType: string
-        suggestedValue?: string
+        suggestionType:
+          | "add_technology"
+          | "add_mentor_link"
+          | "add_community_chat"
+          | "update_description"
+          | "add_other"
+        suggestedValue: string
         additionalInfo?: string
         links?: Array<{ url: string; label: string }>
       } = {
         organization: organization.slug,
         organizationName: organization.name,
         suggestionType: formData.suggestionType,
-        suggestedValue: formData.suggestedValue,
+        suggestedValue: formData.suggestedValue || "",
         additionalInfo: formData.additionalInfo,
       }
 
