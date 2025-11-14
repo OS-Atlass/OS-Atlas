@@ -50,9 +50,6 @@ export default function ActiveProgramsBanner() {
 
   // Get programs currently in application period
   const programsInApplicationPeriod = useMemo(() => {
-    const now = new Date()
-    const currentYear = now.getFullYear()
-
     return timelines
       .filter((timeline) => {
         // Check if any phase is an application phase and is currently active
@@ -70,7 +67,9 @@ export default function ActiveProgramsBanner() {
 
   // Check if banner was dismissed in sessionStorage
   useEffect(() => {
-    const dismissedState = sessionStorage.getItem("activeProgramsBannerDismissed")
+    const dismissedState = sessionStorage.getItem(
+      "activeProgramsBannerDismissed"
+    )
     if (dismissedState === "true") {
       setDismissed(true)
     }
@@ -150,4 +149,3 @@ export default function ActiveProgramsBanner() {
     </div>
   )
 }
-

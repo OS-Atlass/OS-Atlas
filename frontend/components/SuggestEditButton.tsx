@@ -10,7 +10,9 @@ interface SuggestEditButtonProps {
   organization: Organization
 }
 
-export default function SuggestEditButton({ organization }: SuggestEditButtonProps) {
+export default function SuggestEditButton({
+  organization,
+}: SuggestEditButtonProps) {
   const { user, token } = useAuth()
   const [showForm, setShowForm] = useState(false)
   const [formData, setFormData] = useState({
@@ -36,7 +38,14 @@ export default function SuggestEditButton({ organization }: SuggestEditButtonPro
 
     try {
       setSubmitting(true)
-      const suggestion: any = {
+      const suggestion: {
+        organization: string
+        organizationName: string
+        suggestionType: string
+        suggestedValue?: string
+        additionalInfo?: string
+        links?: Array<{ url: string; label: string }>
+      } = {
         organization: organization.slug,
         organizationName: organization.name,
         suggestionType: formData.suggestionType,
@@ -45,11 +54,15 @@ export default function SuggestEditButton({ organization }: SuggestEditButtonPro
       }
 
       if (formData.linkUrl && formData.linkLabel) {
-        suggestion.links = [{ url: formData.linkUrl, label: formData.linkLabel }]
+        suggestion.links = [
+          { url: formData.linkUrl, label: formData.linkLabel },
+        ]
       }
 
       await submitCommunitySuggestion(token, suggestion)
-      alert("Suggestion submitted successfully! It will be reviewed by moderators.")
+      alert(
+        "Suggestion submitted successfully! It will be reviewed by moderators."
+      )
       setShowForm(false)
       setFormData({
         suggestionType: "add_technology",
@@ -93,13 +106,16 @@ export default function SuggestEditButton({ organization }: SuggestEditButtonPro
             </div>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-2">Suggestion Type</label>
+                <label className="block text-sm font-medium mb-2">
+                  Suggestion Type
+                </label>
                 <select
                   value={formData.suggestionType}
                   onChange={(e) =>
                     setFormData({
                       ...formData,
-                      suggestionType: e.target.value as typeof formData.suggestionType,
+                      suggestionType: e.target
+                        .value as typeof formData.suggestionType,
                     })
                   }
                   className="w-full px-3 py-2 border border-border rounded-lg bg-background"
@@ -113,16 +129,22 @@ export default function SuggestEditButton({ organization }: SuggestEditButtonPro
               </div>
               <div>
                 <label className="block text-sm font-medium mb-2">
-                  {formData.suggestionType === "add_technology" && "Technology Name"}
-                  {formData.suggestionType === "add_mentor_link" && "Mentor Link URL"}
-                  {formData.suggestionType === "add_community_chat" && "Community Chat Link"}
-                  {formData.suggestionType === "update_description" && "Updated Description"}
+                  {formData.suggestionType === "add_technology" &&
+                    "Technology Name"}
+                  {formData.suggestionType === "add_mentor_link" &&
+                    "Mentor Link URL"}
+                  {formData.suggestionType === "add_community_chat" &&
+                    "Community Chat Link"}
+                  {formData.suggestionType === "update_description" &&
+                    "Updated Description"}
                   {formData.suggestionType === "add_other" && "Suggestion"} *
                 </label>
                 <input
                   type="text"
                   value={formData.suggestedValue}
-                  onChange={(e) => setFormData({ ...formData, suggestedValue: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, suggestedValue: e.target.value })
+                  }
                   className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                   required
                 />
@@ -131,22 +153,30 @@ export default function SuggestEditButton({ organization }: SuggestEditButtonPro
                 formData.suggestionType === "add_community_chat") && (
                 <>
                   <div>
-                    <label className="block text-sm font-medium mb-2">Link URL *</label>
+                    <label className="block text-sm font-medium mb-2">
+                      Link URL *
+                    </label>
                     <input
                       type="url"
                       value={formData.linkUrl}
-                      onChange={(e) => setFormData({ ...formData, linkUrl: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, linkUrl: e.target.value })
+                      }
                       placeholder="https://..."
                       className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-2">Link Label *</label>
+                    <label className="block text-sm font-medium mb-2">
+                      Link Label *
+                    </label>
                     <input
                       type="text"
                       value={formData.linkLabel}
-                      onChange={(e) => setFormData({ ...formData, linkLabel: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, linkLabel: e.target.value })
+                      }
                       placeholder="e.g., Mentor Profile, Discord Server"
                       className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                       required
@@ -155,10 +185,14 @@ export default function SuggestEditButton({ organization }: SuggestEditButtonPro
                 </>
               )}
               <div>
-                <label className="block text-sm font-medium mb-2">Additional Information</label>
+                <label className="block text-sm font-medium mb-2">
+                  Additional Information
+                </label>
                 <textarea
                   value={formData.additionalInfo}
-                  onChange={(e) => setFormData({ ...formData, additionalInfo: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, additionalInfo: e.target.value })
+                  }
                   rows={3}
                   className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                   placeholder="Any additional context or information..."
@@ -187,4 +221,3 @@ export default function SuggestEditButton({ organization }: SuggestEditButtonPro
     </>
   )
 }
-

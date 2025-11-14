@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { ArrowLeft, ExternalLink, CheckCircle2, XCircle, Info } from "lucide-react"
+import { ArrowLeft, ExternalLink, CheckCircle2, Info } from "lucide-react"
 import Header from "@/components/Header"
 
 interface ProgramComparison {
@@ -102,7 +102,8 @@ const programData: ProgramComparison[] = [
         "Mentors review applications",
         "Selected mentees announced",
       ],
-      timeline: "Three terms per year (Spring, Summer, Fall) - Applications open ~4 weeks before term starts",
+      timeline:
+        "Three terms per year (Spring, Summer, Fall) - Applications open ~4 weeks before term starts",
       requirements: [
         "Application form on LFX platform",
         "Resume/CV",
@@ -130,7 +131,8 @@ const programData: ProgramComparison[] = [
     stipend: {
       amount: "$3,000 - $6,000",
       currency: "USD",
-      notes: "Amount varies by project complexity and track (Developer/Designer)",
+      notes:
+        "Amount varies by project complexity and track (Developer/Designer)",
     },
     programFocus: [
       "Bitcoin & Cryptocurrency",
@@ -175,7 +177,8 @@ const programData: ProgramComparison[] = [
     stipend: {
       amount: "€1,000 - €5,000",
       currency: "EUR",
-      notes: "Varies by project and sponsor (e.g., prefix.dev, German Center for Open Source AI)",
+      notes:
+        "Varies by project and sponsor (e.g., prefix.dev, German Center for Open Source AI)",
     },
     programFocus: [
       "AI & Machine Learning",
@@ -192,7 +195,8 @@ const programData: ProgramComparison[] = [
         "Submit application",
         "Results announced within 6 weeks",
       ],
-      timeline: "Projects released in batches (March-April), Applications close mid-May",
+      timeline:
+        "Projects released in batches (March-April), Applications close mid-May",
       requirements: [
         "Project-specific application steps",
         "Technical skills demonstration",
@@ -248,7 +252,9 @@ export default function CompareProgramsPage() {
               Programs
             </Link>
             <span className="text-muted-foreground">/</span>
-            <span className="text-foreground font-medium">Compare Programs</span>
+            <span className="text-foreground font-medium">
+              Compare Programs
+            </span>
           </nav>
         </div>
       </div>
@@ -261,8 +267,8 @@ export default function CompareProgramsPage() {
             Compare Open Source Programs
           </h1>
           <p className="text-lg text-muted-foreground">
-            Find the perfect program for you by comparing eligibility, stipends, focus areas, and
-            application processes
+            Find the perfect program for you by comparing eligibility, stipends,
+            focus areas, and application processes
           </p>
         </div>
 
@@ -304,10 +310,16 @@ export default function CompareProgramsPage() {
                     </div>
                   </td>
                   {programData.map((program) => (
-                    <td key={program.program} className="p-4 border-l border-border">
+                    <td
+                      key={program.program}
+                      className="p-4 border-l border-border"
+                    >
                       <ul className="space-y-2">
                         {program.eligibility.map((item, idx) => (
-                          <li key={idx} className="flex items-start gap-2 text-sm">
+                          <li
+                            key={idx}
+                            className="flex items-start gap-2 text-sm"
+                          >
                             <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
                             <span className="text-foreground">{item}</span>
                           </li>
@@ -326,7 +338,10 @@ export default function CompareProgramsPage() {
                     </div>
                   </td>
                   {programData.map((program) => (
-                    <td key={program.program} className="p-4 border-l border-border">
+                    <td
+                      key={program.program}
+                      className="p-4 border-l border-border"
+                    >
                       <div className="space-y-2">
                         <div className="text-lg font-bold text-foreground">
                           {program.stipend.amount}
@@ -353,7 +368,10 @@ export default function CompareProgramsPage() {
                     </div>
                   </td>
                   {programData.map((program) => (
-                    <td key={program.program} className="p-4 border-l border-border">
+                    <td
+                      key={program.program}
+                      className="p-4 border-l border-border"
+                    >
                       <div className="flex flex-wrap gap-2">
                         {program.programFocus.map((focus, idx) => (
                           <span
@@ -380,7 +398,10 @@ export default function CompareProgramsPage() {
                     const rowKey = `app-process-${program.program}`
                     const isExpanded = expandedRows.has(rowKey)
                     return (
-                      <td key={program.program} className="p-4 border-l border-border">
+                      <td
+                        key={program.program}
+                        className="p-4 border-l border-border"
+                      >
                         <button
                           onClick={() => toggleRow(rowKey)}
                           className="w-full text-left flex items-center justify-between group mb-2"
@@ -399,9 +420,11 @@ export default function CompareProgramsPage() {
                                 Steps:
                               </h4>
                               <ol className="list-decimal list-inside space-y-1 text-sm text-foreground">
-                                {program.applicationProcess.steps.map((step, idx) => (
-                                  <li key={idx}>{step}</li>
-                                ))}
+                                {program.applicationProcess.steps.map(
+                                  (step, idx) => (
+                                    <li key={idx}>{step}</li>
+                                  )
+                                )}
                               </ol>
                             </div>
                             <div>
@@ -417,12 +440,17 @@ export default function CompareProgramsPage() {
                                 Requirements:
                               </h4>
                               <ul className="space-y-1 text-sm text-foreground">
-                                {program.applicationProcess.requirements.map((req, idx) => (
-                                  <li key={idx} className="flex items-start gap-2">
-                                    <span className="text-primary">•</span>
-                                    <span>{req}</span>
-                                  </li>
-                                ))}
+                                {program.applicationProcess.requirements.map(
+                                  (req, idx) => (
+                                    <li
+                                      key={idx}
+                                      className="flex items-start gap-2"
+                                    >
+                                      <span className="text-primary">•</span>
+                                      <span>{req}</span>
+                                    </li>
+                                  )
+                                )}
                               </ul>
                             </div>
                             <a
@@ -448,42 +476,57 @@ export default function CompareProgramsPage() {
         {/* Additional Information */}
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-card border border-border rounded-lg p-6">
-            <h3 className="text-xl font-bold text-foreground mb-4">💡 Tips for Choosing</h3>
+            <h3 className="text-xl font-bold text-foreground mb-4">
+              💡 Tips for Choosing
+            </h3>
             <ul className="space-y-3 text-muted-foreground">
               <li className="flex items-start gap-2">
                 <span className="text-primary mt-0.5">•</span>
                 <span className="flex-1">
-                  <strong className="text-foreground">GSoC</strong> is best if you want a wide
-                  variety of projects and technologies. Great for beginners exploring different domains.
+                  <strong className="text-foreground">GSoC</strong> is best if
+                  you want a wide variety of projects and technologies. Great
+                  for beginners exploring different domains.
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-primary mt-0.5">•</span>
                 <span className="flex-1">
-                  <strong className="text-foreground">LFX</strong> is ideal for cloud native and infrastructure projects. Perfect if you want to work with Kubernetes, CNCF, or Linux kernel.
+                  <strong className="text-foreground">LFX</strong> is ideal for
+                  cloud native and infrastructure projects. Perfect if you want
+                  to work with Kubernetes, CNCF, or Linux kernel.
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-primary mt-0.5">•</span>
                 <span className="flex-1">
-                  <strong className="text-foreground">SoB</strong> is perfect if you're passionate about Bitcoin and blockchain. Ideal for developers interested in cryptocurrency and decentralized systems.
+                  <strong className="text-foreground">SoB</strong> is perfect if
+                  you&apos;re passionate about Bitcoin and blockchain. Ideal for
+                  developers interested in cryptocurrency and decentralized
+                  systems.
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-primary mt-0.5">•</span>
                 <span className="flex-1">
-                  <strong className="text-foreground">ESoC</strong> focuses on AI/ML and European open source projects. Best for those interested in machine learning, data science, and scientific computing.
+                  <strong className="text-foreground">ESoC</strong> focuses on
+                  AI/ML and European open source projects. Best for those
+                  interested in machine learning, data science, and scientific
+                  computing.
                 </span>
               </li>
             </ul>
           </div>
 
           <div className="bg-card border border-border rounded-lg p-6">
-            <h3 className="text-xl font-bold text-foreground mb-3">📅 Application Timeline</h3>
+            <h3 className="text-xl font-bold text-foreground mb-3">
+              📅 Application Timeline
+            </h3>
             <div className="space-y-3 text-sm">
               <div>
                 <div className="font-semibold text-foreground">GSoC</div>
-                <div className="text-muted-foreground">March - April (Applications)</div>
+                <div className="text-muted-foreground">
+                  March - April (Applications)
+                </div>
               </div>
               <div>
                 <div className="font-semibold text-foreground">LFX</div>
@@ -493,11 +536,15 @@ export default function CompareProgramsPage() {
               </div>
               <div>
                 <div className="font-semibold text-foreground">SoB</div>
-                <div className="text-muted-foreground">January - March (Applications)</div>
+                <div className="text-muted-foreground">
+                  January - March (Applications)
+                </div>
               </div>
               <div>
                 <div className="font-semibold text-foreground">ESoC</div>
-                <div className="text-muted-foreground">March - May (Applications)</div>
+                <div className="text-muted-foreground">
+                  March - May (Applications)
+                </div>
               </div>
             </div>
             <Link
@@ -512,4 +559,3 @@ export default function CompareProgramsPage() {
     </div>
   )
 }
-

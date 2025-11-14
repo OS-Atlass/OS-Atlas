@@ -151,9 +151,13 @@ function ProjectCard({
         </span>
       </div>
 
-      <h4 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">{project.title}</h4>
+      <h4 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">
+        {project.title}
+      </h4>
       {project.student_name && (
-        <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">By {project.student_name}</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+          By {project.student_name}
+        </p>
       )}
 
       {/* Program-Specific Details */}
@@ -161,11 +165,12 @@ function ProjectCard({
         {/* GSoC Specific */}
         {program === "GSoC" && (
           <div className="flex flex-wrap gap-2">
-            {organization.project_scope?.sizes && organization.project_scope.sizes.length > 0 && (
-              <span className="text-xs px-2 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded border border-blue-200 dark:border-blue-700">
-                📏 {organization.project_scope.sizes.join(", ")}
-              </span>
-            )}
+            {organization.project_scope?.sizes &&
+              organization.project_scope.sizes.length > 0 && (
+                <span className="text-xs px-2 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded border border-blue-200 dark:border-blue-700">
+                  📏 {organization.project_scope.sizes.join(", ")}
+                </span>
+              )}
             {organization.project_scope?.difficulty && (
               <span className="text-xs px-2 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded border border-blue-200 dark:border-blue-700">
                 ⚡ {organization.project_scope.difficulty}
@@ -234,7 +239,9 @@ function ProjectCard({
           <div className="space-y-1">
             {project.skills && project.skills.length > 0 && (
               <div className="flex flex-wrap gap-1">
-                <span className="text-xs font-medium text-gray-700 dark:text-gray-300">Skills:</span>
+                <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                  Skills:
+                </span>
                 {project.skills.map((skill, idx) => (
                   <span
                     key={idx}
@@ -501,33 +508,34 @@ export default function OrganizationDetailPage() {
             <div className="bg-white rounded-lg p-6 border border-gray-200">
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-start gap-4 flex-1">
-                {organization.image_url ? (
-                  <div className="flex-shrink-0 w-20 h-20 relative">
-                    <Image
-                      src={organization.image_url}
-                      alt={`${organization.name} logo`}
-                      fill
-                      className="object-contain rounded"
-                      style={{
-                        backgroundColor:
-                          organization.image_background_color || "transparent",
-                      }}
-                      onError={(e) => {
-                        e.currentTarget.style.display = "none"
-                      }}
-                    />
+                  {organization.image_url ? (
+                    <div className="flex-shrink-0 w-20 h-20 relative">
+                      <Image
+                        src={organization.image_url}
+                        alt={`${organization.name} logo`}
+                        fill
+                        className="object-contain rounded"
+                        style={{
+                          backgroundColor:
+                            organization.image_background_color ||
+                            "transparent",
+                        }}
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none"
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <div className="flex-shrink-0 w-20 h-20 bg-gray-200 rounded flex items-center justify-center text-gray-500 text-xl font-semibold">
+                      {organization.name.substring(0, 2).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="flex-1">
+                    <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                      {organization.name}
+                    </h2>
+                    <p className="text-gray-700">{organization.description}</p>
                   </div>
-                ) : (
-                  <div className="flex-shrink-0 w-20 h-20 bg-gray-200 rounded flex items-center justify-center text-gray-500 text-xl font-semibold">
-                    {organization.name.substring(0, 2).toUpperCase()}
-                  </div>
-                )}
-                <div className="flex-1">
-                  <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                    {organization.name}
-                  </h2>
-                  <p className="text-gray-700">{organization.description}</p>
-                </div>
                 </div>
                 <div className="flex-shrink-0">
                   <SuggestEditButton organization={organization} />

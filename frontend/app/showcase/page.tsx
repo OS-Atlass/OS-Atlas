@@ -4,7 +4,11 @@ import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { Award, ExternalLink, Plus, Github, FileText } from "lucide-react"
 import Header from "@/components/Header"
-import { fetchShowcaseProjects, submitShowcaseProject, ShowcaseProject } from "@/lib/api"
+import {
+  fetchShowcaseProjects,
+  submitShowcaseProject,
+  ShowcaseProject,
+} from "@/lib/api"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
@@ -31,12 +35,13 @@ export default function ShowcasePage() {
 
   useEffect(() => {
     loadProjects()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const loadProjects = async () => {
     try {
       setLoading(true)
-      
+
       // Get token if authenticated
       let finalToken: string | undefined
       if (token && isAuthenticated) {
@@ -50,13 +55,13 @@ export default function ShowcasePage() {
           // Token verification failed, continue without auth
         }
       }
-      
+
       // Fetch projects (with auth if available to get pending projects)
-      const data = await fetchShowcaseProjects({ 
+      const data = await fetchShowcaseProjects({
         limit: 100,
         token: finalToken,
       })
-      
+
       setProjects(data.projects)
     } catch (err) {
       console.error("Failed to load projects:", err)
@@ -67,11 +72,22 @@ export default function ShowcasePage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
-    console.log("Submit attempt - token:", token ? "exists" : "null", "isAuthenticated:", isAuthenticated, "user:", user?.username)
-    
+
+    console.log(
+      "Submit attempt - token:",
+      token ? "exists" : "null",
+      "isAuthenticated:",
+      isAuthenticated,
+      "user:",
+      user?.username
+    )
+
     if (!token || !isAuthenticated) {
-      if (confirm("Please log in to submit a project. Would you like to go to the login page?")) {
+      if (
+        confirm(
+          "Please log in to submit a project. Would you like to go to the login page?"
+        )
+      ) {
         router.push("/login?redirect=/showcase")
       }
       return
@@ -81,13 +97,13 @@ export default function ShowcasePage() {
       // Refresh token if needed by verifying it first
       const { verifyToken, getToken } = await import("@/lib/supabaseAuth")
       const authResponse = await verifyToken()
-      
+
       if (!authResponse || !authResponse.valid) {
         alert("Your session has expired. Please log in again.")
         router.push("/login?redirect=/showcase")
         return
       }
-      
+
       // Get the latest token (might have been refreshed)
       const finalToken = getToken() || token
       if (!finalToken) {
@@ -95,13 +111,19 @@ export default function ShowcasePage() {
         router.push("/login?redirect=/showcase")
         return
       }
-      
+
       console.log("Submitting project with token length:", finalToken.length)
       const response = await submitShowcaseProject(finalToken, {
         ...formData,
-        tags: formData.tags.split(",").map((t) => t.trim()).filter(Boolean),
+        tags: formData.tags
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean),
       })
-      alert(response.message || "Project submitted successfully! It will be reviewed by moderators.")
+      alert(
+        response.message ||
+          "Project submitted successfully! It will be reviewed by moderators."
+      )
       setShowForm(false)
       // Reload projects to show the newly submitted one (if user is viewing their own)
       await loadProjects()
@@ -137,7 +159,8 @@ export default function ShowcasePage() {
                 Proposal Showcase
               </h1>
               <p className="text-muted-foreground">
-                Explore successful projects from past participants and get inspired
+                Explore successful projects from past participants and get
+                inspired
               </p>
             </div>
             {isAuthenticated && user ? (
@@ -173,42 +196,68 @@ export default function ShowcasePage() {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium mb-2">Project Name *</label>
+                    <label className="block text-sm font-medium mb-2">
+                      Project Name *
+                    </label>
                     <input
                       type="text"
                       value={formData.projectName}
-                      onChange={(e) => setFormData({ ...formData, projectName: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          projectName: e.target.value,
+                        })
+                      }
                       className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-2">Your Name *</label>
+                    <label className="block text-sm font-medium mb-2">
+                      Your Name *
+                    </label>
                     <input
                       type="text"
                       value={formData.studentName}
-                      onChange={(e) => setFormData({ ...formData, studentName: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          studentName: e.target.value,
+                        })
+                      }
                       className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-2">Organization *</label>
+                    <label className="block text-sm font-medium mb-2">
+                      Organization *
+                    </label>
                     <input
                       type="text"
                       value={formData.organizationName}
-                      onChange={(e) => setFormData({ ...formData, organizationName: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          organizationName: e.target.value,
+                        })
+                      }
                       placeholder="Organization name"
                       className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-2">Program *</label>
+                    <label className="block text-sm font-medium mb-2">
+                      Program *
+                    </label>
                     <select
                       value={formData.program}
                       onChange={(e) =>
-                        setFormData({ ...formData, program: e.target.value as typeof formData.program })
+                        setFormData({
+                          ...formData,
+                          program: e.target.value as typeof formData.program,
+                        })
                       }
                       className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                     >
@@ -219,14 +268,19 @@ export default function ShowcasePage() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-2">Year *</label>
+                    <label className="block text-sm font-medium mb-2">
+                      Year *
+                    </label>
                     <input
                       type="number"
                       value={isNaN(formData.year) ? "" : formData.year}
                       onChange={(e) => {
                         const inputValue = e.target.value
                         if (inputValue === "") {
-                          setFormData({ ...formData, year: new Date().getFullYear() - 1 })
+                          setFormData({
+                            ...formData,
+                            year: new Date().getFullYear() - 1,
+                          })
                         } else {
                           const yearValue = parseInt(inputValue, 10)
                           if (!isNaN(yearValue)) {
@@ -241,20 +295,31 @@ export default function ShowcasePage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-2">Email</label>
+                    <label className="block text-sm font-medium mb-2">
+                      Email
+                    </label>
                     <input
                       type="email"
                       value={formData.studentEmail}
-                      onChange={(e) => setFormData({ ...formData, studentEmail: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          studentEmail: e.target.value,
+                        })
+                      }
                       className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-2">Description *</label>
+                  <label className="block text-sm font-medium mb-2">
+                    Description *
+                  </label>
                   <textarea
                     value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, description: e.target.value })
+                    }
                     rows={4}
                     className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                     required
@@ -262,42 +327,61 @@ export default function ShowcasePage() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-sm font-medium mb-2">Proposal URL</label>
+                    <label className="block text-sm font-medium mb-2">
+                      Proposal URL
+                    </label>
                     <input
                       type="url"
                       value={formData.proposalUrl}
-                      onChange={(e) => setFormData({ ...formData, proposalUrl: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          proposalUrl: e.target.value,
+                        })
+                      }
                       placeholder="https://..."
                       className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-2">Project URL</label>
+                    <label className="block text-sm font-medium mb-2">
+                      Project URL
+                    </label>
                     <input
                       type="url"
                       value={formData.projectUrl}
-                      onChange={(e) => setFormData({ ...formData, projectUrl: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, projectUrl: e.target.value })
+                      }
                       placeholder="https://..."
                       className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-2">Code URL (GitHub)</label>
+                    <label className="block text-sm font-medium mb-2">
+                      Code URL (GitHub)
+                    </label>
                     <input
                       type="url"
                       value={formData.codeUrl}
-                      onChange={(e) => setFormData({ ...formData, codeUrl: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, codeUrl: e.target.value })
+                      }
                       placeholder="https://github.com/..."
                       className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-2">Tags (comma-separated)</label>
+                  <label className="block text-sm font-medium mb-2">
+                    Tags (comma-separated)
+                  </label>
                   <input
                     type="text"
                     value={formData.tags}
-                    onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, tags: e.target.value })
+                    }
                     placeholder="Python, Machine Learning, Web Development"
                     className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                   />
@@ -333,7 +417,10 @@ export default function ShowcasePage() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {projects.map((project) => (
-                <div key={project._id} className="p-6 bg-card border border-border rounded-lg hover:shadow-lg transition-shadow">
+                <div
+                  key={project._id}
+                  className="p-6 bg-card border border-border rounded-lg hover:shadow-lg transition-shadow"
+                >
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-1 text-xs font-semibold rounded-full bg-primary/10 text-primary">
@@ -346,13 +433,24 @@ export default function ShowcasePage() {
                       )}
                     </div>
                   </div>
-                  <h3 className="font-semibold text-lg text-foreground mb-2">{project.projectName}</h3>
-                  <p className="text-sm text-muted-foreground mb-2">By {project.studentName}</p>
-                  <p className="text-sm text-muted-foreground mb-3">{project.organizationName}</p>
-                  <p className="text-sm text-foreground mb-4 line-clamp-3">{project.description}</p>
+                  <h3 className="font-semibold text-lg text-foreground mb-2">
+                    {project.projectName}
+                  </h3>
+                  <p className="text-sm text-muted-foreground mb-2">
+                    By {project.studentName}
+                  </p>
+                  <p className="text-sm text-muted-foreground mb-3">
+                    {project.organizationName}
+                  </p>
+                  <p className="text-sm text-foreground mb-4 line-clamp-3">
+                    {project.description}
+                  </p>
                   <div className="flex flex-wrap gap-2 mb-4">
                     {project.tags?.map((tag, idx) => (
-                      <span key={idx} className="px-2 py-1 text-xs bg-muted rounded">
+                      <span
+                        key={idx}
+                        className="px-2 py-1 text-xs bg-muted rounded"
+                      >
                         {tag}
                       </span>
                     ))}
@@ -401,4 +499,3 @@ export default function ShowcasePage() {
     </div>
   )
 }
-

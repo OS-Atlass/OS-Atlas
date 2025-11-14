@@ -4,17 +4,8 @@ import { useState, useEffect, useMemo } from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { Home, Calendar, ExternalLink } from "lucide-react"
-import {
-  fetchTimelines,
-  ProgramTimeline,
-  Phase,
-} from "@/lib/api"
+import { fetchTimelines, ProgramTimeline, Phase } from "@/lib/api"
 import Header from "@/components/Header"
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:4000"
 
 // Program colors
 const getProgramColor = (program: string) => {
@@ -109,8 +100,12 @@ function GanttChart({ timelines }: { timelines: ProgramTimeline[] }) {
       return { start, end, totalDays: 365 }
     }
 
-    let earliest = new Date(filteredTimelines[0].phases[0]?.start_date || `${selectedYear}-01-01`)
-    let latest = new Date(filteredTimelines[0].phases[0]?.end_date || `${selectedYear}-12-31`)
+    let earliest = new Date(
+      filteredTimelines[0].phases[0]?.start_date || `${selectedYear}-01-01`
+    )
+    let latest = new Date(
+      filteredTimelines[0].phases[0]?.end_date || `${selectedYear}-12-31`
+    )
 
     filteredTimelines.forEach((timeline) => {
       timeline.phases.forEach((phase) => {
@@ -125,8 +120,7 @@ function GanttChart({ timelines }: { timelines: ProgramTimeline[] }) {
     const today = new Date()
     const currentYear = today.getFullYear()
     const currentMonth = today.getMonth()
-    const currentDate = today.getDate()
-    
+
     // If viewing current year, ensure range extends to at least end of current month
     if (selectedYear === currentYear) {
       const endOfCurrentMonth = new Date(currentYear, currentMonth + 1, 0) // Last day of current month
@@ -171,10 +165,11 @@ function GanttChart({ timelines }: { timelines: ProgramTimeline[] }) {
 
   // Generate month markers - more frequent for better visibility
   const monthMarkers = useMemo(() => {
-    const markers: Array<{ month: string; position: number; year?: number }> = []
+    const markers: Array<{ month: string; position: number; year?: number }> =
+      []
     const current = new Date(dateRange.start)
     const end = new Date(dateRange.end)
-    
+
     // Set to first day of month for cleaner markers
     current.setDate(1)
     end.setDate(1)
@@ -185,11 +180,12 @@ function GanttChart({ timelines }: { timelines: ProgramTimeline[] }) {
 
       const monthName = current.toLocaleDateString("en-US", { month: "short" })
       const year = current.getFullYear()
-      
+
       // Add year if it's January or if it's a new year
-      const displayMonth = markers.length === 0 || current.getMonth() === 0 
-        ? `${monthName} ${year}` 
-        : monthName
+      const displayMonth =
+        markers.length === 0 || current.getMonth() === 0
+          ? `${monthName} ${year}`
+          : monthName
 
       markers.push({
         month: displayMonth,
@@ -229,13 +225,15 @@ function GanttChart({ timelines }: { timelines: ProgramTimeline[] }) {
         </div>
       ) : (
         <div className="bg-background border border-border rounded-lg p-6">
-
           {/* Timeline bars */}
           <div className="space-y-10">
             {filteredTimelines.map((timeline) => {
               const colors = getProgramColor(timeline.program)
               return (
-                <div key={`${timeline.program}-${timeline.year}`} className="space-y-6 pb-8 border-b-2 border-border/50 last:border-b-0">
+                <div
+                  key={`${timeline.program}-${timeline.year}`}
+                  className="space-y-6 pb-8 border-b-2 border-border/50 last:border-b-0"
+                >
                   {/* Program Header */}
                   <div className="flex items-center gap-4 flex-wrap">
                     <div
@@ -284,20 +282,35 @@ function GanttChart({ timelines }: { timelines: ProgramTimeline[] }) {
                           {(() => {
                             const today = new Date()
                             // Normalize to start of day
-                            const todayNormalized = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+                            const todayNormalized = new Date(
+                              today.getFullYear(),
+                              today.getMonth(),
+                              today.getDate()
+                            )
                             const rangeStart = new Date(dateRange.start)
                             rangeStart.setHours(0, 0, 0, 0)
                             const rangeEnd = new Date(dateRange.end)
                             rangeEnd.setHours(23, 59, 59, 999)
-                            
+
                             // Always show today marker if it's in the year range
-                            const isInRange = todayNormalized >= rangeStart && todayNormalized <= rangeEnd
-                            
+                            const isInRange =
+                              todayNormalized >= rangeStart &&
+                              todayNormalized <= rangeEnd
+
                             if (isInRange) {
                               // Calculate position more accurately
-                              const daysFromStart = daysBetween(rangeStart, todayNormalized)
-                              const todayPosition = Math.max(0, Math.min(100, (daysFromStart / dateRange.totalDays) * 100))
-                              
+                              const daysFromStart = daysBetween(
+                                rangeStart,
+                                todayNormalized
+                              )
+                              const todayPosition = Math.max(
+                                0,
+                                Math.min(
+                                  100,
+                                  (daysFromStart / dateRange.totalDays) * 100
+                                )
+                              )
+
                               return (
                                 <div
                                   className="absolute top-0 bottom-0 w-0.5 bg-red-600 z-30"
@@ -319,7 +332,7 @@ function GanttChart({ timelines }: { timelines: ProgramTimeline[] }) {
                         </div>
                       </div>
                     </div>
-                    
+
                     {/* Swimlanes - Each phase is a swimlane */}
                     <div className="divide-y divide-gray-300 dark:divide-gray-700">
                       {timeline.phases.map((phase, phaseIdx) => {
@@ -327,7 +340,9 @@ function GanttChart({ timelines }: { timelines: ProgramTimeline[] }) {
                         const style = getPhaseStyle(phase)
                         const isActive = status === "active"
                         const isPast = status === "past"
-                        const widthPercent = parseFloat(style.width.replace('%', ''))
+                        const widthPercent = parseFloat(
+                          style.width.replace("%", "")
+                        )
                         const minWidth = Math.max(widthPercent, 1.5) // Minimum width
 
                         // Determine bar color based on phase type and status
@@ -352,7 +367,9 @@ function GanttChart({ timelines }: { timelines: ProgramTimeline[] }) {
                             <div className="w-56 flex-shrink-0 border-r-2 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 px-2 py-1.5 h-full flex items-center">
                               <div
                                 className={`w-2.5 h-8 rounded mr-2 flex-shrink-0 ${
-                                  isActive ? colors.solid : "bg-gray-400 dark:bg-gray-600"
+                                  isActive
+                                    ? colors.solid
+                                    : "bg-gray-400 dark:bg-gray-600"
                                 }`}
                               ></div>
                               <div className="flex-1 min-w-0">
@@ -360,11 +377,12 @@ function GanttChart({ timelines }: { timelines: ProgramTimeline[] }) {
                                   {phase.name}
                                 </div>
                                 <div className="text-[9px] text-gray-600 dark:text-gray-400 mt-0.5">
-                                  {formatDate(new Date(phase.start_date))} - {formatDate(new Date(phase.end_date))}
+                                  {formatDate(new Date(phase.start_date))} -{" "}
+                                  {formatDate(new Date(phase.end_date))}
                                 </div>
                               </div>
                             </div>
-                            
+
                             {/* Timeline Bar Area */}
                             <div className="flex-1 relative h-full bg-white dark:bg-gray-900">
                               {/* Background grid lines */}
@@ -375,22 +393,22 @@ function GanttChart({ timelines }: { timelines: ProgramTimeline[] }) {
                                   style={{ left: `${marker.position}%` }}
                                 />
                               ))}
-                              
+
                               {/* Phase Bar - Very compact with tiny text to show full name */}
                               <div
                                 className={`absolute top-1.5 bottom-1.5 rounded flex items-center justify-center px-0.5 text-[8px] font-medium text-white transition-all cursor-pointer hover:shadow-lg ${
                                   isActive
                                     ? `${colors.solid} shadow-md z-10`
                                     : isPast
-                                    ? `${barColor} opacity-80`
-                                    : `${barColor}`
+                                      ? `${barColor} opacity-80`
+                                      : `${barColor}`
                                 }`}
                                 style={{
                                   left: style.left,
                                   width: `${minWidth}%`,
-                                  minWidth: '40px',
+                                  minWidth: "40px",
                                 }}
-                                title={`${phase.name}: ${formatDate(new Date(phase.start_date))} - ${formatDate(new Date(phase.end_date))}${phase.description ? `\n${phase.description}` : ''}`}
+                                title={`${phase.name}: ${formatDate(new Date(phase.start_date))} - ${formatDate(new Date(phase.end_date))}${phase.description ? `\n${phase.description}` : ""}`}
                               >
                                 <span className="whitespace-nowrap overflow-hidden text-ellipsis block w-full text-center leading-[1.1]">
                                   {phase.name}
@@ -406,7 +424,8 @@ function GanttChart({ timelines }: { timelines: ProgramTimeline[] }) {
                   {/* Phase details - Collapsible */}
                   <details className="mt-6">
                     <summary className="cursor-pointer text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors mb-4 py-2 px-3 rounded-md hover:bg-muted inline-block">
-                      ▼ View detailed phase information ({timeline.phases.length} phases)
+                      ▼ View detailed phase information (
+                      {timeline.phases.length} phases)
                     </summary>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
                       {timeline.phases.map((phase, phaseIdx) => {
@@ -429,7 +448,8 @@ function GanttChart({ timelines }: { timelines: ProgramTimeline[] }) {
                               )}
                             </div>
                             <div className="text-muted-foreground text-xs mb-3 font-medium">
-                              📅 {formatDate(new Date(phase.start_date))} - {formatDate(new Date(phase.end_date))}
+                              📅 {formatDate(new Date(phase.start_date))} -{" "}
+                              {formatDate(new Date(phase.end_date))}
                             </div>
                             {phase.description && (
                               <div className="text-muted-foreground text-xs leading-relaxed">
@@ -465,12 +485,18 @@ export default function TimelinePage() {
         const yearParam = searchParams.get("year")
         const programParam = searchParams.get("program")
 
-        const params: { year?: number; program?: "GSoC" | "LFX" | "SoB" | "ESoC" } = {}
+        const params: {
+          year?: number
+          program?: "GSoC" | "LFX" | "SoB" | "ESoC"
+        } = {}
         if (yearParam) {
           const year = parseInt(yearParam)
           if (!isNaN(year)) params.year = year
         }
-        if (programParam && ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)) {
+        if (
+          programParam &&
+          ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)
+        ) {
           params.program = programParam as "GSoC" | "LFX" | "SoB" | "ESoC"
         }
 
@@ -478,7 +504,8 @@ export default function TimelinePage() {
         console.log("Timeline data loaded:", data.timelines.length, "timelines")
         setTimelines(data.timelines || [])
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : "Failed to load timelines"
+        const errorMessage =
+          err instanceof Error ? err.message : "Failed to load timelines"
         setError(errorMessage)
         console.error("Error loading timelines:", err)
         setTimelines([])
@@ -506,7 +533,9 @@ export default function TimelinePage() {
               <span>Home</span>
             </Link>
             <span className="text-muted-foreground">/</span>
-            <span className="text-foreground font-medium">Program Timeline</span>
+            <span className="text-foreground font-medium">
+              Program Timeline
+            </span>
           </nav>
         </div>
       </div>
@@ -519,8 +548,8 @@ export default function TimelinePage() {
             Program Timeline
           </h1>
           <p className="text-muted-foreground">
-            View application periods, proposal deadlines, and coding phases for all mentorship
-            programs
+            View application periods, proposal deadlines, and coding phases for
+            all mentorship programs
           </p>
         </div>
 
@@ -542,4 +571,3 @@ export default function TimelinePage() {
     </div>
   )
 }
-

@@ -342,7 +342,9 @@ export async function fetchTimelines(params?: {
   if (!response.ok) {
     const errorText = await response.text().catch(() => "Unknown error")
     console.error("Failed to fetch timelines:", response.status, errorText)
-    throw new Error(`Failed to fetch timelines: ${response.status} ${response.statusText}`)
+    throw new Error(
+      `Failed to fetch timelines: ${response.status} ${response.statusText}`
+    )
   }
 
   const data = await response.json()
@@ -434,7 +436,9 @@ export interface EmailAlert {
   isActive: boolean
 }
 
-export async function fetchEmailAlerts(token: string): Promise<{ alerts: EmailAlert[] }> {
+export async function fetchEmailAlerts(
+  token: string
+): Promise<{ alerts: EmailAlert[] }> {
   const response = await fetch(`${API_BASE_URL}/api/email-alerts`, {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -452,7 +456,10 @@ export async function fetchEmailAlerts(token: string): Promise<{ alerts: EmailAl
 export async function createEmailAlert(
   token: string,
   alert: {
-    alertType: "program_announcement" | "new_mentorship" | "application_reminder"
+    alertType:
+      | "program_announcement"
+      | "new_mentorship"
+      | "application_reminder"
     program?: "GSoC" | "LFX" | "SoB" | "ESoC"
     technology?: string
     year?: number
@@ -470,14 +477,19 @@ export async function createEmailAlert(
   })
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ error: "Failed to create alert" }))
+    const error = await response
+      .json()
+      .catch(() => ({ error: "Failed to create alert" }))
     throw new Error(error.error || "Failed to create email alert")
   }
 
   return response.json()
 }
 
-export async function deleteEmailAlert(token: string, alertId: string): Promise<void> {
+export async function deleteEmailAlert(
+  token: string,
+  alertId: string
+): Promise<void> {
   const response = await fetch(`${API_BASE_URL}/api/email-alerts/${alertId}`, {
     method: "DELETE",
     headers: {
@@ -524,19 +536,20 @@ export async function fetchShowcaseProjects(params?: {
   const queryParams = new URLSearchParams()
   if (params?.program) queryParams.append("program", params.program)
   if (params?.year) queryParams.append("year", params.year.toString())
-  if (params?.organization) queryParams.append("organization", params.organization)
+  if (params?.organization)
+    queryParams.append("organization", params.organization)
   if (params?.limit) queryParams.append("limit", params.limit.toString())
 
   const url = `${API_BASE_URL}/api/showcase${queryParams.toString() ? `?${queryParams.toString()}` : ""}`
-  
+
   const headers: HeadersInit = {
     "Content-Type": "application/json",
   }
-  
+
   if (params?.token) {
     headers.Authorization = `Bearer ${params.token}`
   }
-  
+
   const response = await fetch(url, { headers })
 
   if (!response.ok) {
@@ -584,20 +597,24 @@ export async function submitShowcaseProject(
     } catch {
       errorData = { error: errorText || "Failed to submit project" }
     }
-    
+
     if (response.status === 401) {
       throw new Error("Authentication failed. Please log in again.")
     }
-    
+
     // Provide detailed error message for 400 errors
     if (response.status === 400 && errorData.details) {
       const missingFields = Object.entries(errorData.details)
-        .filter(([_, missing]) => missing)
+        .filter(([, missing]) => missing)
         .map(([field]) => field)
       throw new Error(`Missing required fields: ${missingFields.join(", ")}`)
     }
-    
-    throw new Error(errorData.error || errorData.message || "Failed to submit showcase project")
+
+    throw new Error(
+      errorData.error ||
+        errorData.message ||
+        "Failed to submit showcase project"
+    )
   }
 
   return response.json()
@@ -631,7 +648,9 @@ export interface CommunitySuggestion {
 export async function fetchOrganizationSuggestions(
   organizationSlug: string
 ): Promise<{ suggestions: CommunitySuggestion[] }> {
-  const response = await fetch(`${API_BASE_URL}/api/community-suggestions/organization/${organizationSlug}`)
+  const response = await fetch(
+    `${API_BASE_URL}/api/community-suggestions/organization/${organizationSlug}`
+  )
 
   if (!response.ok) {
     throw new Error("Failed to fetch suggestions")
@@ -668,7 +687,9 @@ export async function submitCommunitySuggestion(
   })
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ error: "Failed to submit suggestion" }))
+    const error = await response
+      .json()
+      .catch(() => ({ error: "Failed to submit suggestion" }))
     throw new Error(error.error || "Failed to submit suggestion")
   }
 

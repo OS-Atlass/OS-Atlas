@@ -19,7 +19,10 @@ export default function EmailAlertsPage() {
   const [error, setError] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
   const [formData, setFormData] = useState({
-    alertType: "program_announcement" as "program_announcement" | "new_mentorship" | "application_reminder",
+    alertType: "program_announcement" as
+      | "program_announcement"
+      | "new_mentorship"
+      | "application_reminder",
     program: "" as "" | "GSoC" | "LFX" | "SoB" | "ESoC",
     technology: "",
     year: new Date().getFullYear() + 1,
@@ -30,29 +33,30 @@ export default function EmailAlertsPage() {
     if (user && token) {
       loadAlerts()
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, token])
 
   const loadAlerts = async () => {
     if (!token) return
     try {
       setLoading(true)
-      
+
       // Verify and refresh token if needed
       const { verifyToken, getToken } = await import("@/lib/supabaseAuth")
       const authResponse = await verifyToken()
-      
+
       if (!authResponse || !authResponse.valid) {
         setError("Your session has expired. Please log in again.")
         return
       }
-      
+
       // Get the latest token (might have been refreshed)
       const finalToken = getToken() || token
       if (!finalToken) {
         setError("No authentication token found. Please log in again.")
         return
       }
-      
+
       const data = await fetchEmailAlerts(finalToken)
       setAlerts(data.alerts)
     } catch (err) {
@@ -70,20 +74,29 @@ export default function EmailAlertsPage() {
       // Verify and refresh token if needed
       const { verifyToken, getToken } = await import("@/lib/supabaseAuth")
       const authResponse = await verifyToken()
-      
+
       if (!authResponse || !authResponse.valid) {
         setError("Your session has expired. Please log in again.")
         return
       }
-      
+
       // Get the latest token (might have been refreshed)
       const finalToken = getToken() || token
       if (!finalToken) {
         setError("No authentication token found. Please log in again.")
         return
       }
-      
-      const alertData: any = {
+
+      const alertData: {
+        alertType:
+          | "program_announcement"
+          | "new_mentorship"
+          | "application_reminder"
+        program?: "GSoC" | "LFX" | "SoB" | "ESoC"
+        technology?: string
+        year?: number
+        reminderDaysBefore?: number
+      } = {
         alertType: formData.alertType,
       }
 
@@ -130,19 +143,19 @@ export default function EmailAlertsPage() {
       // Verify and refresh token if needed
       const { verifyToken, getToken } = await import("@/lib/supabaseAuth")
       const authResponse = await verifyToken()
-      
+
       if (!authResponse || !authResponse.valid) {
         setError("Your session has expired. Please log in again.")
         return
       }
-      
+
       // Get the latest token (might have been refreshed)
       const finalToken = getToken() || token
       if (!finalToken) {
         setError("No authentication token found. Please log in again.")
         return
       }
-      
+
       await deleteEmailAlert(finalToken, alertId)
       await loadAlerts()
     } catch (err) {
@@ -157,7 +170,9 @@ export default function EmailAlertsPage() {
         <div className="min-h-screen bg-background pt-20">
           <div className="max-w-4xl mx-auto p-6">
             <div className="text-center py-12">
-              <p className="text-muted-foreground mb-4">Please log in to manage email alerts</p>
+              <p className="text-muted-foreground mb-4">
+                Please log in to manage email alerts
+              </p>
               <Link
                 href="/login"
                 className="inline-block px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90"
@@ -182,7 +197,8 @@ export default function EmailAlertsPage() {
               Email Alerts
             </h1>
             <p className="text-muted-foreground">
-              Get notified about program announcements, new mentorships, and application deadlines
+              Get notified about program announcements, new mentorships, and
+              application deadlines
             </p>
           </div>
 
@@ -213,7 +229,9 @@ export default function EmailAlertsPage() {
               </div>
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium mb-2">Alert Type</label>
+                  <label className="block text-sm font-medium mb-2">
+                    Alert Type
+                  </label>
                   <select
                     value={formData.alertType}
                     onChange={(e) =>
@@ -224,20 +242,29 @@ export default function EmailAlertsPage() {
                     }
                     className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                   >
-                    <option value="program_announcement">Program Announcement</option>
+                    <option value="program_announcement">
+                      Program Announcement
+                    </option>
                     <option value="new_mentorship">New Mentorship</option>
-                    <option value="application_reminder">Application Reminder</option>
+                    <option value="application_reminder">
+                      Application Reminder
+                    </option>
                   </select>
                 </div>
 
                 {formData.alertType === "program_announcement" && (
                   <>
                     <div>
-                      <label className="block text-sm font-medium mb-2">Program</label>
+                      <label className="block text-sm font-medium mb-2">
+                        Program
+                      </label>
                       <select
                         value={formData.program}
                         onChange={(e) =>
-                          setFormData({ ...formData, program: e.target.value as typeof formData.program })
+                          setFormData({
+                            ...formData,
+                            program: e.target.value as typeof formData.program,
+                          })
                         }
                         className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                         required
@@ -250,11 +277,18 @@ export default function EmailAlertsPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium mb-2">Year</label>
+                      <label className="block text-sm font-medium mb-2">
+                        Year
+                      </label>
                       <input
                         type="number"
                         value={formData.year}
-                        onChange={(e) => setFormData({ ...formData, year: parseInt(e.target.value) })}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            year: parseInt(e.target.value),
+                          })
+                        }
                         className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                         required
                       />
@@ -264,11 +298,15 @@ export default function EmailAlertsPage() {
 
                 {formData.alertType === "new_mentorship" && (
                   <div>
-                    <label className="block text-sm font-medium mb-2">Technology</label>
+                    <label className="block text-sm font-medium mb-2">
+                      Technology
+                    </label>
                     <input
                       type="text"
                       value={formData.technology}
-                      onChange={(e) => setFormData({ ...formData, technology: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, technology: e.target.value })
+                      }
                       placeholder="e.g., Python, Go, Rust"
                       className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                       required
@@ -279,11 +317,16 @@ export default function EmailAlertsPage() {
                 {formData.alertType === "application_reminder" && (
                   <>
                     <div>
-                      <label className="block text-sm font-medium mb-2">Program</label>
+                      <label className="block text-sm font-medium mb-2">
+                        Program
+                      </label>
                       <select
                         value={formData.program}
                         onChange={(e) =>
-                          setFormData({ ...formData, program: e.target.value as typeof formData.program })
+                          setFormData({
+                            ...formData,
+                            program: e.target.value as typeof formData.program,
+                          })
                         }
                         className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                         required
@@ -303,7 +346,10 @@ export default function EmailAlertsPage() {
                         type="number"
                         value={formData.reminderDaysBefore}
                         onChange={(e) =>
-                          setFormData({ ...formData, reminderDaysBefore: parseInt(e.target.value) })
+                          setFormData({
+                            ...formData,
+                            reminderDaysBefore: parseInt(e.target.value),
+                          })
                         }
                         min="1"
                         max="30"
@@ -340,7 +386,9 @@ export default function EmailAlertsPage() {
           ) : alerts.length === 0 ? (
             <div className="text-center py-12 bg-card border border-border rounded-lg">
               <Mail className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-              <p className="text-muted-foreground">No email alerts configured</p>
+              <p className="text-muted-foreground">
+                No email alerts configured
+              </p>
               <p className="text-sm text-muted-foreground mt-2">
                 Create an alert to get notified about programs and opportunities
               </p>
@@ -356,7 +404,8 @@ export default function EmailAlertsPage() {
                     <div className="font-semibold text-foreground">
                       {alert.alertType === "program_announcement" &&
                         `${alert.program} ${alert.year} Announcement`}
-                      {alert.alertType === "new_mentorship" && `New ${alert.technology} Mentorships`}
+                      {alert.alertType === "new_mentorship" &&
+                        `New ${alert.technology} Mentorships`}
                       {alert.alertType === "application_reminder" &&
                         `${alert.program} Application Reminder (${alert.reminderDaysBefore} days before)`}
                     </div>
@@ -379,4 +428,3 @@ export default function EmailAlertsPage() {
     </div>
   )
 }
-

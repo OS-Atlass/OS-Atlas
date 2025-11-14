@@ -8,28 +8,32 @@ const programs = [
   {
     name: "GSoC",
     fullName: "Google Summer of Code",
-    description: "A global program focused on bringing new contributors into open source software development.",
+    description:
+      "A global program focused on bringing new contributors into open source software development.",
     color: "blue",
     url: "https://summerofcode.withgoogle.com/",
   },
   {
     name: "LFX",
     fullName: "LFX Mentorship",
-    description: "Mentorship program for open source projects, focusing on cloud native technologies and Linux kernel.",
+    description:
+      "Mentorship program for open source projects, focusing on cloud native technologies and Linux kernel.",
     color: "purple",
     url: "https://lfx.linuxfoundation.org/tools/mentorship/",
   },
   {
     name: "SoB",
     fullName: "Summer of Bitcoin",
-    description: "A program dedicated to Bitcoin and cryptocurrency development, open to students worldwide.",
+    description:
+      "A program dedicated to Bitcoin and cryptocurrency development, open to students worldwide.",
     color: "orange",
     url: "https://www.summerofbitcoin.org/",
   },
   {
     name: "ESoC",
     fullName: "European Summer of Code",
-    description: "A mentorship program focusing on AI/ML and European open source projects.",
+    description:
+      "A mentorship program focusing on AI/ML and European open source projects.",
     color: "green",
     url: "https://www.esoc.dev/",
   },
@@ -100,9 +104,12 @@ export default function ProgramsPage() {
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-foreground mb-3">Open Source Programs</h1>
+          <h1 className="text-4xl font-bold text-foreground mb-3">
+            Open Source Programs
+          </h1>
           <p className="text-lg text-muted-foreground">
-            Explore and compare mentorship programs that help you contribute to open source
+            Explore and compare mentorship programs that help you contribute to
+            open source
           </p>
         </div>
 
@@ -112,9 +119,12 @@ export default function ProgramsPage() {
             <div className="flex items-center gap-3">
               <GitCompare className="w-8 h-8" />
               <div>
-                <h2 className="text-2xl font-bold mb-1">Compare All Programs</h2>
+                <h2 className="text-2xl font-bold mb-1">
+                  Compare All Programs
+                </h2>
                 <p className="text-orange-100">
-                  See side-by-side comparison of eligibility, stipends, focus areas, and more
+                  See side-by-side comparison of eligibility, stipends, focus
+                  areas, and more
                 </p>
               </div>
             </div>
@@ -144,10 +154,14 @@ export default function ProgramsPage() {
                     >
                       {program.name}
                     </div>
-                    <h3 className="text-xl font-bold text-foreground">{program.fullName}</h3>
+                    <h3 className="text-xl font-bold text-foreground">
+                      {program.fullName}
+                    </h3>
                   </div>
                 </div>
-                <p className="text-muted-foreground mb-4">{program.description}</p>
+                <p className="text-muted-foreground mb-4">
+                  {program.description}
+                </p>
                 <div className="flex items-center gap-3">
                   <a
                     href={program.url}
@@ -183,7 +197,8 @@ export default function ProgramsPage() {
               </h3>
             </div>
             <p className="text-muted-foreground">
-              View application periods, proposal deadlines, and coding phases for all programs
+              View application periods, proposal deadlines, and coding phases
+              for all programs
             </p>
             <div className="mt-4 text-primary font-medium flex items-center gap-2">
               View Timeline <ArrowRight className="w-4 h-4" />
@@ -201,7 +216,8 @@ export default function ProgramsPage() {
               </h3>
             </div>
             <p className="text-muted-foreground">
-              Explore all participating organizations across GSoC, LFX, SoB, and ESoC
+              Explore all participating organizations across GSoC, LFX, SoB, and
+              ESoC
             </p>
             <div className="mt-4 text-primary font-medium flex items-center gap-2">
               Browse Now <ArrowRight className="w-4 h-4" />
@@ -212,4 +228,3 @@ export default function ProgramsPage() {
     </div>
   )
 }
-
