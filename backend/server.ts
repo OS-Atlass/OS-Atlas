@@ -12,6 +12,7 @@ dotenv.config();
 const passport = (await import("./config/passport.js")).default;
 const healthRoutes = (await import("./routes/healthRoutes.js")).default;
 const authRoutes = (await import("./routes/authRoutes.js")).default;
+const supabaseAuthRoutes = (await import("./routes/supabaseAuthRoutes.js")).default;
 const userRoutes = (await import("./routes/userRoutes.js")).default;
 const organizationRoutes = (await import("./routes/organizationRoutes.js")).default;
 const wishlistRoutes = (await import("./routes/wishlistRoutes.js")).default;
@@ -80,7 +81,8 @@ await connectToMongoDB();
 
 // Routes
 app.use("/", healthRoutes);
-app.use("/api/auth", authRoutes);
+app.use("/api/auth", authRoutes); // Keep old routes for backward compatibility
+app.use("/api/supabase-auth", supabaseAuthRoutes); // New Supabase auth routes
 app.use("/user", userRoutes);
 app.use("/api/organizations", organizationRoutes);
 app.use("/api/wishlist", wishlistRoutes);
