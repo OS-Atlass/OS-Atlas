@@ -35,6 +35,12 @@ export default function Header() {
           >
             Organizations
           </Link>
+          <Link
+            href="/timeline"
+            className="hover:text-[#B899D6] transition-colors"
+          >
+            Timeline
+          </Link>
           {isAuthenticated && (
             <Link
               href="/wishlist"

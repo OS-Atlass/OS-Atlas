@@ -278,3 +278,94 @@ export async function fetchOrganizationBySlug(
 
   return response.json()
 }
+
+// Timeline API interfaces and functions
+export interface Phase {
+  name: string
+  start_date: string
+  end_date: string
+  description?: string
+}
+
+export interface ProgramTimeline {
+  _id: string
+  program: "GSoC" | "LFX" | "SoB" | "ESoC"
+  year: number
+  phases: Phase[]
+  application_url?: string
+  official_url?: string
+  is_active: boolean
+}
+
+export interface TimelinesResponse {
+  timelines: ProgramTimeline[]
+}
+
+export interface ActiveProgramsResponse {
+  activePrograms: ProgramTimeline[]
+}
+
+export interface UpcomingDeadlinesResponse {
+  upcomingDeadlines: Array<{
+    program: string
+    year: number
+    phase: {
+      name: string
+      end_date: string
+      description?: string
+    }
+    days_remaining: number
+  }>
+}
+
+export async function fetchTimelines(params?: {
+  year?: number
+  program?: "GSoC" | "LFX" | "SoB" | "ESoC"
+}): Promise<TimelinesResponse> {
+  const queryParams = new URLSearchParams()
+  if (params?.year) {
+    queryParams.append("year", params.year.toString())
+  }
+  if (params?.program) {
+    queryParams.append("program", params.program)
+  }
+
+  const url = `${API_BASE_URL}/api/timeline${queryParams.toString() ? `?${queryParams.toString()}` : ""}`
+  console.log("Fetching timelines from:", url)
+
+  const response = await fetch(url, {
+    headers: {
+      Accept: "application/json",
+    },
+  })
+
+  if (!response.ok) {
+    const errorText = await response.text().catch(() => "Unknown error")
+    console.error("Failed to fetch timelines:", response.status, errorText)
+    throw new Error(`Failed to fetch timelines: ${response.status} ${response.statusText}`)
+  }
+
+  const data = await response.json()
+  console.log("Timelines response:", data)
+  return data
+}
+
+export async function fetchActivePrograms(): Promise<ActiveProgramsResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/timeline/active`)
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch active programs")
+  }
+
+  return response.json()
+}
+
+export async function fetchUpcomingDeadlines(): Promise<UpcomingDeadlinesResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/timeline/upcoming`)
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch upcoming deadlines")
+  }
+
+  return response.json()
+}
