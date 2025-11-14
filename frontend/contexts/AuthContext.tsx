@@ -20,6 +20,7 @@ import {
 
 interface AuthContextType {
   user: User | null
+  token: string | null
   loading: boolean
   isAuthenticated: boolean
   login: () => void
@@ -261,8 +262,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await checkAuth()
   }
 
+  // Get token reactively
+  const [token, setTokenState] = useState<string | null>(() => getToken())
+
+  // Update token when it changes in storage
+  useEffect(() => {
+    const updateToken = () => {
+      setTokenState(getToken())
+    }
+
+    // Check token on mount and when user changes
+    updateToken()
+
+    // Listen for token changes
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === "auth_token") {
+        updateToken()
+      }
+    }
+
+    window.addEventListener("storage", handleStorageChange)
+    return () => window.removeEventListener("storage", handleStorageChange)
+  }, [user])
+
   const value: AuthContextType = {
     user,
+    token,
     loading,
     isAuthenticated: !!user,
     login: () => router.push("/login"),

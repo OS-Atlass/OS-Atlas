@@ -41,13 +41,39 @@ export default function Header() {
           >
             Timeline
           </Link>
+          <Link
+            href="/programs/compare"
+            className="hover:text-[#B899D6] transition-colors"
+          >
+            Programs
+          </Link>
+          <Link
+            href="/statistics"
+            className="hover:text-[#B899D6] transition-colors"
+          >
+            Statistics
+          </Link>
+          <Link
+            href="/showcase"
+            className="hover:text-[#B899D6] transition-colors"
+          >
+            Showcase
+          </Link>
           {isAuthenticated && (
-            <Link
-              href="/wishlist"
-              className="hover:text-[#B899D6] transition-colors flex items-center gap-1"
-            >
-              <span className="hidden sm:inline">Wishlist</span>
-            </Link>
+            <>
+              <Link
+                href="/wishlist"
+                className="hover:text-[#B899D6] transition-colors flex items-center gap-1"
+              >
+                <span className="hidden sm:inline">Wishlist</span>
+              </Link>
+              <Link
+                href="/settings/alerts"
+                className="hover:text-[#B899D6] transition-colors"
+              >
+                Alerts
+              </Link>
+            </>
           )}
         </nav>
 

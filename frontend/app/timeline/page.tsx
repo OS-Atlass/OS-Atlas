@@ -212,7 +212,7 @@ function GanttChart({ timelines }: { timelines: ProgramTimeline[] }) {
             onClick={() => setSelectedYear(year)}
             className={`px-4 py-2 rounded-lg font-medium transition-colors ${
               selectedYear === year
-                ? "bg-orange-600 text-white"
+                ? "bg-primary text-primary-foreground"
                 : "bg-muted text-foreground hover:bg-accent"
             }`}
           >

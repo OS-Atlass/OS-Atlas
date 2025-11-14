@@ -23,6 +23,8 @@ export interface User {
 export interface AuthResponse {
   user: User
   valid: boolean
+  accessToken?: string
+  refreshToken?: string
 }
 
 // Get stored token
@@ -484,6 +486,10 @@ export async function verifyToken(): Promise<AuthResponse | null> {
 
       if (response.ok) {
         const data: AuthResponse = await response.json()
+        // Update stored token if a new one was returned
+        if (data.accessToken) {
+          setToken(data.accessToken)
+        }
         return data
       }
 
@@ -512,6 +518,10 @@ export async function verifyToken(): Promise<AuthResponse | null> {
 
         if (response.ok) {
           const data: AuthResponse = await response.json()
+          // Update stored token if a new one was returned
+          if (data.accessToken) {
+            setToken(data.accessToken)
+          }
           return data
         }
       } catch (err) {
