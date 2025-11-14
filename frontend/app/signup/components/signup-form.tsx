@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
@@ -17,39 +18,167 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { signUpWithEmail, signInWithOAuth } from "@/lib/supabaseAuth"
 
 export function SignupForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const router = useRouter()
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
+  const [emailLoading, setEmailLoading] = useState(false)
+  const [githubLoading, setGithubLoading] = useState(false)
+  const [googleLoading, setGoogleLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [lastSignupAttempt, setLastSignupAttempt] = useState<number>(0)
 
-  const handleEmailSignup = (e: React.FormEvent) => {
+  // Clear error message after cooldown period
+  useEffect(() => {
+    if (lastSignupAttempt > 0 && error?.includes("wait")) {
+      const timer = setTimeout(() => {
+        if (Date.now() - lastSignupAttempt >= 2000) {
+          setError(null)
+        }
+      }, 2000 - (Date.now() - lastSignupAttempt))
+      return () => clearTimeout(timer)
+    }
+  }, [lastSignupAttempt, error])
+
+  const handleEmailSignup = async (e: React.FormEvent) => {
     e.preventDefault()
+    setError(null)
 
-    // Validate passwords match
-    if (password !== confirmPassword) {
-      alert("Passwords don't match!")
+    // Prevent multiple rapid submissions (rate limiting protection)
+    const now = Date.now()
+    const timeSinceLastAttempt = now - lastSignupAttempt
+    if (timeSinceLastAttempt < 2000) {
+      const remainingTime = ((2000 - timeSinceLastAttempt) / 1000).toFixed(1)
+      setError(`Please wait ${remainingTime} seconds before trying again.`)
       return
     }
 
-    // Hardcoded email/password signup - replace with your actual authentication logic
-    console.log("Email signup:", { name, email, password })
-    // You would typically send this to your backend API
-    // fetch("/api/auth/signup", { method: "POST", body: JSON.stringify({ name, email, password }) })
+    // Prevent if already loading
+    if (emailLoading || githubLoading || googleLoading) {
+      return
+    }
+
+    // Validate passwords match
+    if (password !== confirmPassword) {
+      setError("Passwords don't match!")
+      return
+    }
+
+    // Validate password requirements
+    const passwordErrors: string[] = []
+    if (password.length < 8) {
+      passwordErrors.push("Password must be at least 8 characters long")
+    }
+    if (!/[A-Z]/.test(password)) {
+      passwordErrors.push("Password must contain at least one uppercase letter")
+    }
+    if (!/[a-z]/.test(password)) {
+      passwordErrors.push("Password must contain at least one lowercase letter")
+    }
+    if (!/[0-9]/.test(password)) {
+      passwordErrors.push("Password must contain at least one number")
+    }
+    if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password)) {
+      passwordErrors.push("Password must contain at least one special character")
+    }
+    
+    if (passwordErrors.length > 0) {
+      setError("Password requirements:\n" + passwordErrors.join("\n"))
+      return
+    }
+
+    // Generate username from name (remove spaces, lowercase, keep only alphanumeric, underscore, hyphen)
+    let username = name.trim().toLowerCase().replace(/\s+/g, "")
+    // Remove any special characters except underscore and hyphen
+    username = username.replace(/[^a-z0-9_-]/g, "")
+
+    if (!username || username.length < 3) {
+      setError("Name must be at least 3 characters long and contain only letters, numbers, spaces, underscores, or hyphens")
+      return
+    }
+
+    if (username.length > 30) {
+      setError("Name is too long. Please use a shorter name (max 30 characters).")
+      return
+    }
+
+    setEmailLoading(true)
+    setError(null)
+    setLastSignupAttempt(now)
+
+    try {
+      const data = await signUpWithEmail(email.trim(), password, username)
+
+      // Dispatch event to notify AuthContext
+      window.dispatchEvent(
+        new CustomEvent("auth-token-stored", { detail: { isNewLogin: true } })
+      )
+
+      // Redirect to home page
+      router.push("/")
+    } catch (err: any) {
+      console.error("Signup error:", err)
+      
+      // Handle rate limiting errors
+      if (err.message?.includes("2 seconds") || 
+          err.message?.includes("rate limit") || 
+          err.message?.includes("Too Many Requests") ||
+          err.message?.includes("security purposes")) {
+        setError("Too many signup attempts. Please wait a few seconds before trying again.")
+        setEmailLoading(false)
+        // Set a longer cooldown for rate limit errors
+        setLastSignupAttempt(Date.now() + 3000) // Add 3 seconds penalty
+        return
+      }
+      
+      // If account already exists and auto-signin failed, show error
+      if (err.message?.includes("already exists") || 
+          err.message?.includes("already registered") ||
+          err.message?.includes("use the login page")) {
+        setError(err.message || "An account with this email already exists. Please use the login page to sign in.")
+        // Don't redirect automatically - let user decide
+        setEmailLoading(false)
+        return
+      }
+      
+      setError(err.message || "Signup failed. Please try again.")
+      setEmailLoading(false)
+    }
   }
 
-  const handleGitHubSignup = () => {
-    // Hardcoded GitHub OAuth URL - replace with your actual GitHub OAuth endpoint
-    window.location.href = "/api/auth/github"
+  const handleGitHubSignup = async (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setGithubLoading(true)
+    setError(null)
+    try {
+      await signInWithOAuth("github", true) // true indicates this is signup
+      // Note: signInWithOAuth redirects, so we don't need to set loading to false
+    } catch (err: any) {
+      setError(err.message || "GitHub signup failed")
+      setGithubLoading(false)
+    }
   }
 
-  const handleGoogleSignup = () => {
-    // Hardcoded Google OAuth URL - replace with your actual Google OAuth endpoint
-    window.location.href = "/api/auth/google"
+  const handleGoogleSignup = async (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setGoogleLoading(true)
+    setError(null)
+    try {
+      await signInWithOAuth("google", true) // true indicates this is signup
+      // Note: signInWithOAuth redirects, so we don't need to set loading to false
+    } catch (err: any) {
+      setError(err.message || "Google signup failed")
+      setGoogleLoading(false)
+    }
   }
 
   return (
@@ -62,6 +191,11 @@ export function SignupForm({
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {error && (
+            <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-800 rounded-lg text-sm whitespace-pre-line">
+              {error}
+            </div>
+          )}
           <form onSubmit={handleEmailSignup}>
             <FieldGroup>
               <Field>
@@ -71,8 +205,12 @@ export function SignupForm({
                   type="text"
                   placeholder="Enter your full name"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => {
+                    setName(e.target.value)
+                    setError(null)
+                  }}
                   required
+                  minLength={3}
                 />
               </Field>
               <Field>
@@ -82,7 +220,10 @@ export function SignupForm({
                   type="email"
                   placeholder="Enter your email address"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value)
+                    setError(null)
+                  }}
                   required
                 />
               </Field>
@@ -91,12 +232,18 @@ export function SignupForm({
                 <Input
                   id="password"
                   type="password"
-                  placeholder="Create a password"
+                  placeholder="Create a password (min 8 chars, include uppercase, lowercase, number, special char)"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value)
+                    setError(null)
+                  }}
                   required
                   minLength={8}
                 />
+                <FieldDescription className="text-xs text-muted-foreground mt-1">
+                  Password must be at least 8 characters and include: uppercase, lowercase, number, and special character
+                </FieldDescription>
               </Field>
               <Field>
                 <FieldLabel htmlFor="confirmPassword">
@@ -107,21 +254,46 @@ export function SignupForm({
                   type="password"
                   placeholder="Confirm your password"
                   value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  onChange={(e) => {
+                    setConfirmPassword(e.target.value)
+                    setError(null)
+                  }}
                   required
                   minLength={8}
                 />
               </Field>
-              <Field>
-                <Button type="submit" className="w-full">
-                  Create account
-                </Button>
-                <Button
-                  variant="outline"
-                  type="button"
-                  className="w-full"
-                  onClick={handleGitHubSignup}
-                >
+                  <Field>
+                    <Button 
+                      type="submit" 
+                      className="w-full" 
+                      disabled={emailLoading || githubLoading || googleLoading || (Date.now() - lastSignupAttempt < 2000)}
+                    >
+                      {emailLoading ? "Creating account..." : "Create account"}
+                    </Button>
+                  </Field>
+            </FieldGroup>
+          </form>
+          
+          <div className="mt-4">
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">
+                  Or continue with
+                </span>
+              </div>
+            </div>
+            
+            <div className="mt-4 space-y-2">
+              <Button
+                variant="outline"
+                type="button"
+                className="w-full"
+                onClick={handleGitHubSignup}
+                disabled={emailLoading || githubLoading || googleLoading}
+              >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 24 24"
@@ -132,13 +304,14 @@ export function SignupForm({
                       fill="currentColor"
                     />
                   </svg>
-                  Sign up with GitHub
+                  {githubLoading ? "Redirecting..." : "Sign up with GitHub"}
                 </Button>
                 <Button
                   variant="outline"
                   type="button"
                   className="w-full"
                   onClick={handleGoogleSignup}
+                  disabled={emailLoading || githubLoading || googleLoading}
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -162,17 +335,17 @@ export function SignupForm({
                       d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"
                     />
                   </svg>
-                  Sign up with Google
+                  {googleLoading ? "Redirecting..." : "Sign up with Google"}
                 </Button>
-                <FieldDescription className="text-center">
-                  Already have an account?{" "}
-                  <a href="/login" className="underline underline-offset-4">
-                    Sign in
-                  </a>
-                </FieldDescription>
-              </Field>
-            </FieldGroup>
-          </form>
+              </div>
+              
+              <FieldDescription className="text-center mt-4">
+                Already have an account?{" "}
+                <a href="/login" className="underline underline-offset-4">
+                  Sign in
+                </a>
+              </FieldDescription>
+            </div>
         </CardContent>
       </Card>
     </div>

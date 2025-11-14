@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
@@ -17,32 +18,68 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { getGitHubAuthUrl, getGoogleAuthUrl } from "@/lib/auth"
+import { signInWithEmail, signInWithOAuth } from "@/lib/supabaseAuth"
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const router = useRouter()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
-  const [loading, setLoading] = useState(false)
+  const [emailLoading, setEmailLoading] = useState(false)
+  const [githubLoading, setGithubLoading] = useState(false)
+  const [googleLoading, setGoogleLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  const handleEmailLogin = (e: React.FormEvent) => {
+  const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    // Hardcoded email/password login - replace with your actual authentication logic
-    console.log("Email login:", { email, password })
-    // You would typically send this to your backend API
-    // fetch("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) })
+    setError(null)
+    setEmailLoading(true)
+
+    try {
+      const data = await signInWithEmail(email.trim(), password)
+
+      // Dispatch event to notify AuthContext
+      window.dispatchEvent(
+        new CustomEvent("auth-token-stored", { detail: { isNewLogin: true } })
+      )
+
+      // Redirect to home page
+      router.push("/")
+    } catch (err: any) {
+      console.error("Login error:", err)
+      setError(err.message || "Login failed. Please check your credentials.")
+      setEmailLoading(false)
+    }
   }
 
-  const handleGitHubLogin = () => {
-    setLoading(true)
-    window.location.href = getGitHubAuthUrl()
+  const handleGitHubLogin = async (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setGithubLoading(true)
+    setError(null)
+    try {
+      await signInWithOAuth("github", false) // false indicates this is login, not signup
+      // Note: signInWithOAuth redirects, so we don't need to set loading to false
+    } catch (err: any) {
+      setError(err.message || "GitHub login failed")
+      setGithubLoading(false)
+    }
   }
 
-  const handleGoogleLogin = () => {
-    setLoading(true)
-    window.location.href = getGoogleAuthUrl()
+  const handleGoogleLogin = async (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setGoogleLoading(true)
+    setError(null)
+    try {
+      await signInWithOAuth("google", false) // false indicates this is login, not signup
+      // Note: signInWithOAuth redirects, so we don't need to set loading to false
+    } catch (err: any) {
+      setError(err.message || "Google login failed")
+      setGoogleLoading(false)
+    }
   }
 
   return (
@@ -55,6 +92,11 @@ export function LoginForm({
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {error && (
+            <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-800 rounded-lg text-sm">
+              {error}
+            </div>
+          )}
           <form onSubmit={handleEmailLogin}>
             <FieldGroup>
               <Field>
@@ -64,7 +106,10 @@ export function LoginForm({
                   type="email"
                   placeholder="Enter your email address"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value)
+                    setError(null)
+                  }}
                   required
                 />
               </Field>
@@ -75,7 +120,10 @@ export function LoginForm({
                   type="password"
                   placeholder="Enter your password"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value)
+                    setError(null)
+                  }}
                   required
                 />
                 <a
@@ -86,16 +134,37 @@ export function LoginForm({
                 </a>
               </Field>
               <Field>
-                <Button type="submit" className="w-full">
-                  Sign in
-                </Button>
-                <Button
-                  variant="outline"
-                  type="button"
-                  className="w-full"
-                  onClick={handleGitHubLogin}
-                  disabled={loading}
+                <Button 
+                  type="submit" 
+                  className="w-full" 
+                  disabled={emailLoading || githubLoading || googleLoading}
                 >
+                  {emailLoading ? "Signing in..." : "Sign in"}
+                </Button>
+              </Field>
+            </FieldGroup>
+          </form>
+          
+          <div className="mt-4">
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">
+                  Or continue with
+                </span>
+              </div>
+            </div>
+            
+            <div className="mt-4 space-y-2">
+              <Button
+                variant="outline"
+                type="button"
+                className="w-full"
+                onClick={handleGitHubLogin}
+                disabled={emailLoading || githubLoading || googleLoading}
+              >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 24 24"
@@ -106,14 +175,14 @@ export function LoginForm({
                       fill="currentColor"
                     />
                   </svg>
-                  {loading ? "Redirecting..." : "Continue with GitHub"}
+                  {githubLoading ? "Redirecting..." : "Continue with GitHub"}
                 </Button>
                 <Button
                   variant="outline"
                   type="button"
                   className="w-full"
                   onClick={handleGoogleLogin}
-                  disabled={loading}
+                  disabled={emailLoading || githubLoading || googleLoading}
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -137,17 +206,17 @@ export function LoginForm({
                       d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"
                     />
                   </svg>
-                  {loading ? "Redirecting..." : "Continue with Google"}
+                  {googleLoading ? "Redirecting..." : "Continue with Google"}
                 </Button>
-                <FieldDescription className="text-center">
-                  Don&apos;t have an account?{" "}
-                  <a href="/signup" className="underline underline-offset-4">
-                    Sign up
-                  </a>
-                </FieldDescription>
-              </Field>
-            </FieldGroup>
-          </form>
+              </div>
+              
+              <FieldDescription className="text-center mt-4">
+                Don&apos;t have an account?{" "}
+                <a href="/signup" className="underline underline-offset-4">
+                  Sign up
+                </a>
+              </FieldDescription>
+            </div>
         </CardContent>
       </Card>
     </div>

@@ -10,9 +10,16 @@ function SignupPageContent() {
 
   const error = useMemo(() => {
     const errorParam = searchParams.get("error")
+    const errorMessage = searchParams.get("message")
+    
+    if (errorMessage) {
+      return decodeURIComponent(errorMessage)
+    }
+    
     if (!errorParam) return null
 
     const errorMessages: Record<string, string> = {
+      account_exists: "An account with this email already exists. Please use the login page to sign in.",
       github_auth_failed: "GitHub authentication failed. Please try again.",
       google_auth_failed: "Google authentication failed. Please try again.",
       authentication_failed: "Authentication failed. Please try again.",
