@@ -33,7 +33,7 @@ export default function Header() {
 
         {/* Center - Program Filters */}
         <div className="hidden lg:flex items-center justify-center flex-1 px-4">
-          <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-3 py-1.5 border border-white/20 shadow-lg">
+          <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-3 py-1.5 border border-white/20 shadow-lg sticky top-0 z-50">
             <span className="text-xs text-white/80 font-medium mr-1">Filter:</span>
             <div className="flex items-center gap-1.5">
               <Link

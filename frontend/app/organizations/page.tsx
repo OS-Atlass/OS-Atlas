@@ -355,7 +355,7 @@ function OrganizationsPageContent() {
   )
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-screen">
       {/* Background matching landing page */}
       <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
       
@@ -437,9 +437,9 @@ function OrganizationsPageContent() {
         <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-all duration-300 ${
           sidebarCollapsed ? "lg:ml-16" : "lg:ml-64"
         }`}>
-          <div className="flex flex-col lg:flex-row gap-8">
+          <div className="flex flex-col lg:flex-row gap-8 items-start relative">
           {/* Left Sidebar - Filters */}
-          <div className="hidden lg:block lg:w-80 flex-shrink-0">
+          <div className="hidden lg:block lg:w-80 flex-shrink-0 lg:sticky lg:top-20 lg:self-start">
             <FilterSidebar
               filterOptions={filterOptions}
               selectedPrograms={selectedPrograms}

@@ -225,9 +225,9 @@ export default function FilterSidebar({
   }
 
   return (
-    <div className="bg-[#271E37]/40 backdrop-blur-md rounded-2xl border border-[#8A6FA0]/30 p-6 h-fit sticky top-8 shadow-lg">
-      {/* Title */}
-      <div className="mb-6">
+    <div className="bg-[#271E37]/40 backdrop-blur-md rounded-2xl border border-[#8A6FA0]/30 p-6 shadow-lg max-h-[calc(100vh-5rem)] overflow-hidden flex flex-col w-full">
+      {/* Title - Fixed */}
+      <div className="mb-6 flex-shrink-0">
         <h2 className="text-xl font-bold text-white mb-1">
           Filters
         </h2>
@@ -236,15 +236,18 @@ export default function FilterSidebar({
         </p>
       </div>
 
-      {/* Clear all filters button */}
+      {/* Clear all filters button - Fixed */}
       {hasActiveFilters && (
         <button
           onClick={onClearAll}
-          className="w-full mb-6 px-4 py-2.5 text-sm font-medium text-white bg-[#533F67]/50 hover:bg-[#533F67]/70 border border-[#8A6FA0]/30 rounded-lg transition-colors"
+          className="w-full mb-6 px-4 py-2.5 text-sm font-medium text-white bg-[#533F67]/50 hover:bg-[#533F67]/70 border border-[#8A6FA0]/30 rounded-lg transition-colors flex-shrink-0"
         >
           Clear all filters
         </button>
       )}
+
+      {/* Scrollable Content */}
+      <div className="flex-1 overflow-y-auto pr-2 -mr-2 custom-scrollbar" style={{ scrollbarWidth: 'thin', scrollbarColor: '#8A6FA0 #271E37' }}>
 
       {/* Programs Section - Hide when coming from landing page */}
       {!hideProgramFilter &&
@@ -590,6 +593,7 @@ export default function FilterSidebar({
         "No topics available",
         allTopics.length
       )}
+      </div>
     </div>
   )
 }
