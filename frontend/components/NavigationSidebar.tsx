@@ -50,10 +50,6 @@ export default function NavigationSidebar({ onCollapseChange }: NavigationSideba
     onCollapseChange?.(newCollapsed)
   }
 
-  const filteredNavItems = navItems.filter(
-    (item) => !item.requiresAuth || isAuthenticated
-  )
-
   return (
     <div
       className={`hidden lg:flex fixed left-0 top-16 h-[calc(100vh-4rem)] bg-gradient-to-b from-[#271E37] to-[#533F67] border-r border-[#8A6FA0]/30 shadow-lg transition-all duration-300 z-40 flex-col ${
@@ -82,7 +78,7 @@ export default function NavigationSidebar({ onCollapseChange }: NavigationSideba
 
       {/* Navigation Items */}
       <nav className="p-4 space-y-2">
-        {filteredNavItems.map((item) => {
+        {navItems.map((item) => {
           const Icon = item.icon
           const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
 

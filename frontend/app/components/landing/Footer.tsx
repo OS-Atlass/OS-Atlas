@@ -8,7 +8,7 @@ export default function Footer() {
   const currentYear = new Date().getFullYear()
 
   return (
-    <footer className="relative border-t border-[#0055AA]/30">
+    <footer className="relative border-t border-[#8A6FA0]/30">
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           {/* Brand */}
@@ -42,7 +42,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/"
-                  className="text-white/70 hover:text-[#0077DD] transition-colors font-medium inline-block hover:translate-x-1 transform duration-300"
+                  className="text-white/70 hover:text-[#B899D6] transition-colors font-medium inline-block hover:translate-x-1 transform duration-300"
                 >
                   Home
                 </Link>
@@ -50,7 +50,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/programs"
-                  className="text-white/70 hover:text-[#0077DD] transition-colors font-medium inline-block hover:translate-x-1 transform duration-300"
+                  className="text-white/70 hover:text-[#B899D6] transition-colors font-medium inline-block hover:translate-x-1 transform duration-300"
                 >
                   Programs
                 </Link>
@@ -58,7 +58,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/organizations"
-                  className="text-white/70 hover:text-[#0077DD] transition-colors font-medium inline-block hover:translate-x-1 transform duration-300"
+                  className="text-white/70 hover:text-[#B899D6] transition-colors font-medium inline-block hover:translate-x-1 transform duration-300"
                 >
                   Organizations
                 </Link>
@@ -66,7 +66,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/docs"
-                  className="text-white/70 hover:text-[#0077DD] transition-colors font-medium inline-block hover:translate-x-1 transform duration-300"
+                  className="text-white/70 hover:text-[#B899D6] transition-colors font-medium inline-block hover:translate-x-1 transform duration-300"
                 >
                   Docs
                 </Link>
@@ -83,10 +83,10 @@ export default function Footer() {
                   href="https://github.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center space-x-2 text-white/70 hover:text-[#0077DD] transition-colors font-medium"
+                  className="group flex items-center space-x-2 text-white/70 hover:text-[#B899D6] transition-colors font-medium"
                 >
-                  <div className="w-8 h-8 bg-[#000000]/40 backdrop-blur-sm border border-[#0055AA]/30 rounded-lg flex items-center justify-center group-hover:bg-[#0055AA]/20 group-hover:border-[#0077DD] transition-all">
-                    <Github className="w-4 h-4 group-hover:text-[#0077DD]" />
+                  <div className="w-8 h-8 bg-[#271E37]/40 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg flex items-center justify-center group-hover:bg-[#8A6FA0]/20 group-hover:border-[#B899D6] transition-all">
+                    <Github className="w-4 h-4 group-hover:text-[#B899D6]" />
                   </div>
                   <span>GitHub</span>
                 </a>
@@ -96,10 +96,10 @@ export default function Footer() {
                   href="https://twitter.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center space-x-2 text-white/70 hover:text-[#0077DD] transition-colors font-medium"
+                  className="group flex items-center space-x-2 text-white/70 hover:text-[#B899D6] transition-colors font-medium"
                 >
-                  <div className="w-8 h-8 bg-[#000000]/40 backdrop-blur-sm border border-[#0055AA]/30 rounded-lg flex items-center justify-center group-hover:bg-[#0055AA]/20 group-hover:border-[#0077DD] transition-all">
-                    <Twitter className="w-4 h-4 group-hover:text-[#0077DD]" />
+                  <div className="w-8 h-8 bg-[#271E37]/40 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg flex items-center justify-center group-hover:bg-[#8A6FA0]/20 group-hover:border-[#B899D6] transition-all">
+                    <Twitter className="w-4 h-4 group-hover:text-[#B899D6]" />
                   </div>
                   <span>Twitter</span>
                 </a>
@@ -109,10 +109,10 @@ export default function Footer() {
                   href="https://discord.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center space-x-2 text-white/70 hover:text-[#0077DD] transition-colors font-medium"
+                  className="group flex items-center space-x-2 text-white/70 hover:text-[#B899D6] transition-colors font-medium"
                 >
-                  <div className="w-8 h-8 bg-[#000000]/40 backdrop-blur-sm border border-[#0055AA]/30 rounded-lg flex items-center justify-center group-hover:bg-[#0055AA]/20 group-hover:border-[#0077DD] transition-all">
-                    <MessageCircle className="w-4 h-4 group-hover:text-[#0077DD]" />
+                  <div className="w-8 h-8 bg-[#271E37]/40 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg flex items-center justify-center group-hover:bg-[#8A6FA0]/20 group-hover:border-[#B899D6] transition-all">
+                    <MessageCircle className="w-4 h-4 group-hover:text-[#B899D6]" />
                   </div>
                   <span>Discord</span>
                 </a>
@@ -122,7 +122,7 @@ export default function Footer() {
         </div>
 
         {/* Copyright */}
-        <div className="pt-8 border-t border-[#0055AA]/30 text-center">
+        <div className="pt-8 border-t border-[#8A6FA0]/30 text-center">
           <p className="text-white/60 font-medium">
             © {currentYear} OS Atlas. All rights reserved.
           </p>

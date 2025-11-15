@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
-import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { Home } from "lucide-react"
 import { Organization } from "@/lib/api"
@@ -24,19 +23,20 @@ interface WishlistItem {
 export default function WishlistPage() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const { isAuthenticated, loading: authLoading } = useAuth()
-  const router = useRouter()
   const [wishlist, setWishlist] = useState<WishlistItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!authLoading && !isAuthenticated) {
-      router.push("/login")
-      return
+    if (authLoading) {
+      return // Wait for auth to finish loading
     }
-
+    
     if (isAuthenticated) {
       fetchWishlist()
+    } else {
+      // Not authenticated, stop loading
+      setLoading(false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, authLoading])
@@ -90,10 +90,7 @@ export default function WishlistPage() {
     }
   }
 
-  // Show page immediately, only redirect if not authenticated
-  if (!authLoading && !isAuthenticated) {
-    return null // Will redirect via useEffect
-  }
+  // Don't redirect, show login prompt instead
 
   return (
     <div className="relative min-h-screen">
@@ -148,68 +145,100 @@ export default function WishlistPage() {
               </span>
             </h1>
             <p className="text-lg text-white/70">
-              {loading ? (
-                "Loading..."
-              ) : (
-                <>
-                  You have {wishlist.length}{" "}
-                  {wishlist.length === 1 ? "organization" : "organizations"} saved
-                </>
-              )}
+              {!authLoading && !isAuthenticated
+                ? "Save your favorite organizations for easy access"
+                : loading
+                ? "Loading..."
+                : (
+                  <>
+                    You have {wishlist.length}{" "}
+                    {wishlist.length === 1 ? "organization" : "organizations"} saved
+                  </>
+                )}
             </p>
           </div>
 
-          {error && (
-            <div className="bg-red-900/20 backdrop-blur-md border border-red-500/30 rounded-xl p-4 mb-6 text-red-200">
-              <p>{error}</p>
-            </div>
-          )}
-
-          {loading ? (
-            <div className="text-center py-16">
-              <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#8A6FA0]"></div>
-              <p className="mt-4 text-white/70">Loading your wishlist...</p>
-            </div>
-          ) : wishlist.length === 0 ? (
-            <div className="text-center py-16">
-              <div className="text-6xl mb-4">💔</div>
-              <h2 className="text-2xl font-semibold text-white mb-2">
-                Your wishlist is empty
-              </h2>
-              <p className="text-white/70 mb-6">
-                Start adding organizations you&apos;re interested in!
-              </p>
-              <Link
-                href="/organizations"
-                className="inline-block px-6 py-3 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg font-medium transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl"
-              >
-                Explore Organizations
-              </Link>
+          {!authLoading && !isAuthenticated ? (
+            <div className="flex items-center justify-center min-h-[60vh]">
+              <div className="text-center max-w-md w-full">
+                <div className="text-6xl mb-6">🔒</div>
+                <h2 className="text-3xl font-bold text-white mb-4">
+                  Please log in to view your wishlist
+                </h2>
+                <p className="text-white/70 mb-8 text-base">
+                  Sign in to save and manage your favorite organizations for easy access
+                </p>
+                <div className="flex items-center justify-center gap-4">
+                  <Link
+                    href="/login?redirect=/wishlist"
+                    className="px-6 py-2.5 bg-[#8A6FA0] hover:bg-[#8A6FA0]/90 text-white rounded-lg font-medium transition-all"
+                  >
+                    Log In
+                  </Link>
+                  <Link
+                    href="/signup?redirect=/wishlist"
+                    className="px-6 py-2.5 bg-white hover:bg-white/90 text-[#533F67] rounded-lg font-medium transition-all"
+                  >
+                    Sign Up
+                  </Link>
+                </div>
+              </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {wishlist.map((item) => (
-                <div key={item.organization_id._id} className="flex flex-col">
-                  <div className="flex-1">
-                    <OrganizationCard organization={item.organization_id} />
-                  </div>
-                  <div className="mt-3 flex items-center gap-2">
-                    <button
-                      onClick={() => handleRemove(item.organization_id._id)}
-                      className="flex-1 px-3 py-2 text-sm bg-red-900/20 hover:bg-red-900/30 text-red-300 border border-red-500/30 rounded-lg transition-all font-medium"
-                    >
-                      🗑️ Remove
-                    </button>
-                    <Link
-                      href={`/organizations/${item.organization_id.slug}`}
-                      className="flex-1 px-3 py-2 text-sm bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white border border-[#8A6FA0]/50 rounded-lg transition-all text-center font-medium"
-                    >
-                      View Details
-                    </Link>
-                  </div>
+            <>
+              {error && (
+                <div className="bg-red-900/20 backdrop-blur-md border border-red-500/30 rounded-xl p-4 mb-6 text-red-200">
+                  <p>{error}</p>
                 </div>
-              ))}
-            </div>
+              )}
+
+              {loading ? (
+                <div className="text-center py-16">
+                  <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#8A6FA0]"></div>
+                  <p className="mt-4 text-white/70">Loading your wishlist...</p>
+                </div>
+              ) : wishlist.length === 0 ? (
+                <div className="text-center py-16">
+                  <div className="text-6xl mb-4">💔</div>
+                  <h2 className="text-2xl font-semibold text-white mb-2">
+                    Your wishlist is empty
+                  </h2>
+                  <p className="text-white/70 mb-6">
+                    Start adding organizations you&apos;re interested in!
+                  </p>
+                  <Link
+                    href="/organizations"
+                    className="inline-block px-6 py-3 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg font-medium transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl"
+                  >
+                    Explore Organizations
+                  </Link>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {wishlist.map((item) => (
+                    <div key={item.organization_id._id} className="flex flex-col">
+                      <div className="flex-1">
+                        <OrganizationCard organization={item.organization_id} />
+                      </div>
+                      <div className="mt-3 flex items-center gap-2">
+                        <button
+                          onClick={() => handleRemove(item.organization_id._id)}
+                          className="flex-1 px-3 py-2 text-sm bg-red-900/20 hover:bg-red-900/30 text-red-300 border border-red-500/30 rounded-lg transition-all font-medium"
+                        >
+                          🗑️ Remove
+                        </button>
+                        <Link
+                          href={`/organizations/${item.organization_id.slug}`}
+                          className="flex-1 px-3 py-2 text-sm bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white border border-[#8A6FA0]/50 rounded-lg transition-all text-center font-medium"
+                        >
+                          View Details
+                        </Link>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>

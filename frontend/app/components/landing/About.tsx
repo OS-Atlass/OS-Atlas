@@ -15,7 +15,7 @@ export default function About() {
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
           >
-            <h2 className="text-4xl sm:text-5xl font-bold mb-6 bg-gradient-to-r from-white via-[#0077DD] to-[#0055AA] bg-clip-text text-transparent">
+            <h2 className="text-4xl sm:text-5xl font-bold mb-6 bg-gradient-to-r from-white via-[#B899D6] to-[#8A6FA0] bg-clip-text text-transparent">
               Your Gateway to Open Source Success
             </h2>
             <p className="text-lg text-white/90 mb-6 leading-relaxed">
@@ -29,7 +29,7 @@ export default function About() {
               recommendations based on your coding activity, preferred
               technologies, and project interests. Our platform integrates
               seamlessly with{" "}
-              <span className="font-semibold text-[#0077DD]">
+              <span className="font-semibold text-[#B899D6]">
                 GSoCOrganizations.dev
               </span>{" "}
               to bring you the most comprehensive organization database
@@ -40,9 +40,9 @@ export default function About() {
             <div className="grid grid-cols-3 gap-6">
               <motion.div
                 whileHover={{ scale: 1.05 }}
-                className="p-4 bg-[#000000]/40 backdrop-blur-md rounded-xl border border-[#0055AA]/30"
+                className="p-4 bg-[#271E37]/40 backdrop-blur-md rounded-xl border border-[#8A6FA0]/30"
               >
-                <div className="text-4xl font-extrabold bg-gradient-to-r from-[#0055AA] to-[#0077DD] bg-clip-text text-transparent mb-2">
+                <div className="text-4xl font-extrabold bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] bg-clip-text text-transparent mb-2">
                   1000+
                 </div>
                 <div className="text-sm font-medium text-white/70">
@@ -51,9 +51,9 @@ export default function About() {
               </motion.div>
               <motion.div
                 whileHover={{ scale: 1.05 }}
-                className="p-4 bg-[#000000]/40 backdrop-blur-md rounded-xl border border-[#0055AA]/30"
+                className="p-4 bg-[#271E37]/40 backdrop-blur-md rounded-xl border border-[#8A6FA0]/30"
               >
-                <div className="text-4xl font-extrabold bg-gradient-to-r from-[#0055AA] to-[#0077DD] bg-clip-text text-transparent mb-2">
+                <div className="text-4xl font-extrabold bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] bg-clip-text text-transparent mb-2">
                   5+
                 </div>
                 <div className="text-sm font-medium text-white/70">
@@ -62,9 +62,9 @@ export default function About() {
               </motion.div>
               <motion.div
                 whileHover={{ scale: 1.05 }}
-                className="p-4 bg-[#000000]/40 backdrop-blur-md rounded-xl border border-[#0055AA]/30"
+                className="p-4 bg-[#271E37]/40 backdrop-blur-md rounded-xl border border-[#8A6FA0]/30"
               >
-                <div className="text-4xl font-extrabold bg-gradient-to-r from-[#0055AA] to-[#0077DD] bg-clip-text text-transparent mb-2">
+                <div className="text-4xl font-extrabold bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] bg-clip-text text-transparent mb-2">
                   1000+
                 </div>
                 <div className="text-sm font-medium text-white/70">
@@ -84,9 +84,9 @@ export default function About() {
           >
             <motion.div
               whileHover={{ scale: 1.03, y: -5 }}
-              className="p-6 bg-[#000000]/40 backdrop-blur-md rounded-2xl border-2 border-[#0055AA]/30 hover:border-[#0077DD] transition-all shadow-md hover:shadow-xl"
+              className="p-6 bg-[#271E37]/40 backdrop-blur-md rounded-2xl border-2 border-[#8A6FA0]/30 hover:border-[#B899D6] transition-all shadow-md hover:shadow-xl"
             >
-              <div className="w-12 h-12 bg-gradient-to-br from-[#002244] to-[#0055AA] rounded-xl flex items-center justify-center mb-4 shadow-lg border border-[#0055AA]/50">
+              <div className="w-12 h-12 bg-gradient-to-br from-[#533F67] to-[#8A6FA0] rounded-xl flex items-center justify-center mb-4 shadow-lg border border-[#8A6FA0]/50">
                 <Target className="w-6 h-6 text-white" />
               </div>
               <h3 className="font-bold text-white mb-2">Clear Mission</h3>
@@ -96,9 +96,9 @@ export default function About() {
             </motion.div>
             <motion.div
               whileHover={{ scale: 1.03, y: -5 }}
-              className="p-6 bg-[#000000]/40 backdrop-blur-md rounded-2xl border-2 border-[#0055AA]/30 hover:border-[#0077DD] transition-all shadow-md hover:shadow-xl"
+              className="p-6 bg-[#271E37]/40 backdrop-blur-md rounded-2xl border-2 border-[#8A6FA0]/30 hover:border-[#B899D6] transition-all shadow-md hover:shadow-xl"
             >
-              <div className="w-12 h-12 bg-gradient-to-br from-[#002244] to-[#0055AA] rounded-xl flex items-center justify-center mb-4 shadow-lg border border-[#0055AA]/50">
+              <div className="w-12 h-12 bg-gradient-to-br from-[#533F67] to-[#8A6FA0] rounded-xl flex items-center justify-center mb-4 shadow-lg border border-[#8A6FA0]/50">
                 <Users className="w-6 h-6 text-white" />
               </div>
               <h3 className="font-bold text-white mb-2">Community Driven</h3>
@@ -108,9 +108,9 @@ export default function About() {
             </motion.div>
             <motion.div
               whileHover={{ scale: 1.03, y: -5 }}
-              className="p-6 bg-[#000000]/40 backdrop-blur-md rounded-2xl border-2 border-[#0055AA]/30 hover:border-[#0077DD] transition-all shadow-md hover:shadow-xl col-span-2"
+              className="p-6 bg-[#271E37]/40 backdrop-blur-md rounded-2xl border-2 border-[#8A6FA0]/30 hover:border-[#B899D6] transition-all shadow-md hover:shadow-xl col-span-2"
             >
-              <div className="w-12 h-12 bg-gradient-to-br from-[#002244] to-[#0055AA] rounded-xl flex items-center justify-center mb-4 shadow-lg border border-[#0055AA]/50">
+              <div className="w-12 h-12 bg-gradient-to-br from-[#533F67] to-[#8A6FA0] rounded-xl flex items-center justify-center mb-4 shadow-lg border border-[#8A6FA0]/50">
                 <Zap className="w-6 h-6 text-white" />
               </div>
               <h3 className="font-bold text-white mb-2">

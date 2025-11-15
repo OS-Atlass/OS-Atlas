@@ -1,28 +1,13 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { Github, ArrowRight, Sparkles } from "lucide-react"
-import Link from "next/link"
 import ProgramCards from "./ProgramCards"
 
 export default function Hero() {
   return (
-    <section className="relative min-h-screen flex items-center justify-center pt-16">
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+    <section className="relative min-h-screen flex items-center justify-center pt-14">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="text-center">
-          {/* Badge */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 text-white rounded-full text-sm font-semibold mb-8 shadow-lg"
-          >
-            <Sparkles className="w-4 h-4" />
-            <span>
-              Powered by GitHub • Integrated with GSoCOrganizations.dev
-            </span>
-          </motion.div>
-
           {/* Main Headline */}
           <motion.h1
             initial={{ opacity: 0, y: 30 }}
@@ -49,31 +34,15 @@ export default function Hero() {
             Personalized dashboard powered by GitHub — discover organizations,
             track deadlines, and prepare smarter for{" "}
             <span className="font-bold text-[#B899D6]">
-              GSoC, LFX, C4GT, MLH Fellowship, and Outreachy
+              GSoC, LFX, SoB, and ESoC
             </span>
           </motion.p>
-
-          {/* CTA Buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.6 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12"
-          >
-            <Link
-              href="/organizations"
-              className="group flex items-center space-x-3 px-10 py-5 bg-gradient-to-r from-[#533F67] via-[#8A6FA0] to-[#533F67] bg-[length:200%_auto] text-white rounded-2xl font-bold text-lg hover:bg-[position:100%_0] transition-all duration-500 shadow-2xl hover:shadow-[0_20px_50px_rgba(138,111,160,0.4)] hover:scale-110 border-2 border-[#8A6FA0]/50 backdrop-blur-sm"
-            >
-              <span>Explore Programs</span>
-              <ArrowRight className="w-5 h-5" />
-            </Link>
-          </motion.div>
 
           {/* Program Cards */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.8 }}
+            transition={{ duration: 0.8, delay: 0.6 }}
             className="mb-16"
           >
             <ProgramCards />
