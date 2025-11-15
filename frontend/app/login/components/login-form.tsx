@@ -94,7 +94,7 @@ export function LoginForm({
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader>
-          <CardTitle>Welcome to Open Source Tracker</CardTitle>
+          <CardTitle>Welcome to OS Atlas</CardTitle>
           <CardDescription>
             Sign in to continue exploring mentorship programs
           </CardDescription>

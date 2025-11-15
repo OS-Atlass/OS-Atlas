@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import { Github, Twitter, MessageCircle } from "lucide-react"
 
 export default function Footer() {
@@ -13,15 +14,22 @@ export default function Footer() {
           {/* Brand */}
           <div className="col-span-1 md:col-span-2">
             <div className="flex items-center space-x-2 mb-4">
-              <div className="w-10 h-10 bg-gradient-to-br from-[#002244] to-[#0055AA] rounded-xl flex items-center justify-center shadow-lg border border-[#0055AA]/50">
-                <span className="text-white font-bold text-lg">OS</span>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg border border-[#8A6FA0]/50 overflow-hidden">
+                <Image
+                  src="/logo.png"
+                  alt="OS Atlas Logo"
+                  width={40}
+                  height={40}
+                  className="w-full h-full object-contain logo-purple-theme"
+                  unoptimized
+                />
               </div>
-              <span className="text-xl font-bold bg-gradient-to-r from-white via-[#0077DD] to-[#0055AA] bg-clip-text text-transparent">
-                Open Source Tracker
+              <span className="text-xl font-bold bg-gradient-to-r from-white via-[#B899D6] to-[#8A6FA0] bg-clip-text text-transparent">
+                OS Atlas
               </span>
             </div>
             <p className="text-white/70 max-w-md leading-relaxed">
-              Your comprehensive platform for exploring and tracking open-source
+              Open Source Atlas — Your comprehensive platform for exploring and tracking open-source
               mentorship programs. Discover organizations, track deadlines, and
               prepare smarter.
             </p>
@@ -116,7 +124,7 @@ export default function Footer() {
         {/* Copyright */}
         <div className="pt-8 border-t border-[#0055AA]/30 text-center">
           <p className="text-white/60 font-medium">
-            © {currentYear} Open Source Tracker. All rights reserved.
+            © {currentYear} OS Atlas. All rights reserved.
           </p>
         </div>
       </div>

@@ -19,10 +19,10 @@ export default function About() {
               Your Gateway to Open Source Success
             </h2>
             <p className="text-lg text-white/90 mb-6 leading-relaxed">
-              Open Source Tracker is designed to help developers like you
+              OS Atlas (Open Source Atlas) is designed to help developers like you
               navigate the world of open-source mentorship programs. We
               aggregate data from major programs including Google Summer of
-              Code, LFX Mentorship, C4GT, MLH Fellowship, and Outreachy.
+              Code, LFX Mentorship, Summer of Bitcoin, ESoC, and more.
             </p>
             <p className="text-lg text-white/90 mb-8 leading-relaxed">
               By connecting your GitHub account, we provide personalized

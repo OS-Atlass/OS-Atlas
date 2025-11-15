@@ -57,14 +57,19 @@ export default function NavigationSidebar({ onCollapseChange }: NavigationSideba
   return (
     <div
       className={`hidden lg:flex fixed left-0 top-16 h-[calc(100vh-4rem)] bg-gradient-to-b from-[#271E37] to-[#533F67] border-r border-[#8A6FA0]/30 shadow-lg transition-all duration-300 z-40 flex-col ${
-        isCollapsed ? "w-16" : "w-64"
+        isCollapsed ? "w-16" : "w-54"
       }`}
     >
-      {/* Toggle Button */}
-      <div className="flex justify-end p-2 border-b border-[#8A6FA0]/30">
+      {/* Header with Title and Toggle */}
+      <div className="flex items-center justify-between px-4 py-3 border-b border-[#8A6FA0]/30">
+        {!isCollapsed && (
+          <span className="text-base font-semibold bg-gradient-to-r from-[#B899D6] to-[#8A6FA0] bg-clip-text text-transparent">
+            Open Source Atlas
+          </span>
+        )}
         <button
           onClick={handleToggle}
-          className="p-2 rounded-lg hover:bg-[#8A6FA0]/20 text-white/80 hover:text-white transition-colors"
+          className="p-2 rounded-lg hover:bg-[#8A6FA0]/20 text-white/80 hover:text-white transition-colors ml-auto"
           aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           {isCollapsed ? (
@@ -85,10 +90,10 @@ export default function NavigationSidebar({ onCollapseChange }: NavigationSideba
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group ${
-                isActive
-                  ? "bg-[#8A6FA0]/30 text-white shadow-md"
-                  : "text-white/70 hover:bg-[#8A6FA0]/20 hover:text-white"
+              className={`flex items-center transition-all duration-200 group ${
+                isCollapsed
+                  ? `justify-center px-2 py-2.5 rounded-lg ${isActive ? "bg-[#8A6FA0]/30 text-white shadow-md" : "text-white/70 hover:bg-[#8A6FA0]/20 hover:text-white"}`
+                  : `gap-3 px-3 py-2.5 rounded-lg ${isActive ? "bg-[#8A6FA0]/30 text-white shadow-md" : "text-white/70 hover:bg-[#8A6FA0]/20 hover:text-white"}`
               }`}
               title={isCollapsed ? item.name : undefined}
             >

@@ -6,44 +6,57 @@ import Link from "next/link"
 import { Home, Calendar, ExternalLink } from "lucide-react"
 import { fetchTimelines, ProgramTimeline, Phase } from "@/lib/api"
 import Header from "@/components/Header"
+import NavigationSidebar from "@/components/NavigationSidebar"
 
-// Program colors
+// Program colors - Purple theme with glassmorphism (all programs use purple theme)
 const getProgramColor = (program: string) => {
+  // All programs use the same purple theme glassmorphism for consistency
+  const purpleGlass = "bg-[#8A6FA0]/30 backdrop-blur-md"
+  const purpleBorder = "border-[#8A6FA0]/50"
+  const purpleText = "text-white"
+  // All programs use purple for active phase bars
+  const purpleSolid = "bg-[#8A6FA0]"
+  
   switch (program) {
     case "GSoC":
       return {
-        bg: "bg-blue-100 dark:bg-blue-900/30",
-        text: "text-blue-800 dark:text-blue-200",
-        border: "border-blue-300 dark:border-blue-700",
-        solid: "bg-blue-600",
+        bg: purpleGlass,
+        text: purpleText,
+        border: purpleBorder,
+        solid: purpleSolid,
+        glass: `${purpleGlass} ${purpleBorder}`,
       }
     case "LFX":
       return {
-        bg: "bg-purple-100 dark:bg-purple-900/30",
-        text: "text-purple-800 dark:text-purple-200",
-        border: "border-purple-300 dark:border-purple-700",
-        solid: "bg-purple-600",
+        bg: purpleGlass,
+        text: purpleText,
+        border: purpleBorder,
+        solid: purpleSolid,
+        glass: `${purpleGlass} ${purpleBorder}`,
       }
     case "SoB":
       return {
-        bg: "bg-orange-100 dark:bg-orange-900/30",
-        text: "text-orange-800 dark:text-orange-200",
-        border: "border-orange-300 dark:border-orange-700",
-        solid: "bg-orange-600",
+        bg: purpleGlass,
+        text: purpleText,
+        border: purpleBorder,
+        solid: purpleSolid,
+        glass: `${purpleGlass} ${purpleBorder}`,
       }
     case "ESoC":
       return {
-        bg: "bg-green-100 dark:bg-green-900/30",
-        text: "text-green-800 dark:text-green-200",
-        border: "border-green-300 dark:border-green-700",
-        solid: "bg-green-600",
+        bg: purpleGlass,
+        text: purpleText,
+        border: purpleBorder,
+        solid: purpleSolid,
+        glass: `${purpleGlass} ${purpleBorder}`,
       }
     default:
       return {
-        bg: "bg-gray-100 dark:bg-gray-900/30",
-        text: "text-gray-800 dark:text-gray-200",
-        border: "border-gray-300 dark:border-gray-700",
-        solid: "bg-gray-600",
+        bg: purpleGlass,
+        text: purpleText,
+        border: purpleBorder,
+        solid: purpleSolid,
+        glass: `${purpleGlass} ${purpleBorder}`,
       }
   }
 }
@@ -208,8 +221,8 @@ const GanttChart = memo(function GanttChart({ timelines }: { timelines: ProgramT
             onClick={() => setSelectedYear(year)}
             className={`px-4 py-2 rounded-lg font-medium transition-colors ${
               selectedYear === year
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted text-foreground hover:bg-accent"
+                ? "bg-[#8A6FA0] text-white shadow-md"
+                : "bg-[#271E37]/60 text-white/70 hover:bg-[#533F67]/60 border border-[#8A6FA0]/30"
             }`}
           >
             {year}
@@ -218,13 +231,13 @@ const GanttChart = memo(function GanttChart({ timelines }: { timelines: ProgramT
       </div>
 
       {filteredTimelines.length === 0 ? (
-        <div className="text-center py-12 bg-muted rounded-lg">
-          <p className="text-muted-foreground">
+        <div className="text-center py-12 bg-[#271E37]/40 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg">
+          <p className="text-white/70">
             No timeline data available for {selectedYear}
           </p>
         </div>
       ) : (
-        <div className="bg-background border border-border rounded-lg p-6">
+        <div className="bg-[#271E37]/40 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-6">
           {/* Timeline bars */}
           <div className="space-y-10">
             {filteredTimelines.map((timeline) => {
@@ -232,17 +245,17 @@ const GanttChart = memo(function GanttChart({ timelines }: { timelines: ProgramT
               return (
                 <div
                   key={`${timeline.program}-${timeline.year}`}
-                  className="space-y-6 pb-8 border-b-2 border-border/50 last:border-b-0"
+                  className="space-y-6 pb-8 border-b-2 border-[#8A6FA0]/30 last:border-b-0"
                 >
                   {/* Program Header */}
                   <div className="flex items-center gap-4 flex-wrap">
                     <div
-                      className={`px-5 py-2.5 rounded-full text-base font-bold ${colors.bg} ${colors.text} ${colors.border} border-2 shadow-sm`}
+                      className={`px-5 py-2.5 rounded-full text-base font-bold ${colors.glass} ${colors.text} ${colors.border} border-2 shadow-lg hover:shadow-xl transition-all duration-300`}
                     >
                       {timeline.program} {timeline.year}
                     </div>
                     {(timeline.is_active || isTimelineActive(timeline)) && (
-                      <span className="px-4 py-1.5 bg-green-500 text-white text-sm rounded-full font-semibold shadow-sm">
+                      <span className="px-4 py-1.5 bg-[#8A6FA0]/30 backdrop-blur-md text-white text-sm rounded-full font-semibold shadow-lg border border-[#8A6FA0]/50 hover:bg-[#8A6FA0]/40 transition-all duration-300">
                         ● Active
                       </span>
                     )}
@@ -251,7 +264,7 @@ const GanttChart = memo(function GanttChart({ timelines }: { timelines: ProgramT
                         href={timeline.application_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-4 py-1.5 text-sm text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors flex items-center gap-2 border border-blue-200 dark:border-blue-800 font-medium shadow-sm hover:shadow-md"
+                        className="px-4 py-1.5 text-sm text-white hover:text-white bg-[#8A6FA0]/30 backdrop-blur-md hover:bg-[#8A6FA0]/40 rounded-lg transition-all duration-300 flex items-center gap-2 border border-[#8A6FA0]/50 font-medium shadow-lg hover:shadow-xl"
                       >
                         Apply <ExternalLink className="w-4 h-4" />
                       </a>
@@ -259,21 +272,21 @@ const GanttChart = memo(function GanttChart({ timelines }: { timelines: ProgramT
                   </div>
 
                   {/* Gantt Chart with Swimlanes - Matching Reference Design */}
-                  <div className="relative bg-white dark:bg-gray-900 rounded-lg border-2 border-gray-300 dark:border-gray-700 shadow-xl overflow-hidden">
+                  <div className="relative bg-[#1A1528]/80 backdrop-blur-sm rounded-lg border-2 border-[#8A6FA0]/40 shadow-xl overflow-hidden">
                     {/* Timeline Header */}
-                    <div className="relative bg-gray-100 dark:bg-gray-800 border-b-2 border-gray-300 dark:border-gray-700">
-                      <div className="flex">
+                    <div className="relative bg-[#271E37]/60 border-b-2 border-[#8A6FA0]/40">
+                      <div className="flex overflow-x-auto">
                         {/* Empty space for swimlane labels */}
-                        <div className="w-56 flex-shrink-0 border-r-2 border-gray-300 dark:border-gray-700 bg-gray-100 dark:bg-gray-800"></div>
-                        {/* Month markers - Compact */}
-                        <div className="flex-1 relative h-12 bg-white dark:bg-gray-900 overflow-x-auto">
+                        <div className="w-56 flex-shrink-0 border-r-2 border-[#8A6FA0]/40 bg-[#271E37]/60 sticky left-0 z-20"></div>
+                        {/* Month markers - Scrollable */}
+                        <div className="flex-1 relative h-12 bg-[#1A1528]/60" style={{ minWidth: `${dateRange.totalDays * 2}px` }}>
                           {monthMarkers.map((marker, idx) => (
                             <div
                               key={idx}
-                              className="absolute top-0 bottom-0 border-l-2 border-gray-300 dark:border-gray-600"
-                              style={{ left: `${marker.position}%` }}
+                              className="absolute top-0 bottom-0 border-l-2 border-[#8A6FA0]/30"
+                              style={{ left: `${marker.position}%`, minWidth: '60px' }}
                             >
-                              <div className="absolute top-1.5 left-0.5 text-[10px] font-bold text-gray-800 dark:text-gray-200 whitespace-nowrap">
+                              <div className="absolute top-1.5 left-1 text-[10px] font-bold text-white/80 whitespace-nowrap px-1">
                                 {marker.month}
                               </div>
                             </div>
@@ -334,7 +347,7 @@ const GanttChart = memo(function GanttChart({ timelines }: { timelines: ProgramT
                     </div>
 
                     {/* Swimlanes - Each phase is a swimlane */}
-                    <div className="divide-y divide-gray-300 dark:divide-gray-700">
+                    <div className="divide-y divide-[#8A6FA0]/30 overflow-x-auto">
                       {timeline.phases.map((phase, phaseIdx) => {
                         const status = getPhaseStatus(phase)
                         const style = getPhaseStyle(phase)
@@ -351,32 +364,32 @@ const GanttChart = memo(function GanttChart({ timelines }: { timelines: ProgramT
                           // Use program color for active phases
                           barColor = colors.solid
                         } else if (isPast) {
-                          // Past phases - darker gray
-                          barColor = "bg-gray-500 dark:bg-gray-600"
+                          // Past phases - darker purple
+                          barColor = "bg-[#533F67]"
                         } else {
-                          // Upcoming phases - lighter gray
-                          barColor = "bg-gray-300 dark:bg-gray-700"
+                          // Upcoming phases - lighter purple
+                          barColor = "bg-[#271E37]"
                         }
 
                         return (
                           <div
                             key={phaseIdx}
-                            className="relative h-12 flex items-center hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors bg-white dark:bg-gray-900"
+                            className="relative h-12 flex items-center hover:bg-[#271E37]/40 transition-colors bg-[#1A1528]/40"
                           >
                             {/* Swimlane Label with Colored Box (like reference) */}
-                            <div className="w-56 flex-shrink-0 border-r-2 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 px-2 py-1.5 h-full flex items-center">
+                            <div className="w-56 flex-shrink-0 border-r-2 border-[#8A6FA0]/40 bg-[#271E37]/40 px-2 py-1.5 h-full flex items-center sticky left-0 z-10">
                               <div
                                 className={`w-2.5 h-8 rounded mr-2 flex-shrink-0 ${
                                   isActive
-                                    ? colors.solid
-                                    : "bg-gray-400 dark:bg-gray-600"
+                                    ? "bg-[#8A6FA0]"
+                                    : "bg-[#533F67]"
                                 }`}
                               ></div>
                               <div className="flex-1 min-w-0">
-                                <div className="font-semibold text-[10px] text-gray-900 dark:text-gray-100 leading-tight">
+                                <div className="font-semibold text-[10px] text-white leading-tight">
                                   {phase.name}
                                 </div>
-                                <div className="text-[9px] text-gray-600 dark:text-gray-400 mt-0.5">
+                                <div className="text-[9px] text-white/70 mt-0.5">
                                   {formatDate(new Date(phase.start_date))} -{" "}
                                   {formatDate(new Date(phase.end_date))}
                                 </div>
@@ -384,12 +397,12 @@ const GanttChart = memo(function GanttChart({ timelines }: { timelines: ProgramT
                             </div>
 
                             {/* Timeline Bar Area */}
-                            <div className="flex-1 relative h-full bg-white dark:bg-gray-900">
+                            <div className="flex-1 relative h-full bg-[#1A1528]/40" style={{ minWidth: `${dateRange.totalDays * 2}px` }}>
                               {/* Background grid lines */}
                               {monthMarkers.map((marker, idx) => (
                                 <div
                                   key={idx}
-                                  className="absolute top-0 bottom-0 border-l border-gray-200 dark:border-gray-700"
+                                  className="absolute top-0 bottom-0 border-l border-[#8A6FA0]/20"
                                   style={{ left: `${marker.position}%` }}
                                 />
                               ))}
@@ -423,7 +436,7 @@ const GanttChart = memo(function GanttChart({ timelines }: { timelines: ProgramT
 
                   {/* Phase details - Collapsible */}
                   <details className="mt-6">
-                    <summary className="cursor-pointer text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors mb-4 py-2 px-3 rounded-md hover:bg-muted inline-block">
+                    <summary className="cursor-pointer text-sm font-semibold text-white/70 hover:text-white transition-colors mb-4 py-2 px-3 rounded-md hover:bg-[#271E37]/60 border border-[#8A6FA0]/30 inline-block">
                       ▼ View detailed phase information (
                       {timeline.phases.length} phases)
                     </summary>
@@ -436,23 +449,23 @@ const GanttChart = memo(function GanttChart({ timelines }: { timelines: ProgramT
                             className={`p-4 rounded-lg border-2 transition-all hover:shadow-md ${
                               status === "active"
                                 ? `${colors.border} ${colors.bg} border-2 shadow-md`
-                                : "border-border bg-card hover:border-foreground/30"
+                                : "border-[#8A6FA0]/30 bg-[#271E37]/40 hover:border-[#8A6FA0]/50"
                             }`}
                           >
-                            <div className="font-bold text-foreground text-sm mb-2 flex items-center gap-2">
+                            <div className="font-bold text-white text-sm mb-2 flex items-center gap-2">
                               {phase.name}
                               {status === "active" && (
-                                <span className="px-2 py-0.5 bg-green-500 text-white text-xs rounded-full font-semibold">
+                                <span className="px-2 py-0.5 bg-[#8A6FA0]/30 backdrop-blur-sm text-white text-xs rounded-full font-semibold border border-[#8A6FA0]/40">
                                   Active
                                 </span>
                               )}
                             </div>
-                            <div className="text-muted-foreground text-xs mb-3 font-medium">
+                            <div className="text-white/70 text-xs mb-3 font-medium">
                               📅 {formatDate(new Date(phase.start_date))} -{" "}
                               {formatDate(new Date(phase.end_date))}
                             </div>
                             {phase.description && (
-                              <div className="text-muted-foreground text-xs leading-relaxed">
+                              <div className="text-white/70 text-xs leading-relaxed">
                                 {phase.description}
                               </div>
                             )}
@@ -473,6 +486,7 @@ const GanttChart = memo(function GanttChart({ timelines }: { timelines: ProgramT
 
 function TimelinePageContent() {
   const searchParams = useSearchParams()
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [timelines, setTimelines] = useState<ProgramTimeline[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -518,55 +532,71 @@ function TimelinePageContent() {
   }, [searchParams])
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
+    <div className="relative min-h-screen">
+      {/* Background matching landing page */}
+      <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
+      
+      {/* Flowing Organic Shapes - Purple */}
+      <div className="fixed top-0 left-0 w-full h-1/2 bg-gradient-to-br from-[#533F67]/20 via-[#8A6FA0]/15 to-transparent rounded-b-[50%] blur-3xl -z-10" />
+      <div className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10" />
+      
+      {/* Radial Gradients for Depth */}
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
 
-      {/* Breadcrumb Navigation */}
-      <div className="bg-muted/50 border-b border-border py-3 px-4">
+      <div className="relative z-0">
+        <Header />
+        <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
+
+        {/* Breadcrumb Navigation */}
+        <div className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
         <div className="max-w-7xl mx-auto">
           <nav className="flex items-center gap-2 text-sm">
             <Link
               href="/"
-              className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors"
+              className="flex items-center gap-1 text-white/70 hover:text-white transition-colors"
             >
               <Home className="w-4 h-4" />
               <span>Home</span>
             </Link>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-foreground font-medium">
+            <span className="text-white/50">/</span>
+            <span className="text-white font-medium">
               Program Timeline
             </span>
           </nav>
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2 flex items-center gap-2">
-            <Calendar className="w-8 h-8" />
-            Program Timeline
-          </h1>
-          <p className="text-muted-foreground">
-            View application periods, proposal deadlines, and coding phases for
-            all mentorship programs
-          </p>
+        {/* Main Content */}
+        <div className={`max-w-7xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold mb-2 flex items-center gap-2">
+              <Calendar className="w-8 h-8 text-[#B899D6]" />
+              <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                Program Timeline
+              </span>
+            </h1>
+            <p className="text-white/70">
+              View application periods, proposal deadlines, and coding phases for
+              all mentorship programs
+            </p>
+          </div>
+
+          {error && (
+            <div className="mb-6 p-4 bg-red-900/20 backdrop-blur-sm border border-red-800/50 rounded-lg text-red-200">
+              {error}
+            </div>
+          )}
+
+          {loading ? (
+            <div className="text-center py-12">
+              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#8A6FA0]"></div>
+              <p className="mt-4 text-white/70">Loading timelines...</p>
+            </div>
+          ) : (
+            <GanttChart timelines={timelines} />
+          )}
         </div>
-
-        {error && (
-          <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-800 dark:text-red-200">
-            {error}
-          </div>
-        )}
-
-        {loading ? (
-          <div className="text-center py-12">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
-            <p className="mt-4 text-muted-foreground">Loading timelines...</p>
-          </div>
-        ) : (
-          <GanttChart timelines={timelines} />
-        )}
       </div>
     </div>
   )
@@ -576,12 +606,15 @@ export default function TimelinePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-background">
-          <Header />
-          <div className="max-w-7xl mx-auto px-4 py-8">
-            <div className="text-center py-12">
-              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
-              <p className="mt-4 text-muted-foreground">Loading timelines...</p>
+        <div className="relative min-h-screen">
+          <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
+          <div className="relative z-0">
+            <Header />
+            <div className="max-w-7xl mx-auto px-4 py-8">
+              <div className="text-center py-12">
+                <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#8A6FA0]"></div>
+                <p className="mt-4 text-white/70">Loading timelines...</p>
+              </div>
             </div>
           </div>
         </div>

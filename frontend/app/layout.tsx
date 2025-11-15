@@ -15,38 +15,38 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "Open Source Tracker — Explore GSoC, LFX, C4GT & More",
+  title: "OS Atlas — Open Source Atlas | Explore GSoC, LFX, SoB, ESoC & More",
   description:
-    "Personalized dashboard powered by GitHub — discover organizations, track deadlines, and prepare smarter for GSoC, LFX, C4GT, MLH Fellowship, and Outreachy. Join 1,000+ developers tracking open-source opportunities!",
+    "OS Atlas (Open Source Atlas) — Your comprehensive guide to open-source mentorship programs. Discover organizations, track deadlines, and prepare smarter for GSoC, LFX, Summer of Bitcoin, ESoC, and more. Join developers tracking open-source opportunities!",
   keywords: [
     "GSoC",
     "Google Summer of Code",
     "LFX",
-    "C4GT",
-    "MLH Fellowship",
-    "Outreachy",
+    "SoB",
+    "Summer of Bitcoin",
+    "ESoC",
     "open source",
     "mentorship programs",
-    "GitHub",
+    "OS Atlas",
+    "Open Source Atlas",
     "open source tracker",
-    "GSoCOrganizations.dev",
   ],
-  authors: [{ name: "Open Source Tracker" }],
-  creator: "Open Source Tracker",
+  authors: [{ name: "OS Atlas" }],
+  creator: "OS Atlas",
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://opensourcetracker.dev",
-    title: "Open Source Tracker — Explore GSoC, LFX, C4GT & More",
+    url: "https://osatlas.dev",
+    title: "OS Atlas — Open Source Atlas | Explore GSoC, LFX, SoB, ESoC & More",
     description:
-      "Personalized dashboard powered by GitHub — discover organizations, track deadlines, and prepare smarter for open-source programs.",
-    siteName: "Open Source Tracker",
+      "OS Atlas (Open Source Atlas) — Your comprehensive guide to open-source mentorship programs. Discover organizations, track deadlines, and prepare smarter.",
+    siteName: "OS Atlas",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Open Source Tracker — Explore GSoC, LFX, C4GT & More",
+    title: "OS Atlas — Open Source Atlas | Explore GSoC, LFX, SoB, ESoC & More",
     description:
-      "Personalized dashboard powered by GitHub — discover organizations, track deadlines, and prepare smarter for open-source programs.",
+      "OS Atlas (Open Source Atlas) — Your comprehensive guide to open-source mentorship programs. Discover organizations, track deadlines, and prepare smarter.",
   },
   robots: {
     index: true,

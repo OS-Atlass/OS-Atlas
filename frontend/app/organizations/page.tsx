@@ -376,7 +376,7 @@ function OrganizationsPageContent() {
 
         {/* Hero Section */}
         <div className={`relative border-b border-[#8A6FA0]/30 transition-all duration-300 pt-16 ${
-          sidebarCollapsed ? "lg:ml-16" : "lg:ml-64"
+          sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"
         }`}>
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Breadcrumb */}
@@ -435,7 +435,7 @@ function OrganizationsPageContent() {
 
         {/* Main Layout */}
         <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-all duration-300 ${
-          sidebarCollapsed ? "lg:ml-16" : "lg:ml-64"
+          sidebarCollapsed ? "lg:ml-16" : "lg:ml-50"
         }`}>
           <div className="flex flex-col lg:flex-row gap-8 items-start relative">
           {/* Left Sidebar - Filters */}

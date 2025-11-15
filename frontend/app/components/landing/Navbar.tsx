@@ -36,12 +36,20 @@ export default function Navbar() {
           <Link href="/" className="flex items-center space-x-2 group">
             <motion.div
               whileHover={{ scale: 1.1, rotate: 5 }}
-              className="w-10 h-10 bg-gradient-to-br from-[#533F67] to-[#8A6FA0] rounded-xl flex items-center justify-center shadow-lg group-hover:shadow-xl transition-shadow border border-[#8A6FA0]/50"
+              className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg group-hover:shadow-xl transition-shadow overflow-hidden"
             >
-              <span className="text-white font-bold text-lg">OS</span>
+              <Image
+                src="/logo.png"
+                alt="OS Atlas Logo"
+                width={40}
+                height={40}
+                className="w-full h-full object-contain logo-purple-theme"
+                priority
+                unoptimized
+              />
             </motion.div>
             <span className="text-xl font-bold bg-gradient-to-r from-white via-[#B899D6] to-[#8A6FA0] bg-clip-text text-transparent group-hover:from-[#B899D6] group-hover:via-white group-hover:to-[#B899D6] transition-all duration-300">
-              Open Source Tracker
+              OS Atlas
             </span>
           </Link>
 

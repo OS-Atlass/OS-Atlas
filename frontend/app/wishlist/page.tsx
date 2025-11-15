@@ -7,6 +7,8 @@ import Link from "next/link"
 import { Organization } from "@/lib/api"
 import OrganizationCard from "@/components/OrganizationCard"
 import { ThemeSwitcher } from "@/components/theme-switcher"
+import Header from "@/components/Header"
+import NavigationSidebar from "@/components/NavigationSidebar"
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
@@ -20,6 +22,7 @@ interface WishlistItem {
 }
 
 export default function WishlistPage() {
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const { isAuthenticated, loading: authLoading } = useAuth()
   const router = useRouter()
   const [wishlist, setWishlist] = useState<WishlistItem[]>([])
@@ -98,9 +101,23 @@ export default function WishlistPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Top Banner */}
-      <div className="bg-green-600 dark:bg-green-700 text-white py-3 px-4">
+    <div className="relative min-h-screen">
+      {/* Background matching landing page */}
+      <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
+      
+      {/* Flowing Organic Shapes - Purple */}
+      <div className="fixed top-0 left-0 w-full h-1/2 bg-gradient-to-br from-[#533F67]/20 via-[#8A6FA0]/15 to-transparent rounded-b-[50%] blur-3xl -z-10" />
+      <div className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10" />
+      
+      {/* Radial Gradients for Depth */}
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
+
+      <div className="relative z-0">
+        <Header />
+        <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
+        {/* Top Banner */}
+        <div className={`bg-green-600 dark:bg-green-700 text-white py-3 px-4 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Link
@@ -119,7 +136,7 @@ export default function WishlistPage() {
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 py-8">
+      <div className={`max-w-7xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-foreground mb-2">
             ❤️ My Wishlist
@@ -175,6 +192,7 @@ export default function WishlistPage() {
             ))}
           </div>
         )}
+        </div>
       </div>
     </div>
   )

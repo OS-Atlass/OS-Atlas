@@ -11,9 +11,11 @@ import {
   Calendar,
 } from "lucide-react"
 import Header from "@/components/Header"
+import NavigationSidebar from "@/components/NavigationSidebar"
 import { fetchStatistics, StatisticsResponse } from "@/lib/api"
 
 export default function StatisticsPage() {
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [stats, setStats] = useState<StatisticsResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -77,37 +79,52 @@ export default function StatisticsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
+    <div className="relative min-h-screen">
+      {/* Background matching landing page */}
+      <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
+      
+      {/* Flowing Organic Shapes - Purple */}
+      <div className="fixed top-0 left-0 w-full h-1/2 bg-gradient-to-br from-[#533F67]/20 via-[#8A6FA0]/15 to-transparent rounded-b-[50%] blur-3xl -z-10" />
+      <div className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10" />
+      
+      {/* Radial Gradients for Depth */}
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
 
-      {/* Breadcrumb Navigation */}
-      <div className="bg-muted/50 border-b border-border py-3 px-4">
+      <div className="relative z-0">
+        <Header />
+        <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
+
+        {/* Breadcrumb Navigation */}
+        <div className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
         <div className="max-w-7xl mx-auto">
           <nav className="flex items-center gap-2 text-sm">
             <Link
               href="/"
-              className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors"
+              className="flex items-center gap-1 text-white/70 hover:text-white transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Home</span>
             </Link>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-foreground font-medium">
+            <span className="text-white/50">/</span>
+            <span className="text-white font-medium">
               Statistics & Archive
             </span>
           </nav>
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-foreground mb-3 flex items-center gap-3">
-            <BarChart3 className="w-10 h-10" />
-            Statistics & Archive
-          </h1>
-          <p className="text-lg text-muted-foreground">
+        {/* Main Content */}
+        <div className={`max-w-7xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+          {/* Header */}
+          <div className="mb-8">
+            <h1 className="text-4xl font-bold mb-3 flex items-center gap-3">
+              <BarChart3 className="w-10 h-10 text-[#B899D6]" />
+              <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                Statistics & Archive
+              </span>
+            </h1>
+            <p className="text-lg text-white/70">
             Explore analytics, trends, and insights across all open source
             programs
           </p>
@@ -477,6 +494,7 @@ export default function StatisticsPage() {
             </div>
           </div>
         ) : null}
+        </div>
       </div>
     </div>
   )

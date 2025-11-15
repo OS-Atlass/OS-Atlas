@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { Award, ExternalLink, Plus, Github, FileText } from "lucide-react"
 import Header from "@/components/Header"
+import NavigationSidebar from "@/components/NavigationSidebar"
 import {
   fetchShowcaseProjects,
   submitShowcaseProject,
@@ -13,6 +14,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 
 export default function ShowcasePage() {
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const { user, token, isAuthenticated } = useAuth()
   const router = useRouter()
   const [projects, setProjects] = useState<ShowcaseProject[]>([])
@@ -148,9 +150,22 @@ export default function ShowcasePage() {
   }
 
   return (
-    <div>
-      <Header />
-      <div className="min-h-screen bg-background pt-20">
+    <div className="relative min-h-screen">
+      {/* Background matching landing page */}
+      <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
+      
+      {/* Flowing Organic Shapes - Purple */}
+      <div className="fixed top-0 left-0 w-full h-1/2 bg-gradient-to-br from-[#533F67]/20 via-[#8A6FA0]/15 to-transparent rounded-b-[50%] blur-3xl -z-10" />
+      <div className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10" />
+      
+      {/* Radial Gradients for Depth */}
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
+
+      <div className="relative z-0">
+        <Header />
+        <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
+        <div className={`min-h-screen pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
         <div className="max-w-6xl mx-auto p-6">
           <div className="mb-6 flex items-center justify-between">
             <div>
@@ -494,6 +509,7 @@ export default function ShowcasePage() {
               ))}
             </div>
           )}
+        </div>
         </div>
       </div>
     </div>
