@@ -27,6 +27,16 @@ const getProgramColor = (program: string) => {
   }
 }
 
+// Function to limit category text to 3 words
+const limitCategoryWords = (text: string, maxWords: number = 3): string => {
+  if (!text) return ""
+  const words = text.trim().split(/\s+/)
+  if (words.length <= maxWords) {
+    return text
+  }
+  return words.slice(0, maxWords).join(" ") + "..."
+}
+
 const OrganizationCard = memo(function OrganizationCard({
   organization,
   onCompareToggle,
@@ -38,9 +48,23 @@ const OrganizationCard = memo(function OrganizationCard({
   }
 
   return (
-    <div className="relative bg-card rounded-lg p-4 border border-border shadow-md hover:border-blue-500 dark:hover:border-blue-400 hover:shadow-lg transition-all duration-200 h-full">
-      {/* Top-right actions */}
-      <div className="absolute top-2 right-2 flex flex-col items-end gap-1.5 z-20">
+    <div className="group relative bg-[#271E37]/40 backdrop-blur-md rounded-xl p-5 border border-[#8A6FA0]/30 shadow-lg hover:shadow-xl hover:border-[#8A6FA0]/50 transition-all duration-200 h-full flex flex-col">
+      {/* Top-right actions - Fixed positioning to prevent overlap */}
+      <div className="absolute top-3 right-3 flex items-center gap-1.5 z-20">
+        {onCompareToggle && (
+          <label
+            className="flex items-center gap-1 px-1.5 py-0.5 bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/40 rounded-md hover:bg-[#271E37]/80 cursor-pointer text-[10px] whitespace-nowrap shadow-sm transition-colors"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <input
+              type="checkbox"
+              checked={isSelected}
+              onChange={handleCompareChange}
+              className="w-3 h-3 text-[#8A6FA0] border-[#8A6FA0]/50 rounded focus:ring-1 focus:ring-[#8A6FA0]/50 flex-shrink-0"
+            />
+            <span className="text-white font-medium">Compare</span>
+          </label>
+        )}
         <div className="flex-shrink-0">
           <WishlistButton
             organizationId={organization._id}
@@ -48,29 +72,13 @@ const OrganizationCard = memo(function OrganizationCard({
             variant="icon"
           />
         </div>
-        {onCompareToggle && (
-          <label
-            className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-background/95 backdrop-blur-sm border border-border hover:bg-accent cursor-pointer text-xs whitespace-nowrap shadow-sm"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <input
-              type="checkbox"
-              checked={isSelected}
-              onChange={handleCompareChange}
-              className="w-3 h-3 text-primary border-gray-300 dark:border-gray-600 rounded focus:ring-primary flex-shrink-0"
-            />
-            <span className="text-foreground text-[10px] leading-tight">
-              Compare
-            </span>
-          </label>
-        )}
       </div>
 
-      <a href={`/organizations/${organization.slug}`} className="block">
-        {/* Logo and Name */}
-        <div className="flex items-start gap-3 mb-3">
+      <a href={`/organizations/${organization.slug}`} className="block relative z-10 flex-1 flex flex-col">
+        {/* Logo and Name - Fixed to prevent overlap */}
+        <div className="flex items-start gap-3 mb-3 pr-24">
           {organization.image_url ? (
-            <div className="flex-shrink-0 w-12 h-12 relative">
+            <div className="flex-shrink-0 w-12 h-12 relative rounded-lg overflow-hidden bg-[#271E37]/60 p-1.5 border border-[#8A6FA0]/30">
               <Image
                 src={organization.image_url}
                 alt={`${organization.name} logo`}
@@ -87,30 +95,37 @@ const OrganizationCard = memo(function OrganizationCard({
               />
             </div>
           ) : (
-            <div className="flex-shrink-0 w-12 h-12 bg-muted rounded flex items-center justify-center text-muted-foreground text-xs font-semibold">
+            <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-[#533F67]/30 to-[#8A6FA0]/30 rounded-lg flex items-center justify-center text-white text-sm font-bold border border-[#8A6FA0]/30">
               {organization.name.substring(0, 2).toUpperCase()}
             </div>
           )}
-          <h3 className="font-semibold text-lg text-foreground line-clamp-2 flex-1 min-w-0 pr-28">
-            {organization.name}
-          </h3>
+          <div className="flex-1 min-w-0">
+            <h3 className="font-bold text-base text-white line-clamp-2 mb-1 group-hover:text-[#B899D6] transition-colors leading-tight">
+              {organization.name}
+            </h3>
+            {organization.category && (
+              <span className="inline-block px-1.5 py-0.5 text-[10px] font-medium text-[#B899D6] bg-[#8A6FA0]/20 border border-[#8A6FA0]/30 rounded" title={organization.category}>
+                {limitCategoryWords(organization.category, 2)}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Description */}
-        <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
+        <p className="text-xs text-white/70 mb-3 line-clamp-2 leading-relaxed">
           {organization.description}
         </p>
 
         {/* Community Health Badges */}
         {organization.community_health && (
-          <div className="flex flex-wrap gap-2 mb-3">
+          <div className="flex flex-wrap gap-1.5 mb-3">
             {organization.community_health.beginner_friendly_score !==
               undefined && (
               <div
-                className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800"
+                className="flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-medium rounded-md bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
                 title={`Beginner Friendliness Score: ${organization.community_health.beginner_friendly_score}/5`}
               >
-                <span>🌱</span>
+                <span className="text-xs">🌱</span>
                 <span>
                   {organization.community_health.beginner_friendly_score}/5
                 </span>
@@ -119,10 +134,10 @@ const OrganizationCard = memo(function OrganizationCard({
             {organization.community_health.response_time_score !==
               undefined && (
               <div
-                className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-800"
+                className="flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-medium rounded-md bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800"
                 title={`Response Time Score: ${organization.community_health.response_time_score}/100`}
               >
-                <span>⚡</span>
+                <span className="text-xs">⚡</span>
                 <span>
                   {organization.community_health.response_time_score}/100
                 </span>
@@ -130,10 +145,10 @@ const OrganizationCard = memo(function OrganizationCard({
             )}
             {organization.community_health.activity_score !== undefined && (
               <div
-                className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-200 border border-purple-200 dark:border-purple-800"
+                className="flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-medium rounded-md bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800"
                 title={`Activity Score: ${organization.community_health.activity_score}/100`}
               >
-                <span>📊</span>
+                <span className="text-xs">📊</span>
                 <span>{organization.community_health.activity_score}/100</span>
               </div>
             )}
@@ -141,34 +156,24 @@ const OrganizationCard = memo(function OrganizationCard({
               undefined &&
               organization.community_health.good_first_issues_count > 0 && (
                 <div
-                  className="flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800"
+                  className="flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-medium rounded-md bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
                   title={`Good First Issues: ${organization.community_health.good_first_issues_count}`}
                 >
-                  <span>🎯</span>
+                  <span className="text-xs">🎯</span>
                   <span>
-                    {organization.community_health.good_first_issues_count}{" "}
-                    issues
+                    {organization.community_health.good_first_issues_count}
                   </span>
                 </div>
               )}
           </div>
         )}
 
-        {/* Category Tags */}
-        {organization.category && (
-          <div className="flex flex-wrap gap-2 mb-3">
-            <span className="px-2 py-1 text-xs font-medium rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200 border border-orange-200 dark:border-orange-800">
-              {organization.category}
-            </span>
-          </div>
-        )}
-
         {/* Participation Info */}
-        <div className="mb-3 space-y-2">
+        <div className="mb-3 space-y-1.5">
           {organization.participation.map((participation, index) => (
-            <div key={index} className="flex items-center gap-2 flex-wrap">
+            <div key={index} className="flex items-center gap-1.5 flex-wrap">
               <span
-                className={`px-2 py-1 text-xs font-medium rounded-full border ${getProgramColor(
+                className={`px-2 py-0.5 text-[10px] font-semibold rounded-md border ${getProgramColor(
                   participation.program
                 )}`}
               >
@@ -177,18 +182,18 @@ const OrganizationCard = memo(function OrganizationCard({
               <div className="flex flex-wrap gap-1">
                 {participation.years
                   .sort((a, b) => b - a)
-                  .slice(0, 5)
+                  .slice(0, 4)
                   .map((year) => (
                     <span
                       key={year}
-                      className="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-800"
+                      className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-[#271E37]/60 text-white/80 border border-[#8A6FA0]/30"
                     >
                       {year}
                     </span>
                   ))}
-                {participation.years.length > 5 && (
-                  <span className="px-2 py-1 text-xs text-muted-foreground">
-                    +{participation.years.length - 5} more
+                {participation.years.length > 4 && (
+                  <span className="px-1.5 py-0.5 text-[10px] text-white/50">
+                    +{participation.years.length - 4}
                   </span>
                 )}
               </div>
@@ -198,18 +203,19 @@ const OrganizationCard = memo(function OrganizationCard({
 
         {/* Technologies */}
         {organization.technologies && organization.technologies.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {organization.technologies.slice(0, 6).map((tech, index) => (
+          <div className="flex flex-wrap gap-1 pt-3 border-t border-[#8A6FA0]/20 mt-auto">
+            {organization.technologies.slice(0, 5).map((tech, index) => (
               <span
                 key={index}
-                className="px-2 py-1 text-xs font-medium rounded-full bg-muted text-foreground border border-border"
+                className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-[#271E37]/60 text-white/80 border border-[#8A6FA0]/30"
+                title={tech}
               >
-                {tech}
+                {limitCategoryWords(tech, 2)}
               </span>
             ))}
-            {organization.technologies.length > 6 && (
-              <span className="px-2 py-1 text-xs text-muted-foreground">
-                {organization.technologies.length - 6} more
+            {organization.technologies.length > 5 && (
+              <span className="px-1.5 py-0.5 text-[10px] text-white/50">
+                +{organization.technologies.length - 5}
               </span>
             )}
           </div>
