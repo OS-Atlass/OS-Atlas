@@ -2,8 +2,9 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { ArrowLeft, ExternalLink, CheckCircle2, Info } from "lucide-react"
+import { Home, ExternalLink, CheckCircle2, Info } from "lucide-react"
 import Header from "@/components/Header"
+import NavigationSidebar from "@/components/NavigationSidebar"
 
 interface ProgramComparison {
   program: "GSoC" | "LFX" | "SoB" | "ESoC"
@@ -68,10 +69,10 @@ const programData: ProgramComparison[] = [
     },
     officialUrl: "https://summerofcode.withgoogle.com/",
     color: {
-      bg: "bg-blue-100 dark:bg-blue-900/30",
-      text: "text-blue-800 dark:text-blue-200",
-      border: "border-blue-300 dark:border-blue-700",
-      solid: "bg-blue-600",
+      bg: "bg-purple-100 dark:bg-purple-900/30",
+      text: "text-purple-800 dark:text-purple-200",
+      border: "border-purple-300 dark:border-purple-700",
+      solid: "bg-purple-600",
     },
   },
   {
@@ -159,10 +160,10 @@ const programData: ProgramComparison[] = [
     },
     officialUrl: "https://www.summerofbitcoin.org/",
     color: {
-      bg: "bg-orange-100 dark:bg-orange-900/30",
-      text: "text-orange-800 dark:text-orange-200",
-      border: "border-orange-300 dark:border-orange-700",
-      solid: "bg-orange-600",
+      bg: "bg-purple-100 dark:bg-purple-900/30",
+      text: "text-purple-800 dark:text-purple-200",
+      border: "border-purple-300 dark:border-purple-700",
+      solid: "bg-purple-600",
     },
   },
   {
@@ -206,16 +207,17 @@ const programData: ProgramComparison[] = [
     },
     officialUrl: "https://www.esoc.dev/",
     color: {
-      bg: "bg-green-100 dark:bg-green-900/30",
-      text: "text-green-800 dark:text-green-200",
-      border: "border-green-300 dark:border-green-700",
-      solid: "bg-green-600",
+      bg: "bg-purple-100 dark:bg-purple-900/30",
+      text: "text-purple-800 dark:text-purple-200",
+      border: "border-purple-300 dark:border-purple-700",
+      solid: "bg-purple-600",
     },
   },
 ]
 
 export default function CompareProgramsPage() {
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set())
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
 
   const toggleRow = (rowKey: string) => {
     setExpandedRows((prev) => {
@@ -230,61 +232,76 @@ export default function CompareProgramsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
+    <div className="relative min-h-screen">
+      {/* Background matching landing page */}
+      <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
+      
+      {/* Flowing Organic Shapes - Purple */}
+      <div className="fixed top-0 left-0 w-full h-1/2 bg-gradient-to-br from-[#533F67]/20 via-[#8A6FA0]/15 to-transparent rounded-b-[50%] blur-3xl -z-10" />
+      <div className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10" />
+      
+      {/* Radial Gradients for Depth */}
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
 
-      {/* Breadcrumb Navigation */}
-      <div className="bg-muted/50 border-b border-border py-3 px-4">
+      <div className="relative z-0">
+        <Header />
+        <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
+
+        {/* Breadcrumb Navigation */}
+        <div className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
         <div className="max-w-7xl mx-auto">
           <nav className="flex items-center gap-2 text-sm">
-            <Link
-              href="/"
-              className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Home</span>
-            </Link>
-            <span className="text-muted-foreground">/</span>
-            <Link
-              href="/programs"
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Programs
-            </Link>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-foreground font-medium">
-              Compare Programs
-            </span>
+              <Link
+                href="/"
+                className="flex items-center gap-1 text-white/70 hover:text-white transition-colors"
+              >
+                <Home className="w-4 h-4" />
+                <span>Home</span>
+              </Link>
+              <span className="text-white/50">/</span>
+              <Link
+                href="/organizations"
+                className="text-white/70 hover:text-white transition-colors"
+              >
+                Organizations
+              </Link>
+              <span className="text-white/50">/</span>
+              <span className="text-white font-medium">
+                Compare Programs
+              </span>
           </nav>
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-foreground mb-3">
-            Compare Open Source Programs
-          </h1>
-          <p className="text-lg text-muted-foreground">
+        {/* Main Content */}
+        <div className={`max-w-7xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+          {/* Header */}
+          <div className="mb-8">
+            <h1 className="text-4xl font-bold mb-3">
+              <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                Compare Open Source Programs
+              </span>
+            </h1>
+            <p className="text-lg text-white/70">
             Find the perfect program for you by comparing eligibility, stipends,
             focus areas, and application processes
           </p>
         </div>
 
         {/* Comparison Table */}
-        <div className="bg-card border border-border rounded-lg shadow-lg overflow-hidden">
+        <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg shadow-lg overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full border-collapse">
               <thead>
-                <tr className="bg-muted border-b-2 border-border">
-                  <th className="text-left p-4 font-semibold text-foreground sticky left-0 bg-muted z-10 min-w-[200px]">
+                <tr className="bg-[#533F67]/40 border-b-2 border-[#8A6FA0]/30">
+                  <th className="text-left p-4 font-semibold text-white sticky left-0 bg-[#533F67]/40 z-10 min-w-[200px]">
                     Feature
                   </th>
                   {programData.map((program) => (
                     <th
                       key={program.program}
-                      className={`p-4 text-center min-w-[250px] ${program.color.bg} ${program.color.border} border-l`}
+                      className={`p-4 text-center min-w-[250px] bg-[#271E37]/60 border-l border-[#8A6FA0]/30`}
                     >
                       <div className="flex flex-col items-center gap-2">
                         <div
@@ -292,7 +309,7 @@ export default function CompareProgramsPage() {
                         >
                           {program.program}
                         </div>
-                        <div className="text-xs font-medium text-muted-foreground">
+                        <div className="text-xs font-medium text-white/70">
                           {program.name}
                         </div>
                       </div>
@@ -302,17 +319,17 @@ export default function CompareProgramsPage() {
               </thead>
               <tbody>
                 {/* Eligibility Row */}
-                <tr className="border-b border-border hover:bg-muted/50 transition-colors">
-                  <td className="p-4 font-semibold text-foreground sticky left-0 bg-background z-10">
+                <tr className="border-b border-[#8A6FA0]/30 hover:bg-[#271E37]/40 transition-colors">
+                  <td className="p-4 font-semibold text-white sticky left-0 bg-[#271E37]/40 z-10">
                     <div className="flex items-center gap-2">
-                      <Info className="w-4 h-4 text-muted-foreground" />
+                      <Info className="w-4 h-4 text-white/70" />
                       Eligibility
                     </div>
                   </td>
                   {programData.map((program) => (
                     <td
                       key={program.program}
-                      className="p-4 border-l border-border"
+                      className="p-4 border-l border-[#8A6FA0]/30"
                     >
                       <ul className="space-y-2">
                         {program.eligibility.map((item, idx) => (
@@ -320,8 +337,8 @@ export default function CompareProgramsPage() {
                             key={idx}
                             className="flex items-start gap-2 text-sm"
                           >
-                            <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400 mt-0.5 flex-shrink-0" />
-                            <span className="text-foreground">{item}</span>
+                            <CheckCircle2 className="w-4 h-4 text-[#34A853] mt-0.5 flex-shrink-0" />
+                            <span className="text-white/90">{item}</span>
                           </li>
                         ))}
                       </ul>
@@ -330,27 +347,27 @@ export default function CompareProgramsPage() {
                 </tr>
 
                 {/* Stipend Amount Row */}
-                <tr className="border-b border-border hover:bg-muted/50 transition-colors">
-                  <td className="p-4 font-semibold text-foreground sticky left-0 bg-background z-10">
+                <tr className="border-b border-[#8A6FA0]/30 hover:bg-[#271E37]/40 transition-colors">
+                  <td className="p-4 font-semibold text-white sticky left-0 bg-[#271E37]/40 z-10">
                     <div className="flex items-center gap-2">
-                      <Info className="w-4 h-4 text-muted-foreground" />
+                      <Info className="w-4 h-4 text-white/70" />
                       Stipend Amount
                     </div>
                   </td>
                   {programData.map((program) => (
                     <td
                       key={program.program}
-                      className="p-4 border-l border-border"
+                      className="p-4 border-l border-[#8A6FA0]/30"
                     >
                       <div className="space-y-2">
-                        <div className="text-lg font-bold text-foreground">
+                        <div className="text-lg font-bold text-white">
                           {program.stipend.amount}
                         </div>
-                        <div className="text-sm text-muted-foreground">
+                        <div className="text-sm text-white/70">
                           {program.stipend.currency}
                         </div>
                         {program.stipend.notes && (
-                          <div className="text-xs text-muted-foreground italic mt-1">
+                          <div className="text-xs text-white/60 italic mt-1">
                             {program.stipend.notes}
                           </div>
                         )}
@@ -360,23 +377,23 @@ export default function CompareProgramsPage() {
                 </tr>
 
                 {/* Program Focus Row */}
-                <tr className="border-b border-border hover:bg-muted/50 transition-colors">
-                  <td className="p-4 font-semibold text-foreground sticky left-0 bg-background z-10">
+                <tr className="border-b border-[#8A6FA0]/30 hover:bg-[#271E37]/40 transition-colors">
+                  <td className="p-4 font-semibold text-white sticky left-0 bg-[#271E37]/40 z-10">
                     <div className="flex items-center gap-2">
-                      <Info className="w-4 h-4 text-muted-foreground" />
+                      <Info className="w-4 h-4 text-white/70" />
                       Program Focus
                     </div>
                   </td>
                   {programData.map((program) => (
                     <td
                       key={program.program}
-                      className="p-4 border-l border-border"
+                      className="p-4 border-l border-[#8A6FA0]/30"
                     >
                       <div className="flex flex-wrap gap-2">
                         {program.programFocus.map((focus, idx) => (
                           <span
                             key={idx}
-                            className={`px-3 py-1 rounded-full text-xs font-medium ${program.color.bg} ${program.color.text} ${program.color.border} border`}
+                            className={`px-3 py-1 rounded-full text-xs font-medium bg-[#8A6FA0]/20 text-white border border-[#8A6FA0]/40`}
                           >
                             {focus}
                           </span>
@@ -387,10 +404,10 @@ export default function CompareProgramsPage() {
                 </tr>
 
                 {/* Application Process Row */}
-                <tr className="border-b border-border">
-                  <td className="p-4 font-semibold text-foreground sticky left-0 bg-background z-10 align-top">
+                <tr className="border-b border-[#8A6FA0]/30">
+                  <td className="p-4 font-semibold text-white sticky left-0 bg-[#271E37]/40 z-10 align-top">
                     <div className="flex items-center gap-2">
-                      <Info className="w-4 h-4 text-muted-foreground" />
+                      <Info className="w-4 h-4 text-white/70" />
                       Application Process
                     </div>
                   </td>
@@ -400,26 +417,26 @@ export default function CompareProgramsPage() {
                     return (
                       <td
                         key={program.program}
-                        className="p-4 border-l border-border"
+                        className="p-4 border-l border-[#8A6FA0]/30"
                       >
                         <button
                           onClick={() => toggleRow(rowKey)}
                           className="w-full text-left flex items-center justify-between group mb-2"
                         >
-                          <span className="font-medium text-foreground group-hover:text-primary transition-colors">
+                          <span className="font-medium text-white group-hover:text-[#B899D6] transition-colors">
                             View Details
                           </span>
-                          <span className="text-muted-foreground">
+                          <span className="text-white/70">
                             {isExpanded ? "▼" : "▶"}
                           </span>
                         </button>
                         {isExpanded && (
                           <div className="mt-4 space-y-4">
                             <div>
-                              <h4 className="font-semibold text-sm text-foreground mb-2">
+                              <h4 className="font-semibold text-sm text-white mb-2">
                                 Steps:
                               </h4>
-                              <ol className="list-decimal list-inside space-y-1 text-sm text-foreground">
+                              <ol className="list-decimal list-inside space-y-1 text-sm text-white/90">
                                 {program.applicationProcess.steps.map(
                                   (step, idx) => (
                                     <li key={idx}>{step}</li>
@@ -428,25 +445,25 @@ export default function CompareProgramsPage() {
                               </ol>
                             </div>
                             <div>
-                              <h4 className="font-semibold text-sm text-foreground mb-1">
+                              <h4 className="font-semibold text-sm text-white mb-1">
                                 Timeline:
                               </h4>
-                              <p className="text-sm text-muted-foreground">
+                              <p className="text-sm text-white/70">
                                 {program.applicationProcess.timeline}
                               </p>
                             </div>
                             <div>
-                              <h4 className="font-semibold text-sm text-foreground mb-2">
+                              <h4 className="font-semibold text-sm text-white mb-2">
                                 Requirements:
                               </h4>
-                              <ul className="space-y-1 text-sm text-foreground">
+                              <ul className="space-y-1 text-sm text-white/90">
                                 {program.applicationProcess.requirements.map(
                                   (req, idx) => (
                                     <li
                                       key={idx}
                                       className="flex items-start gap-2"
                                     >
-                                      <span className="text-primary">•</span>
+                                      <span className="text-[#B899D6]">•</span>
                                       <span>{req}</span>
                                     </li>
                                   )
@@ -475,40 +492,40 @@ export default function CompareProgramsPage() {
 
         {/* Additional Information */}
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-card border border-border rounded-lg p-6">
-            <h3 className="text-xl font-bold text-foreground mb-4">
+          <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg p-6">
+            <h3 className="text-xl font-bold text-white mb-4">
               💡 Tips for Choosing
             </h3>
-            <ul className="space-y-3 text-muted-foreground">
+            <ul className="space-y-3 text-white/70">
               <li className="flex items-start gap-2">
-                <span className="text-primary mt-0.5">•</span>
+                <span className="text-[#B899D6] mt-0.5">•</span>
                 <span className="flex-1">
-                  <strong className="text-foreground">GSoC</strong> is best if
+                  <strong className="text-white">GSoC</strong> is best if
                   you want a wide variety of projects and technologies. Great
                   for beginners exploring different domains.
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-primary mt-0.5">•</span>
+                <span className="text-[#B899D6] mt-0.5">•</span>
                 <span className="flex-1">
-                  <strong className="text-foreground">LFX</strong> is ideal for
+                  <strong className="text-white">LFX</strong> is ideal for
                   cloud native and infrastructure projects. Perfect if you want
                   to work with Kubernetes, CNCF, or Linux kernel.
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-primary mt-0.5">•</span>
+                <span className="text-[#B899D6] mt-0.5">•</span>
                 <span className="flex-1">
-                  <strong className="text-foreground">SoB</strong> is perfect if
+                  <strong className="text-white">SoB</strong> is perfect if
                   you&apos;re passionate about Bitcoin and blockchain. Ideal for
                   developers interested in cryptocurrency and decentralized
                   systems.
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-primary mt-0.5">•</span>
+                <span className="text-[#B899D6] mt-0.5">•</span>
                 <span className="flex-1">
-                  <strong className="text-foreground">ESoC</strong> focuses on
+                  <strong className="text-white">ESoC</strong> focuses on
                   AI/ML and European open source projects. Best for those
                   interested in machine learning, data science, and scientific
                   computing.
@@ -517,44 +534,45 @@ export default function CompareProgramsPage() {
             </ul>
           </div>
 
-          <div className="bg-card border border-border rounded-lg p-6">
-            <h3 className="text-xl font-bold text-foreground mb-3">
+          <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg p-6">
+            <h3 className="text-xl font-bold text-white mb-3">
               📅 Application Timeline
             </h3>
             <div className="space-y-3 text-sm">
               <div>
-                <div className="font-semibold text-foreground">GSoC</div>
-                <div className="text-muted-foreground">
+                <div className="font-semibold text-white">GSoC</div>
+                <div className="text-white/70">
                   March - April (Applications)
                 </div>
               </div>
               <div>
-                <div className="font-semibold text-foreground">LFX</div>
-                <div className="text-muted-foreground">
+                <div className="font-semibold text-white">LFX</div>
+                <div className="text-white/70">
                   Three terms: Spring (Jan), Summer (Apr), Fall (Jul)
                 </div>
               </div>
               <div>
-                <div className="font-semibold text-foreground">SoB</div>
-                <div className="text-muted-foreground">
+                <div className="font-semibold text-white">SoB</div>
+                <div className="text-white/70">
                   January - March (Applications)
                 </div>
               </div>
               <div>
-                <div className="font-semibold text-foreground">ESoC</div>
-                <div className="text-muted-foreground">
+                <div className="font-semibold text-white">ESoC</div>
+                <div className="text-white/70">
                   March - May (Applications)
                 </div>
               </div>
             </div>
             <Link
               href="/timeline"
-              className="mt-4 inline-flex items-center gap-2 text-primary hover:underline text-sm font-medium"
+              className="mt-4 inline-flex items-center gap-2 text-[#B899D6] hover:text-[#8A6FA0] hover:underline text-sm font-medium transition-colors"
             >
               View detailed timeline →
             </Link>
           </div>
         </div>
+      </div>
       </div>
     </div>
   )

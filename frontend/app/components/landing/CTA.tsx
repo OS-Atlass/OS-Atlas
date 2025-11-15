@@ -13,7 +13,7 @@ export default function CTA() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8 }}
-          className="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#000000]/40 backdrop-blur-md border border-[#0055AA]/30 text-white rounded-full text-sm font-semibold mb-6 shadow-lg"
+          className="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 text-white rounded-full text-sm font-semibold mb-6 shadow-lg"
         >
           <Users className="w-4 h-4" />
           <span>
@@ -28,11 +28,11 @@ export default function CTA() {
           transition={{ duration: 0.8, delay: 0.2 }}
           className="text-4xl sm:text-5xl lg:text-6xl font-extrabold mb-6 leading-tight"
         >
-          <span className="bg-gradient-to-r from-white via-[#0077DD] to-white bg-clip-text text-transparent drop-shadow-sm">
+          <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent drop-shadow-sm">
             Ready to Start Your
           </span>
           <br />
-          <span className="bg-gradient-to-r from-[#0055AA] via-[#0077DD] to-[#0055AA] bg-clip-text text-transparent animate-gradient bg-[length:200%_auto]">
+          <span className="bg-gradient-to-r from-[#8A6FA0] via-[#B899D6] to-[#8A6FA0] bg-clip-text text-transparent animate-gradient bg-[length:200%_auto]">
             Open Source Journey?
           </span>
         </motion.h2>
@@ -59,7 +59,7 @@ export default function CTA() {
         >
           <Link
             href="/organizations"
-            className="group relative inline-flex items-center space-x-3 px-10 py-5 bg-gradient-to-r from-[#002244] via-[#0055AA] to-[#002244] bg-[length:200%_auto] text-white rounded-2xl font-bold text-lg hover:bg-[position:100%_0] transition-all duration-500 shadow-[0_20px_60px_rgba(138,111,160,0.4)] hover:shadow-[0_25px_80px_rgba(138,111,160,0.6)] border-2 border-[#0055AA]/50 backdrop-blur-sm overflow-hidden"
+            className="group relative inline-flex items-center space-x-3 px-10 py-5 bg-gradient-to-r from-[#533F67] via-[#8A6FA0] to-[#533F67] bg-[length:200%_auto] text-white rounded-2xl font-bold text-lg hover:bg-[position:100%_0] transition-all duration-500 shadow-[0_20px_60px_rgba(138,111,160,0.4)] hover:shadow-[0_25px_80px_rgba(138,111,160,0.6)] border-2 border-[#8A6FA0]/50 backdrop-blur-sm overflow-hidden"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
             <Building2 className="w-6 h-6 relative z-10" />

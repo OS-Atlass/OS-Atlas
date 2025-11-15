@@ -1,27 +1,35 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import { Github, Twitter, MessageCircle } from "lucide-react"
 
 export default function Footer() {
   const currentYear = new Date().getFullYear()
 
   return (
-    <footer className="relative border-t border-[#0055AA]/30">
+    <footer className="relative border-t border-[#8A6FA0]/30">
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           {/* Brand */}
           <div className="col-span-1 md:col-span-2">
             <div className="flex items-center space-x-2 mb-4">
-              <div className="w-10 h-10 bg-gradient-to-br from-[#002244] to-[#0055AA] rounded-xl flex items-center justify-center shadow-lg border border-[#0055AA]/50">
-                <span className="text-white font-bold text-lg">OS</span>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg border border-[#8A6FA0]/50 overflow-hidden">
+                <Image
+                  src="/logo.png"
+                  alt="OS Atlas Logo"
+                  width={40}
+                  height={40}
+                  className="w-full h-full object-contain logo-purple-theme"
+                  unoptimized
+                />
               </div>
-              <span className="text-xl font-bold bg-gradient-to-r from-white via-[#0077DD] to-[#0055AA] bg-clip-text text-transparent">
-                Open Source Tracker
+              <span className="text-xl font-bold bg-gradient-to-r from-white via-[#B899D6] to-[#8A6FA0] bg-clip-text text-transparent">
+                OS Atlas
               </span>
             </div>
             <p className="text-white/70 max-w-md leading-relaxed">
-              Your comprehensive platform for exploring and tracking open-source
+              Open Source Atlas — Your comprehensive platform for exploring and tracking open-source
               mentorship programs. Discover organizations, track deadlines, and
               prepare smarter.
             </p>
@@ -34,7 +42,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/"
-                  className="text-white/70 hover:text-[#0077DD] transition-colors font-medium inline-block hover:translate-x-1 transform duration-300"
+                  className="text-white/70 hover:text-[#B899D6] transition-colors font-medium inline-block hover:translate-x-1 transform duration-300"
                 >
                   Home
                 </Link>
@@ -42,7 +50,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/programs"
-                  className="text-white/70 hover:text-[#0077DD] transition-colors font-medium inline-block hover:translate-x-1 transform duration-300"
+                  className="text-white/70 hover:text-[#B899D6] transition-colors font-medium inline-block hover:translate-x-1 transform duration-300"
                 >
                   Programs
                 </Link>
@@ -50,7 +58,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/organizations"
-                  className="text-white/70 hover:text-[#0077DD] transition-colors font-medium inline-block hover:translate-x-1 transform duration-300"
+                  className="text-white/70 hover:text-[#B899D6] transition-colors font-medium inline-block hover:translate-x-1 transform duration-300"
                 >
                   Organizations
                 </Link>
@@ -58,7 +66,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/docs"
-                  className="text-white/70 hover:text-[#0077DD] transition-colors font-medium inline-block hover:translate-x-1 transform duration-300"
+                  className="text-white/70 hover:text-[#B899D6] transition-colors font-medium inline-block hover:translate-x-1 transform duration-300"
                 >
                   Docs
                 </Link>
@@ -75,10 +83,10 @@ export default function Footer() {
                   href="https://github.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center space-x-2 text-white/70 hover:text-[#0077DD] transition-colors font-medium"
+                  className="group flex items-center space-x-2 text-white/70 hover:text-[#B899D6] transition-colors font-medium"
                 >
-                  <div className="w-8 h-8 bg-[#000000]/40 backdrop-blur-sm border border-[#0055AA]/30 rounded-lg flex items-center justify-center group-hover:bg-[#0055AA]/20 group-hover:border-[#0077DD] transition-all">
-                    <Github className="w-4 h-4 group-hover:text-[#0077DD]" />
+                  <div className="w-8 h-8 bg-[#271E37]/40 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg flex items-center justify-center group-hover:bg-[#8A6FA0]/20 group-hover:border-[#B899D6] transition-all">
+                    <Github className="w-4 h-4 group-hover:text-[#B899D6]" />
                   </div>
                   <span>GitHub</span>
                 </a>
@@ -88,10 +96,10 @@ export default function Footer() {
                   href="https://twitter.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center space-x-2 text-white/70 hover:text-[#0077DD] transition-colors font-medium"
+                  className="group flex items-center space-x-2 text-white/70 hover:text-[#B899D6] transition-colors font-medium"
                 >
-                  <div className="w-8 h-8 bg-[#000000]/40 backdrop-blur-sm border border-[#0055AA]/30 rounded-lg flex items-center justify-center group-hover:bg-[#0055AA]/20 group-hover:border-[#0077DD] transition-all">
-                    <Twitter className="w-4 h-4 group-hover:text-[#0077DD]" />
+                  <div className="w-8 h-8 bg-[#271E37]/40 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg flex items-center justify-center group-hover:bg-[#8A6FA0]/20 group-hover:border-[#B899D6] transition-all">
+                    <Twitter className="w-4 h-4 group-hover:text-[#B899D6]" />
                   </div>
                   <span>Twitter</span>
                 </a>
@@ -101,10 +109,10 @@ export default function Footer() {
                   href="https://discord.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center space-x-2 text-white/70 hover:text-[#0077DD] transition-colors font-medium"
+                  className="group flex items-center space-x-2 text-white/70 hover:text-[#B899D6] transition-colors font-medium"
                 >
-                  <div className="w-8 h-8 bg-[#000000]/40 backdrop-blur-sm border border-[#0055AA]/30 rounded-lg flex items-center justify-center group-hover:bg-[#0055AA]/20 group-hover:border-[#0077DD] transition-all">
-                    <MessageCircle className="w-4 h-4 group-hover:text-[#0077DD]" />
+                  <div className="w-8 h-8 bg-[#271E37]/40 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg flex items-center justify-center group-hover:bg-[#8A6FA0]/20 group-hover:border-[#B899D6] transition-all">
+                    <MessageCircle className="w-4 h-4 group-hover:text-[#B899D6]" />
                   </div>
                   <span>Discord</span>
                 </a>
@@ -114,9 +122,9 @@ export default function Footer() {
         </div>
 
         {/* Copyright */}
-        <div className="pt-8 border-t border-[#0055AA]/30 text-center">
+        <div className="pt-8 border-t border-[#8A6FA0]/30 text-center">
           <p className="text-white/60 font-medium">
-            © {currentYear} Open Source Tracker. All rights reserved.
+            © {currentYear} OS Atlas. All rights reserved.
           </p>
         </div>
       </div>

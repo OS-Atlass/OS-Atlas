@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
-import { Bell, X, Plus, Mail } from "lucide-react"
+import { Bell, X, Plus, Mail, Home } from "lucide-react"
 import Header from "@/components/Header"
+import NavigationSidebar from "@/components/NavigationSidebar"
 import {
   fetchEmailAlerts,
   createEmailAlert,
@@ -13,6 +14,7 @@ import {
 import Link from "next/link"
 
 export default function EmailAlertsPage() {
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const { user, token } = useAuth()
   const [alerts, setAlerts] = useState<EmailAlert[]>([])
   const [loading, setLoading] = useState(true)
@@ -165,20 +167,85 @@ export default function EmailAlertsPage() {
 
   if (!user) {
     return (
-      <div>
-        <Header />
-        <div className="min-h-screen bg-background pt-20">
-          <div className="max-w-4xl mx-auto p-6">
-            <div className="text-center py-12">
-              <p className="text-muted-foreground mb-4">
-                Please log in to manage email alerts
+      <div className="relative min-h-screen">
+        {/* Background matching landing page */}
+        <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
+        
+        {/* Flowing Organic Shapes - Purple */}
+        <div className="fixed top-0 left-0 w-full h-1/2 bg-gradient-to-br from-[#533F67]/20 via-[#8A6FA0]/15 to-transparent rounded-b-[50%] blur-3xl -z-10" />
+        <div className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10" />
+        
+        {/* Radial Gradients for Depth */}
+        <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
+        <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
+
+        <div className="relative z-0">
+          <Header />
+          <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
+          {/* Breadcrumb Navigation */}
+          <div className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+            <div className="max-w-7xl mx-auto">
+              <nav className="flex items-center gap-2 text-sm">
+                <Link
+                  href="/"
+                  className="flex items-center gap-1 text-white/70 hover:text-white transition-colors"
+                >
+                  <Home className="w-4 h-4" />
+                  <span>Home</span>
+                </Link>
+                <span className="text-white/50">/</span>
+                <Link
+                  href="/organizations"
+                  className="text-white/70 hover:text-white transition-colors"
+                >
+                  Organizations
+                </Link>
+                <span className="text-white/50">/</span>
+                <span className="text-white font-medium">
+                  Email Alerts
+                </span>
+              </nav>
+            </div>
+          </div>
+
+          {/* Main Content */}
+          <div className={`max-w-4xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+            <div className="mb-8">
+              <h1 className="text-4xl font-bold mb-3 flex items-center gap-3">
+                <Bell className="w-10 h-10 text-[#B899D6]" />
+                <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                  Email Alerts
+                </span>
+              </h1>
+              <p className="text-lg text-white/70">
+                Get notified about program announcements, new mentorships, and
+                application deadlines
               </p>
-              <Link
-                href="/login"
-                className="inline-block px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90"
-              >
-                Log In
-              </Link>
+            </div>
+            <div className="flex items-center justify-center min-h-[60vh]">
+              <div className="text-center max-w-md w-full">
+                <div className="text-6xl mb-6">🔒</div>
+                <h2 className="text-3xl font-bold text-white mb-4">
+                  Please log in to manage email alerts
+                </h2>
+                <p className="text-white/70 mb-8 text-base">
+                  Sign in to create and manage your email notifications for program announcements, new mentorships, and application deadlines
+                </p>
+                <div className="flex items-center justify-center gap-4">
+                  <Link
+                    href="/login?redirect=/settings/alerts"
+                    className="px-6 py-2.5 bg-[#8A6FA0] hover:bg-[#8A6FA0]/90 text-white rounded-lg font-medium transition-all"
+                  >
+                    Log In
+                  </Link>
+                  <Link
+                    href="/signup?redirect=/settings/alerts"
+                    className="px-6 py-2.5 bg-white hover:bg-white/90 text-[#533F67] rounded-lg font-medium transition-all"
+                  >
+                    Sign Up
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -187,23 +254,65 @@ export default function EmailAlertsPage() {
   }
 
   return (
-    <div>
-      <Header />
-      <div className="min-h-screen bg-background pt-20">
-        <div className="max-w-4xl mx-auto p-6">
-          <div className="mb-6">
-            <h1 className="text-3xl font-bold text-foreground mb-2 flex items-center gap-2">
-              <Bell className="w-8 h-8" />
-              Email Alerts
+    <div className="relative min-h-screen">
+      {/* Background matching landing page */}
+      <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
+      
+      {/* Flowing Organic Shapes - Purple */}
+      <div className="fixed top-0 left-0 w-full h-1/2 bg-gradient-to-br from-[#533F67]/20 via-[#8A6FA0]/15 to-transparent rounded-b-[50%] blur-3xl -z-10" />
+      <div className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10" />
+      
+      {/* Radial Gradients for Depth */}
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
+
+      <div className="relative z-0">
+        <Header />
+        <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
+
+        {/* Breadcrumb Navigation */}
+        <div className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+          <div className="max-w-7xl mx-auto">
+            <nav className="flex items-center gap-2 text-sm">
+              <Link
+                href="/"
+                className="flex items-center gap-1 text-white/70 hover:text-white transition-colors"
+              >
+                <Home className="w-4 h-4" />
+                <span>Home</span>
+              </Link>
+              <span className="text-white/50">/</span>
+              <Link
+                href="/organizations"
+                className="text-white/70 hover:text-white transition-colors"
+              >
+                Organizations
+              </Link>
+              <span className="text-white/50">/</span>
+              <span className="text-white font-medium">
+                Email Alerts
+              </span>
+            </nav>
+          </div>
+        </div>
+
+        {/* Main Content */}
+        <div className={`max-w-4xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+          <div className="mb-8">
+            <h1 className="text-4xl font-bold mb-3 flex items-center gap-3">
+              <Bell className="w-10 h-10 text-[#B899D6]" />
+              <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                Email Alerts
+              </span>
             </h1>
-            <p className="text-muted-foreground">
+            <p className="text-lg text-white/70">
               Get notified about program announcements, new mentorships, and
               application deadlines
             </p>
           </div>
 
           {error && (
-            <div className="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-800 dark:text-red-200">
+            <div className="mb-4 p-4 bg-red-900/20 backdrop-blur-md border border-red-500/30 rounded-xl text-red-200">
               {error}
             </div>
           )}
@@ -211,13 +320,13 @@ export default function EmailAlertsPage() {
           {!showForm ? (
             <button
               onClick={() => setShowForm(true)}
-              className="mb-6 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 flex items-center gap-2"
+              className="mb-6 px-4 py-2 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl flex items-center gap-2 font-medium"
             >
               <Plus className="w-4 h-4" />
               Create New Alert
             </button>
           ) : (
-            <div className="mb-6 p-6 bg-card border border-border rounded-lg">
+            <div className="mb-6 p-6 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-semibold">Create New Alert</h2>
                 <button
@@ -384,12 +493,12 @@ export default function EmailAlertsPage() {
               <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
             </div>
           ) : alerts.length === 0 ? (
-            <div className="text-center py-12 bg-card border border-border rounded-lg">
-              <Mail className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-              <p className="text-muted-foreground">
+            <div className="text-center py-12 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl">
+              <Mail className="w-12 h-12 mx-auto mb-4 text-white/50" />
+              <p className="text-white/70">
                 No email alerts configured
               </p>
-              <p className="text-sm text-muted-foreground mt-2">
+              <p className="text-sm text-white/70 mt-2">
                 Create an alert to get notified about programs and opportunities
               </p>
             </div>
@@ -398,10 +507,10 @@ export default function EmailAlertsPage() {
               {alerts.map((alert) => (
                 <div
                   key={alert._id}
-                  className="p-4 bg-card border border-border rounded-lg flex items-center justify-between"
+                  className="p-4 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl flex items-center justify-between"
                 >
                   <div>
-                    <div className="font-semibold text-foreground">
+                    <div className="font-semibold text-white">
                       {alert.alertType === "program_announcement" &&
                         `${alert.program} ${alert.year} Announcement`}
                       {alert.alertType === "new_mentorship" &&
@@ -409,7 +518,7 @@ export default function EmailAlertsPage() {
                       {alert.alertType === "application_reminder" &&
                         `${alert.program} Application Reminder (${alert.reminderDaysBefore} days before)`}
                     </div>
-                    <div className="text-sm text-muted-foreground mt-1">
+                    <div className="text-sm text-white/70 mt-1">
                       {alert.email || user.email}
                     </div>
                   </div>

@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
-import { Award, ExternalLink, Plus, Github, FileText } from "lucide-react"
+import { Award, ExternalLink, Plus, Github, FileText, Home, ArrowLeft } from "lucide-react"
 import Header from "@/components/Header"
+import NavigationSidebar from "@/components/NavigationSidebar"
 import {
   fetchShowcaseProjects,
   submitShowcaseProject,
@@ -13,6 +14,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 
 export default function ShowcasePage() {
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const { user, token, isAuthenticated } = useAuth()
   const router = useRouter()
   const [projects, setProjects] = useState<ShowcaseProject[]>([])
@@ -148,17 +150,59 @@ export default function ShowcasePage() {
   }
 
   return (
-    <div>
-      <Header />
-      <div className="min-h-screen bg-background pt-20">
-        <div className="max-w-6xl mx-auto p-6">
-          <div className="mb-6 flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-foreground mb-2 flex items-center gap-2">
-                <Award className="w-8 h-8" />
+    <div className="relative min-h-screen">
+      {/* Background matching landing page */}
+      <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
+      
+      {/* Flowing Organic Shapes - Purple */}
+      <div className="fixed top-0 left-0 w-full h-1/2 bg-gradient-to-br from-[#533F67]/20 via-[#8A6FA0]/15 to-transparent rounded-b-[50%] blur-3xl -z-10" />
+      <div className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10" />
+      
+      {/* Radial Gradients for Depth */}
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
+
+      <div className="relative z-0">
+        <Header />
+        <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
+
+        {/* Breadcrumb Navigation */}
+        <div className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+          <div className="max-w-7xl mx-auto">
+            <nav className="flex items-center gap-2 text-sm">
+              <Link
+                href="/"
+                className="flex items-center gap-1 text-white/70 hover:text-white transition-colors"
+              >
+                <Home className="w-4 h-4" />
+                <span>Home</span>
+              </Link>
+              <span className="text-white/50">/</span>
+              <Link
+                href="/organizations"
+                className="text-white/70 hover:text-white transition-colors"
+              >
+                Organizations
+              </Link>
+              <span className="text-white/50">/</span>
+              <span className="text-white font-medium">
                 Proposal Showcase
+              </span>
+            </nav>
+          </div>
+        </div>
+
+        {/* Main Content */}
+        <div className={`max-w-6xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+          <div className="mb-8 flex items-center justify-between">
+            <div>
+              <h1 className="text-4xl font-bold mb-3 flex items-center gap-3">
+                <Award className="w-10 h-10 text-[#B899D6]" />
+                <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                  Proposal Showcase
+                </span>
               </h1>
-              <p className="text-muted-foreground">
+              <p className="text-lg text-white/70">
                 Explore successful projects from past participants and get
                 inspired
               </p>
@@ -166,7 +210,7 @@ export default function ShowcasePage() {
             {isAuthenticated && user ? (
               <button
                 onClick={() => setShowForm(!showForm)}
-                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 flex items-center gap-2"
+                className="px-4 py-2 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl flex items-center gap-2 font-medium"
               >
                 <Plus className="w-4 h-4" />
                 Submit Project
@@ -174,7 +218,7 @@ export default function ShowcasePage() {
             ) : (
               <Link
                 href="/login?redirect=/showcase"
-                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 flex items-center gap-2"
+                className="px-4 py-2 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl flex items-center gap-2 font-medium"
               >
                 <Plus className="w-4 h-4" />
                 Log In to Submit
@@ -183,7 +227,7 @@ export default function ShowcasePage() {
           </div>
 
           {showForm && isAuthenticated && user && (
-            <div className="mb-6 p-6 bg-card border border-border rounded-lg">
+            <div className="mb-6 p-6 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-semibold">Submit Your Project</h2>
                 <button
@@ -410,16 +454,16 @@ export default function ShowcasePage() {
               <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
             </div>
           ) : projects.length === 0 ? (
-            <div className="text-center py-12 bg-card border border-border rounded-lg">
-              <Award className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-              <p className="text-muted-foreground">No showcase projects yet</p>
+            <div className="text-center py-12 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl">
+              <Award className="w-12 h-12 mx-auto mb-4 text-white/50" />
+              <p className="text-white/70">No showcase projects yet</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {projects.map((project) => (
                 <div
                   key={project._id}
-                  className="p-6 bg-card border border-border rounded-lg hover:shadow-lg transition-shadow"
+                  className="p-6 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl hover:shadow-lg hover:border-[#8A6FA0]/50 transition-all"
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center gap-2">
@@ -433,16 +477,16 @@ export default function ShowcasePage() {
                       )}
                     </div>
                   </div>
-                  <h3 className="font-semibold text-lg text-foreground mb-2">
+                  <h3 className="font-semibold text-lg text-white mb-2">
                     {project.projectName}
                   </h3>
-                  <p className="text-sm text-muted-foreground mb-2">
+                  <p className="text-sm text-white/70 mb-2">
                     By {project.studentName}
                   </p>
-                  <p className="text-sm text-muted-foreground mb-3">
+                  <p className="text-sm text-white/70 mb-3">
                     {project.organizationName}
                   </p>
-                  <p className="text-sm text-foreground mb-4 line-clamp-3">
+                  <p className="text-sm text-white mb-4 line-clamp-3">
                     {project.description}
                   </p>
                   <div className="flex flex-wrap gap-2 mb-4">

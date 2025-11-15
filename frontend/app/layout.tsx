@@ -15,38 +15,61 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "Open Source Tracker — Explore GSoC, LFX, C4GT & More",
+  title: "OS Atlas — Open Source Atlas | Explore GSoC, LFX, SoB, ESoC & More",
   description:
-    "Personalized dashboard powered by GitHub — discover organizations, track deadlines, and prepare smarter for GSoC, LFX, C4GT, MLH Fellowship, and Outreachy. Join 1,000+ developers tracking open-source opportunities!",
+    "OS Atlas (Open Source Atlas) — Your comprehensive guide to open-source mentorship programs. Discover organizations, track deadlines, and prepare smarter for GSoC, LFX, Summer of Bitcoin, ESoC, and more. Join developers tracking open-source opportunities!",
   keywords: [
     "GSoC",
     "Google Summer of Code",
     "LFX",
-    "C4GT",
-    "MLH Fellowship",
-    "Outreachy",
+    "SoB",
+    "Summer of Bitcoin",
+    "ESoC",
     "open source",
     "mentorship programs",
-    "GitHub",
+    "OS Atlas",
+    "Open Source Atlas",
     "open source tracker",
-    "GSoCOrganizations.dev",
   ],
-  authors: [{ name: "Open Source Tracker" }],
-  creator: "Open Source Tracker",
+  authors: [{ name: "OS Atlas" }],
+  creator: "OS Atlas",
+  icons: {
+    icon: [
+      { url: "/favicon-512x512.png", sizes: "512x512", type: "image/png" },
+      { url: "/favicon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+    ],
+    shortcut: "/favicon-96x96.png",
+    apple: [
+      { url: "/favicon-192x192.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
+  manifest: "/site.webmanifest",
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://opensourcetracker.dev",
-    title: "Open Source Tracker — Explore GSoC, LFX, C4GT & More",
+    url: "https://osatlas.dev",
+    title: "OS Atlas — Open Source Atlas | Explore GSoC, LFX, SoB, ESoC & More",
     description:
-      "Personalized dashboard powered by GitHub — discover organizations, track deadlines, and prepare smarter for open-source programs.",
-    siteName: "Open Source Tracker",
+      "OS Atlas (Open Source Atlas) — Your comprehensive guide to open-source mentorship programs. Discover organizations, track deadlines, and prepare smarter.",
+    siteName: "OS Atlas",
+    images: [
+      {
+        url: "/logo.png",
+        width: 512,
+        height: 512,
+        alt: "OS Atlas Logo",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Open Source Tracker — Explore GSoC, LFX, C4GT & More",
+    title: "OS Atlas — Open Source Atlas | Explore GSoC, LFX, SoB, ESoC & More",
     description:
-      "Personalized dashboard powered by GitHub — discover organizations, track deadlines, and prepare smarter for open-source programs.",
+      "OS Atlas (Open Source Atlas) — Your comprehensive guide to open-source mentorship programs. Discover organizations, track deadlines, and prepare smarter.",
+    images: ["/logo.png"],
   },
   robots: {
     index: true,

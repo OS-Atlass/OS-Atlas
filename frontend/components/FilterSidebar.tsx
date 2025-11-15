@@ -37,7 +37,6 @@ interface FilterSidebarProps {
   onCommunicationChannelToggle: (channel: string) => void
   onMinScoreChange: (score: number | null) => void
   onClearAll: () => void
-  hideProgramFilter?: boolean // Hide program filter when coming from landing page
 }
 
 export default function FilterSidebar({
@@ -63,9 +62,7 @@ export default function FilterSidebar({
   onCommunicationChannelToggle,
   onMinScoreChange,
   onClearAll,
-  hideProgramFilter = false,
 }: FilterSidebarProps) {
-  const [programSearch, setProgramSearch] = useState("")
   const [yearSearch, setYearSearch] = useState("")
   const [categorySearch, setCategorySearch] = useState("")
   const [technologySearch, setTechnologySearch] = useState("")
@@ -78,7 +75,6 @@ export default function FilterSidebar({
 
   // Sections expand/collapse state
   const [expandedSections, setExpandedSections] = useState({
-    programs: true,
     years: false,
     categories: false,
     technologies: false,
@@ -95,7 +91,6 @@ export default function FilterSidebar({
   }
 
   // Get unique values from filterOptions
-  const allPrograms: ProgramName[] = ["GSoC", "LFX", "SoB", "ESoC"]
   const allYears = filterOptions.years || []
   const allCategories = filterOptions.categories || []
   const allTechnologies = filterOptions.technologies || []
@@ -104,9 +99,6 @@ export default function FilterSidebar({
   const allEligibility = filterOptions.eligibility || []
   const allCommunicationChannels = filterOptions.communication_channels || []
 
-  const filteredPrograms = allPrograms.filter((p) =>
-    p.toLowerCase().includes(programSearch.toLowerCase())
-  )
   const filteredYears = allYears.filter((y) =>
     y.toString().includes(yearSearch)
   )
@@ -225,9 +217,9 @@ export default function FilterSidebar({
   }
 
   return (
-    <div className="bg-[#271E37]/40 backdrop-blur-md rounded-2xl border border-[#8A6FA0]/30 p-6 h-fit sticky top-8 shadow-lg">
-      {/* Title */}
-      <div className="mb-6">
+    <div className="bg-[#271E37]/40 backdrop-blur-md rounded-2xl border border-[#8A6FA0]/30 p-6 shadow-lg max-h-[calc(100vh-5rem)] overflow-hidden flex flex-col w-full">
+      {/* Title - Fixed */}
+      <div className="mb-6 flex-shrink-0">
         <h2 className="text-xl font-bold text-white mb-1">
           Filters
         </h2>
@@ -236,29 +228,18 @@ export default function FilterSidebar({
         </p>
       </div>
 
-      {/* Clear all filters button */}
+      {/* Clear all filters button - Fixed */}
       {hasActiveFilters && (
         <button
           onClick={onClearAll}
-          className="w-full mb-6 px-4 py-2.5 text-sm font-medium text-white bg-[#533F67]/50 hover:bg-[#533F67]/70 border border-[#8A6FA0]/30 rounded-lg transition-colors"
+          className="w-full mb-6 px-4 py-2.5 text-sm font-medium text-white bg-[#533F67]/50 hover:bg-[#533F67]/70 border border-[#8A6FA0]/30 rounded-lg transition-colors flex-shrink-0"
         >
           Clear all filters
         </button>
       )}
 
-      {/* Programs Section - Hide when coming from landing page */}
-      {!hideProgramFilter &&
-        renderFilterSection(
-          "Programs",
-          "programs",
-          filteredPrograms,
-          selectedPrograms,
-          onProgramToggle,
-          programSearch,
-          setProgramSearch,
-          "No programs available",
-          allPrograms.length
-        )}
+      {/* Scrollable Content */}
+      <div className="flex-1 overflow-y-auto pr-2 -mr-2 custom-scrollbar" style={{ scrollbarWidth: 'thin', scrollbarColor: '#8A6FA0 #271E37' }}>
 
       {/* Years Section */}
       {renderFilterSection(
@@ -590,6 +571,7 @@ export default function FilterSidebar({
         "No topics available",
         allTopics.length
       )}
+      </div>
     </div>
   )
 }
