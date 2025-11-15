@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react"
 import Link from "next/link"
 import {
-  ArrowLeft,
+  Home,
   TrendingUp,
   BarChart3,
   Users,
@@ -96,20 +96,27 @@ export default function StatisticsPage() {
         <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
 
         {/* Breadcrumb Navigation */}
-        <div className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+        <div className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
         <div className="max-w-7xl mx-auto">
           <nav className="flex items-center gap-2 text-sm">
-            <Link
-              href="/"
-              className="flex items-center gap-1 text-white/70 hover:text-white transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Home</span>
-            </Link>
-            <span className="text-white/50">/</span>
-            <span className="text-white font-medium">
-              Statistics & Archive
-            </span>
+              <Link
+                href="/"
+                className="flex items-center gap-1 text-white/70 hover:text-white transition-colors"
+              >
+                <Home className="w-4 h-4" />
+                <span>Home</span>
+              </Link>
+              <span className="text-white/50">/</span>
+              <Link
+                href="/organizations"
+                className="text-white/70 hover:text-white transition-colors"
+              >
+                Organizations
+              </Link>
+              <span className="text-white/50">/</span>
+              <span className="text-white font-medium">
+                Statistics & Archive
+              </span>
           </nav>
         </div>
       </div>
@@ -131,16 +138,16 @@ export default function StatisticsPage() {
         </div>
 
         {/* Filters */}
-        <div className="mb-6 bg-card border border-border rounded-lg p-4">
+        <div className="mb-6 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg p-4">
           <div className="flex flex-wrap gap-4 items-center">
             <div>
-              <label className="text-sm font-medium text-foreground mb-1 block">
+              <label className="text-sm font-medium text-white mb-1 block">
                 Program
               </label>
               <select
                 value={selectedProgram}
                 onChange={(e) => setSelectedProgram(e.target.value)}
-                className="px-3 py-2 border border-border rounded-lg bg-background text-foreground"
+                className="px-3 py-2 border border-[#8A6FA0]/30 rounded-lg bg-[#271E37]/60 text-white focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50"
               >
                 <option value="">All Programs</option>
                 <option value="GSoC">GSoC</option>
@@ -150,7 +157,7 @@ export default function StatisticsPage() {
               </select>
             </div>
             <div>
-              <label className="text-sm font-medium text-foreground mb-1 block">
+              <label className="text-sm font-medium text-white mb-1 block">
                 Year
               </label>
               <select
@@ -160,7 +167,7 @@ export default function StatisticsPage() {
                     e.target.value ? parseInt(e.target.value) : null
                   )
                 }
-                className="px-3 py-2 border border-border rounded-lg bg-background text-foreground"
+                className="px-3 py-2 border border-[#8A6FA0]/30 rounded-lg bg-[#271E37]/60 text-white focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50"
               >
                 <option value="">All Years</option>
                 {[2025, 2024, 2023, 2022, 2021, 2020].map((year) => (
@@ -171,7 +178,7 @@ export default function StatisticsPage() {
               </select>
             </div>
             <div>
-              <label className="text-sm font-medium text-foreground mb-1 block">
+              <label className="text-sm font-medium text-white mb-1 block">
                 Technology Growth
               </label>
               <input
@@ -179,10 +186,10 @@ export default function StatisticsPage() {
                 value={selectedTechnology}
                 onChange={(e) => setSelectedTechnology(e.target.value)}
                 placeholder="e.g., Python, JavaScript, AI, React"
-                className="px-3 py-2 border border-border rounded-lg bg-background text-foreground w-full max-w-xs"
+                className="px-3 py-2 border border-[#8A6FA0]/30 rounded-lg bg-[#271E37]/60 text-white placeholder-white/50 w-full max-w-xs focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50"
               />
               {selectedTechnology && (
-                <p className="text-xs text-muted-foreground mt-1">
+                <p className="text-xs text-white/60 mt-1">
                   Search will update automatically as you type
                 </p>
               )}
@@ -191,23 +198,23 @@ export default function StatisticsPage() {
         </div>
 
         {error && (
-          <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-800 dark:text-red-200">
+          <div className="mb-6 p-4 bg-red-900/20 backdrop-blur-md border border-red-500/30 rounded-lg text-red-200">
             {error}
           </div>
         )}
 
         {loading && !stats ? (
           <div className="text-center py-12">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
-            <p className="mt-4 text-muted-foreground">Loading statistics...</p>
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#8A6FA0]"></div>
+            <p className="mt-4 text-white/70">Loading statistics...</p>
           </div>
         ) : stats ? (
           <div className={loading ? "opacity-60 pointer-events-none" : ""}>
             <div className="space-y-8">
               {/* Popular Technologies */}
-              <div className="bg-card border border-border rounded-lg p-6">
-                <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-2">
-                  <Code className="w-6 h-6" />
+              <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg p-6">
+                <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+                  <Code className="w-6 h-6 text-[#B899D6]" />
                   Most Popular Technologies
                   {selectedProgram && ` in ${selectedProgram}`}
                   {selectedYear && ` ${selectedYear}`}
@@ -216,17 +223,17 @@ export default function StatisticsPage() {
                   {stats.popularTechnologies.slice(0, 15).map((item, idx) => (
                     <div
                       key={item.technology}
-                      className="flex items-center justify-between p-3 bg-muted rounded-lg border border-border"
+                      className="flex items-center justify-between p-3 bg-[#533F67]/30 rounded-lg border border-[#8A6FA0]/30 hover:bg-[#533F67]/40 transition-colors"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-muted-foreground">
+                        <span className="text-sm font-medium text-white/70">
                           #{idx + 1}
                         </span>
-                        <span className="font-semibold text-foreground">
+                        <span className="font-semibold text-white">
                           {item.technology}
                         </span>
                       </div>
-                      <span className="px-2 py-1 bg-primary/10 text-primary rounded text-sm font-medium">
+                      <span className="px-2 py-1 bg-[#8A6FA0]/30 text-white rounded text-sm font-medium border border-[#8A6FA0]/50">
                         {item.count}
                       </span>
                     </div>
@@ -236,14 +243,14 @@ export default function StatisticsPage() {
 
               {/* Technology Growth */}
               {selectedTechnology && (
-                <div className="bg-card border border-border rounded-lg p-6">
+                <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg p-6">
                   <div className="mb-4">
-                    <h2 className="text-2xl font-bold text-foreground mb-2 flex items-center gap-2">
-                      <TrendingUp className="w-6 h-6" />
+                    <h2 className="text-2xl font-bold text-white mb-2 flex items-center gap-2">
+                      <TrendingUp className="w-6 h-6 text-[#B899D6]" />
                       Growth of &quot;{selectedTechnology}&quot; Organizations
                       (2020-2025)
                     </h2>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-white/70">
                       Number of organizations using &quot;{selectedTechnology}
                       &quot; that participated in open-source programs (GSoC,
                       LFX, SoB, ESoC) each year
@@ -281,7 +288,7 @@ export default function StatisticsPage() {
                                 }}
                               >
                                 <div
-                                  className="w-full bg-primary rounded-t transition-all hover:opacity-80 shadow-md"
+                                  className="w-full bg-[#8A6FA0] rounded-t transition-all hover:opacity-80 shadow-md hover:shadow-[#8A6FA0]/50"
                                   style={{
                                     height: `${barHeight}px`,
                                     minHeight: item.count > 0 ? "4px" : "0px",
@@ -291,10 +298,10 @@ export default function StatisticsPage() {
                               </div>
                               {/* Labels - positioned at absolute bottom */}
                               <div className="absolute bottom-0 left-0 right-0 flex flex-col items-center gap-1">
-                                <span className="text-xs font-medium text-foreground whitespace-nowrap">
+                                <span className="text-xs font-medium text-white whitespace-nowrap">
                                   {item.year}
                                 </span>
-                                <span className="text-xs text-muted-foreground font-semibold whitespace-nowrap">
+                                <span className="text-xs text-white/70 font-semibold whitespace-nowrap">
                                   {item.count}
                                 </span>
                               </div>
@@ -305,7 +312,7 @@ export default function StatisticsPage() {
                       {stats.technologyGrowth.every(
                         (item) => item.count === 0
                       ) && (
-                        <div className="text-center py-8 text-muted-foreground">
+                        <div className="text-center py-8 text-white/70">
                           <p>
                             No organizations found with &quot;
                             {selectedTechnology}&quot; technology. Try searching
@@ -316,7 +323,7 @@ export default function StatisticsPage() {
                       )}
                     </div>
                   ) : (
-                    <div className="text-center py-8 text-muted-foreground">
+                    <div className="text-center py-8 text-white/70">
                       <p>Loading growth data...</p>
                     </div>
                   )}
@@ -324,43 +331,41 @@ export default function StatisticsPage() {
               )}
 
               {/* Cross-Program Participation */}
-              <div className="bg-card border border-border rounded-lg p-6">
-                <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-2">
-                  <Users className="w-6 h-6" />
+              <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg p-6">
+                <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+                  <Users className="w-6 h-6 text-[#B899D6]" />
                   Cross-Program Participation
                 </h2>
-                <p className="text-muted-foreground mb-4">
+                <p className="text-white/70 mb-4">
                   Organizations that participate in multiple programs
                 </p>
                 <div className="space-y-4">
                   {stats.crossProgramParticipation.map((item, idx) => (
                     <div
                       key={idx}
-                      className="p-4 bg-muted rounded-lg border border-border hover:shadow-md transition-shadow"
+                      className="p-4 bg-[#533F67]/30 rounded-lg border border-[#8A6FA0]/30 hover:bg-[#533F67]/40 hover:shadow-md transition-all"
                     >
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2 flex-wrap">
                           {item.programs.map((program) => (
                             <span
                               key={program}
-                              className={`px-3 py-1 rounded-full text-sm font-semibold border ${getProgramColor(
-                                program
-                              )}`}
+                              className="px-3 py-1 rounded-full text-sm font-semibold border border-[#8A6FA0]/50 bg-[#8A6FA0]/20 text-white"
                             >
                               {program}
                             </span>
                           ))}
                         </div>
-                        <span className="text-lg font-bold text-foreground">
+                        <span className="text-lg font-bold text-white">
                           {item.count}
                         </span>
                       </div>
-                      <div className="text-sm text-muted-foreground">
+                      <div className="text-sm text-white/70">
                         {item.organizations.slice(0, 5).map((slug, i) => (
                           <Link
                             key={i}
                             href={`/organizations/${slug}`}
-                            className="hover:text-primary transition-colors"
+                            className="hover:text-[#B899D6] transition-colors"
                           >
                             {slug}
                             {i < Math.min(item.organizations.length, 5) - 1 &&
@@ -380,31 +385,31 @@ export default function StatisticsPage() {
               </div>
 
               {/* Program Participation by Year */}
-              <div className="bg-card border border-border rounded-lg p-6">
-                <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-2">
-                  <Calendar className="w-6 h-6" />
+              <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg p-6">
+                <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+                  <Calendar className="w-6 h-6 text-[#B899D6]" />
                   Program Participation Over Time
                 </h2>
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse">
                     <thead>
-                      <tr className="border-b-2 border-border">
-                        <th className="text-left p-3 font-semibold text-foreground">
+                      <tr className="border-b-2 border-[#8A6FA0]/30 bg-[#533F67]/40">
+                        <th className="text-left p-3 font-semibold text-white">
                           Year
                         </th>
-                        <th className="text-center p-3 font-semibold text-foreground">
+                        <th className="text-center p-3 font-semibold text-white">
                           GSoC
                         </th>
-                        <th className="text-center p-3 font-semibold text-foreground">
+                        <th className="text-center p-3 font-semibold text-white">
                           LFX
                         </th>
-                        <th className="text-center p-3 font-semibold text-foreground">
+                        <th className="text-center p-3 font-semibold text-white">
                           SoB
                         </th>
-                        <th className="text-center p-3 font-semibold text-foreground">
+                        <th className="text-center p-3 font-semibold text-white">
                           ESoC
                         </th>
-                        <th className="text-center p-3 font-semibold text-foreground">
+                        <th className="text-center p-3 font-semibold text-white">
                           Total
                         </th>
                       </tr>
@@ -419,24 +424,24 @@ export default function StatisticsPage() {
                         return (
                           <tr
                             key={item.year}
-                            className="border-b border-border hover:bg-muted/50 transition-colors"
+                            className="border-b border-[#8A6FA0]/30 hover:bg-[#271E37]/40 transition-colors"
                           >
-                            <td className="p-3 font-semibold text-foreground">
+                            <td className="p-3 font-semibold text-white">
                               {item.year}
                             </td>
-                            <td className="p-3 text-center text-foreground">
+                            <td className="p-3 text-center text-white/90">
                               {item.programs.GSoC || "-"}
                             </td>
-                            <td className="p-3 text-center text-foreground">
+                            <td className="p-3 text-center text-white/90">
                               {item.programs.LFX || "-"}
                             </td>
-                            <td className="p-3 text-center text-foreground">
+                            <td className="p-3 text-center text-white/90">
                               {item.programs.SoB || "-"}
                             </td>
-                            <td className="p-3 text-center text-foreground">
+                            <td className="p-3 text-center text-white/90">
                               {item.programs.ESoC || "-"}
                             </td>
-                            <td className="p-3 text-center font-bold text-foreground">
+                            <td className="p-3 text-center font-bold text-white">
                               {total}
                             </td>
                           </tr>
@@ -448,12 +453,12 @@ export default function StatisticsPage() {
               </div>
 
               {/* Most Active Organizations */}
-              <div className="bg-card border border-border rounded-lg p-6">
-                <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-2">
-                  <Users className="w-6 h-6" />
+              <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg p-6">
+                <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+                  <Users className="w-6 h-6 text-[#B899D6]" />
                   Most Active Organizations
                 </h2>
-                <p className="text-muted-foreground mb-4">
+                <p className="text-white/70 mb-4">
                   Organizations with the most years of participation across all
                   programs
                 </p>
@@ -462,29 +467,27 @@ export default function StatisticsPage() {
                     <Link
                       key={org.slug}
                       href={`/organizations/${org.slug}`}
-                      className="flex items-center justify-between p-3 bg-muted rounded-lg border border-border hover:shadow-md transition-all group"
+                      className="flex items-center justify-between p-3 bg-[#533F67]/30 rounded-lg border border-[#8A6FA0]/30 hover:bg-[#533F67]/40 hover:shadow-md transition-all group"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="text-sm font-medium text-muted-foreground w-8">
+                        <span className="text-sm font-medium text-white/70 w-8">
                           #{idx + 1}
                         </span>
-                        <span className="font-semibold text-foreground group-hover:text-primary transition-colors">
+                        <span className="font-semibold text-white group-hover:text-[#B899D6] transition-colors">
                           {org.name}
                         </span>
                         <div className="flex items-center gap-1">
                           {org.programs.map((program) => (
                             <span
                               key={program}
-                              className={`px-2 py-0.5 rounded text-xs font-medium border ${getProgramColor(
-                                program
-                              )}`}
+                              className="px-2 py-0.5 rounded text-xs font-medium border border-[#8A6FA0]/50 bg-[#8A6FA0]/20 text-white"
                             >
                               {program}
                             </span>
                           ))}
                         </div>
                       </div>
-                      <span className="text-sm font-medium text-muted-foreground">
+                      <span className="text-sm font-medium text-white/70">
                         {org.years} year{org.years !== 1 ? "s" : ""}
                       </span>
                     </Link>

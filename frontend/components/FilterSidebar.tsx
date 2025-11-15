@@ -37,7 +37,6 @@ interface FilterSidebarProps {
   onCommunicationChannelToggle: (channel: string) => void
   onMinScoreChange: (score: number | null) => void
   onClearAll: () => void
-  hideProgramFilter?: boolean // Hide program filter when coming from landing page
 }
 
 export default function FilterSidebar({
@@ -63,9 +62,7 @@ export default function FilterSidebar({
   onCommunicationChannelToggle,
   onMinScoreChange,
   onClearAll,
-  hideProgramFilter = false,
 }: FilterSidebarProps) {
-  const [programSearch, setProgramSearch] = useState("")
   const [yearSearch, setYearSearch] = useState("")
   const [categorySearch, setCategorySearch] = useState("")
   const [technologySearch, setTechnologySearch] = useState("")
@@ -78,7 +75,6 @@ export default function FilterSidebar({
 
   // Sections expand/collapse state
   const [expandedSections, setExpandedSections] = useState({
-    programs: true,
     years: false,
     categories: false,
     technologies: false,
@@ -95,7 +91,6 @@ export default function FilterSidebar({
   }
 
   // Get unique values from filterOptions
-  const allPrograms: ProgramName[] = ["GSoC", "LFX", "SoB", "ESoC"]
   const allYears = filterOptions.years || []
   const allCategories = filterOptions.categories || []
   const allTechnologies = filterOptions.technologies || []
@@ -104,9 +99,6 @@ export default function FilterSidebar({
   const allEligibility = filterOptions.eligibility || []
   const allCommunicationChannels = filterOptions.communication_channels || []
 
-  const filteredPrograms = allPrograms.filter((p) =>
-    p.toLowerCase().includes(programSearch.toLowerCase())
-  )
   const filteredYears = allYears.filter((y) =>
     y.toString().includes(yearSearch)
   )
@@ -248,20 +240,6 @@ export default function FilterSidebar({
 
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto pr-2 -mr-2 custom-scrollbar" style={{ scrollbarWidth: 'thin', scrollbarColor: '#8A6FA0 #271E37' }}>
-
-      {/* Programs Section - Hide when coming from landing page */}
-      {!hideProgramFilter &&
-        renderFilterSection(
-          "Programs",
-          "programs",
-          filteredPrograms,
-          selectedPrograms,
-          onProgramToggle,
-          programSearch,
-          setProgramSearch,
-          "No programs available",
-          allPrograms.length
-        )}
 
       {/* Years Section */}
       {renderFilterSection(

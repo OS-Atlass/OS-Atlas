@@ -549,20 +549,27 @@ function TimelinePageContent() {
         <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
 
         {/* Breadcrumb Navigation */}
-        <div className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+        <div className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
         <div className="max-w-7xl mx-auto">
           <nav className="flex items-center gap-2 text-sm">
-            <Link
-              href="/"
-              className="flex items-center gap-1 text-white/70 hover:text-white transition-colors"
-            >
-              <Home className="w-4 h-4" />
-              <span>Home</span>
-            </Link>
-            <span className="text-white/50">/</span>
-            <span className="text-white font-medium">
-              Program Timeline
-            </span>
+              <Link
+                href="/"
+                className="flex items-center gap-1 text-white/70 hover:text-white transition-colors"
+              >
+                <Home className="w-4 h-4" />
+                <span>Home</span>
+              </Link>
+              <span className="text-white/50">/</span>
+              <Link
+                href="/organizations"
+                className="text-white/70 hover:text-white transition-colors"
+              >
+                Organizations
+              </Link>
+              <span className="text-white/50">/</span>
+              <span className="text-white font-medium">
+                Program Timeline
+              </span>
           </nav>
         </div>
       </div>

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
-import { Bell, X, Plus, Mail } from "lucide-react"
+import { Bell, X, Plus, Mail, Home } from "lucide-react"
 import Header from "@/components/Header"
 import NavigationSidebar from "@/components/NavigationSidebar"
 import {
@@ -182,21 +182,46 @@ export default function EmailAlertsPage() {
         <div className="relative z-0">
           <Header />
           <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
-          <div className={`min-h-screen pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
-          <div className="max-w-4xl mx-auto p-6">
+          {/* Breadcrumb Navigation */}
+          <div className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+            <div className="max-w-7xl mx-auto">
+              <nav className="flex items-center gap-2 text-sm">
+                <Link
+                  href="/"
+                  className="flex items-center gap-1 text-white/70 hover:text-white transition-colors"
+                >
+                  <Home className="w-4 h-4" />
+                  <span>Home</span>
+                </Link>
+                <span className="text-white/50">/</span>
+                <Link
+                  href="/organizations"
+                  className="text-white/70 hover:text-white transition-colors"
+                >
+                  Organizations
+                </Link>
+                <span className="text-white/50">/</span>
+                <span className="text-white font-medium">
+                  Email Alerts
+                </span>
+              </nav>
+            </div>
+          </div>
+
+          {/* Main Content */}
+          <div className={`max-w-4xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
             <div className="text-center py-12">
-              <p className="text-muted-foreground mb-4">
+              <p className="text-white/70 mb-4">
                 Please log in to manage email alerts
               </p>
               <Link
                 href="/login"
-                className="inline-block px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90"
+                className="inline-block px-4 py-2 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl font-medium"
               >
                 Log In
               </Link>
             </div>
           </div>
-        </div>
         </div>
       </div>
     )
@@ -218,21 +243,50 @@ export default function EmailAlertsPage() {
       <div className="relative z-0">
         <Header />
         <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
-        <div className={`min-h-screen pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-64"}`}>
-        <div className="max-w-4xl mx-auto p-6">
-          <div className="mb-6">
-            <h1 className="text-3xl font-bold text-foreground mb-2 flex items-center gap-2">
-              <Bell className="w-8 h-8" />
-              Email Alerts
+
+        {/* Breadcrumb Navigation */}
+        <div className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+          <div className="max-w-7xl mx-auto">
+            <nav className="flex items-center gap-2 text-sm">
+              <Link
+                href="/"
+                className="flex items-center gap-1 text-white/70 hover:text-white transition-colors"
+              >
+                <Home className="w-4 h-4" />
+                <span>Home</span>
+              </Link>
+              <span className="text-white/50">/</span>
+              <Link
+                href="/organizations"
+                className="text-white/70 hover:text-white transition-colors"
+              >
+                Organizations
+              </Link>
+              <span className="text-white/50">/</span>
+              <span className="text-white font-medium">
+                Email Alerts
+              </span>
+            </nav>
+          </div>
+        </div>
+
+        {/* Main Content */}
+        <div className={`max-w-4xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+          <div className="mb-8">
+            <h1 className="text-4xl font-bold mb-3 flex items-center gap-3">
+              <Bell className="w-10 h-10 text-[#B899D6]" />
+              <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                Email Alerts
+              </span>
             </h1>
-            <p className="text-muted-foreground">
+            <p className="text-lg text-white/70">
               Get notified about program announcements, new mentorships, and
               application deadlines
             </p>
           </div>
 
           {error && (
-            <div className="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-800 dark:text-red-200">
+            <div className="mb-4 p-4 bg-red-900/20 backdrop-blur-md border border-red-500/30 rounded-xl text-red-200">
               {error}
             </div>
           )}
@@ -240,13 +294,13 @@ export default function EmailAlertsPage() {
           {!showForm ? (
             <button
               onClick={() => setShowForm(true)}
-              className="mb-6 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 flex items-center gap-2"
+              className="mb-6 px-4 py-2 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl flex items-center gap-2 font-medium"
             >
               <Plus className="w-4 h-4" />
               Create New Alert
             </button>
           ) : (
-            <div className="mb-6 p-6 bg-card border border-border rounded-lg">
+            <div className="mb-6 p-6 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-semibold">Create New Alert</h2>
                 <button
@@ -413,12 +467,12 @@ export default function EmailAlertsPage() {
               <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
             </div>
           ) : alerts.length === 0 ? (
-            <div className="text-center py-12 bg-card border border-border rounded-lg">
-              <Mail className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-              <p className="text-muted-foreground">
+            <div className="text-center py-12 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl">
+              <Mail className="w-12 h-12 mx-auto mb-4 text-white/50" />
+              <p className="text-white/70">
                 No email alerts configured
               </p>
-              <p className="text-sm text-muted-foreground mt-2">
+              <p className="text-sm text-white/70 mt-2">
                 Create an alert to get notified about programs and opportunities
               </p>
             </div>
@@ -427,10 +481,10 @@ export default function EmailAlertsPage() {
               {alerts.map((alert) => (
                 <div
                   key={alert._id}
-                  className="p-4 bg-card border border-border rounded-lg flex items-center justify-between"
+                  className="p-4 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl flex items-center justify-between"
                 >
                   <div>
-                    <div className="font-semibold text-foreground">
+                    <div className="font-semibold text-white">
                       {alert.alertType === "program_announcement" &&
                         `${alert.program} ${alert.year} Announcement`}
                       {alert.alertType === "new_mentorship" &&
@@ -438,7 +492,7 @@ export default function EmailAlertsPage() {
                       {alert.alertType === "application_reminder" &&
                         `${alert.program} Application Reminder (${alert.reminderDaysBefore} days before)`}
                     </div>
-                    <div className="text-sm text-muted-foreground mt-1">
+                    <div className="text-sm text-white/70 mt-1">
                       {alert.email || user.email}
                     </div>
                   </div>
@@ -452,7 +506,6 @@ export default function EmailAlertsPage() {
               ))}
             </div>
           )}
-        </div>
         </div>
       </div>
     </div>

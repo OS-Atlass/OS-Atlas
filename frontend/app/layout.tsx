@@ -33,6 +33,20 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "OS Atlas" }],
   creator: "OS Atlas",
+  icons: {
+    icon: [
+      { url: "/favicon-512x512.png", sizes: "512x512", type: "image/png" },
+      { url: "/favicon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+    ],
+    shortcut: "/favicon-96x96.png",
+    apple: [
+      { url: "/favicon-192x192.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
+  manifest: "/site.webmanifest",
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -41,12 +55,21 @@ export const metadata: Metadata = {
     description:
       "OS Atlas (Open Source Atlas) — Your comprehensive guide to open-source mentorship programs. Discover organizations, track deadlines, and prepare smarter.",
     siteName: "OS Atlas",
+    images: [
+      {
+        url: "/logo.png",
+        width: 512,
+        height: 512,
+        alt: "OS Atlas Logo",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "OS Atlas — Open Source Atlas | Explore GSoC, LFX, SoB, ESoC & More",
     description:
       "OS Atlas (Open Source Atlas) — Your comprehensive guide to open-source mentorship programs. Discover organizations, track deadlines, and prepare smarter.",
+    images: ["/logo.png"],
   },
   robots: {
     index: true,

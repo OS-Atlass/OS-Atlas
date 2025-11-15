@@ -4,9 +4,9 @@ import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
+import { Home } from "lucide-react"
 import { Organization } from "@/lib/api"
 import OrganizationCard from "@/components/OrganizationCard"
-import { ThemeSwitcher } from "@/components/theme-switcher"
 import Header from "@/components/Header"
 import NavigationSidebar from "@/components/NavigationSidebar"
 
@@ -38,7 +38,8 @@ export default function WishlistPage() {
     if (isAuthenticated) {
       fetchWishlist()
     }
-  }, [isAuthenticated, authLoading, router])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, authLoading])
 
   const fetchWishlist = async () => {
     setLoading(true)
@@ -89,15 +90,9 @@ export default function WishlistPage() {
     }
   }
 
-  if (authLoading || loading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600"></div>
-          <p className="mt-4 text-muted-foreground">Loading your wishlist...</p>
-        </div>
-      </div>
-    )
+  // Show page immediately, only redirect if not authenticated
+  if (!authLoading && !isAuthenticated) {
+    return null // Will redirect via useEffect
   }
 
   return (
@@ -116,82 +111,106 @@ export default function WishlistPage() {
       <div className="relative z-0">
         <Header />
         <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
-        {/* Top Banner */}
-        <div className={`bg-green-600 dark:bg-green-700 text-white py-3 px-4 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <Link
-              href="/organizations"
-              className="text-white hover:text-green-100 transition-colors"
-            >
-              ← Back to Organizations
-            </Link>
-            <span className="text-sm opacity-80">|</span>
-            <p className="text-sm">
-              Your saved organizations - Apply when you&apos;re ready!
-            </p>
-          </div>
-          <ThemeSwitcher />
-        </div>
-      </div>
 
-      {/* Main Content */}
-      <div className={`max-w-7xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">
-            ❤️ My Wishlist
-          </h1>
-          <p className="text-muted-foreground">
-            You have {wishlist.length}{" "}
-            {wishlist.length === 1 ? "organization" : "organizations"} saved
-          </p>
+        {/* Breadcrumb Navigation */}
+        <div className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+          <div className="max-w-7xl mx-auto">
+            <nav className="flex items-center gap-2 text-sm">
+              <Link
+                href="/"
+                className="flex items-center gap-1 text-white/70 hover:text-white transition-colors"
+              >
+                <Home className="w-4 h-4" />
+                <span>Home</span>
+              </Link>
+              <span className="text-white/50">/</span>
+              <Link
+                href="/organizations"
+                className="text-white/70 hover:text-white transition-colors"
+              >
+                Organizations
+              </Link>
+              <span className="text-white/50">/</span>
+              <span className="text-white font-medium">
+                My Wishlist
+              </span>
+            </nav>
+          </div>
         </div>
 
-        {error && (
-          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 mb-6">
-            <p className="text-red-800 dark:text-red-200">{error}</p>
-          </div>
-        )}
-
-        {wishlist.length === 0 ? (
-          <div className="text-center py-16">
-            <div className="text-6xl mb-4">💔</div>
-            <h2 className="text-xl font-semibold text-foreground mb-2">
-              Your wishlist is empty
-            </h2>
-            <p className="text-muted-foreground mb-6">
-              Start adding organizations you&apos;re interested in!
+        {/* Main Content */}
+        <div className={`max-w-7xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+          <div className="mb-8">
+            <h1 className="text-4xl font-bold mb-3 flex items-center gap-3">
+              <span className="text-4xl"></span>
+              <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                My Wishlist
+              </span>
+            </h1>
+            <p className="text-lg text-white/70">
+              {loading ? (
+                "Loading..."
+              ) : (
+                <>
+                  You have {wishlist.length}{" "}
+                  {wishlist.length === 1 ? "organization" : "organizations"} saved
+                </>
+              )}
             </p>
-            <Link
-              href="/organizations"
-              className="inline-block px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-medium transition-colors"
-            >
-              Explore Organizations
-            </Link>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {wishlist.map((item) => (
-              <div key={item.organization_id._id} className="relative">
-                <OrganizationCard organization={item.organization_id} />
-                <div className="mt-2 flex items-center gap-2">
-                  <button
-                    onClick={() => handleRemove(item.organization_id._id)}
-                    className="flex-1 px-3 py-2 text-sm bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
-                  >
-                    🗑️ Remove
-                  </button>
-                  <a
-                    href={`/organizations/${item.organization_id.slug}`}
-                    className="flex-1 px-3 py-2 text-sm bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors text-center"
-                  >
-                    View Details
-                  </a>
+
+          {error && (
+            <div className="bg-red-900/20 backdrop-blur-md border border-red-500/30 rounded-xl p-4 mb-6 text-red-200">
+              <p>{error}</p>
+            </div>
+          )}
+
+          {loading ? (
+            <div className="text-center py-16">
+              <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#8A6FA0]"></div>
+              <p className="mt-4 text-white/70">Loading your wishlist...</p>
+            </div>
+          ) : wishlist.length === 0 ? (
+            <div className="text-center py-16">
+              <div className="text-6xl mb-4">💔</div>
+              <h2 className="text-2xl font-semibold text-white mb-2">
+                Your wishlist is empty
+              </h2>
+              <p className="text-white/70 mb-6">
+                Start adding organizations you&apos;re interested in!
+              </p>
+              <Link
+                href="/organizations"
+                className="inline-block px-6 py-3 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg font-medium transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl"
+              >
+                Explore Organizations
+              </Link>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {wishlist.map((item) => (
+                <div key={item.organization_id._id} className="flex flex-col">
+                  <div className="flex-1">
+                    <OrganizationCard organization={item.organization_id} />
+                  </div>
+                  <div className="mt-3 flex items-center gap-2">
+                    <button
+                      onClick={() => handleRemove(item.organization_id._id)}
+                      className="flex-1 px-3 py-2 text-sm bg-red-900/20 hover:bg-red-900/30 text-red-300 border border-red-500/30 rounded-lg transition-all font-medium"
+                    >
+                      🗑️ Remove
+                    </button>
+                    <Link
+                      href={`/organizations/${item.organization_id.slug}`}
+                      className="flex-1 px-3 py-2 text-sm bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white border border-[#8A6FA0]/50 rounded-lg transition-all text-center font-medium"
+                    >
+                      View Details
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

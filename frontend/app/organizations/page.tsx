@@ -452,7 +452,6 @@ function OrganizationsPageContent() {
               selectedEligibility={selectedEligibility}
               selectedCommunicationChannels={selectedCommunicationChannels}
               minScore={minScore}
-              hideProgramFilter={isProgramFromURL}
               {...handlers}
             />
           </div>

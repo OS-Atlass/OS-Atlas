@@ -5,6 +5,65 @@ import { ThemeSwitcher } from "./theme-switcher"
 import Link from "next/link"
 import Image from "next/image"
 
+const programFilters = [
+  {
+    name: "GSoC",
+    href: "/organizations?program=GSoC",
+    // Base purple theme with subtle yellow accent
+    accentColor: "#FBBC05",
+    accentColorHover: "#34A853",
+    logo: (
+      <img
+        src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Google_Summer_of_Code_sun_logo_2022.svg/1200px-Google_Summer_of_Code_sun_logo_2022.svg.png"
+        alt="GSoC"
+        className="w-5 h-5 object-contain brightness-110"
+      />
+    ),
+  },
+  {
+    name: "LFX",
+    href: "/organizations?program=LFX",
+    // Base purple theme with subtle blue accent
+    accentColor: "#1793D1",
+    accentColorHover: "#0E6BA8",
+    logo: (
+      <img
+        src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Linux_Foundation_logo_2013.svg/1200px-Linux_Foundation_logo_2013.svg.png"
+        alt="LFX"
+        className="w-5 h-5 object-contain brightness-110"
+      />
+    ),
+  },
+  {
+    name: "SoB",
+    href: "/organizations?program=SoB",
+    // Base purple theme with subtle orange accent
+    accentColor: "#F7931A",
+    accentColorHover: "#E8821E",
+    logo: (
+      <img
+        src="https://assets.softr-files.com/applications/5abf9a13-d06f-44d6-b50c-187328a34a81/assets/c44fe3ae-957b-45e6-b30f-37986cc291f3.png"
+        alt="SoB"
+        className="w-5 h-5 object-contain brightness-110"
+      />
+    ),
+  },
+  {
+    name: "ESoC",
+    href: "/organizations?program=ESoC",
+    // Base purple theme with subtle purple-blue accent
+    accentColor: "#627EEA",
+    accentColorHover: "#4E5D94",
+    logo: (
+      <img
+        src="https://www.esoc.dev/logo.png"
+        alt="ESoC"
+        className="w-5 h-5 object-contain brightness-110"
+      />
+    ),
+  },
+]
+
 export default function Header() {
   const { user, isAuthenticated, logout, loading } = useAuth()
 
@@ -35,30 +94,43 @@ export default function Header() {
         {/* Center - Program Filters */}
         <div className="hidden lg:flex items-center justify-center flex-1 px-4">
           <div className="flex items-center gap-2">
-            <Link
-              href="/organizations?program=GSoC"
-              className="px-3 py-1.5 bg-[#8A6FA0]/30 backdrop-blur-md hover:bg-[#8A6FA0]/50 text-white rounded-lg text-xs font-bold border border-[#8A6FA0]/60 transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-[#8A6FA0]/30"
-            >
-              GSoC
-            </Link>
-            <Link
-              href="/organizations?program=LFX"
-              className="px-3 py-1.5 bg-[#8A6FA0]/30 backdrop-blur-md hover:bg-[#8A6FA0]/50 text-white rounded-lg text-xs font-bold border border-[#8A6FA0]/60 transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-[#8A6FA0]/30"
-            >
-              LFX
-            </Link>
-            <Link
-              href="/organizations?program=SoB"
-              className="px-3 py-1.5 bg-[#8A6FA0]/30 backdrop-blur-md hover:bg-[#8A6FA0]/50 text-white rounded-lg text-xs font-bold border border-[#8A6FA0]/60 transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-[#8A6FA0]/30"
-            >
-              SoB
-            </Link>
-            <Link
-              href="/organizations?program=ESoC"
-              className="px-3 py-1.5 bg-[#8A6FA0]/30 backdrop-blur-md hover:bg-[#8A6FA0]/50 text-white rounded-lg text-xs font-bold border border-[#8A6FA0]/60 transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-[#8A6FA0]/30"
-            >
-              ESoC
-            </Link>
+            {programFilters.map((program) => (
+              <Link
+                key={program.name}
+                href={program.href}
+                className="group relative px-3 py-2 bg-transparent backdrop-blur-sm border border-[#8A6FA0]/40 hover:border-[#8A6FA0]/60 rounded-lg text-xs font-bold text-white transition-all duration-300 hover:scale-105 flex items-center gap-2 overflow-hidden"
+                style={{
+                  borderColor: `rgba(138, 111, 160, 0.4)`,
+                  backgroundColor: "transparent",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = program.accentColor + "80"
+                  e.currentTarget.style.boxShadow = `0 10px 25px -5px ${program.accentColor}40`
+                  e.currentTarget.style.backgroundColor = `${program.accentColor}15`
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = "rgba(138, 111, 160, 0.4)"
+                  e.currentTarget.style.boxShadow = ""
+                  e.currentTarget.style.backgroundColor = "transparent"
+                }}
+              >
+                {/* Subtle accent glow on hover */}
+                <div
+                  className="absolute inset-0 rounded-lg blur-sm opacity-0 group-hover:opacity-20 transition-opacity duration-300"
+                  style={{
+                    background: `linear-gradient(135deg, ${program.accentColor}, ${program.accentColorHover})`,
+                  }}
+                />
+                
+                {/* Logo */}
+                <div className="relative z-10 flex-shrink-0">
+                  {program.logo}
+                </div>
+                
+                {/* Program name */}
+                <span className="relative z-10">{program.name}</span>
+              </Link>
+            ))}
           </div>
         </div>
 
