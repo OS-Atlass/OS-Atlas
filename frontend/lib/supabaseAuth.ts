@@ -7,6 +7,15 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   "http://localhost:4000"
 
+// Token verification cache (30 second TTL)
+let tokenVerificationCache: {
+  token: string
+  result: AuthResponse | null
+  expires: number
+} | null = null
+
+const TOKEN_CACHE_TTL = 30 * 1000 // 30 seconds
+
 export interface User {
   _id: string
   supabaseId?: string
@@ -466,6 +475,15 @@ export async function verifyToken(): Promise<AuthResponse | null> {
   const token = getToken()
   if (!token) return null
 
+  // Check cache first
+  if (
+    tokenVerificationCache &&
+    tokenVerificationCache.token === token &&
+    tokenVerificationCache.expires > Date.now()
+  ) {
+    return tokenVerificationCache.result
+  }
+
   try {
     // First try to use Supabase session if available
     const session = await getSupabaseSession()
@@ -489,6 +507,12 @@ export async function verifyToken(): Promise<AuthResponse | null> {
         // Update stored token if a new one was returned
         if (data.accessToken) {
           setToken(data.accessToken)
+        }
+        // Cache the result
+        tokenVerificationCache = {
+          token,
+          result: data,
+          expires: Date.now() + TOKEN_CACHE_TTL,
         }
         return data
       }
@@ -521,6 +545,12 @@ export async function verifyToken(): Promise<AuthResponse | null> {
           // Update stored token if a new one was returned
           if (data.accessToken) {
             setToken(data.accessToken)
+          }
+          // Cache the result
+          tokenVerificationCache = {
+            token,
+            result: data,
+            expires: Date.now() + TOKEN_CACHE_TTL,
           }
           return data
         }
@@ -556,6 +586,9 @@ export async function verifyToken(): Promise<AuthResponse | null> {
 // Logout
 export async function logout(): Promise<void> {
   const token = getToken()
+
+  // Clear token verification cache
+  tokenVerificationCache = null
 
   try {
     // Logout from Supabase

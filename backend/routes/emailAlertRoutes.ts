@@ -4,6 +4,32 @@ import { authMiddleware } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
+// Simple in-memory cache (2 minute TTL for alerts - user-specific)
+const cache = new Map<string, { data: unknown; expires: number }>();
+const CACHE_TTL = 2 * 60 * 1000; // 2 minutes
+
+function getCached<T>(key: string): T | null {
+  const cached = cache.get(key);
+  if (cached && cached.expires > Date.now()) {
+    return cached.data as T;
+  }
+  cache.delete(key);
+  return null;
+}
+
+function setCache(key: string, data: unknown): void {
+  cache.set(key, { data, expires: Date.now() + CACHE_TTL });
+}
+
+function clearUserCache(userId: string): void {
+  // Clear all cache entries for this user
+  for (const [key] of cache.entries()) {
+    if (key.startsWith(`alerts:${userId}:`)) {
+      cache.delete(key);
+    }
+  }
+}
+
 // GET all alerts for current user
 router.get("/", authMiddleware, async (req: Request, res: Response) => {
   try {
@@ -12,11 +38,21 @@ router.get("/", authMiddleware, async (req: Request, res: Response) => {
       return res.status(401).json({ error: "Unauthorized" });
     }
 
+    // Check cache
+    const cacheKey = `alerts:${userId}:all`;
+    const cached = getCached<{ alerts: unknown[] }>(cacheKey);
+    if (cached) {
+      return res.json(cached);
+    }
+
     const alerts = await EmailAlert.find({ user: userId, isActive: true })
+      .select("alertType program technology year reminderDaysBefore isActive lastSent createdAt")
       .sort({ createdAt: -1 })
       .lean();
 
-    res.json({ alerts });
+    const result = { alerts };
+    setCache(cacheKey, result);
+    res.json(result);
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     console.error("Error fetching email alerts:", error);
@@ -80,6 +116,9 @@ router.post("/", authMiddleware, async (req: Request, res: Response) => {
       isActive: true,
     });
 
+    // Clear cache for this user
+    clearUserCache(userId);
+
     res.status(201).json({ alert });
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
@@ -104,6 +143,9 @@ router.delete("/:id", authMiddleware, async (req: Request, res: Response) => {
 
     alert.isActive = false;
     await alert.save();
+
+    // Clear cache for this user
+    clearUserCache(userId);
 
     res.json({ message: "Alert deactivated successfully" });
   } catch (error: unknown) {

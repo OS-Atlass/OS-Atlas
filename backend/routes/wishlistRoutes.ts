@@ -4,12 +4,45 @@ import { authMiddleware, AuthRequest } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
+// Simple in-memory cache (2 minute TTL for wishlist - user-specific)
+const cache = new Map<string, { data: unknown; expires: number }>();
+const CACHE_TTL = 2 * 60 * 1000; // 2 minutes
+
+function getCached<T>(key: string): T | null {
+  const cached = cache.get(key);
+  if (cached && cached.expires > Date.now()) {
+    return cached.data as T;
+  }
+  cache.delete(key);
+  return null;
+}
+
+function setCache(key: string, data: unknown): void {
+  cache.set(key, { data, expires: Date.now() + CACHE_TTL });
+}
+
+function clearUserCache(userId: string): void {
+  // Clear all cache entries for this user
+  for (const [key] of cache.entries()) {
+    if (key.startsWith(`wishlist:${userId}:`)) {
+      cache.delete(key);
+    }
+  }
+}
+
 // Get user's wishlist
 router.get("/", authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.user?._id;
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    // Check cache
+    const cacheKey = `wishlist:${userId}:main`;
+    const cached = getCached<{ wishlist: unknown }>(cacheKey);
+    if (cached) {
+      return res.json(cached);
     }
 
     // Use findOneAndUpdate with upsert to atomically get or create wishlist
@@ -25,7 +58,9 @@ router.get("/", authMiddleware, async (req: AuthRequest, res: Response) => {
       "name slug url image_url description category topics technologies participation github_url community_health"
     );
 
-    res.json({ wishlist });
+    const result = { wishlist };
+    setCache(cacheKey, result);
+    res.json(result);
   } catch (error: any) {
     // Handle duplicate key error gracefully (race condition)
     if (error.code === 11000) {
@@ -35,7 +70,11 @@ router.get("/", authMiddleware, async (req: AuthRequest, res: Response) => {
         "items.organization_id",
         "name slug url image_url description category topics technologies participation github_url community_health"
       );
-      return res.json({ wishlist });
+      const result = { wishlist };
+      if (userId) {
+        setCache(`wishlist:${userId}:main`, result);
+      }
+      return res.json(result);
     }
     console.error("Error fetching wishlist:", error);
     res.status(500).json({ error: "Failed to fetch wishlist", message: error.message });
@@ -82,6 +121,11 @@ router.post("/add", authMiddleware, async (req: AuthRequest, res: Response) => {
       "name slug url image_url description category topics technologies participation github_url community_health"
     );
 
+    // Clear cache for this user
+    if (userId) {
+      clearUserCache(userId.toString());
+    }
+
     res.json({ message: "Added to wishlist", wishlist });
   } catch (error: any) {
     // Handle duplicate key error gracefully (race condition)
@@ -116,6 +160,11 @@ router.post("/add", authMiddleware, async (req: AuthRequest, res: Response) => {
         "items.organization_id",
         "name slug url image_url description category topics technologies participation github_url community_health"
       );
+
+      // Clear cache for this user
+      if (userId) {
+        clearUserCache(userId.toString());
+      }
 
       return res.json({ message: "Added to wishlist", wishlist });
     }
@@ -153,6 +202,11 @@ router.post("/remove", authMiddleware, async (req: AuthRequest, res: Response) =
       "items.organization_id",
       "name slug url image_url description category topics technologies participation github_url community_health"
     );
+
+    // Clear cache for this user
+    if (userId) {
+      clearUserCache(userId.toString());
+    }
 
     res.json({ message: "Removed from wishlist", wishlist });
   } catch (error: any) {
@@ -196,6 +250,11 @@ router.patch("/notes", authMiddleware, async (req: AuthRequest, res: Response) =
       "items.organization_id",
       "name slug url image_url description category topics technologies participation github_url community_health"
     );
+
+    // Clear cache for this user
+    if (userId) {
+      clearUserCache(userId.toString());
+    }
 
     res.json({ message: "Notes updated", wishlist });
   } catch (error: any) {
