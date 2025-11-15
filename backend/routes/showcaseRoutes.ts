@@ -5,6 +5,23 @@ import { authMiddleware } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
+// Simple in-memory cache (3 minute TTL for showcase)
+const cache = new Map<string, { data: unknown; expires: number }>();
+const CACHE_TTL = 3 * 60 * 1000; // 3 minutes
+
+function getCached<T>(key: string): T | null {
+  const cached = cache.get(key);
+  if (cached && cached.expires > Date.now()) {
+    return cached.data as T;
+  }
+  cache.delete(key);
+  return null;
+}
+
+function setCache(key: string, data: unknown): void {
+  cache.set(key, { data, expires: Date.now() + CACHE_TTL });
+}
+
 // GET all approved showcase projects (public)
 // Also includes user's own pending projects if authenticated
 router.get("/", async (req: Request, res: Response) => {
@@ -48,6 +65,13 @@ router.get("/", async (req: Request, res: Response) => {
       // Auth failed, continue without user
     }
 
+    // Create cache key (include userId for pending projects)
+    const cacheKey = `showcase:${program || "all"}:${year || "all"}:${organization || "all"}:${limit}:${userId || "public"}`;
+    const cached = getCached<{ projects: unknown[]; pendingCount: number }>(cacheKey);
+    if (cached) {
+      return res.json(cached);
+    }
+
     const query: any = { status: "approved" };
 
     if (program) {
@@ -62,6 +86,7 @@ router.get("/", async (req: Request, res: Response) => {
 
     // Get approved projects
     const approvedProjects = await ShowcaseProject.find(query)
+      .select("projectName studentName organization organizationName program year description proposalUrl projectUrl codeUrl tags status submittedBy createdAt")
       .sort({ year: -1, createdAt: -1 })
       .limit(parseInt(limit as string))
       .populate("submittedBy", "username avatar")
@@ -82,15 +107,18 @@ router.get("/", async (req: Request, res: Response) => {
       }
       
       userPendingProjects = await ShowcaseProject.find(pendingQuery)
+        .select("projectName studentName organization organizationName program year description proposalUrl projectUrl codeUrl tags status submittedBy createdAt")
         .sort({ createdAt: -1 })
         .populate("submittedBy", "username avatar")
         .lean();
     }
 
-    res.json({ 
+    const result = { 
       projects: [...approvedProjects, ...userPendingProjects],
       pendingCount: userPendingProjects.length,
-    });
+    };
+    setCache(cacheKey, result);
+    res.json(result);
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     console.error("Error fetching showcase projects:", error);

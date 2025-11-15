@@ -15,6 +15,7 @@ import { fetchOrganizations, Organization } from "@/lib/api"
 import FilterSidebar from "@/components/FilterSidebar"
 import OrganizationGrid from "@/components/OrganizationGrid"
 import Header from "@/components/Header"
+import NavigationSidebar from "@/components/NavigationSidebar"
 
 type ProgramName = "GSoC" | "LFX" | "SoB" | "ESoC"
 
@@ -39,6 +40,7 @@ function OrganizationsPageContent() {
   const searchParams = useSearchParams()
   const isFetchingRef = useRef(false)
   const abortControllerRef = useRef<AbortController | null>(null)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
 
   // Data states
   const [organizations, setOrganizations] = useState<Organization[]>([])
@@ -368,9 +370,14 @@ function OrganizationsPageContent() {
       <div className="relative z-0">
         {/* Header */}
         <Header />
+        
+        {/* Navigation Sidebar */}
+        <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
 
         {/* Hero Section */}
-        <div className="relative border-b border-[#8A6FA0]/30">
+        <div className={`relative border-b border-[#8A6FA0]/30 transition-all duration-300 pt-16 ${
+          sidebarCollapsed ? "lg:ml-16" : "lg:ml-64"
+        }`}>
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Breadcrumb */}
           <nav className="flex items-center gap-2 text-sm mb-6">
@@ -427,7 +434,9 @@ function OrganizationsPageContent() {
       </div>
 
         {/* Main Layout */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-all duration-300 ${
+          sidebarCollapsed ? "lg:ml-16" : "lg:ml-64"
+        }`}>
           <div className="flex flex-col lg:flex-row gap-8">
           {/* Left Sidebar - Filters */}
           <div className="hidden lg:block lg:w-80 flex-shrink-0">

@@ -3,11 +3,36 @@ import ProgramTimeline from "../models/ProgramTimeline.js";
 
 const router = express.Router();
 
+// Simple in-memory cache (5 minute TTL)
+const cache = new Map<string, { data: unknown; expires: number }>();
+const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
+function getCached<T>(key: string): T | null {
+  const cached = cache.get(key);
+  if (cached && cached.expires > Date.now()) {
+    return cached.data as T;
+  }
+  cache.delete(key);
+  return null;
+}
+
+function setCache(key: string, data: unknown): void {
+  cache.set(key, { data, expires: Date.now() + CACHE_TTL });
+}
+
 // GET all program timelines (optionally filtered by year)
 // Returns timelines with dynamically calculated is_active field
 router.get("/", async (req: Request, res: Response) => {
   try {
     const { year, program } = req.query;
+    
+    // Create cache key
+    const cacheKey = `timeline:${year || "all"}:${program || "all"}`;
+    const cached = getCached<{ timelines: unknown[] }>(cacheKey);
+    if (cached) {
+      return res.json(cached);
+    }
+
     const currentDate = new Date();
     currentDate.setHours(0, 0, 0, 0);
 
@@ -23,6 +48,7 @@ router.get("/", async (req: Request, res: Response) => {
     }
 
     const timelines = await ProgramTimeline.find(query)
+      .select("program year phases application_url official_url")
       .sort({ year: -1, program: 1 })
       .lean();
 
@@ -42,7 +68,9 @@ router.get("/", async (req: Request, res: Response) => {
       };
     });
 
-    res.json({ timelines: timelinesWithActiveStatus });
+    const result = { timelines: timelinesWithActiveStatus };
+    setCache(cacheKey, result);
+    res.json(result);
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     console.error("Error fetching timelines:", error);
@@ -53,6 +81,12 @@ router.get("/", async (req: Request, res: Response) => {
 // GET active programs (dynamically calculated based on phase dates)
 router.get("/active", async (req: Request, res: Response) => {
   try {
+    const cacheKey = "timeline:active";
+    const cached = getCached<{ activePrograms: unknown[] }>(cacheKey);
+    if (cached) {
+      return res.json(cached);
+    }
+
     const currentDate = new Date();
     const currentYear = currentDate.getFullYear();
 
@@ -63,6 +97,7 @@ router.get("/active", async (req: Request, res: Response) => {
         { year: currentYear + 1 },
       ],
     })
+      .select("program year phases application_url")
       .sort({ program: 1 })
       .lean();
 
@@ -80,7 +115,9 @@ router.get("/active", async (req: Request, res: Response) => {
       });
     });
 
-    res.json({ activePrograms });
+    const result = { activePrograms };
+    setCache(cacheKey, result);
+    res.json(result);
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     console.error("Error fetching active programs:", error);

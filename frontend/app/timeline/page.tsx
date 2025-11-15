@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useMemo, Suspense } from "react"
+import { useState, useEffect, useMemo, Suspense, memo } from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { Home, Calendar, ExternalLink } from "lucide-react"
@@ -75,8 +75,8 @@ function isTimelineActive(timeline: ProgramTimeline): boolean {
   return timeline.phases.some((phase) => getPhaseStatus(phase) === "active")
 }
 
-// Gantt Chart Component
-function GanttChart({ timelines }: { timelines: ProgramTimeline[] }) {
+// Gantt Chart Component (memoized for performance)
+const GanttChart = memo(function GanttChart({ timelines }: { timelines: ProgramTimeline[] }) {
   const currentYear = new Date().getFullYear()
   const [selectedYear, setSelectedYear] = useState<number>(currentYear)
 
@@ -469,7 +469,7 @@ function GanttChart({ timelines }: { timelines: ProgramTimeline[] }) {
       )}
     </div>
   )
-}
+})
 
 function TimelinePageContent() {
   const searchParams = useSearchParams()
