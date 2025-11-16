@@ -95,26 +95,28 @@ const KEY_LENGTH = 32; // 256 bits
  */
 function getEncryptionKey(): Buffer {
   const key = process.env.GITHUB_TOKEN_ENC_KEY;
-  
+
   if (!key) {
     // In production, this should be an error
     if (process.env.NODE_ENV === "production") {
       console.error("❌ CRITICAL: GITHUB_TOKEN_ENC_KEY environment variable is not set!");
-      console.error("   GitHub token encryption will fail. Please set GITHUB_TOKEN_ENC_KEY in production.");
+      console.error(
+        "   GitHub token encryption will fail. Please set GITHUB_TOKEN_ENC_KEY in production."
+      );
       throw new Error("GITHUB_TOKEN_ENC_KEY is required in production");
     }
-    
+
     // Development fallback (warn but allow)
     console.warn("⚠️  WARNING: GITHUB_TOKEN_ENC_KEY not set. Using default development key.");
     console.warn("   This is INSECURE and should only be used in development!");
     return crypto.scryptSync("default-dev-key-change-in-production", "salt", KEY_LENGTH);
   }
-  
+
   // Use the key directly if it's 32 bytes, otherwise derive it
   if (key.length === KEY_LENGTH) {
     return Buffer.from(key, "utf8");
   }
-  
+
   // Derive a 32-byte key from the provided key
   return crypto.scryptSync(key, "github-token-enc-salt", KEY_LENGTH);
 }
@@ -126,16 +128,16 @@ function encryptToken(plaintext: string): string {
   if (!plaintext || plaintext.trim() === "") {
     return "";
   }
-  
+
   try {
     const key = getEncryptionKey();
     const iv = crypto.randomBytes(IV_LENGTH);
     const cipher = crypto.createCipheriv(ENCRYPTION_ALGORITHM, key, iv);
-    
+
     let encrypted = cipher.update(plaintext, "utf8", "hex");
     encrypted += cipher.final("hex");
     const authTag = cipher.getAuthTag();
-    
+
     // Return format: iv:authTag:encrypted (all hex-encoded)
     return `${iv.toString("hex")}:${authTag.toString("hex")}:${encrypted}`;
   } catch (error) {
@@ -151,27 +153,27 @@ function decryptToken(encrypted: string): string | null {
   if (!encrypted || encrypted.trim() === "") {
     return null;
   }
-  
+
   try {
     const key = getEncryptionKey();
     const parts = encrypted.split(":");
-    
+
     if (parts.length !== 3) {
       // Legacy format or invalid - try to return as-is (for migration)
       console.warn("Invalid encrypted token format, attempting legacy handling");
       return encrypted;
     }
-    
+
     const [ivHex, authTagHex, encryptedHex] = parts;
     const iv = Buffer.from(ivHex, "hex");
     const authTag = Buffer.from(authTagHex, "hex");
-    
+
     const decipher = crypto.createDecipheriv(ENCRYPTION_ALGORITHM, key, iv);
     decipher.setAuthTag(authTag);
-    
+
     let decrypted = decipher.update(encryptedHex, "hex", "utf8");
     decrypted += decipher.final("utf8");
-    
+
     return decrypted;
   } catch (error) {
     console.error("Error decrypting GitHub token:", error);
@@ -201,17 +203,17 @@ userSchema.pre("save", async function (next) {
 userSchema.pre("save", async function (next) {
   // Only encrypt if githubAccessToken is modified
   if (!this.isModified("githubAccessToken")) return next();
-  
+
   // Skip if token is null/undefined/empty
   if (!this.githubAccessToken || this.githubAccessToken.trim() === "") {
     return next();
   }
-  
+
   // Check if already encrypted (format: iv:authTag:encrypted)
   // If it's in encrypted format, try to decrypt and re-encrypt with current key
   // This handles key rotation and ensures consistency
   let plaintext: string;
-  
+
   if (this.githubAccessToken.includes(":") && this.githubAccessToken.split(":").length === 3) {
     // Looks like encrypted format - try to decrypt
     const decrypted = decryptToken(this.githubAccessToken);
@@ -221,14 +223,16 @@ userSchema.pre("save", async function (next) {
     } else {
       // Decryption failed - might be legacy format or wrong key
       // For migration: treat as plaintext and encrypt
-      console.warn(`Failed to decrypt GitHub token for user ${this._id}, treating as plaintext (migration?)`);
+      console.warn(
+        `Failed to decrypt GitHub token for user ${this._id}, treating as plaintext (migration?)`
+      );
       plaintext = this.githubAccessToken;
     }
   } else {
     // Not in encrypted format - treat as plaintext
     plaintext = this.githubAccessToken;
   }
-  
+
   // Encrypt the token
   try {
     this.githubAccessToken = encryptToken(plaintext);
@@ -236,7 +240,7 @@ userSchema.pre("save", async function (next) {
     console.error("Error encrypting GitHub token in pre-save hook:", error);
     return next(error as Error);
   }
-  
+
   next();
 });
 
@@ -251,13 +255,15 @@ userSchema.methods.decryptGitHubToken = function (): string | null {
   if (!this.githubAccessToken || this.githubAccessToken.trim() === "") {
     return null;
   }
-  
+
   try {
     const decrypted = decryptToken(this.githubAccessToken);
     if (!decrypted) {
       // Decryption failed - might be legacy unencrypted token
       // Try returning as-is (for backward compatibility during migration)
-      console.warn(`Failed to decrypt GitHub token for user ${this._id}, returning as-is (legacy token?)`);
+      console.warn(
+        `Failed to decrypt GitHub token for user ${this._id}, returning as-is (legacy token?)`
+      );
       return this.githubAccessToken;
     }
     return decrypted;

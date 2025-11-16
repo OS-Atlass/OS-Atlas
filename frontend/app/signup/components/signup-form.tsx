@@ -174,7 +174,7 @@ export function SignupForm({
           return
         }
       }
-    } catch  {
+    } catch {
       // Ignore parse errors
     }
 

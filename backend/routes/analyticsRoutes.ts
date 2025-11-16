@@ -158,7 +158,10 @@ router.get("/prs", authMiddleware, async (req: AuthRequest, res: Response) => {
     if (userAccessToken) {
       // If we have access token, use /user endpoint to get authenticated user info
       try {
-        const userInfo = await githubRequest(`${GITHUB_API_BASE}/user`, userAccessToken || undefined);
+        const userInfo = await githubRequest(
+          `${GITHUB_API_BASE}/user`,
+          userAccessToken || undefined
+        );
         if (userInfo && userInfo.login) {
           verifiedUsername = userInfo.login;
         }
@@ -181,7 +184,7 @@ router.get("/prs", authMiddleware, async (req: AuthRequest, res: Response) => {
     // Use /search/issues endpoint (same URL for both authenticated and unauthenticated requests)
     const prsUrl = `${GITHUB_API_BASE}/search/issues?q=author:${verifiedUsername}+type:pr&sort=updated&order=desc&per_page=100`;
     let prsData;
-    
+
     if (userAccessToken) {
       // Use authenticated token for better results and rate limits
       console.log(`Fetching PRs for authenticated user: ${verifiedUsername}`);
