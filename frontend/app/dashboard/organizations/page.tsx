@@ -207,9 +207,9 @@ function OrganizationsPageContent() {
       const slugs = Array.from(selectedForCompare)
         .map((id) => organizations.find((org) => org._id === id)?.slug)
         .filter(Boolean)
-      window.location.href = `/dashboard/compare?orgs=${slugs.join(",")}`
+      router.push(`/dashboard/compare?orgs=${slugs.join(",")}`)
     }
-  }, [selectedForCompare, organizations])
+  }, [selectedForCompare, organizations, router])
 
   // Restore selected organizations from URL param when coming back from compare page
   useEffect(() => {
@@ -377,6 +377,7 @@ function OrganizationsPageContent() {
       setInitialLoad(false)
       setLoading(false)
       previousProgramsRef.current = []
+      isFetchingRef.current = false
       return
     }
 
@@ -394,6 +395,7 @@ function OrganizationsPageContent() {
     // Prevent concurrent requests
     if (isFetchingRef.current) {
       console.log("Request already in progress, skipping...")
+      // Note: Don't reset isFetchingRef here - let the in-progress request handle it
       return
     }
 
@@ -401,6 +403,10 @@ function OrganizationsPageContent() {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort()
     }
+
+    // Create new AbortController for this request
+    const abortController = new AbortController()
+    abortControllerRef.current = abortController
 
     // Create cache key
     const cacheKey = JSON.stringify({
@@ -460,6 +466,7 @@ function OrganizationsPageContent() {
           program: selectedPrograms,
           page: 1,
           limit: 1000,
+          signal: abortController.signal,
         })
           .then((response) => {
             organizationsCache.set(cacheKey, {
@@ -499,9 +506,11 @@ function OrganizationsPageContent() {
               })
             }
             isFetchingRef.current = false
+            abortControllerRef.current = null
           })
           .catch(() => {
             isFetchingRef.current = false
+            abortControllerRef.current = null
           })
         return
       }
@@ -538,6 +547,7 @@ function OrganizationsPageContent() {
         min_score: minScore || undefined,
         page: 1,
         limit: 1000,
+        signal: abortController.signal,
       })
 
       setOrganizations(response.organizations)
@@ -583,6 +593,7 @@ function OrganizationsPageContent() {
       // Don't set error if request was aborted
       if (err instanceof Error && err.name === "AbortError") {
         console.log("Request was aborted")
+        // Note: isFetchingRef will be cleared in finally block
         return
       }
 
@@ -591,8 +602,13 @@ function OrganizationsPageContent() {
       setError(errorMessage)
       console.error("Failed to load organizations:", err)
     } finally {
+      // Always clear loading state and ref, regardless of how function exits
       setLoading(false)
       isFetchingRef.current = false
+      // Clear the abort controller ref when request completes
+      if (abortControllerRef.current === abortController) {
+        abortControllerRef.current = null
+      }
     }
   }, [
     debouncedSearchTerm,
@@ -613,11 +629,11 @@ function OrganizationsPageContent() {
     loadOrganizations()
 
     // Cleanup: cancel any pending requests on unmount
-    // Capture the ref value at the time the effect runs
-    const currentController = abortControllerRef.current
     return () => {
-      if (currentController) {
-        currentController.abort()
+      // Check current ref value (may have changed since effect ran)
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort()
+        abortControllerRef.current = null
       }
       isFetchingRef.current = false
     }
@@ -1080,7 +1096,11 @@ function OrganizationsPageContent() {
                     <div className="absolute top-0 left-0 w-12 h-12 border-3 border-[#8A6FA0] border-t-transparent rounded-full animate-spin"></div>
                   </div>
                   <p className="text-white/70 font-medium">
-                    Loading {selectedPrograms[0]} organizations...
+                    Loading{" "}
+                    {selectedPrograms.length > 0
+                      ? selectedPrograms[0]
+                      : "selected"}{" "}
+                    organizations...
                   </p>
                 </div>
               </div>

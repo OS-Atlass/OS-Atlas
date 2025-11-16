@@ -52,6 +52,15 @@ function CompareProgramsPageContent() {
     new Set()
   )
 
+  // Helper function to get valid selected IDs from current organizations
+  const getValidSelectedIds = useCallback(
+    (orgs: Organization[], selected: Set<string>) => {
+      const validIds = new Set(orgs.map((org) => org._id))
+      return new Set(Array.from(selected).filter((id) => validIds.has(id)))
+    },
+    []
+  )
+
   // Load organizations
   const loadOrganizations = useCallback(async () => {
     setLoading(true)
@@ -67,6 +76,12 @@ function CompareProgramsPageContent() {
 
       setOrganizations(response.organizations)
       setTotalResults(response.pagination.total)
+
+      // Prune selectedForCompare to only include IDs that exist in the new organizations
+      setSelectedForCompare((prev) => {
+        const validIds = getValidSelectedIds(response.organizations, prev)
+        return validIds
+      })
     } catch (err: unknown) {
       const errorMessage =
         err instanceof Error ? err.message : "Failed to load organizations"
@@ -75,7 +90,7 @@ function CompareProgramsPageContent() {
     } finally {
       setLoading(false)
     }
-  }, [debouncedSearchTerm, selectedProgram])
+  }, [debouncedSearchTerm, selectedProgram, getValidSelectedIds])
 
   useEffect(() => {
     loadOrganizations()
@@ -91,25 +106,49 @@ function CompareProgramsPageContent() {
     }
   }
 
-  const handleCompareToggle = useCallback((orgId: string, checked: boolean) => {
-    setSelectedForCompare((prev) => {
-      const newSet = new Set(prev)
-      if (checked && newSet.size < 5) {
-        newSet.add(orgId)
-      } else if (!checked) {
-        newSet.delete(orgId)
+  const handleCompareToggle = useCallback(
+    (orgId: string, checked: boolean) => {
+      // Only allow toggling if the organization exists in the current list
+      const orgExists = organizations.some((org) => org._id === orgId)
+      if (!orgExists && checked) {
+        return
       }
-      return newSet
-    })
-  }, [])
+
+      setSelectedForCompare((prev) => {
+        const newSet = new Set(prev)
+        if (checked && newSet.size < 5) {
+          newSet.add(orgId)
+        } else if (!checked) {
+          newSet.delete(orgId)
+        }
+        return newSet
+      })
+    },
+    [organizations]
+  )
 
   const handleCompare = useCallback(() => {
-    if (selectedForCompare.size >= 2) {
-      const slugs = Array.from(selectedForCompare)
-        .map((id) => organizations.find((org) => org._id === id)?.slug)
-        .filter(Boolean)
-      router.push(`/compare?orgs=${slugs.join(",")}`)
+    // Resolve slugs from current organizations array
+    const slugs = Array.from(selectedForCompare)
+      .map((id) => {
+        const org = organizations.find((org) => org._id === id)
+        return org?.slug
+      })
+      .filter(
+        (slug): slug is string => typeof slug === "string" && slug.trim() !== ""
+      )
+
+    // Require at least 2 valid slugs before navigating
+    if (slugs.length < 2) {
+      setError(
+        "Please select at least 2 valid organizations to compare. Some selected organizations may no longer be available."
+      )
+      // Clear error after 5 seconds
+      setTimeout(() => setError(null), 5000)
+      return
     }
+
+    router.push(`/compare?orgs=${slugs.join(",")}`)
   }, [selectedForCompare, organizations, router])
 
   const handleRemoveFromCompare = (orgId: string) => {
@@ -245,32 +284,46 @@ function CompareProgramsPageContent() {
         </div>
 
         {/* Selected Organizations Bar */}
-        {selectedForCompare.size > 0 && (
-          <div className="mb-6 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-4">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <GitCompare className="w-5 h-5 text-[#B899D6]" />
-                <span className="text-white font-semibold">
-                  {selectedForCompare.size} organization
-                  {selectedForCompare.size !== 1 ? "s" : ""} selected
-                </span>
+        {(() => {
+          // Get valid selected organizations (only those that exist in current list)
+          const validSelectedOrgs = Array.from(selectedForCompare)
+            .map((id) => organizations.find((org) => org._id === id))
+            .filter((org): org is Organization => org !== undefined)
+
+          const validSelectedCount = validSelectedOrgs.length
+          const validSlugs = validSelectedOrgs
+            .map((org) => org.slug)
+            .filter(
+              (slug): slug is string =>
+                typeof slug === "string" && slug.trim() !== ""
+            )
+          const canCompare = validSlugs.length >= 2
+
+          if (validSelectedCount === 0) return null
+
+          return (
+            <div className="mb-6 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-4">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <GitCompare className="w-5 h-5 text-[#B899D6]" />
+                  <span className="text-white font-semibold">
+                    {validSelectedCount} organization
+                    {validSelectedCount !== 1 ? "s" : ""} selected
+                  </span>
+                </div>
+                <button
+                  onClick={handleCompare}
+                  disabled={!canCompare}
+                  className="px-6 py-2.5 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed text-white rounded-lg font-semibold transition-all flex items-center gap-2 shadow-lg hover:shadow-xl disabled:hover:shadow-lg"
+                >
+                  Compare Selected
+                  <ArrowRight className="w-5 h-5" />
+                </button>
               </div>
-              <button
-                onClick={handleCompare}
-                disabled={selectedForCompare.size < 2}
-                className="px-6 py-2.5 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed text-white rounded-lg font-semibold transition-all flex items-center gap-2 shadow-lg hover:shadow-xl disabled:hover:shadow-lg"
-              >
-                Compare Selected
-                <ArrowRight className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {Array.from(selectedForCompare).map((orgId) => {
-                const org = organizations.find((o) => o._id === orgId)
-                if (!org) return null
-                return (
+              <div className="flex flex-wrap gap-2">
+                {validSelectedOrgs.map((org) => (
                   <div
-                    key={orgId}
+                    key={org._id}
                     className="flex items-center gap-2 px-3 py-1.5 bg-[#8A6FA0]/20 border border-[#8A6FA0]/40 rounded-lg"
                   >
                     {org.image_url && (
@@ -287,22 +340,29 @@ function CompareProgramsPageContent() {
                       {org.name}
                     </span>
                     <button
-                      onClick={() => handleRemoveFromCompare(orgId)}
+                      onClick={() => handleRemoveFromCompare(org._id)}
                       className="text-white/70 hover:text-white transition-colors"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   </div>
-                )
-              })}
+                ))}
+              </div>
+              {!canCompare && (
+                <p className="text-white/60 text-sm mt-2">
+                  Select at least 2 organizations to compare
+                  {validSelectedCount > 0 &&
+                    validSlugs.length < validSelectedCount && (
+                      <span className="block mt-1 text-white/50">
+                        ({validSelectedCount - validSlugs.length}{" "}
+                        organization(s) missing slug)
+                      </span>
+                    )}
+                </p>
+              )}
             </div>
-            {selectedForCompare.size < 2 && (
-              <p className="text-white/60 text-sm mt-2">
-                Select at least 2 organizations to compare
-              </p>
-            )}
-          </div>
-        )}
+          )
+        })()}
 
         {/* Results Count */}
         <div className="mb-6 flex items-center justify-between">

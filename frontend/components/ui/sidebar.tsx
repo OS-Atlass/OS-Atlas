@@ -75,17 +75,24 @@ function SidebarProvider({
   const open = openProp ?? _open
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
-      const openState = typeof value === "function" ? value(open) : value
-      if (setOpenProp) {
-        setOpenProp(openState)
-      } else {
-        _setOpen(openState)
-      }
+      _setOpen((prev) => {
+        const next =
+          typeof value === "function" ? value(openProp ?? prev) : value
 
-      // This sets the cookie to keep the sidebar state.
-      document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
+        // Always write cookie for both controlled and uncontrolled cases
+        document.cookie = `${SIDEBAR_COOKIE_NAME}=${next}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
+
+        if (setOpenProp) {
+          setOpenProp(next)
+          // When controlled, return prev to avoid changing internal state
+          return prev
+        }
+
+        // When uncontrolled, update internal state
+        return next
+      })
     },
-    [setOpenProp, open]
+    [setOpenProp, openProp]
   )
 
   // Helper to toggle the sidebar.

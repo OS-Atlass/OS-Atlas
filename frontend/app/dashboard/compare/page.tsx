@@ -40,9 +40,9 @@ function CompareContent() {
   const getBackUrl = () => {
     const orgsParam = searchParams.get("orgs")
     if (orgsParam) {
-      return `/organizations?compare=${orgsParam}`
+      return `/dashboard/organizations?compare=${orgsParam}`
     }
-    return "/organizations"
+    return "/dashboard/organizations"
   }
 
   const fetchOrganizations = async (slugs: string[]) => {
@@ -111,7 +111,7 @@ function CompareContent() {
             Please select at least 2 organizations to compare
           </p>
           <Link
-            href="/organizations"
+            href="/dashboard/organizations"
             className="inline-block px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-medium transition-colors"
           >
             Browse Organizations

@@ -174,180 +174,107 @@ function DragHandle({
   )
 }
 
-const columns: ColumnDef<z.infer<typeof schema>>[] = [
-  {
-    id: "drag",
-    header: () => null,
-    cell: ({ row }) => <DragHandleWrapper id={row.original.id} />,
-  },
-  {
-    id: "select",
-    header: ({ table }) => (
-      <div className="flex items-center justify-center">
-        <Checkbox
-          checked={
-            table.getIsAllPageRowsSelected() ||
-            (table.getIsSomePageRowsSelected() && "indeterminate")
+// Inline editable cell component for target
+function EditableTargetCell({
+  row,
+  onUpdate,
+}: {
+  row: Row<z.infer<typeof schema>>
+  onUpdate: (id: number, field: "target" | "limit", value: string) => void
+}) {
+  const [value, setValue] = React.useState(row.original.target)
+
+  // Sync with row data when it changes
+  React.useEffect(() => {
+    setValue(row.original.target)
+  }, [row.original.target])
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (value !== row.original.target) {
+      toast.promise(
+        new Promise<void>((resolve, reject) => {
+          try {
+            onUpdate(row.original.id, "target", value)
+            resolve()
+          } catch (error) {
+            reject(error)
           }
-          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-          aria-label="Select all"
-        />
-      </div>
-    ),
-    cell: ({ row }) => (
-      <div className="flex items-center justify-center">
-        <Checkbox
-          checked={row.getIsSelected()}
-          onCheckedChange={(value) => row.toggleSelected(!!value)}
-          aria-label="Select row"
-        />
-      </div>
-    ),
-    enableSorting: false,
-    enableHiding: false,
-  },
-  {
-    accessorKey: "header",
-    header: "Header",
-    cell: ({ row }) => {
-      return <TableCellViewer item={row.original} />
-    },
-    enableHiding: false,
-  },
-  {
-    accessorKey: "type",
-    header: "Section Type",
-    cell: ({ row }) => (
-      <div className="w-32">
-        <Badge variant="outline" className="text-muted-foreground px-1.5">
-          {row.original.type}
-        </Badge>
-      </div>
-    ),
-  },
-  {
-    accessorKey: "status",
-    header: "Status",
-    cell: ({ row }) => (
-      <Badge variant="outline" className="text-muted-foreground px-1.5">
-        {row.original.status === "Done" ? (
-          <IconCircleCheckFilled className="fill-green-500 dark:fill-green-400" />
-        ) : (
-          <IconLoader />
-        )}
-        {row.original.status}
-      </Badge>
-    ),
-  },
-  {
-    accessorKey: "target",
-    header: () => <div className="w-full text-right">Target</div>,
-    cell: ({ row }) => (
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          toast.promise(new Promise((resolve) => setTimeout(resolve, 1000)), {
-            loading: `Saving ${row.original.header}`,
-            success: "Done",
-            error: "Error",
-          })
-        }}
-      >
-        <Label htmlFor={`${row.original.id}-target`} className="sr-only">
-          Target
-        </Label>
-        <Input
-          className="hover:bg-input/30 focus-visible:bg-background dark:hover:bg-input/30 dark:focus-visible:bg-input/30 h-8 w-16 border-transparent bg-transparent text-right shadow-none focus-visible:border dark:bg-transparent"
-          defaultValue={row.original.target}
-          id={`${row.original.id}-target`}
-        />
-      </form>
-    ),
-  },
-  {
-    accessorKey: "limit",
-    header: () => <div className="w-full text-right">Limit</div>,
-    cell: ({ row }) => (
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          toast.promise(new Promise((resolve) => setTimeout(resolve, 1000)), {
-            loading: `Saving ${row.original.header}`,
-            success: "Done",
-            error: "Error",
-          })
-        }}
-      >
-        <Label htmlFor={`${row.original.id}-limit`} className="sr-only">
-          Limit
-        </Label>
-        <Input
-          className="hover:bg-input/30 focus-visible:bg-background dark:hover:bg-input/30 dark:focus-visible:bg-input/30 h-8 w-16 border-transparent bg-transparent text-right shadow-none focus-visible:border dark:bg-transparent"
-          defaultValue={row.original.limit}
-          id={`${row.original.id}-limit`}
-        />
-      </form>
-    ),
-  },
-  {
-    accessorKey: "reviewer",
-    header: "Reviewer",
-    cell: ({ row }) => {
-      const isAssigned = row.original.reviewer !== "Assign reviewer"
-
-      if (isAssigned) {
-        return row.original.reviewer
-      }
-
-      return (
-        <>
-          <Label htmlFor={`${row.original.id}-reviewer`} className="sr-only">
-            Reviewer
-          </Label>
-          <Select>
-            <SelectTrigger
-              className="w-38 **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate"
-              size="sm"
-              id={`${row.original.id}-reviewer`}
-            >
-              <SelectValue placeholder="Assign reviewer" />
-            </SelectTrigger>
-            <SelectContent align="end">
-              <SelectItem value="Eddie Lake">Eddie Lake</SelectItem>
-              <SelectItem value="Jamik Tashpulatov">
-                Jamik Tashpulatov
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </>
+        }),
+        {
+          loading: `Saving ${row.original.header}...`,
+          success: "Target updated successfully",
+          error: "Failed to update target",
+        }
       )
-    },
-  },
-  {
-    id: "actions",
-    cell: () => (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            className="data-[state=open]:bg-muted text-muted-foreground flex size-8"
-            size="icon"
-          >
-            <IconDotsVertical />
-            <span className="sr-only">Open menu</span>
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-32">
-          <DropdownMenuItem>Edit</DropdownMenuItem>
-          <DropdownMenuItem>Make a copy</DropdownMenuItem>
-          <DropdownMenuItem>Favorite</DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive">Delete</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    ),
-  },
-]
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <Label htmlFor={`${row.original.id}-target`} className="sr-only">
+        Target
+      </Label>
+      <Input
+        className="hover:bg-input/30 focus-visible:bg-background dark:hover:bg-input/30 dark:focus-visible:bg-input/30 h-8 w-16 border-transparent bg-transparent text-right shadow-none focus-visible:border dark:bg-transparent"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        id={`${row.original.id}-target`}
+      />
+    </form>
+  )
+}
+
+// Inline editable cell component for limit
+function EditableLimitCell({
+  row,
+  onUpdate,
+}: {
+  row: Row<z.infer<typeof schema>>
+  onUpdate: (id: number, field: "target" | "limit", value: string) => void
+}) {
+  const [value, setValue] = React.useState(row.original.limit)
+
+  // Sync with row data when it changes
+  React.useEffect(() => {
+    setValue(row.original.limit)
+  }, [row.original.limit])
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (value !== row.original.limit) {
+      toast.promise(
+        new Promise<void>((resolve, reject) => {
+          try {
+            onUpdate(row.original.id, "limit", value)
+            resolve()
+          } catch (error) {
+            reject(error)
+          }
+        }),
+        {
+          loading: `Saving ${row.original.header}...`,
+          success: "Limit updated successfully",
+          error: "Failed to update limit",
+        }
+      )
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <Label htmlFor={`${row.original.id}-limit`} className="sr-only">
+        Limit
+      </Label>
+      <Input
+        className="hover:bg-input/30 focus-visible:bg-background dark:hover:bg-input/30 dark:focus-visible:bg-input/30 h-8 w-16 border-transparent bg-transparent text-right shadow-none focus-visible:border dark:bg-transparent"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        id={`${row.original.id}-limit`}
+      />
+    </form>
+  )
+}
 
 function DraggableRow({ row }: { row: Row<z.infer<typeof schema>> }) {
   const {
@@ -403,6 +330,7 @@ export function DataTable({
     pageIndex: 0,
     pageSize: 10,
   })
+  const [activeTab, setActiveTab] = React.useState("outline")
   const sortableId = React.useId()
   const sensors = useSensors(
     useSensor(MouseSensor, {}),
@@ -410,9 +338,169 @@ export function DataTable({
     useSensor(KeyboardSensor, {})
   )
 
+  // Update function for inline edits
+  const handleUpdate = React.useCallback(
+    (id: number, field: "target" | "limit", value: string) => {
+      setData((prevData) =>
+        prevData.map((item) =>
+          item.id === id ? { ...item, [field]: value } : item
+        )
+      )
+    },
+    []
+  )
+
   const dataIds = React.useMemo<UniqueIdentifier[]>(
     () => data?.map(({ id }) => id) || [],
     [data]
+  )
+
+  // Define columns inside component to access handleUpdate
+  const columns = React.useMemo<ColumnDef<z.infer<typeof schema>>[]>(
+    () => [
+      {
+        id: "drag",
+        header: () => null,
+        cell: ({ row }) => <DragHandleWrapper id={row.original.id} />,
+      },
+      {
+        id: "select",
+        header: ({ table }) => (
+          <div className="flex items-center justify-center">
+            <Checkbox
+              checked={
+                table.getIsAllPageRowsSelected() ||
+                (table.getIsSomePageRowsSelected() && "indeterminate")
+              }
+              onCheckedChange={(value) =>
+                table.toggleAllPageRowsSelected(!!value)
+              }
+              aria-label="Select all"
+            />
+          </div>
+        ),
+        cell: ({ row }) => (
+          <div className="flex items-center justify-center">
+            <Checkbox
+              checked={row.getIsSelected()}
+              onCheckedChange={(value) => row.toggleSelected(!!value)}
+              aria-label="Select row"
+            />
+          </div>
+        ),
+        enableSorting: false,
+        enableHiding: false,
+      },
+      {
+        accessorKey: "header",
+        header: "Header",
+        cell: ({ row }) => {
+          return <TableCellViewer item={row.original} />
+        },
+        enableHiding: false,
+      },
+      {
+        accessorKey: "type",
+        header: "Section Type",
+        cell: ({ row }) => (
+          <div className="w-32">
+            <Badge variant="outline" className="text-muted-foreground px-1.5">
+              {row.original.type}
+            </Badge>
+          </div>
+        ),
+      },
+      {
+        accessorKey: "status",
+        header: "Status",
+        cell: ({ row }) => (
+          <Badge variant="outline" className="text-muted-foreground px-1.5">
+            {row.original.status === "Done" ? (
+              <IconCircleCheckFilled className="fill-green-500 dark:fill-green-400" />
+            ) : (
+              <IconLoader />
+            )}
+            {row.original.status}
+          </Badge>
+        ),
+      },
+      {
+        accessorKey: "target",
+        header: () => <div className="w-full text-right">Target</div>,
+        cell: ({ row }) => (
+          <EditableTargetCell row={row} onUpdate={handleUpdate} />
+        ),
+      },
+      {
+        accessorKey: "limit",
+        header: () => <div className="w-full text-right">Limit</div>,
+        cell: ({ row }) => (
+          <EditableLimitCell row={row} onUpdate={handleUpdate} />
+        ),
+      },
+      {
+        accessorKey: "reviewer",
+        header: "Reviewer",
+        cell: ({ row }) => {
+          const isAssigned = row.original.reviewer !== "Assign reviewer"
+
+          if (isAssigned) {
+            return row.original.reviewer
+          }
+
+          return (
+            <>
+              <Label
+                htmlFor={`${row.original.id}-reviewer`}
+                className="sr-only"
+              >
+                Reviewer
+              </Label>
+              <Select>
+                <SelectTrigger
+                  className="w-38 **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate"
+                  size="sm"
+                  id={`${row.original.id}-reviewer`}
+                >
+                  <SelectValue placeholder="Assign reviewer" />
+                </SelectTrigger>
+                <SelectContent align="end">
+                  <SelectItem value="Eddie Lake">Eddie Lake</SelectItem>
+                  <SelectItem value="Jamik Tashpulatov">
+                    Jamik Tashpulatov
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </>
+          )
+        },
+      },
+      {
+        id: "actions",
+        cell: () => (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                className="data-[state=open]:bg-muted text-muted-foreground flex size-8"
+                size="icon"
+              >
+                <IconDotsVertical />
+                <span className="sr-only">Open menu</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-32">
+              <DropdownMenuItem>Edit</DropdownMenuItem>
+              <DropdownMenuItem>Make a copy</DropdownMenuItem>
+              <DropdownMenuItem>Favorite</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive">Delete</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ),
+      },
+    ],
+    [handleUpdate]
   )
 
   const table = useReactTable({
@@ -453,14 +541,15 @@ export function DataTable({
 
   return (
     <Tabs
-      defaultValue="outline"
+      value={activeTab}
+      onValueChange={setActiveTab}
       className="w-full flex-col justify-start gap-6"
     >
       <div className="flex items-center justify-between px-4 lg:px-6">
         <Label htmlFor="view-selector" className="sr-only">
           View
         </Label>
-        <Select defaultValue="outline">
+        <Select value={activeTab} onValueChange={setActiveTab}>
           <SelectTrigger
             className="flex w-fit @4xl/main:hidden"
             size="sm"
@@ -699,9 +788,90 @@ const chartConfig = {
 
 function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
   const isMobile = useIsMobile()
+  const [open, setOpen] = React.useState(false)
+  const [loading, setLoading] = React.useState(false)
+  const [error, setError] = React.useState<string | null>(null)
+
+  // Controlled form state
+  const [formValues, setFormValues] = React.useState({
+    header: item.header,
+    type: item.type,
+    status: item.status,
+    target: item.target,
+    limit: item.limit,
+    reviewer: item.reviewer,
+  })
+
+  // Reset form values when drawer opens or item changes
+  React.useEffect(() => {
+    if (open) {
+      setFormValues({
+        header: item.header,
+        type: item.type,
+        status: item.status,
+        target: item.target,
+        limit: item.limit,
+        reviewer: item.reviewer,
+      })
+      setError(null)
+    }
+  }, [open, item])
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setError(null)
+    setLoading(true)
+
+    try {
+      // Prepare form values for validation
+      const submitValues = {
+        id: item.id,
+        ...formValues,
+      }
+
+      // Validate using schema
+      const validatedData = schema.parse(submitValues)
+
+      // Perform save/update action
+      // You can replace this with an actual API call or callback
+      await new Promise((resolve) => setTimeout(resolve, 1000))
+
+      // Show success toast
+      toast.success(`Successfully updated ${validatedData.header}`, {
+        description: "Changes have been saved.",
+      })
+
+      // Close the drawer
+      setOpen(false)
+    } catch (err) {
+      // Handle validation errors
+      if (err instanceof z.ZodError) {
+        const errorMessages = err.issues
+          .map((issue) => issue.message)
+          .join(", ")
+        setError(errorMessages)
+        toast.error("Validation failed", {
+          description: errorMessages,
+        })
+      } else {
+        const errorMessage =
+          err instanceof Error ? err.message : "Failed to save changes"
+        setError(errorMessage)
+        toast.error("Error", {
+          description: errorMessage,
+        })
+      }
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
-    <Drawer direction={isMobile === true ? "bottom" : "right"}>
+    <Drawer
+      open={open}
+      onOpenChange={setOpen}
+      direction={isMobile === true ? "bottom" : "right"}
+    >
       <DrawerTrigger asChild>
         <Button variant="link" className="text-foreground w-fit px-0 text-left">
           {item.header}
@@ -772,19 +942,41 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
               <Separator />
             </>
           )}
-          <form className="flex flex-col gap-4">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            {error && (
+              <div className="bg-destructive/15 text-destructive text-sm p-3 rounded-md border border-destructive/20">
+                {error}
+              </div>
+            )}
             {(() => {
               const baseId = `row-${item.id}`
               return (
                 <>
                   <div className="flex flex-col gap-3">
                     <Label htmlFor={`${baseId}-header`}>Header</Label>
-                    <Input id={`${baseId}-header`} defaultValue={item.header} />
+                    <Input
+                      id={`${baseId}-header`}
+                      name="header"
+                      value={formValues.header}
+                      onChange={(e) =>
+                        setFormValues((prev) => ({
+                          ...prev,
+                          header: e.target.value,
+                        }))
+                      }
+                      required
+                    />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="flex flex-col gap-3">
                       <Label htmlFor={`${baseId}-type`}>Type</Label>
-                      <Select defaultValue={item.type}>
+                      <Select
+                        value={formValues.type}
+                        onValueChange={(value) =>
+                          setFormValues((prev) => ({ ...prev, type: value }))
+                        }
+                        required
+                      >
                         <SelectTrigger id={`${baseId}-type`} className="w-full">
                           <SelectValue placeholder="Select a type" />
                         </SelectTrigger>
@@ -812,7 +1004,13 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
                     </div>
                     <div className="flex flex-col gap-3">
                       <Label htmlFor={`${baseId}-status`}>Status</Label>
-                      <Select defaultValue={item.status}>
+                      <Select
+                        value={formValues.status}
+                        onValueChange={(value) =>
+                          setFormValues((prev) => ({ ...prev, status: value }))
+                        }
+                        required
+                      >
                         <SelectTrigger
                           id={`${baseId}-status`}
                           className="w-full"
@@ -836,17 +1034,42 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
                       <Label htmlFor={`${baseId}-target`}>Target</Label>
                       <Input
                         id={`${baseId}-target`}
-                        defaultValue={item.target}
+                        name="target"
+                        value={formValues.target}
+                        onChange={(e) =>
+                          setFormValues((prev) => ({
+                            ...prev,
+                            target: e.target.value,
+                          }))
+                        }
+                        required
                       />
                     </div>
                     <div className="flex flex-col gap-3">
                       <Label htmlFor={`${baseId}-limit`}>Limit</Label>
-                      <Input id={`${baseId}-limit`} defaultValue={item.limit} />
+                      <Input
+                        id={`${baseId}-limit`}
+                        name="limit"
+                        value={formValues.limit}
+                        onChange={(e) =>
+                          setFormValues((prev) => ({
+                            ...prev,
+                            limit: e.target.value,
+                          }))
+                        }
+                        required
+                      />
                     </div>
                   </div>
                   <div className="flex flex-col gap-3">
                     <Label htmlFor={`${baseId}-reviewer`}>Reviewer</Label>
-                    <Select defaultValue={item.reviewer}>
+                    <Select
+                      value={formValues.reviewer}
+                      onValueChange={(value) =>
+                        setFormValues((prev) => ({ ...prev, reviewer: value }))
+                      }
+                      required
+                    >
                       <SelectTrigger
                         id={`${baseId}-reviewer`}
                         className="w-full"
@@ -867,14 +1090,25 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
                 </>
               )
             })()}
+            <DrawerFooter>
+              <Button type="submit" disabled={loading}>
+                {loading ? (
+                  <>
+                    <IconLoader className="mr-2 size-4 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  "Submit"
+                )}
+              </Button>
+              <DrawerClose asChild>
+                <Button variant="outline" disabled={loading}>
+                  Cancel
+                </Button>
+              </DrawerClose>
+            </DrawerFooter>
           </form>
         </div>
-        <DrawerFooter>
-          <Button>Submit</Button>
-          <DrawerClose asChild>
-            <Button variant="outline">Done</Button>
-          </DrawerClose>
-        </DrawerFooter>
       </DrawerContent>
     </Drawer>
   )
