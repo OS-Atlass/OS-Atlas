@@ -45,7 +45,7 @@ const programs = [
   },
   {
     name: "SoB",
-    fullName: "Season of Bitcoin",
+    fullName: "Summer of Bitcoin",
     href: "/organizations?program=SoB",
     // Bitcoin orange
     bgGradient: "from-[#F7931A]/20 via-[#E8821E]/20 to-[#F7931A]/20",
@@ -57,16 +57,16 @@ const programs = [
     logo: (
       <img
         src="https://assets.softr-files.com/applications/5abf9a13-d06f-44d6-b50c-187328a34a81/assets/c44fe3ae-957b-45e6-b30f-37986cc291f3.png"
-        alt="Season of Bitcoin"
+        alt="Summer of Bitcoin"
         className="w-20 h-20 object-contain"
       />
     ),
   },
   {
     name: "ESoC",
-    fullName: "Ethereum Summer of Code",
+    fullName: "European Summer of Code",
     href: "/organizations?program=ESoC",
-    // Ethereum purple
+    // European purple
     bgGradient: "from-[#627EEA]/20 via-[#4E5D94]/20 to-[#627EEA]/20",
     borderColor: "border-[#627EEA]/40",
     hoverBorderColor: "group-hover:border-[#627EEA]/70",
@@ -76,7 +76,7 @@ const programs = [
     logo: (
       <img
         src="https://www.esoc.dev/logo.png"
-        alt="Ethereum Summer of Code"
+        alt="European Summer of Code"
         className="w-20 h-20 object-contain"
       />
     ),
