@@ -34,6 +34,7 @@ passport.use(
             if (user) {
               // Link GitHub account to existing user
               user.githubId = profile.id;
+              user.githubAccessToken = accessToken; // Store GitHub access token
               // If user already has googleId, keep provider as is, otherwise set to github
               if (!user.provider || user.provider === "local") {
                 user.provider = "github";
@@ -47,6 +48,7 @@ passport.use(
 
           user = await User.create({
             githubId: profile.id,
+            githubAccessToken: accessToken, // Store GitHub access token
             username: profile.username,
             avatar: profile.photos?.[0]?.value || "",
             email: profile.emails?.[0]?.value || "",
@@ -54,6 +56,7 @@ passport.use(
           });
         } else {
           user.username = profile.username;
+          user.githubAccessToken = accessToken; // Update access token on each login
           user.avatar = profile.photos?.[0]?.value || user.avatar;
           if (profile.emails?.[0]?.value && !user.email) {
             user.email = profile.emails[0].value;

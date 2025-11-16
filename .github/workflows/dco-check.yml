@@ -1,0 +1,95 @@
+name: DCO Check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  dco-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Fetch base branch
+        run: |
+          # Fetch the base branch to ensure it's available for comparison
+          # This handles both same-repo and fork-based PRs
+          base_ref="${{ github.event.pull_request.base.ref }}"
+          base_sha="${{ github.event.pull_request.base.sha }}"
+          base_repo="${{ github.event.pull_request.base.repo.full_name }}"
+          
+          # For fork PRs, we need to fetch from the base repository
+          if [ "$base_repo" != "${{ github.repository }}" ]; then
+            # This is a fork PR - add the base repo as a remote
+            git remote add upstream "https://github.com/$base_repo.git" || true
+            git fetch upstream "$base_ref" || git fetch upstream "refs/heads/$base_ref" || true
+            # Also try to fetch the specific SHA
+            git fetch upstream "$base_sha" 2>/dev/null || true
+          else
+            # Same-repo PR - fetch from origin
+            git fetch origin "$base_ref" || git fetch origin "refs/heads/$base_ref" || true
+            # Ensure we have the base SHA
+            if ! git rev-parse --verify "$base_sha" >/dev/null 2>&1; then
+              git fetch origin "$base_sha" 2>/dev/null || true
+            fi
+          fi
+
+      - name: DCO Check
+        run: |
+          echo "Checking for DCO sign-off in all commits..."
+          failed=0
+          
+          # Get the base and head commits
+          base_sha="${{ github.event.pull_request.base.sha }}"
+          head_sha="${{ github.event.pull_request.head.sha }}"
+          
+          # Validate that both SHAs are available
+          if ! git rev-parse --verify "$base_sha" >/dev/null 2>&1; then
+            echo "::error::Base SHA $base_sha not found in repository"
+            exit 1
+          fi
+          
+          if ! git rev-parse --verify "$head_sha" >/dev/null 2>&1; then
+            echo "::error::Head SHA $head_sha not found in repository"
+            exit 1
+          fi
+          
+          # Check all commits in the PR
+          commit_count=0
+          while read -r commit_sha; do
+            if [ -z "$commit_sha" ]; then
+              continue
+            fi
+            commit_count=$((commit_count + 1))
+            commit_msg=$(git log -1 --format=%B "$commit_sha")
+            if ! echo "$commit_msg" | grep -q "Signed-off-by:"; then
+              echo "❌ Commit $commit_sha is missing DCO sign-off"
+              echo "Commit message:"
+              echo "$commit_msg" | head -5
+              echo ""
+              failed=1
+            else
+              echo "✅ Commit $commit_sha has DCO sign-off"
+            fi
+          done < <(git rev-list --no-merges "$base_sha..$head_sha")
+          
+          if [ $commit_count -eq 0 ]; then
+            echo "ℹ️  No commits to check (possibly a merge commit only)"
+            exit 0
+          fi
+          
+          if [ $failed -eq 1 ]; then
+            echo ""
+            echo "::error::DCO check failed. All commits must contain a 'Signed-off-by:' line."
+            echo "To fix this, amend your commits with: git commit --amend --signoff"
+            echo "Or use: git commit -s for new commits"
+            exit 1
+          else
+            echo ""
+            echo "✅ All $commit_count commit(s) have DCO sign-off"
+          fi
+
