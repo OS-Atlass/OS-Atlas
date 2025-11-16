@@ -18,9 +18,7 @@ const createTransporter = () => {
 
   // For development, use a test account (ethereal.email or similar)
   // In production, you should configure real SMTP credentials
-  console.warn(
-    "⚠️  Email service not configured. Set SMTP_HOST, SMTP_USER, and SMTP_PASS in .env"
-  );
+  console.warn("⚠️  Email service not configured. Set SMTP_HOST, SMTP_USER, and SMTP_PASS in .env");
   return null;
 };
 
@@ -111,4 +109,3 @@ export const emailTemplates = {
     `,
   }),
 };
-

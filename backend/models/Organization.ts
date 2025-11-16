@@ -73,7 +73,7 @@ export interface IOrganization extends Document {
   ideas_url?: string;
   guide_url?: string;
   github_url?: string;
-  
+
   // New advanced features
   contribution_types?: string[]; // ["Code", "Documentation", "Design", "Translation", "Testing", "Project Management"]
   project_scope?: IProjectScope;
@@ -83,7 +83,7 @@ export interface IOrganization extends Document {
   communication_channels?: string[]; // ["Discord", "Slack", "Gitter", "Zulip", "Mailing List", "IRC"]
   onboarding_tags?: string[]; // ["Has CONTRIBUTING.md", "Has CODE_OF_CONDUCT.md", "Docker-based setup"]
   community_health?: ICommunityHealth;
-  
+
   createdAt: Date;
   updatedAt: Date;
 }
@@ -170,7 +170,7 @@ const OrganizationSchema = new Schema<IOrganization>(
     ideas_url: String,
     guide_url: String,
     github_url: String,
-    
+
     // New advanced features
     contribution_types: [String],
     project_scope: ProjectScopeSchema,

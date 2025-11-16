@@ -56,4 +56,3 @@ emailAlertSchema.index({ program: 1, year: 1, isActive: 1 });
 emailAlertSchema.index({ technology: 1, isActive: 1 });
 
 export default mongoose.model<IEmailAlert>("EmailAlert", emailAlertSchema);
-

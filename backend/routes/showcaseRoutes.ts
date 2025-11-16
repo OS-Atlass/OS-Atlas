@@ -27,7 +27,7 @@ function setCache(key: string, data: unknown): void {
 router.get("/", async (req: Request, res: Response) => {
   try {
     const { program, year, organization, limit = 50 } = req.query;
-    
+
     // Try to get user ID if authenticated (optional)
     let userId: string | undefined;
     try {
@@ -35,7 +35,7 @@ router.get("/", async (req: Request, res: Response) => {
       const authHeader = req.headers.authorization;
       if (authHeader && authHeader.startsWith("Bearer ")) {
         const token = authHeader.split(" ")[1];
-        
+
         // Try to verify token and get user
         const { verifyAccessToken } = await import("../utils/tokenUtils.js");
         try {
@@ -45,7 +45,10 @@ router.get("/", async (req: Request, res: Response) => {
           // JWT failed, try Supabase
           const { supabaseAdmin } = await import("../config/supabase.js");
           if (supabaseAdmin) {
-            const { data: { user: supabaseUser }, error } = await supabaseAdmin.auth.getUser(token);
+            const {
+              data: { user: supabaseUser },
+              error,
+            } = await supabaseAdmin.auth.getUser(token);
             if (!error && supabaseUser) {
               const User = (await import("../models/User.js")).default;
               const user = await User.findOne({
@@ -55,7 +58,10 @@ router.get("/", async (req: Request, res: Response) => {
                 ],
               });
               if (user) {
-                userId = user._id instanceof mongoose.Types.ObjectId ? user._id.toString() : String(user._id);
+                userId =
+                  user._id instanceof mongoose.Types.ObjectId
+                    ? user._id.toString()
+                    : String(user._id);
               }
             }
           }
@@ -86,7 +92,9 @@ router.get("/", async (req: Request, res: Response) => {
 
     // Get approved projects
     const approvedProjects = await ShowcaseProject.find(query)
-      .select("projectName studentName organization organizationName program year description proposalUrl projectUrl codeUrl tags status submittedBy createdAt")
+      .select(
+        "projectName studentName organization organizationName program year description proposalUrl projectUrl codeUrl tags status submittedBy createdAt"
+      )
       .sort({ year: -1, createdAt: -1 })
       .limit(parseInt(limit as string))
       .populate("submittedBy", "username avatar")
@@ -95,7 +103,7 @@ router.get("/", async (req: Request, res: Response) => {
     // If user is authenticated, also get their pending projects
     let userPendingProjects: any[] = [];
     if (userId) {
-      const pendingQuery: any = { 
+      const pendingQuery: any = {
         status: "pending",
         submittedBy: userId,
       };
@@ -105,15 +113,17 @@ router.get("/", async (req: Request, res: Response) => {
       if (year) {
         pendingQuery.year = parseInt(year as string);
       }
-      
+
       userPendingProjects = await ShowcaseProject.find(pendingQuery)
-        .select("projectName studentName organization organizationName program year description proposalUrl projectUrl codeUrl tags status submittedBy createdAt")
+        .select(
+          "projectName studentName organization organizationName program year description proposalUrl projectUrl codeUrl tags status submittedBy createdAt"
+        )
         .sort({ createdAt: -1 })
         .populate("submittedBy", "username avatar")
         .lean();
     }
 
-    const result = { 
+    const result = {
       projects: [...approvedProjects, ...userPendingProjects],
       pendingCount: userPendingProjects.length,
     };
@@ -173,7 +183,7 @@ router.post("/", authMiddleware, async (req: Request, res: Response) => {
 
     // Validate required fields
     if (!projectName || !studentName || !organizationName || !program || !year || !description) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         error: "Missing required fields",
         details: {
           projectName: !projectName,
@@ -182,7 +192,7 @@ router.post("/", authMiddleware, async (req: Request, res: Response) => {
           program: !program,
           year: !year,
           description: !description,
-        }
+        },
       });
     }
 
@@ -266,4 +276,3 @@ router.patch("/:id/status", authMiddleware, async (req: Request, res: Response) 
 });
 
 export default router;
-

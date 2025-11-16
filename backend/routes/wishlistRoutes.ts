@@ -51,7 +51,7 @@ router.get("/", authMiddleware, async (req: AuthRequest, res: Response) => {
       { $setOnInsert: { user_id: userId, items: [] } },
       { upsert: true, new: true }
     );
-    
+
     // Populate after getting the document
     await wishlist.populate(
       "items.organization_id",
@@ -133,7 +133,7 @@ router.post("/add", authMiddleware, async (req: AuthRequest, res: Response) => {
       // Wishlist was created by another request, retry the operation
       const userId = req.user?._id;
       const { organization_id, notes } = req.body;
-      
+
       const wishlist = await Wishlist.findOne({ user_id: userId });
       if (!wishlist) {
         return res.status(500).json({ error: "Failed to create wishlist" });
@@ -234,9 +234,7 @@ router.patch("/notes", authMiddleware, async (req: AuthRequest, res: Response) =
     }
 
     // Update notes
-    const item = wishlist.items.find(
-      (item) => item.organization_id.toString() === organization_id
-    );
+    const item = wishlist.items.find((item) => item.organization_id.toString() === organization_id);
 
     if (!item) {
       return res.status(404).json({ error: "Organization not in wishlist" });
@@ -290,5 +288,3 @@ router.get("/check/:organizationId", authMiddleware, async (req: AuthRequest, re
 });
 
 export default router;
-
-

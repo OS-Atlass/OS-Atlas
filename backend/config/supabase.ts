@@ -12,14 +12,15 @@ if (!supabaseUrl || !supabaseServiceKey) {
 }
 
 // Server-side Supabase client with service role key (for admin operations)
-export const supabaseAdmin = supabaseUrl && supabaseServiceKey
-  ? createClient(supabaseUrl, supabaseServiceKey, {
-      auth: {
-        autoRefreshToken: false,
-        persistSession: false,
-      },
-    })
-  : null;
+export const supabaseAdmin =
+  supabaseUrl && supabaseServiceKey
+    ? createClient(supabaseUrl, supabaseServiceKey, {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false,
+        },
+      })
+    : null;
 
 // Client-side Supabase client (for frontend)
 export const getSupabaseClient = (accessToken?: string) => {
@@ -50,4 +51,3 @@ export const getSupabaseClient = (accessToken?: string) => {
 };
 
 export default supabaseAdmin;
-
