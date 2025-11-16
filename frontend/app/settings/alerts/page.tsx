@@ -404,7 +404,7 @@ export default function EmailAlertsPage() {
                           `${alert.program} Application Reminder (${alert.reminderDaysBefore} days before)`}
                       </div>
                       <div className="text-sm text-white/70 mt-1">
-                        {alert.email || user.email}
+                        {alert.email || user?.email || "N/A"}
                       </div>
                     </div>
                     <button
