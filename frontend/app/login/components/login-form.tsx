@@ -135,7 +135,7 @@ export function LoginForm({
                   required
                 />
                 <a
-                  href="#"
+                  href={`/forgot-password${email ? `?email=${encodeURIComponent(email)}` : ""}`}
                   className="text-sm underline-offset-4 hover:underline text-right block"
                 >
                   Forgot your password?

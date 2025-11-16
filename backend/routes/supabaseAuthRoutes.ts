@@ -3,6 +3,9 @@ import { supabaseAdmin } from "../config/supabase.js";
 import { authLimiter } from "../middleware/rateLimiter.js";
 import { generateTokenPair } from "../utils/tokenUtils.js";
 import User from "../models/User.js";
+import { sendEmail, emailTemplates } from "../utils/emailService.js";
+import { validatePassword } from "../utils/passwordValidator.js";
+import crypto from "crypto";
 
 const router = express.Router();
 
@@ -762,6 +765,285 @@ router.get("/callback", authLimiter, async (req: Request, res: Response) => {
   } catch (error: any) {
     console.error("OAuth callback error:", error);
     res.redirect(`${FRONTEND_URL}/login?error=oauth_failed`);
+  }
+});
+
+// Forgot password endpoint - generates OTP and sends email
+router.post("/forgot-password", authLimiter, async (req: Request, res: Response) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({
+        error: "Email is required",
+      });
+    }
+
+    if (!supabaseAdmin) {
+      return res.status(500).json({
+        error: "Supabase is not configured",
+      });
+    }
+
+    // Find user in MongoDB
+    const user = await User.findOne({ email: email.toLowerCase() });
+
+    // Always return success message for security (don't reveal if email exists)
+    if (!user) {
+      return res.json({
+        message: "If an account with that email exists, a password reset OTP has been sent",
+      });
+    }
+
+    // Check if user is using local provider (has password)
+    // For OAuth users, they should use their OAuth provider to login
+    if (user.provider !== "local") {
+      return res.json({
+        message: "If an account with that email exists, a password reset OTP has been sent",
+      });
+    }
+
+    // Check if user exists in Supabase
+    let supabaseUser = null;
+    try {
+      const { data: usersList, error: listError } = await supabaseAdmin.auth.admin.listUsers();
+
+      if (!listError && usersList?.users) {
+        supabaseUser = usersList.users.find(
+          (u: any) => u.email?.toLowerCase() === email.toLowerCase()
+        );
+      }
+    } catch (error: any) {
+      console.error("Error fetching user from Supabase:", error);
+    }
+
+    // Generate 6-digit OTP
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+    // Hash the OTP before storing
+    const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
+
+    // Store OTP hash and expiration (10 minutes)
+    user.passwordResetOTP = otpHash;
+    user.passwordResetOTPExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    user.passwordResetOTPVerified = false;
+    await user.save();
+
+    // Send OTP via email
+    const emailTemplate = emailTemplates.passwordResetOTP(otp);
+
+    // Always log OTP in development mode for testing
+    if (process.env.NODE_ENV !== "production") {
+      console.log("\n" + "=".repeat(60));
+      console.log("🔑 PASSWORD RESET OTP (DEVELOPMENT MODE)");
+      console.log("=".repeat(60));
+      console.log("   Email:", email.toLowerCase());
+      console.log("   OTP:", otp);
+      console.log("   Expires in: 10 minutes");
+      console.log("=".repeat(60) + "\n");
+    }
+
+    const emailSent = await sendEmail({
+      to: email.toLowerCase(),
+      subject: emailTemplate.subject,
+      html: emailTemplate.html,
+    });
+
+    if (!emailSent) {
+      console.error("❌ Failed to send password reset OTP email to:", email.toLowerCase());
+      console.error("   The OTP has been generated and saved, but email delivery failed.");
+      console.error("   In development mode, check the console above for the OTP.");
+      // Still return success for security
+    } else {
+      console.log("✅ Password reset OTP email sent successfully to:", email.toLowerCase());
+      if (process.env.NODE_ENV !== "production") {
+        console.log(
+          "   ⚠️  If using Ethereal Email, check the preview URL above to view the email."
+        );
+        console.log("   Or use the OTP shown in the console above.");
+      }
+    }
+
+    // In development, include OTP in response for testing (only in dev mode)
+    const response: any = {
+      message: "If an account with that email exists, a password reset OTP has been sent",
+    };
+
+    // Only include OTP in development mode for testing
+    if (process.env.NODE_ENV !== "production") {
+      response.devMode = true;
+      response.otp = otp; // Include OTP in dev mode for testing
+      response.note =
+        "This OTP is only shown in development mode. Check your email or backend console in production.";
+    }
+
+    res.json(response);
+  } catch (error: any) {
+    console.error("Forgot password error:", error);
+    // Always return success message for security
+    res.json({
+      message: "If an account with that email exists, a password reset OTP has been sent",
+    });
+  }
+});
+
+// Verify OTP endpoint
+router.post("/verify-otp", authLimiter, async (req: Request, res: Response) => {
+  try {
+    const { email, otp } = req.body;
+
+    if (!email || !otp) {
+      return res.status(400).json({
+        error: "Email and OTP are required",
+      });
+    }
+
+    // Find user
+    const user = await User.findOne({ email: email.toLowerCase() }).select(
+      "+passwordResetOTP +passwordResetOTPExpires +passwordResetOTPVerified"
+    );
+
+    if (!user) {
+      return res.status(400).json({
+        error: "Invalid email or OTP",
+      });
+    }
+
+    // Check if OTP exists and is not expired
+    if (!user.passwordResetOTP || !user.passwordResetOTPExpires) {
+      return res.status(400).json({
+        error: "No OTP found. Please request a new password reset.",
+      });
+    }
+
+    if (user.passwordResetOTPExpires < new Date()) {
+      return res.status(400).json({
+        error: "OTP has expired. Please request a new password reset.",
+      });
+    }
+
+    // Hash the provided OTP and compare
+    const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
+
+    if (user.passwordResetOTP !== otpHash) {
+      return res.status(400).json({
+        error: "Invalid OTP",
+      });
+    }
+
+    // Mark OTP as verified
+    user.passwordResetOTPVerified = true;
+    await user.save();
+
+    res.json({
+      message: "OTP verified successfully",
+      verified: true,
+    });
+  } catch (error: any) {
+    console.error("Verify OTP error:", error);
+    res.status(500).json({
+      error: "Error verifying OTP",
+      message: error.message,
+    });
+  }
+});
+
+// Reset password endpoint - uses verified OTP
+router.post("/reset-password", authLimiter, async (req: Request, res: Response) => {
+  try {
+    const { email, otp, newPassword } = req.body;
+
+    if (!email || !otp || !newPassword) {
+      return res.status(400).json({
+        error: "Email, OTP, and new password are required",
+      });
+    }
+
+    // Validate password
+    const passwordValidation = validatePassword(newPassword);
+    if (!passwordValidation.isValid) {
+      return res.status(400).json({
+        error: "Password does not meet requirements",
+        details: passwordValidation.errors,
+      });
+    }
+
+    if (!supabaseAdmin) {
+      return res.status(500).json({
+        error: "Supabase is not configured",
+      });
+    }
+
+    // Find user
+    const user = await User.findOne({ email: email.toLowerCase() }).select(
+      "+password +passwordResetOTP +passwordResetOTPExpires +passwordResetOTPVerified"
+    );
+
+    if (!user) {
+      return res.status(400).json({
+        error: "Invalid email or OTP",
+      });
+    }
+
+    // Check if OTP exists and is not expired
+    if (!user.passwordResetOTP || !user.passwordResetOTPExpires) {
+      return res.status(400).json({
+        error: "No OTP found. Please request a new password reset.",
+      });
+    }
+
+    if (user.passwordResetOTPExpires < new Date()) {
+      return res.status(400).json({
+        error: "OTP has expired. Please request a new password reset.",
+      });
+    }
+
+    // Verify OTP
+    const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
+
+    if (user.passwordResetOTP !== otpHash) {
+      return res.status(400).json({
+        error: "Invalid OTP",
+      });
+    }
+
+    // Mark OTP as verified if not already verified
+    if (!user.passwordResetOTPVerified) {
+      user.passwordResetOTPVerified = true;
+      await user.save();
+    }
+
+    // Update password in Supabase if user exists there
+    if (user.supabaseId) {
+      try {
+        await supabaseAdmin.auth.admin.updateUserById(user.supabaseId, {
+          password: newPassword,
+        });
+      } catch (supabaseError: any) {
+        console.error("Error updating password in Supabase:", supabaseError);
+        // Continue with MongoDB update even if Supabase update fails
+      }
+    }
+
+    // Update password in MongoDB
+    user.password = newPassword;
+    user.passwordResetOTP = undefined;
+    user.passwordResetOTPExpires = undefined;
+    user.passwordResetOTPVerified = undefined;
+    user.passwordResetToken = undefined; // Clear old token if exists
+    user.passwordResetExpires = undefined; // Clear old expiration if exists
+    user.refreshToken = undefined; // Invalidate all sessions
+    await user.save();
+
+    res.json({
+      message: "Password reset successful. You can now log in with your new password.",
+    });
+  } catch (error: any) {
+    console.error("Reset password error:", error);
+    res.status(500).json({
+      error: "Error resetting password",
+      message: error.message,
+    });
   }
 });
 
