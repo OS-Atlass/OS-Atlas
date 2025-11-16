@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useCallback, useMemo } from "react"
+import { useState, useEffect, useCallback, useMemo, Suspense } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { ArrowRight, GitCompare, X } from "lucide-react"
 import { fetchOrganizations, Organization } from "@/lib/api"
@@ -26,7 +26,7 @@ function useDebounce<T>(value: T, delay: number): T {
   return debouncedValue
 }
 
-export default function CompareProgramsPage() {
+function CompareProgramsPageContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const [organizations, setOrganizations] = useState<Organization[]>([])
@@ -362,5 +362,22 @@ export default function CompareProgramsPage() {
         )}
       </div>
     </div>
+  )
+}
+
+export default function CompareProgramsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] flex items-center justify-center">
+          <div className="text-center">
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#8A6FA0]"></div>
+            <p className="mt-4 text-white/70">Loading...</p>
+          </div>
+        </div>
+      }
+    >
+      <CompareProgramsPageContent />
+    </Suspense>
   )
 }

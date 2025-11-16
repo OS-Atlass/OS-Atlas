@@ -191,12 +191,6 @@ export default function WishlistPage() {
             </p>
           </div>
 
-          {error && (
-            <div className="bg-red-900/20 backdrop-blur-md border border-red-500/30 rounded-xl p-4 mb-6 text-red-200">
-              <p>{error}</p>
-            </div>
-          )}
-
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {wishlist.map((item) => (
               <div key={item.organization_id._id} className="flex flex-col">
