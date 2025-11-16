@@ -1,15 +1,16 @@
 name: Notify Discord on comment
-on:
-  issue_comment:
+on: issue_comment
 
 jobs:
   discord:
     runs-on: ubuntu-latest
     steps:
-      - name: Send to Discord
+      - name: Send to Discord (Ilshidur)
         uses: Ilshidur/action-discord@0.4.0
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
         with:
-          webhook: ${{ secrets.DISCORD_WEBHOOK }}
-          message: |
+          # args is the input this action declares
+          args: |
             ${{ github.actor }} commented on ${{ github.event.issue.html_url }}:
             ${{ github.event.comment.body }}
