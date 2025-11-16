@@ -133,6 +133,25 @@ export default function WishlistPage() {
             <p className="mt-4 text-white/70">Loading your wishlist...</p>
           </div>
         </div>
+      ) : error ? (
+        <div className="flex items-center justify-center min-h-[calc(100vh-120px)]">
+          <div className="text-center max-w-md w-full">
+            <div className="text-6xl mb-6">⚠️</div>
+            <h2 className="text-3xl font-bold text-white mb-4">
+              Failed to load wishlist
+            </h2>
+            <p className="text-white/70 mb-8 text-base">{error}</p>
+            <button
+              onClick={() => {
+                setError(null)
+                fetchWishlist()
+              }}
+              className="px-6 py-2.5 bg-[#8A6FA0] hover:bg-[#8A6FA0]/90 text-white rounded-lg font-medium transition-all"
+            >
+              Try Again
+            </button>
+          </div>
+        </div>
       ) : wishlist.length === 0 ? (
         <div className="flex items-center justify-center min-h-[calc(100vh-120px)]">
           <div className="text-center max-w-md w-full">
@@ -192,7 +211,7 @@ export default function WishlistPage() {
                     🗑️ Remove
                   </button>
                   <Link
-                    href={`/organizations/${item.organization_id.slug}`}
+                    href={`/dashboard/organizations/${item.organization_id.slug}`}
                     className="flex-1 px-3 py-2 text-sm bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white border border-[#8A6FA0]/50 rounded-lg transition-all text-center font-medium"
                   >
                     View Details

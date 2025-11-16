@@ -812,6 +812,92 @@ function OrganizationsPageContent() {
               </>
             )}
           </div>
+
+          {/* Program Selector Toggle */}
+          <div className="mb-6">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-sm font-medium text-white/70">
+                Filter by program:
+              </span>
+              {(["GSoC", "LFX", "SoB", "ESoC"] as ProgramName[]).map(
+                (program) => {
+                  const isSelected = selectedPrograms.includes(program)
+                  const getProgramColor = (prog: ProgramName) => {
+                    switch (prog) {
+                      case "GSoC":
+                        return {
+                          bg: isSelected
+                            ? "bg-blue-600 hover:bg-blue-700"
+                            : "bg-blue-600/20 hover:bg-blue-600/30 border-blue-500/50",
+                          text: isSelected ? "text-white" : "text-blue-300",
+                        }
+                      case "LFX":
+                        return {
+                          bg: isSelected
+                            ? "bg-purple-600 hover:bg-purple-700"
+                            : "bg-purple-600/20 hover:bg-purple-600/30 border-purple-500/50",
+                          text: isSelected ? "text-white" : "text-purple-300",
+                        }
+                      case "SoB":
+                        return {
+                          bg: isSelected
+                            ? "bg-orange-600 hover:bg-orange-700"
+                            : "bg-orange-600/20 hover:bg-orange-600/30 border-orange-500/50",
+                          text: isSelected ? "text-white" : "text-orange-300",
+                        }
+                      case "ESoC":
+                        return {
+                          bg: isSelected
+                            ? "bg-green-600 hover:bg-green-700"
+                            : "bg-green-600/20 hover:bg-green-600/30 border-green-500/50",
+                          text: isSelected ? "text-white" : "text-green-300",
+                        }
+                    }
+                  }
+                  const colors = getProgramColor(program)
+                  return (
+                    <button
+                      key={program}
+                      onClick={() => {
+                        handleProgramToggle(program)
+                        // Update URL when program is toggled
+                        const newPrograms = isSelected
+                          ? selectedPrograms.filter((p) => p !== program)
+                          : [...selectedPrograms, program]
+
+                        if (newPrograms.length === 0) {
+                          router.replace("/dashboard/organizations")
+                        } else {
+                          // Use first program in URL (existing pattern)
+                          router.replace(
+                            `/dashboard/organizations?program=${newPrograms[0]}`
+                          )
+                        }
+                      }}
+                      className={`px-4 py-2 rounded-lg font-medium text-sm transition-all border ${
+                        isSelected
+                          ? `${colors.bg} ${colors.text} border-transparent shadow-lg`
+                          : `${colors.bg} ${colors.text} border`
+                      }`}
+                    >
+                      {program}
+                    </button>
+                  )
+                }
+              )}
+              {selectedPrograms.length > 0 && (
+                <button
+                  onClick={() => {
+                    setSelectedPrograms([])
+                    router.replace("/dashboard/organizations")
+                  }}
+                  className="px-3 py-2 text-sm text-white/70 hover:text-white border border-white/20 hover:border-white/40 rounded-lg transition-all"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 

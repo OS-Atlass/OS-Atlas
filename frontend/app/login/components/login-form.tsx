@@ -33,9 +33,27 @@ function LoginFormContent({
   const [googleLoading, setGoogleLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const validateRedirectPath = (path: string | null): string => {
+    if (!path) {
+      return "/dashboard"
+    }
+
+    // Ensure it's an internal path: starts with '/' and doesn't start with '//' or contain '://'
+    if (
+      path.startsWith("/") &&
+      !path.startsWith("//") &&
+      !path.includes("://")
+    ) {
+      return path
+    }
+
+    // Invalid path, return default
+    return "/dashboard"
+  }
+
   const getRedirectUrl = () => {
     const redirect = searchParams.get("redirect")
-    return redirect ? decodeURIComponent(redirect) : "/dashboard"
+    return validateRedirectPath(redirect)
   }
 
   const handleEmailLogin = async (e: React.FormEvent) => {

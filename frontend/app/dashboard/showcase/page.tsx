@@ -11,6 +11,8 @@ import {
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
+const SHOWCASE_REDIRECT = "/dashboard/showcase"
+
 export default function ShowcasePage() {
   const { user, token, isAuthenticated } = useAuth()
   const router = useRouter()
@@ -87,7 +89,7 @@ export default function ShowcasePage() {
           "Please log in to submit a project. Would you like to go to the login page?"
         )
       ) {
-        router.push("/login?redirect=/showcase")
+        router.push(`/login?redirect=${SHOWCASE_REDIRECT}`)
       }
       return
     }
@@ -99,7 +101,7 @@ export default function ShowcasePage() {
 
       if (!authResponse || !authResponse.valid) {
         alert("Your session has expired. Please log in again.")
-        router.push("/login?redirect=/showcase")
+        router.push(`/login?redirect=${SHOWCASE_REDIRECT}`)
         return
       }
 
@@ -107,25 +109,26 @@ export default function ShowcasePage() {
       const finalToken = getToken() || token
       if (!finalToken) {
         alert("No authentication token found. Please log in again.")
-        router.push("/login?redirect=/showcase")
+        router.push(`/login?redirect=${SHOWCASE_REDIRECT}`)
         return
       }
 
       console.log("Submitting project with token length:", finalToken.length)
-      const response = await submitShowcaseProject(finalToken, {
+      // Set organization to match organizationName for consistency
+      const projectData = {
         ...formData,
+        organization: formData.organizationName || formData.organization,
         tags: formData.tags
           .split(",")
           .map((t) => t.trim())
           .filter(Boolean),
-      })
+      }
+      const response = await submitShowcaseProject(finalToken, projectData)
       alert(
         response.message ||
           "Project submitted successfully! It will be reviewed by moderators."
       )
       setShowForm(false)
-      // Reload projects to show the newly submitted one (if user is viewing their own)
-      await loadProjects()
       setFormData({
         projectName: "",
         studentName: "",
@@ -140,6 +143,7 @@ export default function ShowcasePage() {
         codeUrl: "",
         tags: "",
       })
+      // Reload projects to show the newly submitted one (if user is viewing their own)
       await loadProjects()
     } catch (err) {
       alert(err instanceof Error ? err.message : "Failed to submit project")
@@ -170,7 +174,7 @@ export default function ShowcasePage() {
           </button>
         ) : (
           <Link
-            href="/login?redirect=/showcase"
+            href={`/login?redirect=${SHOWCASE_REDIRECT}`}
             className="px-4 py-2 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl flex items-center gap-2 font-medium"
           >
             <Plus className="w-4 h-4" />

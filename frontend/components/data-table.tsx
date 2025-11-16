@@ -111,16 +111,59 @@ export const schema = z.object({
   reviewer: z.string(),
 })
 
-// Create a separate component for the drag handle
-function DragHandle({ id }: { id: number }) {
-  const { attributes, listeners } = useSortable({
-    id,
-  })
+// Context to pass sortable props from DraggableRow to DragHandle
+const SortableRowContext = React.createContext<{
+  listeners: ReturnType<typeof useSortable>["listeners"]
+  attributes: ReturnType<typeof useSortable>["attributes"]
+  setActivatorNodeRef: ReturnType<typeof useSortable>["setActivatorNodeRef"]
+} | null>(null)
 
+// Wrapper component that gets sortable props from context and passes as props to DragHandle
+function DragHandleWrapper({ id }: { id: number }) {
+  const sortableContext = React.useContext(SortableRowContext)
+
+  if (!sortableContext) {
+    // Fallback if context is not available (shouldn't happen in normal usage)
+    return (
+      <Button
+        variant="ghost"
+        size="icon"
+        className="text-muted-foreground size-7 hover:bg-transparent"
+        disabled
+      >
+        <IconGripVertical className="text-muted-foreground size-3" />
+        <span className="sr-only">Drag to reorder</span>
+      </Button>
+    )
+  }
+
+  return (
+    <DragHandle
+      id={id}
+      listeners={sortableContext.listeners}
+      attributes={sortableContext.attributes}
+      setActivatorNodeRef={sortableContext.setActivatorNodeRef}
+    />
+  )
+}
+
+// Create a separate component for the drag handle
+function DragHandle({
+  id,
+  listeners,
+  attributes,
+  setActivatorNodeRef,
+}: {
+  id: number
+  listeners: ReturnType<typeof useSortable>["listeners"]
+  attributes: ReturnType<typeof useSortable>["attributes"]
+  setActivatorNodeRef: ReturnType<typeof useSortable>["setActivatorNodeRef"]
+}) {
   return (
     <Button
       {...attributes}
       {...listeners}
+      ref={setActivatorNodeRef}
       variant="ghost"
       size="icon"
       className="text-muted-foreground size-7 hover:bg-transparent"
@@ -135,7 +178,7 @@ const columns: ColumnDef<z.infer<typeof schema>>[] = [
   {
     id: "drag",
     header: () => null,
-    cell: ({ row }) => <DragHandle id={row.original.id} />,
+    cell: ({ row }) => <DragHandleWrapper id={row.original.id} />,
   },
   {
     id: "select",
@@ -307,27 +350,39 @@ const columns: ColumnDef<z.infer<typeof schema>>[] = [
 ]
 
 function DraggableRow({ row }: { row: Row<z.infer<typeof schema>> }) {
-  const { transform, transition, setNodeRef, isDragging } = useSortable({
+  const {
+    transform,
+    transition,
+    setNodeRef,
+    isDragging,
+    listeners,
+    attributes,
+    setActivatorNodeRef,
+  } = useSortable({
     id: row.original.id,
   })
 
   return (
-    <TableRow
-      data-state={row.getIsSelected() && "selected"}
-      data-dragging={isDragging}
-      ref={setNodeRef}
-      className="relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80"
-      style={{
-        transform: CSS.Transform.toString(transform),
-        transition: transition,
-      }}
+    <SortableRowContext.Provider
+      value={{ listeners, attributes, setActivatorNodeRef }}
     >
-      {row.getVisibleCells().map((cell) => (
-        <TableCell key={cell.id}>
-          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-        </TableCell>
-      ))}
-    </TableRow>
+      <TableRow
+        data-state={row.getIsSelected() && "selected"}
+        data-dragging={isDragging}
+        ref={setNodeRef}
+        className="relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80"
+        style={{
+          transform: CSS.Transform.toString(transform),
+          transition: transition,
+        }}
+      >
+        {row.getVisibleCells().map((cell) => (
+          <TableCell key={cell.id}>
+            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+          </TableCell>
+        ))}
+      </TableRow>
+    </SortableRowContext.Provider>
   )
 }
 
@@ -646,7 +701,7 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
   const isMobile = useIsMobile()
 
   return (
-    <Drawer direction={isMobile ? "bottom" : "right"}>
+    <Drawer direction={isMobile === true ? "bottom" : "right"}>
       <DrawerTrigger asChild>
         <Button variant="link" className="text-foreground w-fit px-0 text-left">
           {item.header}
@@ -660,7 +715,7 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
           </DrawerDescription>
         </DrawerHeader>
         <div className="flex flex-col gap-4 overflow-y-auto px-4 text-sm">
-          {!isMobile && (
+          {isMobile !== true && (
             <>
               <ChartContainer config={chartConfig}>
                 <AreaChart
@@ -718,76 +773,100 @@ function TableCellViewer({ item }: { item: z.infer<typeof schema> }) {
             </>
           )}
           <form className="flex flex-col gap-4">
-            <div className="flex flex-col gap-3">
-              <Label htmlFor="header">Header</Label>
-              <Input id="header" defaultValue={item.header} />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="flex flex-col gap-3">
-                <Label htmlFor="type">Type</Label>
-                <Select defaultValue={item.type}>
-                  <SelectTrigger id="type" className="w-full">
-                    <SelectValue placeholder="Select a type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Table of Contents">
-                      Table of Contents
-                    </SelectItem>
-                    <SelectItem value="Executive Summary">
-                      Executive Summary
-                    </SelectItem>
-                    <SelectItem value="Technical Approach">
-                      Technical Approach
-                    </SelectItem>
-                    <SelectItem value="Design">Design</SelectItem>
-                    <SelectItem value="Capabilities">Capabilities</SelectItem>
-                    <SelectItem value="Focus Documents">
-                      Focus Documents
-                    </SelectItem>
-                    <SelectItem value="Narrative">Narrative</SelectItem>
-                    <SelectItem value="Cover Page">Cover Page</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="flex flex-col gap-3">
-                <Label htmlFor="status">Status</Label>
-                <Select defaultValue={item.status}>
-                  <SelectTrigger id="status" className="w-full">
-                    <SelectValue placeholder="Select a status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Done">Done</SelectItem>
-                    <SelectItem value="In Progress">In Progress</SelectItem>
-                    <SelectItem value="Not Started">Not Started</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="flex flex-col gap-3">
-                <Label htmlFor="target">Target</Label>
-                <Input id="target" defaultValue={item.target} />
-              </div>
-              <div className="flex flex-col gap-3">
-                <Label htmlFor="limit">Limit</Label>
-                <Input id="limit" defaultValue={item.limit} />
-              </div>
-            </div>
-            <div className="flex flex-col gap-3">
-              <Label htmlFor="reviewer">Reviewer</Label>
-              <Select defaultValue={item.reviewer}>
-                <SelectTrigger id="reviewer" className="w-full">
-                  <SelectValue placeholder="Select a reviewer" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Eddie Lake">Eddie Lake</SelectItem>
-                  <SelectItem value="Jamik Tashpulatov">
-                    Jamik Tashpulatov
-                  </SelectItem>
-                  <SelectItem value="Emily Whalen">Emily Whalen</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            {(() => {
+              const baseId = `row-${item.id}`
+              return (
+                <>
+                  <div className="flex flex-col gap-3">
+                    <Label htmlFor={`${baseId}-header`}>Header</Label>
+                    <Input id={`${baseId}-header`} defaultValue={item.header} />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="flex flex-col gap-3">
+                      <Label htmlFor={`${baseId}-type`}>Type</Label>
+                      <Select defaultValue={item.type}>
+                        <SelectTrigger id={`${baseId}-type`} className="w-full">
+                          <SelectValue placeholder="Select a type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Table of Contents">
+                            Table of Contents
+                          </SelectItem>
+                          <SelectItem value="Executive Summary">
+                            Executive Summary
+                          </SelectItem>
+                          <SelectItem value="Technical Approach">
+                            Technical Approach
+                          </SelectItem>
+                          <SelectItem value="Design">Design</SelectItem>
+                          <SelectItem value="Capabilities">
+                            Capabilities
+                          </SelectItem>
+                          <SelectItem value="Focus Documents">
+                            Focus Documents
+                          </SelectItem>
+                          <SelectItem value="Narrative">Narrative</SelectItem>
+                          <SelectItem value="Cover Page">Cover Page</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="flex flex-col gap-3">
+                      <Label htmlFor={`${baseId}-status`}>Status</Label>
+                      <Select defaultValue={item.status}>
+                        <SelectTrigger
+                          id={`${baseId}-status`}
+                          className="w-full"
+                        >
+                          <SelectValue placeholder="Select a status" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Done">Done</SelectItem>
+                          <SelectItem value="In Progress">
+                            In Progress
+                          </SelectItem>
+                          <SelectItem value="Not Started">
+                            Not Started
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="flex flex-col gap-3">
+                      <Label htmlFor={`${baseId}-target`}>Target</Label>
+                      <Input
+                        id={`${baseId}-target`}
+                        defaultValue={item.target}
+                      />
+                    </div>
+                    <div className="flex flex-col gap-3">
+                      <Label htmlFor={`${baseId}-limit`}>Limit</Label>
+                      <Input id={`${baseId}-limit`} defaultValue={item.limit} />
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-3">
+                    <Label htmlFor={`${baseId}-reviewer`}>Reviewer</Label>
+                    <Select defaultValue={item.reviewer}>
+                      <SelectTrigger
+                        id={`${baseId}-reviewer`}
+                        className="w-full"
+                      >
+                        <SelectValue placeholder="Select a reviewer" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Eddie Lake">Eddie Lake</SelectItem>
+                        <SelectItem value="Jamik Tashpulatov">
+                          Jamik Tashpulatov
+                        </SelectItem>
+                        <SelectItem value="Emily Whalen">
+                          Emily Whalen
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </>
+              )
+            })()}
           </form>
         </div>
         <DrawerFooter>

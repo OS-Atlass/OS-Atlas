@@ -295,7 +295,7 @@ export default function StatisticsPage() {
                       {item.organizations.slice(0, 5).map((slug, i) => (
                         <Link
                           key={i}
-                          href={`/organizations/${slug}`}
+                          href={`/dashboard/organizations/${slug}`}
                           className="hover:text-[#B899D6] transition-colors"
                         >
                           {slug}
@@ -397,7 +397,7 @@ export default function StatisticsPage() {
                 {stats.mostActiveOrganizations.map((org, idx) => (
                   <Link
                     key={org.slug}
-                    href={`/organizations/${org.slug}`}
+                    href={`/dashboard/organizations/${org.slug}`}
                     className="flex items-center justify-between p-3 bg-[#533F67]/30 rounded-lg border border-[#8A6FA0]/30 hover:bg-[#533F67]/40 hover:shadow-md transition-all group"
                   >
                     <div className="flex items-center gap-3">

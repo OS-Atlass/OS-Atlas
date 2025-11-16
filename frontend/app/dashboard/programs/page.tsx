@@ -106,7 +106,7 @@ export default function ProgramsPage() {
             </div>
           </div>
           <Link
-            href="/programs/compare"
+            href="/dashboard/programs/compare"
             className="px-6 py-3 bg-white text-orange-600 rounded-lg font-semibold hover:bg-orange-50 transition-colors flex items-center gap-2 shadow-md"
           >
             Compare Programs
@@ -150,7 +150,7 @@ export default function ProgramsPage() {
                   <ExternalLink className="w-4 h-4" />
                 </a>
                 <Link
-                  href={`/organizations?program=${program.name}`}
+                  href={`/dashboard/organizations?program=${program.name}`}
                   className="px-4 py-2 rounded-lg text-sm font-medium text-foreground border border-border hover:bg-muted transition-colors"
                 >
                   View Organizations
@@ -164,7 +164,7 @@ export default function ProgramsPage() {
       {/* Quick Links */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Link
-          href="/timeline"
+          href="/dashboard/timeline"
           className="bg-card border border-border rounded-lg p-6 hover:shadow-md transition-shadow group"
         >
           <div className="flex items-center gap-3 mb-2">
@@ -183,7 +183,7 @@ export default function ProgramsPage() {
         </Link>
 
         <Link
-          href="/organizations"
+          href="/dashboard/organizations"
           className="bg-card border border-border rounded-lg p-6 hover:shadow-md transition-shadow group"
         >
           <div className="flex items-center gap-3 mb-2">

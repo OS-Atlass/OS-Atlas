@@ -195,7 +195,7 @@ function CompareContent() {
                         {org.name}
                       </div>
                       <a
-                        href={`/organizations/${org.slug}`}
+                        href={`/dashboard/organizations/${org.slug}`}
                         className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
                       >
                         View Details

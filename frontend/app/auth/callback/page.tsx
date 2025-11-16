@@ -14,6 +14,28 @@ function AuthCallbackContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
 
+  const validateRedirectPath = (path: string | null): string => {
+    if (!path) {
+      return "/dashboard"
+    }
+
+    // Ensure it's a relative path: starts with '/' and doesn't start with '//' or contain '://'
+    if (
+      path.startsWith("/") &&
+      !path.startsWith("//") &&
+      !path.includes("://")
+    ) {
+      // Check for double slashes after the first character
+      if (path.substring(1).includes("//")) {
+        return "/dashboard"
+      }
+      return path
+    }
+
+    // Invalid path, return default
+    return "/dashboard"
+  }
+
   useEffect(() => {
     const handleSupabaseCallback = async () => {
       if (!supabase) {
@@ -170,8 +192,8 @@ function AuthCallbackContent() {
             )
 
             // Get redirect URL from localStorage (stored before OAuth) or default to dashboard
-            const redirectUrl =
-              localStorage.getItem("auth_redirect") || "/dashboard"
+            const storedRedirect = localStorage.getItem("auth_redirect")
+            const redirectUrl = validateRedirectPath(storedRedirect)
             localStorage.removeItem("auth_redirect") // Clear after use
             router.push(redirectUrl)
             return
@@ -215,7 +237,8 @@ function AuthCallbackContent() {
         new CustomEvent("auth-token-stored", { detail: { isNewLogin: true } })
       )
       // Get redirect URL from localStorage or default to dashboard
-      const redirectUrl = localStorage.getItem("auth_redirect") || "/dashboard"
+      const storedRedirect = localStorage.getItem("auth_redirect")
+      const redirectUrl = validateRedirectPath(storedRedirect)
       localStorage.removeItem("auth_redirect") // Clear after use
       setTimeout(() => {
         router.push(redirectUrl)
