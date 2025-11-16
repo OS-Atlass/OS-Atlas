@@ -85,11 +85,11 @@ function CompareContent() {
       <div className="relative min-h-screen">
         {/* Background matching landing page */}
         <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
-        
+
         {/* Flowing Organic Shapes - Purple */}
         <div className="fixed top-0 left-0 w-full h-1/2 bg-gradient-to-br from-[#533F67]/20 via-[#8A6FA0]/15 to-transparent rounded-b-[50%] blur-3xl -z-10" />
         <div className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10" />
-        
+
         {/* Radial Gradients for Depth */}
         <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
         <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
@@ -97,10 +97,12 @@ function CompareContent() {
         <div className="relative z-0">
           <Header />
           <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
-          
-          <div className={`flex items-center justify-center min-h-screen transition-all duration-300 ${
-            sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"
-          }`}>
+
+          <div
+            className={`flex items-center justify-center min-h-screen transition-all duration-300 ${
+              sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"
+            }`}
+          >
             <div className="text-center">
               <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#B899D6]"></div>
               <p className="mt-4 text-white/70">Loading comparison...</p>
@@ -116,11 +118,11 @@ function CompareContent() {
       <div className="relative min-h-screen">
         {/* Background matching landing page */}
         <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
-        
+
         {/* Flowing Organic Shapes - Purple */}
         <div className="fixed top-0 left-0 w-full h-1/2 bg-gradient-to-br from-[#533F67]/20 via-[#8A6FA0]/15 to-transparent rounded-b-[50%] blur-3xl -z-10" />
         <div className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10" />
-        
+
         {/* Radial Gradients for Depth */}
         <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
         <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
@@ -128,10 +130,12 @@ function CompareContent() {
         <div className="relative z-0">
           <Header />
           <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
-          
-          <div className={`transition-all duration-300 pt-16 ${
-            sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"
-          }`}>
+
+          <div
+            className={`transition-all duration-300 pt-16 ${
+              sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"
+            }`}
+          >
             <div className="relative w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
               <div className="text-6xl mb-4">❌</div>
               <h2 className="text-2xl font-bold text-white mb-2">
@@ -172,11 +176,11 @@ function CompareContent() {
     <div className="relative min-h-screen">
       {/* Background matching landing page */}
       <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
-      
+
       {/* Flowing Organic Shapes - Purple */}
       <div className="fixed top-0 left-0 w-full h-1/2 bg-gradient-to-br from-[#533F67]/20 via-[#8A6FA0]/15 to-transparent rounded-b-[50%] blur-3xl -z-10" />
       <div className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10" />
-      
+
       {/* Radial Gradients for Depth */}
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
@@ -230,11 +234,12 @@ function CompareContent() {
         </div>
 
         {/* Main Content */}
-        <div className={`transition-all duration-300 ${
-          sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"
-        }`}>
+        <div
+          className={`transition-all duration-300 ${
+            sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"
+          }`}
+        >
           <div className="relative w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
-
             {/* Comparison Table */}
             <div className="overflow-x-auto rounded-lg border border-[#8A6FA0]/30 bg-[#1A1528]/50 backdrop-blur-sm">
               <table className="w-full border-collapse">
@@ -284,10 +289,7 @@ function CompareContent() {
                       Description
                     </td>
                     {organizations.map((org) => (
-                      <td
-                        key={org._id}
-                        className="p-4 text-sm text-white/70"
-                      >
+                      <td key={org._id} className="p-4 text-sm text-white/70">
                         {org.description.substring(0, 150)}
                         {org.description.length > 150 && "..."}
                       </td>
@@ -400,9 +402,7 @@ function CompareContent() {
                               View Repository →
                             </a>
                           ) : (
-                            <span className="text-white/50 text-sm">
-                              N/A
-                            </span>
+                            <span className="text-white/50 text-sm">N/A</span>
                           )}
                         </td>
                       ))}
@@ -454,11 +454,11 @@ export default function ComparePage() {
         <div className="relative min-h-screen">
           {/* Background matching landing page */}
           <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
-          
+
           {/* Flowing Organic Shapes - Purple */}
           <div className="fixed top-0 left-0 w-full h-1/2 bg-gradient-to-br from-[#533F67]/20 via-[#8A6FA0]/15 to-transparent rounded-b-[50%] blur-3xl -z-10" />
           <div className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10" />
-          
+
           {/* Radial Gradients for Depth */}
           <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
           <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />

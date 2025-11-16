@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -18,7 +18,11 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { signUpWithEmail, signInWithOAuth } from "@/lib/supabaseAuth"
+import {
+  signUpWithEmail,
+  signInWithOAuth,
+  clearRateLimitState,
+} from "@/lib/supabaseAuth"
 
 export function SignupForm({
   className,
@@ -35,53 +39,145 @@ export function SignupForm({
   const [error, setError] = useState<string | null>(null)
   const [lastSignupAttempt, setLastSignupAttempt] = useState<number>(0)
   const [currentTime, setCurrentTime] = useState<number>(() => Date.now())
+  const [blockedUntil, setBlockedUntil] = useState<number | null>(null)
+
+  // Cooldown constant - matches MIN_REQUEST_INTERVAL in supabaseAuth.ts (5 seconds)
+  const COOLDOWN_INTERVAL_MS = 5000
+
+  // Use ref to prevent multiple simultaneous submissions (React Strict Mode protection)
+  const isSubmittingRef = useRef(false)
+  const lastAttemptedEmailRef = useRef<string>("")
+
+  // Check for persistent rate limit state from localStorage
+  useEffect(() => {
+    const checkRateLimit = () => {
+      try {
+        const stored = localStorage.getItem("supabase_auth_rate_limit")
+        if (stored) {
+          const state = JSON.parse(stored)
+          if (state.blockedUntil && state.blockedUntil > Date.now()) {
+            setBlockedUntil(state.blockedUntil)
+            const waitTime = Math.ceil((state.blockedUntil - Date.now()) / 1000)
+            setError(
+              `Too many signup attempts. Please wait ${waitTime} seconds before trying again.`
+            )
+          } else {
+            setBlockedUntil(null)
+          }
+        }
+      } catch {
+        // Ignore parse errors
+      }
+    }
+
+    checkRateLimit()
+    const interval = setInterval(checkRateLimit, 1000) // Check every second
+    return () => clearInterval(interval)
+  }, [])
 
   // Update current time periodically to check cooldown status
   useEffect(() => {
-    if (lastSignupAttempt > 0) {
+    if (lastSignupAttempt > 0 || blockedUntil) {
       const interval = setInterval(() => {
-        setCurrentTime(Date.now())
-        // Clear error if cooldown period has passed
-        if (Date.now() - lastSignupAttempt >= 2000 && error?.includes("wait")) {
+        const now = Date.now()
+        setCurrentTime(now)
+
+        // Check if block has expired
+        if (blockedUntil && blockedUntil <= now) {
+          setBlockedUntil(null)
+          if (error?.includes("wait")) {
+            setError(null)
+          }
+        }
+
+        // Clear error if cooldown period has passed (5 seconds to match rate limiting)
+        if (
+          lastSignupAttempt > 0 &&
+          now - lastSignupAttempt >= COOLDOWN_INTERVAL_MS &&
+          error?.includes("wait") &&
+          !blockedUntil
+        ) {
           setError(null)
         }
       }, 100) // Update every 100ms for smooth cooldown tracking
 
-      // Clear interval when cooldown is over
-      const timeout = setTimeout(
-        () => {
-          clearInterval(interval)
-        },
-        2000 - (currentTime - lastSignupAttempt)
-      )
-
       return () => {
         clearInterval(interval)
-        clearTimeout(timeout)
       }
     }
-  }, [lastSignupAttempt, error, currentTime])
+  }, [lastSignupAttempt, error, currentTime, blockedUntil])
 
-  // Calculate cooldown status based on lastSignupAttempt (derived state)
+  // Calculate cooldown status based on lastSignupAttempt and blockedUntil
   const isCooldownActive = useMemo(() => {
-    return lastSignupAttempt > 0 && currentTime - lastSignupAttempt < 2000
-  }, [lastSignupAttempt, currentTime])
+    // Use currentTime state instead of Date.now() to avoid impure function calls
+    const now = currentTime
+    // 5 seconds to match MIN_REQUEST_INTERVAL in supabaseAuth.ts
+    const basicCooldown =
+      lastSignupAttempt > 0 && now - lastSignupAttempt < COOLDOWN_INTERVAL_MS
+    const rateLimitBlock = blockedUntil && blockedUntil > now
+    return basicCooldown || rateLimitBlock || false
+  }, [lastSignupAttempt, blockedUntil, currentTime])
 
+  // Calculate remaining wait time
+  const remainingWaitTime = useMemo(() => {
+    // Use currentTime state instead of Date.now() to avoid impure function calls
+    const now = currentTime
+    if (blockedUntil && blockedUntil > now) {
+      return Math.ceil((blockedUntil - now) / 1000)
+    }
+    if (lastSignupAttempt > 0) {
+      // 5 seconds to match MIN_REQUEST_INTERVAL in supabaseAuth.ts
+      const remaining = COOLDOWN_INTERVAL_MS - (now - lastSignupAttempt)
+      return remaining > 0 ? Math.ceil(remaining / 1000) : 0
+    }
+    return 0
+  }, [blockedUntil, lastSignupAttempt, currentTime])
+
+  // Debounce function to prevent rapid submissions
   const handleEmailSignup = async (e: React.FormEvent) => {
     e.preventDefault()
-    setError(null)
+    e.stopPropagation() // Prevent event bubbling
 
-    // Prevent multiple rapid submissions (rate limiting protection)
-    const now = Date.now()
-    const timeSinceLastAttempt = now - lastSignupAttempt
-    if (timeSinceLastAttempt < 2000) {
-      const remainingTime = ((2000 - timeSinceLastAttempt) / 1000).toFixed(1)
-      setError(`Please wait ${remainingTime} seconds before trying again.`)
+    // Prevent multiple simultaneous submissions (React Strict Mode + double clicks)
+    if (isSubmittingRef.current) {
       return
     }
 
-    // Prevent if already loading
-    if (emailLoading || githubLoading || googleLoading) {
+    // Prevent if already loading or blocked
+    if (emailLoading || githubLoading || googleLoading || isCooldownActive) {
+      return
+    }
+
+    setError(null)
+
+    // Check for persistent rate limit block
+    try {
+      const stored = localStorage.getItem("supabase_auth_rate_limit")
+      if (stored) {
+        const state = JSON.parse(stored)
+        if (state.blockedUntil && state.blockedUntil > Date.now()) {
+          const waitTime = Math.ceil((state.blockedUntil - Date.now()) / 1000)
+          setError(
+            `Too many signup attempts. Please wait ${waitTime} seconds before trying again.`
+          )
+          setBlockedUntil(state.blockedUntil)
+          return
+        }
+      }
+    } catch {
+      // Ignore parse errors
+    }
+
+    // Prevent multiple rapid submissions (rate limiting protection)
+    // 5 seconds to match MIN_REQUEST_INTERVAL in supabaseAuth.ts
+    const now = Date.now()
+    const timeSinceLastAttempt = now - lastSignupAttempt
+    if (timeSinceLastAttempt < COOLDOWN_INTERVAL_MS) {
+      const remainingTime = (
+        (COOLDOWN_INTERVAL_MS - timeSinceLastAttempt) /
+        1000
+      ).toFixed(1)
+      setError(`Please wait ${remainingTime} seconds before trying again.`)
       return
     }
 
@@ -135,17 +231,36 @@ export function SignupForm({
       return
     }
 
+    // Clear rate limit state only if email is different from last signup attempt
+    const trimmedEmail = email.trim()
+    if (
+      lastAttemptedEmailRef.current &&
+      lastAttemptedEmailRef.current !== trimmedEmail
+    ) {
+      // User is trying to sign up with a different email - clear rate limit state
+      clearRateLimitState()
+      setBlockedUntil(null)
+      setError(null)
+      setLastSignupAttempt(0)
+    }
+
+    // Mark as submitting to prevent duplicate submissions
+    isSubmittingRef.current = true
     setEmailLoading(true)
     setError(null)
     setLastSignupAttempt(now)
+    lastAttemptedEmailRef.current = trimmedEmail // Track the email used in signup attempt
 
     try {
-      await signUpWithEmail(email.trim(), password, username)
+      await signUpWithEmail(trimmedEmail, password, username)
 
       // Dispatch event to notify AuthContext
       window.dispatchEvent(
         new CustomEvent("auth-token-stored", { detail: { isNewLogin: true } })
       )
+
+      // Clear rate limit state on successful signup
+      clearRateLimitState()
 
       // Redirect to home page
       router.push("/")
@@ -160,14 +275,28 @@ export function SignupForm({
         errorMessage.includes("2 seconds") ||
         errorMessage.includes("rate limit") ||
         errorMessage.includes("Too Many Requests") ||
-        errorMessage.includes("security purposes")
+        errorMessage.includes("security purposes") ||
+        errorMessage.includes("wait")
       ) {
-        setError(
-          "Too many signup attempts. Please wait a few seconds before trying again."
-        )
+        setError(errorMessage)
         setEmailLoading(false)
+        isSubmittingRef.current = false // Reset on error
+
+        // Update blockedUntil from localStorage if available
+        try {
+          const stored = localStorage.getItem("supabase_auth_rate_limit")
+          if (stored) {
+            const state = JSON.parse(stored)
+            if (state.blockedUntil) {
+              setBlockedUntil(state.blockedUntil)
+            }
+          }
+        } catch {
+          // Ignore parse errors
+        }
+
         // Set a longer cooldown for rate limit errors
-        setLastSignupAttempt(Date.now() + 3000) // Add 3 seconds penalty
+        setLastSignupAttempt(Date.now())
         return
       }
 
@@ -183,12 +312,17 @@ export function SignupForm({
         )
         // Don't redirect automatically - let user decide
         setEmailLoading(false)
+        isSubmittingRef.current = false // Reset on error
         return
       }
 
       setError(errorMessage)
       setEmailLoading(false)
+      isSubmittingRef.current = false // Reset on error
     }
+    // Note: No finally block needed - all error paths reset isSubmittingRef immediately,
+    // and on success we redirect (router.push) so the component may unmount.
+    // The cooldown logic (isCooldownActive, lastSignupAttempt) already prevents rapid re-submissions.
   }
 
   const handleGitHubSignup = async (e: React.MouseEvent) => {
@@ -316,7 +450,11 @@ export function SignupForm({
                     isCooldownActive
                   }
                 >
-                  {emailLoading ? "Creating account..." : "Create account"}
+                  {emailLoading
+                    ? "Creating account..."
+                    : isCooldownActive && remainingWaitTime > 0
+                      ? `Please wait ${remainingWaitTime}s...`
+                      : "Create account"}
                 </Button>
               </Field>
             </FieldGroup>
