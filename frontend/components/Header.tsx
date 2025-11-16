@@ -13,10 +13,13 @@ const programFilters = [
     accentColor: "#FBBC05",
     accentColorHover: "#34A853",
     logo: (
-      <img
+      <Image
         src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Google_Summer_of_Code_sun_logo_2022.svg/1200px-Google_Summer_of_Code_sun_logo_2022.svg.png"
         alt="GSoC"
+        width={20}
+        height={20}
         className="w-5 h-5 object-contain brightness-110"
+        unoptimized
       />
     ),
   },
@@ -27,10 +30,13 @@ const programFilters = [
     accentColor: "#1793D1",
     accentColorHover: "#0E6BA8",
     logo: (
-      <img
+      <Image
         src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Linux_Foundation_logo_2013.svg/1200px-Linux_Foundation_logo_2013.svg.png"
         alt="LFX"
+        width={20}
+        height={20}
         className="w-5 h-5 object-contain brightness-110"
+        unoptimized
       />
     ),
   },
@@ -41,10 +47,13 @@ const programFilters = [
     accentColor: "#F7931A",
     accentColorHover: "#E8821E",
     logo: (
-      <img
+      <Image
         src="https://assets.softr-files.com/applications/5abf9a13-d06f-44d6-b50c-187328a34a81/assets/c44fe3ae-957b-45e6-b30f-37986cc291f3.png"
         alt="SoB"
+        width={20}
+        height={20}
         className="w-5 h-5 object-contain brightness-110"
+        unoptimized
       />
     ),
   },
@@ -55,10 +64,13 @@ const programFilters = [
     accentColor: "#627EEA",
     accentColorHover: "#4E5D94",
     logo: (
-      <img
+      <Image
         src="https://www.esoc.dev/logo.png"
         alt="ESoC"
+        width={20}
+        height={20}
         className="w-5 h-5 object-contain brightness-110"
+        unoptimized
       />
     ),
   },
@@ -108,7 +120,10 @@ export default function Header() {
                   e.currentTarget.style.boxShadow = `0 10px 25px -5px ${program.accentColor}40`
                   e.currentTarget.style.backgroundColor = `${program.accentColor}15`
                   // Prefetch on hover
-                  if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+                  if (
+                    typeof window !== "undefined" &&
+                    "requestIdleCallback" in window
+                  ) {
                     window.requestIdleCallback(() => {
                       const link = document.createElement("link")
                       link.rel = "prefetch"
@@ -130,12 +145,12 @@ export default function Header() {
                     background: `linear-gradient(135deg, ${program.accentColor}, ${program.accentColorHover})`,
                   }}
                 />
-                
+
                 {/* Logo */}
                 <div className="relative z-10 flex-shrink-0">
                   {program.logo}
                 </div>
-                
+
                 {/* Program name */}
                 <span className="relative z-10">{program.name}</span>
               </Link>

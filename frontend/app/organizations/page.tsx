@@ -38,12 +38,27 @@ function useDebounce<T>(value: T, delay: number): T {
 }
 
 // Simple in-memory cache for organizations by program
-const organizationsCache = new Map<string, {
-  organizations: Organization[]
-  totalResults: number
-  filterOptions: any
-  timestamp: number
-}>()
+type FilterOptionsType = {
+  programs: string[]
+  years: number[]
+  categories: string[]
+  technologies: string[]
+  topics: string[]
+  contribution_types: string[]
+  difficulties: string[]
+  eligibility: string[]
+  communication_channels: string[]
+}
+
+const organizationsCache = new Map<
+  string,
+  {
+    organizations: Organization[]
+    totalResults: number
+    filterOptions: FilterOptionsType | undefined
+    timestamp: number
+  }
+>()
 
 const CACHE_DURATION = 5 * 60 * 1000 // 5 minutes
 
@@ -86,8 +101,12 @@ function OrganizationsPageContent() {
   }, [searchParams])
 
   // Initialize selectedPrograms directly from URL to prevent flash
-  const initialPrograms = useMemo(() => getInitialPrograms(), [getInitialPrograms])
-  const [selectedPrograms, setSelectedPrograms] = useState<ProgramName[]>(initialPrograms)
+  const initialPrograms = useMemo(
+    () => getInitialPrograms(),
+    [getInitialPrograms]
+  )
+  const [selectedPrograms, setSelectedPrograms] =
+    useState<ProgramName[]>(initialPrograms)
   const [selectedYears, setSelectedYears] = useState<number[]>([])
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
   const [selectedTechnologies, setSelectedTechnologies] = useState<string[]>([])
@@ -159,19 +178,24 @@ function OrganizationsPageContent() {
   // Check directly from URL params to avoid flash during state initialization
   const isProgramFromURL = useMemo(() => {
     const programParam = searchParams.get("program")
-    return programParam !== null && 
-           ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)
+    return (
+      programParam !== null &&
+      ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)
+    )
   }, [searchParams])
 
   // Show modal if no program is selected
   // Initialize based on URL params to prevent flash
   const shouldShowModal = useMemo(() => {
     const programParam = searchParams.get("program")
-    return programParam === null || !["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)
+    return (
+      programParam === null ||
+      !["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)
+    )
   }, [searchParams])
-  
+
   const [showProgramModal, setShowProgramModal] = useState(shouldShowModal)
-  
+
   useEffect(() => {
     // Update modal state when URL changes
     setShowProgramModal(shouldShowModal)
@@ -190,8 +214,11 @@ function OrganizationsPageContent() {
     }
 
     // Check if program changed - if so, clear organizations immediately
-    const programChanged = JSON.stringify(previousProgramsRef.current) !== JSON.stringify(selectedPrograms)
-    if (programChanged && !initialLoad) {
+    const programChanged =
+      JSON.stringify(previousProgramsRef.current) !==
+      JSON.stringify(selectedPrograms)
+    const isProgramChange = programChanged && !initialLoad
+    if (isProgramChange) {
       setOrganizations([])
       setTotalResults(0)
     }
@@ -224,10 +251,11 @@ function OrganizationsPageContent() {
     })
 
     // Check cache first (only if no search term and no additional filters)
-    const hasOnlyProgramFilter = selectedPrograms.length === 1 && 
-      selectedYears.length === 0 && 
-      selectedCategories.length === 0 && 
-      selectedTechnologies.length === 0 && 
+    const hasOnlyProgramFilter =
+      selectedPrograms.length === 1 &&
+      selectedYears.length === 0 &&
+      selectedCategories.length === 0 &&
+      selectedTechnologies.length === 0 &&
       selectedTopics.length === 0 &&
       selectedContributionTypes.length === 0 &&
       selectedDifficulties.length === 0 &&
@@ -237,14 +265,25 @@ function OrganizationsPageContent() {
       !debouncedSearchTerm.trim()
 
     // Only use cache if it's available and we're not switching programs
-    if (hasOnlyProgramFilter && !programChanged) {
+    if (hasOnlyProgramFilter && !isProgramChange) {
       const cached = organizationsCache.get(cacheKey)
       if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
         // Use cached data immediately
         setOrganizations(cached.organizations)
         setTotalResults(cached.totalResults)
         if (cached.filterOptions) {
-          setFilterOptions(cached.filterOptions)
+          setFilterOptions({
+            programs: cached.filterOptions.programs || [],
+            years: cached.filterOptions.years || [],
+            categories: cached.filterOptions.categories || [],
+            technologies: cached.filterOptions.technologies || [],
+            topics: cached.filterOptions.topics || [],
+            contribution_types: cached.filterOptions.contribution_types || [],
+            difficulties: cached.filterOptions.difficulties || [],
+            eligibility: cached.filterOptions.eligibility || [],
+            communication_channels:
+              cached.filterOptions.communication_channels || [],
+          })
         }
         setInitialLoad(false)
         setLoading(false)
@@ -254,22 +293,49 @@ function OrganizationsPageContent() {
           program: selectedPrograms,
           page: 1,
           limit: 1000,
-        }).then((response) => {
-          organizationsCache.set(cacheKey, {
-            organizations: response.organizations,
-            totalResults: response.pagination.total,
-            filterOptions: response.filters,
-            timestamp: Date.now(),
-          })
-          setOrganizations(response.organizations)
-          setTotalResults(response.pagination.total)
-          if (response.filters) {
-            setFilterOptions(response.filters)
-          }
-          isFetchingRef.current = false
-        }).catch(() => {
-          isFetchingRef.current = false
         })
+          .then((response) => {
+            organizationsCache.set(cacheKey, {
+              organizations: response.organizations,
+              totalResults: response.pagination.total,
+              filterOptions: response.filters
+                ? {
+                    programs: response.filters.programs || [],
+                    years: response.filters.years || [],
+                    categories: response.filters.categories || [],
+                    technologies: response.filters.technologies || [],
+                    topics: response.filters.topics || [],
+                    contribution_types:
+                      response.filters.contribution_types || [],
+                    difficulties: response.filters.difficulties || [],
+                    eligibility: response.filters.eligibility || [],
+                    communication_channels:
+                      response.filters.communication_channels || [],
+                  }
+                : undefined,
+              timestamp: Date.now(),
+            })
+            setOrganizations(response.organizations)
+            setTotalResults(response.pagination.total)
+            if (response.filters) {
+              setFilterOptions({
+                programs: response.filters.programs || [],
+                years: response.filters.years || [],
+                categories: response.filters.categories || [],
+                technologies: response.filters.technologies || [],
+                topics: response.filters.topics || [],
+                contribution_types: response.filters.contribution_types || [],
+                difficulties: response.filters.difficulties || [],
+                eligibility: response.filters.eligibility || [],
+                communication_channels:
+                  response.filters.communication_channels || [],
+              })
+            }
+            isFetchingRef.current = false
+          })
+          .catch(() => {
+            isFetchingRef.current = false
+          })
         return
       }
     }
@@ -310,7 +376,17 @@ function OrganizationsPageContent() {
       setOrganizations(response.organizations)
       setTotalResults(response.pagination.total)
       if (response.filters) {
-        setFilterOptions(response.filters)
+        setFilterOptions({
+          programs: response.filters.programs || [],
+          years: response.filters.years || [],
+          categories: response.filters.categories || [],
+          technologies: response.filters.technologies || [],
+          topics: response.filters.topics || [],
+          contribution_types: response.filters.contribution_types || [],
+          difficulties: response.filters.difficulties || [],
+          eligibility: response.filters.eligibility || [],
+          communication_channels: response.filters.communication_channels || [],
+        })
       }
       setInitialLoad(false)
 
@@ -319,7 +395,20 @@ function OrganizationsPageContent() {
         organizationsCache.set(cacheKey, {
           organizations: response.organizations,
           totalResults: response.pagination.total,
-          filterOptions: response.filters,
+          filterOptions: response.filters
+            ? {
+                programs: response.filters.programs || [],
+                years: response.filters.years || [],
+                categories: response.filters.categories || [],
+                technologies: response.filters.technologies || [],
+                topics: response.filters.topics || [],
+                contribution_types: response.filters.contribution_types || [],
+                difficulties: response.filters.difficulties || [],
+                eligibility: response.filters.eligibility || [],
+                communication_channels:
+                  response.filters.communication_channels || [],
+              }
+            : undefined,
           timestamp: Date.now(),
         })
       }
@@ -350,6 +439,7 @@ function OrganizationsPageContent() {
     selectedEligibility,
     selectedCommunicationChannels,
     minScore,
+    initialLoad,
   ])
 
   useEffect(() => {
@@ -505,11 +595,11 @@ function OrganizationsPageContent() {
 
       {/* Background matching landing page */}
       <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
-      
+
       {/* Flowing Organic Shapes - Purple */}
       <div className="fixed top-0 left-0 w-full h-1/2 bg-gradient-to-br from-[#533F67]/20 via-[#8A6FA0]/15 to-transparent rounded-b-[50%] blur-3xl -z-10" />
       <div className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10" />
-      
+
       {/* Radial Gradients for Depth */}
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
@@ -517,137 +607,214 @@ function OrganizationsPageContent() {
       <div className="relative z-0">
         {/* Header */}
         <Header />
-        
+
         {/* Navigation Sidebar */}
         <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
 
         {/* Hero Section */}
-        <div className={`relative border-b border-[#8A6FA0]/30 transition-all duration-300 pt-16 ${
-          sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"
-        }`}>
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          {/* Breadcrumb */}
-          <nav className="flex items-center gap-2 text-sm mb-6">
-            <Link
-              href="/"
-              className="flex items-center gap-1 text-white/70 hover:text-white transition-colors"
-            >
-              <Home className="w-4 h-4" />
-              <span>Home</span>
-            </Link>
-            <ChevronRight className="w-4 h-4 text-white/50" />
-            <span className="text-white font-medium">Organizations</span>
-            {isProgramFromURL && selectedPrograms.length > 0 && (
-              <>
-                <ChevronRight className="w-4 h-4 text-white/50" />
-                <span className="text-white font-medium">{selectedPrograms[0]}</span>
-                <Link
-                  href="/organizations"
-                  className="ml-2 text-xs text-[#B899D6] hover:underline"
-                >
-                  (Show all)
-                </Link>
-              </>
-            )}
-          </nav>
+        <div
+          className={`relative border-b border-[#8A6FA0]/30 transition-all duration-300 pt-16 ${
+            sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"
+          }`}
+        >
+          <div className="relative w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            {/* Breadcrumb */}
+            <nav className="flex items-center gap-2 text-sm mb-6">
+              <Link
+                href="/"
+                className="flex items-center gap-1 text-white/70 hover:text-white transition-colors"
+              >
+                <Home className="w-4 h-4" />
+                <span>Home</span>
+              </Link>
+              <ChevronRight className="w-4 h-4 text-white/50" />
+              <span className="text-white font-medium">Organizations</span>
+              {isProgramFromURL && selectedPrograms.length > 0 && (
+                <>
+                  <ChevronRight className="w-4 h-4 text-white/50" />
+                  <span className="text-white font-medium">
+                    {selectedPrograms[0]}
+                  </span>
+                  <Link
+                    href="/organizations"
+                    className="ml-2 text-xs text-[#B899D6] hover:underline"
+                  >
+                    (Show all)
+                  </Link>
+                </>
+              )}
+            </nav>
 
-          {/* Title and Description */}
-          <div className="mb-6">
-            {isProgramFromURL && selectedPrograms.length > 0 ? (
-              <>
-                <h1 className={`text-3xl font-bold mb-2 transition-opacity ${
-                  loading && !initialLoad ? "opacity-70" : ""
-                }`}>
-                  <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-                    {selectedPrograms[0]} Organizations
-                    {loading && !initialLoad && (
-                      <span className="ml-3 inline-block">
-                        <div className="w-5 h-5 border-2 border-[#B899D6]/50 border-t-[#B899D6] rounded-full animate-spin"></div>
-                      </span>
-                    )}
-                  </span>
-                </h1>
-                <p className={`text-white/70 text-base transition-opacity ${
-                  loading && !initialLoad ? "opacity-60" : ""
-                }`}>
-                  Discover and explore organizations participating in {selectedPrograms[0]}
-                </p>
-              </>
-            ) : (
-              <>
-                <h1 className="text-3xl font-bold mb-2">
-                  <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-                    Explore Organizations
-                  </span>
-                </h1>
-                <p className="text-white/70 text-base">
-                  Find the perfect open source organization for your mentorship journey
-                </p>
-              </>
-            )}
+            {/* Title and Description */}
+            <div className="mb-6">
+              {isProgramFromURL && selectedPrograms.length > 0 ? (
+                <>
+                  <h1
+                    className={`text-3xl font-bold mb-2 transition-opacity ${
+                      loading && !initialLoad ? "opacity-70" : ""
+                    }`}
+                  >
+                    <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                      {selectedPrograms[0]} Organizations
+                      {loading && !initialLoad && (
+                        <span className="ml-3 inline-block">
+                          <div className="w-5 h-5 border-2 border-[#B899D6]/50 border-t-[#B899D6] rounded-full animate-spin"></div>
+                        </span>
+                      )}
+                    </span>
+                  </h1>
+                  <p
+                    className={`text-white/70 text-base transition-opacity ${
+                      loading && !initialLoad ? "opacity-60" : ""
+                    }`}
+                  >
+                    Discover and explore organizations participating in{" "}
+                    {selectedPrograms[0]}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h1 className="text-3xl font-bold mb-2">
+                    <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                      Explore Organizations
+                    </span>
+                  </h1>
+                  <p className="text-white/70 text-base">
+                    Find the perfect open source organization for your
+                    mentorship journey
+                  </p>
+                </>
+              )}
+            </div>
           </div>
         </div>
-      </div>
 
         {/* Main Layout */}
-        <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-all duration-300 ${
-          sidebarCollapsed ? "lg:ml-16" : "lg:ml-50"
-        }`}>
+        <div
+          className={`w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-all duration-300 ${
+            sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"
+          }`}
+        >
           <div className="flex flex-col lg:flex-row gap-8 items-start relative">
-          {/* Left Sidebar - Filters */}
-          <div className="hidden lg:block lg:w-80 flex-shrink-0 lg:sticky lg:top-20 lg:self-start">
-            <FilterSidebar
-              filterOptions={filterOptions}
-              selectedPrograms={selectedPrograms}
-              selectedYears={selectedYears}
-              selectedCategories={selectedCategories}
-              selectedTechnologies={selectedTechnologies}
-              selectedTopics={selectedTopics}
-              selectedContributionTypes={selectedContributionTypes}
-              selectedDifficulties={selectedDifficulties}
-              selectedEligibility={selectedEligibility}
-              selectedCommunicationChannels={selectedCommunicationChannels}
-              minScore={minScore}
-              isProgramFromURL={isProgramFromURL}
-              {...handlers}
-            />
-          </div>
+            {/* Left Sidebar - Filters */}
+            <div className="hidden lg:block lg:w-80 flex-shrink-0 lg:sticky lg:top-20 lg:self-start">
+              <FilterSidebar
+                filterOptions={filterOptions}
+                selectedPrograms={selectedPrograms}
+                selectedYears={selectedYears}
+                selectedCategories={selectedCategories}
+                selectedTechnologies={selectedTechnologies}
+                selectedTopics={selectedTopics}
+                selectedContributionTypes={selectedContributionTypes}
+                selectedDifficulties={selectedDifficulties}
+                selectedEligibility={selectedEligibility}
+                selectedCommunicationChannels={selectedCommunicationChannels}
+                minScore={minScore}
+                isProgramFromURL={isProgramFromURL}
+                {...handlers}
+              />
+            </div>
 
-          {/* Mobile Filter Button */}
-          <div className="lg:hidden">
-            <button className="w-full px-4 py-3 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl font-medium text-white hover:bg-[#271E37]/60 transition-colors shadow-lg">
-              <span className="flex items-center justify-center gap-2">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                </svg>
-                Filters
-              </span>
-            </button>
-          </div>
-
-          {/* Main Content */}
-          <div className="flex-1 min-w-0">
-            {/* Search Bar Section */}
-            <div className="mb-6">
-              <div className="flex flex-col sm:flex-row items-center gap-4">
-                {/* Search Bar */}
-                <div className="flex-1 w-full">
-                  <div className="relative">
-                    <input
-                      type="text"
-                      placeholder="Search organizations, technologies, categories..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault()
-                          loadOrganizations()
-                        }
-                      }}
-                      className="w-full px-5 py-3 pl-12 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 text-white placeholder:text-white/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:border-[#8A6FA0]/50 transition-all shadow-lg"
+            {/* Mobile Filter Button */}
+            <div className="lg:hidden">
+              <button className="w-full px-4 py-3 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl font-medium text-white hover:bg-[#271E37]/60 transition-colors shadow-lg">
+                <span className="flex items-center justify-center gap-2">
+                  <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
                     />
+                  </svg>
+                  Filters
+                </span>
+              </button>
+            </div>
+
+            {/* Main Content */}
+            <div className="flex-1 min-w-0">
+              {/* Search Bar Section */}
+              <div className="mb-6">
+                <div className="flex flex-col sm:flex-row items-center gap-4">
+                  {/* Search Bar */}
+                  <div className="flex-1 w-full">
+                    <div className="relative">
+                      <input
+                        type="text"
+                        placeholder="Search organizations, technologies, categories..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault()
+                            loadOrganizations()
+                          }
+                        }}
+                        className="w-full px-5 py-3 pl-12 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 text-white placeholder:text-white/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:border-[#8A6FA0]/50 transition-all shadow-lg"
+                      />
+                      <svg
+                        className="absolute left-4 top-3.5 w-5 h-5 text-white/70"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                        />
+                      </svg>
+                    </div>
+                  </div>
+
+                  {/* Results Count */}
+                  {loading && initialLoad ? (
+                    <div className="px-5 py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white/70 text-sm font-medium whitespace-nowrap">
+                      Loading...
+                    </div>
+                  ) : (
+                    <div
+                      className={`px-5 py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white text-sm font-semibold whitespace-nowrap shadow-lg transition-opacity ${
+                        loading && !initialLoad ? "opacity-50" : ""
+                      }`}
+                    >
+                      {loading && !initialLoad ? (
+                        <div className="flex items-center gap-2">
+                          <div className="w-3 h-3 border-2 border-white/50 border-t-white rounded-full animate-spin"></div>
+                          <span>
+                            {totalResults} result{totalResults !== 1 ? "s" : ""}
+                          </span>
+                        </div>
+                      ) : (
+                        `${totalResults} result${totalResults !== 1 ? "s" : ""}`
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Compare Button */}
+              {selectedForCompare.size > 0 && (
+                <div className="mb-6 flex justify-end">
+                  <button
+                    onClick={handleCompare}
+                    disabled={selectedForCompare.size < 2}
+                    className="px-4 py-2 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-all flex items-center gap-2 shadow-lg hover:shadow-xl disabled:hover:shadow-lg"
+                    title={
+                      selectedForCompare.size < 2
+                        ? "Select at least 2 organizations"
+                        : `Compare ${selectedForCompare.size} organizations`
+                    }
+                  >
                     <svg
-                      className="absolute left-4 top-3.5 w-5 h-5 text-white/70"
+                      className="w-4 h-4"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -656,100 +823,69 @@ function OrganizationsPageContent() {
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         strokeWidth={2}
-                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                        d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                       />
                     </svg>
+                    Compare
+                  </button>
+                </div>
+              )}
+
+              {/* Error Message */}
+              {error && (
+                <div className="mb-6 p-4 bg-red-900/20 backdrop-blur-md border border-red-500/30 rounded-xl text-red-200">
+                  <div className="flex items-center gap-2">
+                    <svg
+                      className="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
+                    <span className="font-medium">{error}</span>
                   </div>
                 </div>
-                
-                {/* Results Count */}
-                {loading && initialLoad ? (
-                  <div className="px-5 py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white/70 text-sm font-medium whitespace-nowrap">
-                    Loading...
+              )}
+
+              {/* Organization Grid */}
+              {loading && initialLoad ? (
+                <div className="text-center py-20">
+                  <div className="inline-flex flex-col items-center gap-4">
+                    <div className="relative">
+                      <div className="w-12 h-12 border-3 border-white/20 rounded-full"></div>
+                      <div className="absolute top-0 left-0 w-12 h-12 border-3 border-[#8A6FA0] border-t-transparent rounded-full animate-spin"></div>
+                    </div>
+                    <p className="text-white/70 font-medium">
+                      Loading organizations...
+                    </p>
                   </div>
-                ) : (
-                  <div className={`px-5 py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white text-sm font-semibold whitespace-nowrap shadow-lg transition-opacity ${
-                    loading && !initialLoad ? "opacity-50" : ""
-                  }`}>
-                    {loading && !initialLoad ? (
-                      <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 border-2 border-white/50 border-t-white rounded-full animate-spin"></div>
-                        <span>{totalResults} result{totalResults !== 1 ? "s" : ""}</span>
-                      </div>
-                    ) : (
-                      `${totalResults} result${totalResults !== 1 ? "s" : ""}`
-                    )}
+                </div>
+              ) : loading && organizations.length === 0 ? (
+                <div className="text-center py-20">
+                  <div className="inline-flex flex-col items-center gap-4">
+                    <div className="relative">
+                      <div className="w-12 h-12 border-3 border-white/20 rounded-full"></div>
+                      <div className="absolute top-0 left-0 w-12 h-12 border-3 border-[#8A6FA0] border-t-transparent rounded-full animate-spin"></div>
+                    </div>
+                    <p className="text-white/70 font-medium">
+                      Loading {selectedPrograms[0]} organizations...
+                    </p>
                   </div>
-                )}
-              </div>
+                </div>
+              ) : (
+                <OrganizationGrid
+                  organizations={organizations}
+                  onCompareToggle={handleCompareToggle}
+                  selectedForCompare={selectedForCompare}
+                />
+              )}
             </div>
-
-            {/* Compare Button */}
-            {selectedForCompare.size > 0 && (
-              <div className="mb-6 flex justify-end">
-                <button
-                  onClick={handleCompare}
-                  disabled={selectedForCompare.size < 2}
-                  className="px-4 py-2 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-all flex items-center gap-2 shadow-lg hover:shadow-xl disabled:hover:shadow-lg"
-                  title={
-                    selectedForCompare.size < 2
-                      ? "Select at least 2 organizations"
-                      : `Compare ${selectedForCompare.size} organizations`
-                  }
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                  Compare
-                </button>
-              </div>
-            )}
-
-            {/* Error Message */}
-            {error && (
-              <div className="mb-6 p-4 bg-red-900/20 backdrop-blur-md border border-red-500/30 rounded-xl text-red-200">
-                <div className="flex items-center gap-2">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <span className="font-medium">{error}</span>
-                </div>
-              </div>
-            )}
-
-            {/* Organization Grid */}
-            {loading && initialLoad ? (
-              <div className="text-center py-20">
-                <div className="inline-flex flex-col items-center gap-4">
-                  <div className="relative">
-                    <div className="w-12 h-12 border-3 border-white/20 rounded-full"></div>
-                    <div className="absolute top-0 left-0 w-12 h-12 border-3 border-[#8A6FA0] border-t-transparent rounded-full animate-spin"></div>
-                  </div>
-                  <p className="text-white/70 font-medium">
-                    Loading organizations...
-                  </p>
-                </div>
-              </div>
-            ) : loading && organizations.length === 0 ? (
-              <div className="text-center py-20">
-                <div className="inline-flex flex-col items-center gap-4">
-                  <div className="relative">
-                    <div className="w-12 h-12 border-3 border-white/20 rounded-full"></div>
-                    <div className="absolute top-0 left-0 w-12 h-12 border-3 border-[#8A6FA0] border-t-transparent rounded-full animate-spin"></div>
-                  </div>
-                  <p className="text-white/70 font-medium">
-                    Loading {selectedPrograms[0]} organizations...
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <OrganizationGrid
-                organizations={organizations}
-                onCompareToggle={handleCompareToggle}
-                selectedForCompare={selectedForCompare}
-              />
-            )}
-          </div>
           </div>
         </div>
       </div>

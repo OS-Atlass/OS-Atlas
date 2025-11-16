@@ -3,7 +3,6 @@
 import { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useAuth } from "@/contexts/AuthContext"
 import {
   Home,
   Building2,
@@ -39,10 +38,11 @@ interface NavigationSidebarProps {
   onCollapseChange?: (collapsed: boolean) => void
 }
 
-export default function NavigationSidebar({ onCollapseChange }: NavigationSidebarProps) {
+export default function NavigationSidebar({
+  onCollapseChange,
+}: NavigationSidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false)
   const pathname = usePathname()
-  const { isAuthenticated } = useAuth()
 
   const handleToggle = () => {
     const newCollapsed = !isCollapsed
@@ -80,7 +80,8 @@ export default function NavigationSidebar({ onCollapseChange }: NavigationSideba
       <nav className="p-4 space-y-2">
         {navItems.map((item) => {
           const Icon = item.icon
-          const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
+          const isActive =
+            pathname === item.href || pathname.startsWith(item.href + "/")
 
           return (
             <Link
@@ -120,4 +121,3 @@ export default function NavigationSidebar({ onCollapseChange }: NavigationSideba
     </div>
   )
 }
-

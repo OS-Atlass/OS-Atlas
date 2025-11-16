@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
-import { Award, ExternalLink, Plus, Github, FileText, Home, ArrowLeft } from "lucide-react"
+import { Award, ExternalLink, Plus, Github, FileText, Home } from "lucide-react"
 import Header from "@/components/Header"
 import NavigationSidebar from "@/components/NavigationSidebar"
 import {
@@ -153,11 +153,11 @@ export default function ShowcasePage() {
     <div className="relative min-h-screen">
       {/* Background matching landing page */}
       <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
-      
+
       {/* Flowing Organic Shapes - Purple */}
       <div className="fixed top-0 left-0 w-full h-1/2 bg-gradient-to-br from-[#533F67]/20 via-[#8A6FA0]/15 to-transparent rounded-b-[50%] blur-3xl -z-10" />
       <div className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10" />
-      
+
       {/* Radial Gradients for Depth */}
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
@@ -167,7 +167,9 @@ export default function ShowcasePage() {
         <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
 
         {/* Breadcrumb Navigation */}
-        <div className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+        <div
+          className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}
+        >
           <div className="max-w-7xl mx-auto">
             <nav className="flex items-center gap-2 text-sm">
               <Link
@@ -185,15 +187,15 @@ export default function ShowcasePage() {
                 Organizations
               </Link>
               <span className="text-white/50">/</span>
-              <span className="text-white font-medium">
-                Proposal Showcase
-              </span>
+              <span className="text-white font-medium">Proposal Showcase</span>
             </nav>
           </div>
         </div>
 
         {/* Main Content */}
-        <div className={`max-w-6xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+        <div
+          className={`max-w-6xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}
+        >
           <div className="mb-8 flex items-center justify-between">
             <div>
               <h1 className="text-4xl font-bold mb-3 flex items-center gap-3">

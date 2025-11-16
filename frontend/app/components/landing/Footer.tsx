@@ -29,9 +29,9 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-white/70 max-w-md leading-relaxed">
-              Open Source Atlas — Your comprehensive platform for exploring and tracking open-source
-              mentorship programs. Discover organizations, track deadlines, and
-              prepare smarter.
+              Open Source Atlas — Your comprehensive platform for exploring and
+              tracking open-source mentorship programs. Discover organizations,
+              track deadlines, and prepare smarter.
             </p>
           </div>
 
