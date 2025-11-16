@@ -208,43 +208,29 @@ export default function EmailAlertsPage() {
             </div>
           </div>
 
-          {/* Main Content */}
-          <div className={`max-w-4xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
-            <div className="mb-8">
-              <h1 className="text-4xl font-bold mb-3 flex items-center gap-3">
-                <Bell className="w-10 h-10 text-[#B899D6]" />
-                <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-                  Email Alerts
-                </span>
-              </h1>
-              <p className="text-lg text-white/70">
-                Get notified about program announcements, new mentorships, and
-                application deadlines
+          {/* Main Content - Centered Login Prompt */}
+          <div className={`flex items-center justify-center min-h-[calc(100vh-120px)] transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+            <div className="text-center max-w-md w-full">
+              <div className="text-6xl mb-6">🔒</div>
+              <h2 className="text-3xl font-bold text-white mb-4">
+                Please log in to manage email alerts
+              </h2>
+              <p className="text-white/70 mb-8 text-base">
+                Sign in to create and manage your email notifications for program announcements, new mentorships, and application deadlines
               </p>
-            </div>
-            <div className="flex items-center justify-center min-h-[60vh]">
-              <div className="text-center max-w-md w-full">
-                <div className="text-6xl mb-6">🔒</div>
-                <h2 className="text-3xl font-bold text-white mb-4">
-                  Please log in to manage email alerts
-                </h2>
-                <p className="text-white/70 mb-8 text-base">
-                  Sign in to create and manage your email notifications for program announcements, new mentorships, and application deadlines
-                </p>
-                <div className="flex items-center justify-center gap-4">
-                  <Link
-                    href="/login?redirect=/settings/alerts"
-                    className="px-6 py-2.5 bg-[#8A6FA0] hover:bg-[#8A6FA0]/90 text-white rounded-lg font-medium transition-all"
-                  >
-                    Log In
-                  </Link>
-                  <Link
-                    href="/signup?redirect=/settings/alerts"
-                    className="px-6 py-2.5 bg-white hover:bg-white/90 text-[#533F67] rounded-lg font-medium transition-all"
-                  >
-                    Sign Up
-                  </Link>
-                </div>
+              <div className="flex items-center justify-center gap-4">
+                <Link
+                  href="/login?redirect=/settings/alerts"
+                  className="px-6 py-2.5 bg-[#8A6FA0] hover:bg-[#8A6FA0]/90 text-white rounded-lg font-medium transition-all"
+                >
+                  Log In
+                </Link>
+                <Link
+                  href="/signup?redirect=/settings/alerts"
+                  className="px-6 py-2.5 bg-white hover:bg-white/90 text-[#533F67] rounded-lg font-medium transition-all"
+                >
+                  Sign Up
+                </Link>
               </div>
             </div>
           </div>
