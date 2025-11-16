@@ -14,36 +14,7 @@ jobs:
           fetch-depth: 0
 
       - name: DCO Check
-        run: |
-          echo "Checking for DCO sign-off in all commits..."
-          failed=0
-          
-          # Get the base and head commits
-          base_sha=${{ github.event.pull_request.base.sha }}
-          head_sha=${{ github.event.pull_request.head.sha }}
-          
-          # Check all commits in the PR
-          while read -r commit_sha; do
-            commit_msg=$(git log -1 --format=%B "$commit_sha")
-            if ! echo "$commit_msg" | grep -q "Signed-off-by:"; then
-              echo "❌ Commit $commit_sha is missing DCO sign-off"
-              echo "Commit message:"
-              echo "$commit_msg" | head -5
-              echo ""
-              failed=1
-            else
-              echo "✅ Commit $commit_sha has DCO sign-off"
-            fi
-          done < <(git rev-list --no-merges "$base_sha..$head_sha")
-          
-          if [ $failed -eq 1 ]; then
-            echo ""
-            echo "::error::DCO check failed. All commits must contain a 'Signed-off-by:' line."
-            echo "To fix this, amend your commits with: git commit --amend --signoff"
-            echo "Or use: git commit -s for new commits"
-            exit 1
-          else
-            echo ""
-            echo "✅ All commits have DCO sign-off"
-          fi
+        uses: probot/dco@main
+        with:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
