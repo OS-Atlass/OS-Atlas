@@ -1,4 +1,15 @@
 // Supabase Auth utility functions
+//
+// ⚠️ SECURITY CONSIDERATIONS:
+// - Tokens are stored in localStorage, which is vulnerable to XSS attacks
+// - For production, consider migrating to:
+//   1. HttpOnly, secure, sameSite cookies for authentication tokens
+//   2. Short-lived access tokens with refresh handled server-side
+//   3. Implement strict CSP headers, input/output encoding, avoid innerHTML usage
+// - Current implementation requires XSS hardening throughout the application
+//
+// See: https://owasp.org/www-community/vulnerabilities/Cross-site_Scripting_(XSS)
+// See: https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html
 
 import { supabase } from "./supabase"
 
@@ -169,6 +180,9 @@ export async function getSupabaseSession() {
 }
 
 // Set token
+// ⚠️ SECURITY WARNING: Storing tokens in localStorage is vulnerable to XSS attacks.
+// For production, consider migrating to httpOnly cookies with server-side token management.
+// Ensure XSS hardening: CSP headers, strict input/output encoding, avoid innerHTML usage.
 export function setToken(token: string): void {
   if (typeof window === "undefined") return
   localStorage.setItem("auth_token", token)
@@ -225,6 +239,8 @@ export async function signUpWithEmail(
     // If backend signup succeeded, return the data
     if (response.ok && data.accessToken) {
       recordSuccess() // Record success and clear rate limit state
+      // ⚠️ SECURITY: Tokens stored in localStorage are vulnerable to XSS.
+      // Consider httpOnly cookies for production (requires backend support).
       setToken(data.accessToken)
       localStorage.setItem("authProvider", "local")
       if (data.supabaseSession?.access_token) {
@@ -341,6 +357,8 @@ export async function signInWithEmail(email: string, password: string) {
 
       if (response.ok && data.accessToken) {
         // Successfully logged in via backend (which auto-confirmed email)
+        // ⚠️ SECURITY: Tokens stored in localStorage are vulnerable to XSS.
+        // Consider httpOnly cookies for production (requires backend support).
         setToken(data.accessToken)
         localStorage.setItem("authProvider", "local")
         if (data.supabaseSession?.access_token) {
@@ -389,6 +407,8 @@ export async function signInWithEmail(email: string, password: string) {
     }
 
     // Store tokens
+    // ⚠️ SECURITY: Tokens stored in localStorage are vulnerable to XSS.
+    // Consider httpOnly cookies for production (requires backend support).
     if (data.accessToken) {
       setToken(data.accessToken)
       localStorage.setItem("authProvider", "local")

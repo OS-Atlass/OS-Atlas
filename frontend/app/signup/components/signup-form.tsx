@@ -41,25 +41,12 @@ export function SignupForm({
   const [currentTime, setCurrentTime] = useState<number>(() => Date.now())
   const [blockedUntil, setBlockedUntil] = useState<number | null>(null)
 
+  // Cooldown constant - matches MIN_REQUEST_INTERVAL in supabaseAuth.ts (5 seconds)
+  const COOLDOWN_INTERVAL_MS = 5000
+
   // Use ref to prevent multiple simultaneous submissions (React Strict Mode protection)
   const isSubmittingRef = useRef(false)
-  const lastEmailRef = useRef<string>("")
-
-  // Clear rate limit state when email changes (new signup attempt with different email)
-  useEffect(() => {
-    if (
-      email &&
-      email !== lastEmailRef.current &&
-      lastEmailRef.current !== ""
-    ) {
-      // Email changed - clear rate limit state for new email
-      clearRateLimitState()
-      setBlockedUntil(null)
-      setError(null)
-      setLastSignupAttempt(0)
-    }
-    lastEmailRef.current = email
-  }, [email])
+  const lastAttemptedEmailRef = useRef<string>("")
 
   // Check for persistent rate limit state from localStorage
   useEffect(() => {
@@ -103,10 +90,10 @@ export function SignupForm({
           }
         }
 
-        // Clear error if cooldown period has passed
+        // Clear error if cooldown period has passed (5 seconds to match rate limiting)
         if (
           lastSignupAttempt > 0 &&
-          now - lastSignupAttempt >= 2000 &&
+          now - lastSignupAttempt >= COOLDOWN_INTERVAL_MS &&
           error?.includes("wait") &&
           !blockedUntil
         ) {
@@ -123,9 +110,9 @@ export function SignupForm({
   // Calculate cooldown status based on lastSignupAttempt and blockedUntil
   const isCooldownActive = useMemo(() => {
     const now = Date.now()
-    // Increased to 5 seconds to match Supabase's rate limiting
+    // 5 seconds to match MIN_REQUEST_INTERVAL in supabaseAuth.ts
     const basicCooldown =
-      lastSignupAttempt > 0 && now - lastSignupAttempt < 5000
+      lastSignupAttempt > 0 && now - lastSignupAttempt < COOLDOWN_INTERVAL_MS
     const rateLimitBlock = blockedUntil && blockedUntil > now
     return basicCooldown || rateLimitBlock || false
   }, [lastSignupAttempt, blockedUntil])
@@ -136,8 +123,8 @@ export function SignupForm({
       return Math.ceil((blockedUntil - Date.now()) / 1000)
     }
     if (lastSignupAttempt > 0) {
-      // Increased to 5 seconds to match Supabase's rate limiting
-      const remaining = 5000 - (Date.now() - lastSignupAttempt)
+      // 5 seconds to match MIN_REQUEST_INTERVAL in supabaseAuth.ts
+      const remaining = COOLDOWN_INTERVAL_MS - (Date.now() - lastSignupAttempt)
       return remaining > 0 ? Math.ceil(remaining / 1000) : 0
     }
     return 0
@@ -179,11 +166,11 @@ export function SignupForm({
     }
 
     // Prevent multiple rapid submissions (rate limiting protection)
-    // Increased to 5 seconds to match Supabase's rate limiting
+    // 5 seconds to match MIN_REQUEST_INTERVAL in supabaseAuth.ts
     const now = Date.now()
     const timeSinceLastAttempt = now - lastSignupAttempt
-    if (timeSinceLastAttempt < 5000) {
-      const remainingTime = ((5000 - timeSinceLastAttempt) / 1000).toFixed(1)
+    if (timeSinceLastAttempt < COOLDOWN_INTERVAL_MS) {
+      const remainingTime = ((COOLDOWN_INTERVAL_MS - timeSinceLastAttempt) / 1000).toFixed(1)
       setError(`Please wait ${remainingTime} seconds before trying again.`)
       return
     }
@@ -238,14 +225,25 @@ export function SignupForm({
       return
     }
 
+    // Clear rate limit state only if email is different from last signup attempt
+    const trimmedEmail = email.trim()
+    if (lastAttemptedEmailRef.current && lastAttemptedEmailRef.current !== trimmedEmail) {
+      // User is trying to sign up with a different email - clear rate limit state
+      clearRateLimitState()
+      setBlockedUntil(null)
+      setError(null)
+      setLastSignupAttempt(0)
+    }
+
     // Mark as submitting to prevent duplicate submissions
     isSubmittingRef.current = true
     setEmailLoading(true)
     setError(null)
     setLastSignupAttempt(now)
+    lastAttemptedEmailRef.current = trimmedEmail // Track the email used in signup attempt
 
     try {
-      await signUpWithEmail(email.trim(), password, username)
+      await signUpWithEmail(trimmedEmail, password, username)
 
       // Dispatch event to notify AuthContext
       window.dispatchEvent(
@@ -312,13 +310,10 @@ export function SignupForm({
       setError(errorMessage)
       setEmailLoading(false)
       isSubmittingRef.current = false // Reset on error
-    } finally {
-      // Ensure we always reset the submitting flag
-      // Use a small delay to prevent rapid re-submissions
-      setTimeout(() => {
-        isSubmittingRef.current = false
-      }, 1000)
     }
+    // Note: No finally block needed - all error paths reset isSubmittingRef immediately,
+    // and on success we redirect (router.push) so the component may unmount.
+    // The cooldown logic (isCooldownActive, lastSignupAttempt) already prevents rapid re-submissions.
   }
 
   const handleGitHubSignup = async (e: React.MouseEvent) => {
