@@ -17,7 +17,11 @@ export default function ActiveProgramsBanner() {
         const data = await fetchTimelines({ year: currentYear })
         setTimelines(data.timelines || [])
       } catch (error) {
-        console.error("Error loading timelines:", error)
+        // Silently handle errors - component will simply not show the banner
+        // Network errors are already handled in fetchTimelines
+        if (process.env.NODE_ENV === "development") {
+          console.warn("Could not load timelines for banner:", error)
+        }
       } finally {
         setLoading(false)
       }
