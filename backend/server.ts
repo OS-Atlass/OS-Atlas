@@ -21,6 +21,7 @@ const statisticsRoutes = (await import("./routes/statisticsRoutes.js")).default;
 const emailAlertRoutes = (await import("./routes/emailAlertRoutes.js")).default;
 const showcaseRoutes = (await import("./routes/showcaseRoutes.js")).default;
 const communitySuggestionRoutes = (await import("./routes/communitySuggestionRoutes.js")).default;
+const analyticsRoutes = (await import("./routes/analyticsRoutes.js")).default;
 
 const app: Express = express();
 
@@ -100,6 +101,7 @@ app.use("/api/statistics", statisticsRoutes);
 app.use("/api/email-alerts", emailAlertRoutes);
 app.use("/api/showcase", showcaseRoutes);
 app.use("/api/community-suggestions", communitySuggestionRoutes);
+app.use("/api/analytics", analyticsRoutes);
 
 const PORT = process.env.PORT || 4000;
 

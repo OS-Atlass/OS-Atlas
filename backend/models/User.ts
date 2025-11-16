@@ -4,6 +4,7 @@ import bcrypt from "bcrypt";
 export interface IUser extends Document {
   supabaseId?: string; // Supabase user ID for syncing
   githubId?: string;
+  githubAccessToken?: string; // GitHub OAuth access token
   googleId?: string;
   username: string;
   avatar: string;
@@ -30,6 +31,10 @@ const userSchema = new Schema<IUser>(
       type: String,
       sparse: true,
       unique: true,
+    },
+    githubAccessToken: {
+      type: String,
+      select: false, // Don't return in queries by default for security
     },
     googleId: {
       type: String,
