@@ -33,14 +33,13 @@ export default function WishlistPage() {
     if (authLoading) {
       return // Wait for auth to finish loading
     }
-    
+
     if (isAuthenticated) {
       fetchWishlist()
     } else {
       // Not authenticated, stop loading
       setLoading(false)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, authLoading])
 
   const fetchWishlist = async () => {
@@ -104,11 +103,11 @@ export default function WishlistPage() {
 
       {/* Background matching landing page */}
       <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
-      
+
       {/* Flowing Organic Shapes - Purple */}
       <div className="fixed top-0 left-0 w-full h-1/2 bg-gradient-to-br from-[#533F67]/20 via-[#8A6FA0]/15 to-transparent rounded-b-[50%] blur-3xl -z-10" />
       <div className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10" />
-      
+
       {/* Radial Gradients for Depth */}
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
@@ -118,7 +117,9 @@ export default function WishlistPage() {
         <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
 
         {/* Breadcrumb Navigation */}
-        <div className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+        <div
+          className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}
+        >
           <div className="max-w-7xl mx-auto">
             <nav className="flex items-center gap-2 text-sm">
               <Link
@@ -136,23 +137,24 @@ export default function WishlistPage() {
                 Organizations
               </Link>
               <span className="text-white/50">/</span>
-              <span className="text-white font-medium">
-                My Wishlist
-              </span>
+              <span className="text-white font-medium">My Wishlist</span>
             </nav>
           </div>
         </div>
 
         {/* Main Content */}
         {!authLoading && !isAuthenticated ? (
-          <div className={`flex items-center justify-center min-h-[calc(100vh-120px)] transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+          <div
+            className={`flex items-center justify-center min-h-[calc(100vh-120px)] transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}
+          >
             <div className="text-center max-w-md w-full">
               <div className="text-6xl mb-6">🔒</div>
               <h2 className="text-3xl font-bold text-white mb-4">
                 Please log in to view your wishlist
               </h2>
               <p className="text-white/70 mb-8 text-base">
-                Sign in to save and manage your favorite organizations for easy access
+                Sign in to save and manage your favorite organizations for easy
+                access
               </p>
               <div className="flex items-center justify-center gap-4">
                 <Link
@@ -171,18 +173,25 @@ export default function WishlistPage() {
             </div>
           </div>
         ) : loading ? (
-          <div className={`flex items-center justify-center min-h-[calc(100vh-120px)] transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+          <div
+            className={`flex items-center justify-center min-h-[calc(100vh-120px)] transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}
+          >
             <div className="text-center">
               <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#8A6FA0]"></div>
               <p className="mt-4 text-white/70">Loading your wishlist...</p>
             </div>
           </div>
         ) : wishlist.length === 0 ? (
-          <div className={`flex items-center justify-center min-h-[calc(100vh-120px)] transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+          <div
+            className={`flex items-center justify-center min-h-[calc(100vh-120px)] transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}
+          >
             <div className="text-center max-w-md w-full">
               <div className="relative inline-flex items-center justify-center mb-4">
                 <Heart className="w-16 h-16 text-white/50" strokeWidth={1.5} />
-                <Plus className="w-5 h-5 text-white/50 absolute -top-1 -right-1" strokeWidth={3} />
+                <Plus
+                  className="w-5 h-5 text-white/50 absolute -top-1 -right-1"
+                  strokeWidth={3}
+                />
               </div>
               <h2 className="text-2xl font-semibold text-white mb-2">
                 Your wishlist is empty
@@ -199,7 +208,9 @@ export default function WishlistPage() {
             </div>
           </div>
         ) : (
-          <div className={`max-w-7xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+          <div
+            className={`max-w-7xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}
+          >
             <div className="mb-8">
               <h1 className="text-4xl font-bold mb-3 flex items-center gap-3">
                 <span className="text-4xl"></span>

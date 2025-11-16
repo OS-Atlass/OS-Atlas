@@ -2,6 +2,7 @@
 
 import { motion, AnimatePresence } from "framer-motion"
 import Link from "next/link"
+import Image from "next/image"
 
 interface ProgramSelectionModalProps {
   isOpen: boolean
@@ -18,10 +19,13 @@ const programs = [
     hoverBorderColor: "group-hover:border-[#4285F4]/70",
     shadowColor: "hover:shadow-[#4285F4]/30",
     logo: (
-      <img
+      <Image
         src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Google_Summer_of_Code_sun_logo_2022.svg/1200px-Google_Summer_of_Code_sun_logo_2022.svg.png"
         alt="Google Summer of Code"
+        width={80}
+        height={80}
         className="w-20 h-20 object-contain"
+        unoptimized
       />
     ),
   },
@@ -34,10 +38,13 @@ const programs = [
     hoverBorderColor: "group-hover:border-[#1793D1]/70",
     shadowColor: "hover:shadow-[#1793D1]/30",
     logo: (
-      <img
+      <Image
         src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Linux_Foundation_logo_2013.svg/1200px-Linux_Foundation_logo_2013.svg.png"
         alt="Linux Foundation Mentorship"
+        width={80}
+        height={80}
         className="w-20 h-20 object-contain"
+        unoptimized
       />
     ),
   },
@@ -50,10 +57,13 @@ const programs = [
     hoverBorderColor: "group-hover:border-[#F7931A]/70",
     shadowColor: "hover:shadow-[#F7931A]/30",
     logo: (
-      <img
+      <Image
         src="https://assets.softr-files.com/applications/5abf9a13-d06f-44d6-b50c-187328a34a81/assets/c44fe3ae-957b-45e6-b30f-37986cc291f3.png"
         alt="Summer of Bitcoin"
+        width={80}
+        height={80}
         className="w-20 h-20 object-contain"
+        unoptimized
       />
     ),
   },
@@ -66,10 +76,13 @@ const programs = [
     hoverBorderColor: "group-hover:border-[#627EEA]/70",
     shadowColor: "hover:shadow-[#627EEA]/30",
     logo: (
-      <img
+      <Image
         src="https://www.esoc.dev/logo.png"
         alt="European Summer of Code"
+        width={80}
+        height={80}
         className="w-20 h-20 object-contain"
+        unoptimized
       />
     ),
   },
@@ -151,4 +164,3 @@ export default function ProgramSelectionModal({
     </AnimatePresence>
   )
 }
-

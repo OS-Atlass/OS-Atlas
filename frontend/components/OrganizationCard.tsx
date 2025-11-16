@@ -74,7 +74,10 @@ const OrganizationCard = memo(function OrganizationCard({
         </div>
       </div>
 
-      <a href={`/organizations/${organization.slug}`} className="block relative z-10 flex-1 flex flex-col">
+      <a
+        href={`/organizations/${organization.slug}`}
+        className="block relative z-10 flex-1 flex flex-col"
+      >
         {/* Logo and Name - Fixed to prevent overlap */}
         <div className="flex items-start gap-3 mb-3 pr-24">
           {organization.image_url ? (
@@ -104,7 +107,10 @@ const OrganizationCard = memo(function OrganizationCard({
               {organization.name}
             </h3>
             {organization.category && (
-              <span className="inline-block px-1.5 py-0.5 text-[10px] font-medium text-[#B899D6] bg-[#8A6FA0]/20 border border-[#8A6FA0]/30 rounded" title={organization.category}>
+              <span
+                className="inline-block px-1.5 py-0.5 text-[10px] font-medium text-[#B899D6] bg-[#8A6FA0]/20 border border-[#8A6FA0]/30 rounded"
+                title={organization.category}
+              >
                 {limitCategoryWords(organization.category, 2)}
               </span>
             )}

@@ -16,7 +16,7 @@ const getProgramColor = (program: string) => {
   const purpleText = "text-white"
   // All programs use purple for active phase bars
   const purpleSolid = "bg-[#8A6FA0]"
-  
+
   switch (program) {
     case "GSoC":
       return {
@@ -89,7 +89,11 @@ function isTimelineActive(timeline: ProgramTimeline): boolean {
 }
 
 // Gantt Chart Component (memoized for performance)
-const GanttChart = memo(function GanttChart({ timelines }: { timelines: ProgramTimeline[] }) {
+const GanttChart = memo(function GanttChart({
+  timelines,
+}: {
+  timelines: ProgramTimeline[]
+}) {
   const currentYear = new Date().getFullYear()
   const [selectedYear, setSelectedYear] = useState<number>(currentYear)
 
@@ -279,12 +283,18 @@ const GanttChart = memo(function GanttChart({ timelines }: { timelines: ProgramT
                         {/* Empty space for swimlane labels */}
                         <div className="w-56 flex-shrink-0 border-r-2 border-[#8A6FA0]/40 bg-[#271E37]/60 sticky left-0 z-20"></div>
                         {/* Month markers - Scrollable */}
-                        <div className="flex-1 relative h-12 bg-[#1A1528]/60" style={{ minWidth: `${dateRange.totalDays * 2}px` }}>
+                        <div
+                          className="flex-1 relative h-12 bg-[#1A1528]/60"
+                          style={{ minWidth: `${dateRange.totalDays * 2}px` }}
+                        >
                           {monthMarkers.map((marker, idx) => (
                             <div
                               key={idx}
                               className="absolute top-0 bottom-0 border-l-2 border-[#8A6FA0]/30"
-                              style={{ left: `${marker.position}%`, minWidth: '60px' }}
+                              style={{
+                                left: `${marker.position}%`,
+                                minWidth: "60px",
+                              }}
                             >
                               <div className="absolute top-1.5 left-1 text-[10px] font-bold text-white/80 whitespace-nowrap px-1">
                                 {marker.month}
@@ -380,9 +390,7 @@ const GanttChart = memo(function GanttChart({ timelines }: { timelines: ProgramT
                             <div className="w-56 flex-shrink-0 border-r-2 border-[#8A6FA0]/40 bg-[#271E37]/40 px-2 py-1.5 h-full flex items-center sticky left-0 z-10">
                               <div
                                 className={`w-2.5 h-8 rounded mr-2 flex-shrink-0 ${
-                                  isActive
-                                    ? "bg-[#8A6FA0]"
-                                    : "bg-[#533F67]"
+                                  isActive ? "bg-[#8A6FA0]" : "bg-[#533F67]"
                                 }`}
                               ></div>
                               <div className="flex-1 min-w-0">
@@ -397,7 +405,12 @@ const GanttChart = memo(function GanttChart({ timelines }: { timelines: ProgramT
                             </div>
 
                             {/* Timeline Bar Area */}
-                            <div className="flex-1 relative h-full bg-[#1A1528]/40" style={{ minWidth: `${dateRange.totalDays * 2}px` }}>
+                            <div
+                              className="flex-1 relative h-full bg-[#1A1528]/40"
+                              style={{
+                                minWidth: `${dateRange.totalDays * 2}px`,
+                              }}
+                            >
                               {/* Background grid lines */}
                               {monthMarkers.map((marker, idx) => (
                                 <div
@@ -535,11 +548,11 @@ function TimelinePageContent() {
     <div className="relative min-h-screen">
       {/* Background matching landing page */}
       <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
-      
+
       {/* Flowing Organic Shapes - Purple */}
       <div className="fixed top-0 left-0 w-full h-1/2 bg-gradient-to-br from-[#533F67]/20 via-[#8A6FA0]/15 to-transparent rounded-b-[50%] blur-3xl -z-10" />
       <div className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10" />
-      
+
       {/* Radial Gradients for Depth */}
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
@@ -549,9 +562,11 @@ function TimelinePageContent() {
         <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
 
         {/* Breadcrumb Navigation */}
-        <div className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
-        <div className="max-w-7xl mx-auto">
-          <nav className="flex items-center gap-2 text-sm">
+        <div
+          className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}
+        >
+          <div className="max-w-7xl mx-auto">
+            <nav className="flex items-center gap-2 text-sm">
               <Link
                 href="/"
                 className="flex items-center gap-1 text-white/70 hover:text-white transition-colors"
@@ -567,15 +582,15 @@ function TimelinePageContent() {
                 Organizations
               </Link>
               <span className="text-white/50">/</span>
-              <span className="text-white font-medium">
-                Program Timeline
-              </span>
-          </nav>
+              <span className="text-white font-medium">Program Timeline</span>
+            </nav>
+          </div>
         </div>
-      </div>
 
         {/* Main Content */}
-        <div className={`max-w-7xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+        <div
+          className={`max-w-7xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}
+        >
           <div className="mb-8">
             <h1 className="text-3xl font-bold mb-2 flex items-center gap-2">
               <Calendar className="w-8 h-8 text-[#B899D6]" />
@@ -584,8 +599,8 @@ function TimelinePageContent() {
               </span>
             </h1>
             <p className="text-white/70">
-              View application periods, proposal deadlines, and coding phases for
-              all mentorship programs
+              View application periods, proposal deadlines, and coding phases
+              for all mentorship programs
             </p>
           </div>
 

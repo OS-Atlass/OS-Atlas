@@ -235,11 +235,11 @@ export default function CompareProgramsPage() {
     <div className="relative min-h-screen">
       {/* Background matching landing page */}
       <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
-      
+
       {/* Flowing Organic Shapes - Purple */}
       <div className="fixed top-0 left-0 w-full h-1/2 bg-gradient-to-br from-[#533F67]/20 via-[#8A6FA0]/15 to-transparent rounded-b-[50%] blur-3xl -z-10" />
       <div className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10" />
-      
+
       {/* Radial Gradients for Depth */}
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
@@ -249,9 +249,11 @@ export default function CompareProgramsPage() {
         <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
 
         {/* Breadcrumb Navigation */}
-        <div className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
-        <div className="max-w-7xl mx-auto">
-          <nav className="flex items-center gap-2 text-sm">
+        <div
+          className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}
+        >
+          <div className="max-w-7xl mx-auto">
+            <nav className="flex items-center gap-2 text-sm">
               <Link
                 href="/"
                 className="flex items-center gap-1 text-white/70 hover:text-white transition-colors"
@@ -267,15 +269,15 @@ export default function CompareProgramsPage() {
                 Organizations
               </Link>
               <span className="text-white/50">/</span>
-              <span className="text-white font-medium">
-                Compare Programs
-              </span>
-          </nav>
+              <span className="text-white font-medium">Compare Programs</span>
+            </nav>
+          </div>
         </div>
-      </div>
 
         {/* Main Content */}
-        <div className={`max-w-7xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+        <div
+          className={`max-w-7xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}
+        >
           {/* Header */}
           <div className="mb-8">
             <h1 className="text-4xl font-bold mb-3">
@@ -284,295 +286,297 @@ export default function CompareProgramsPage() {
               </span>
             </h1>
             <p className="text-lg text-white/70">
-            Find the perfect program for you by comparing eligibility, stipends,
-            focus areas, and application processes
-          </p>
-        </div>
+              Find the perfect program for you by comparing eligibility,
+              stipends, focus areas, and application processes
+            </p>
+          </div>
 
-        {/* Comparison Table */}
-        <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg shadow-lg overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="bg-[#533F67]/40 border-b-2 border-[#8A6FA0]/30">
-                  <th className="text-left p-4 font-semibold text-white sticky left-0 bg-[#533F67]/40 z-10 min-w-[200px]">
-                    Feature
-                  </th>
-                  {programData.map((program) => (
-                    <th
-                      key={program.program}
-                      className={`p-4 text-center min-w-[250px] bg-[#271E37]/60 border-l border-[#8A6FA0]/30`}
-                    >
-                      <div className="flex flex-col items-center gap-2">
-                        <div
-                          className={`px-4 py-2 rounded-full font-bold text-sm ${program.color.solid} text-white`}
-                        >
-                          {program.program}
-                        </div>
-                        <div className="text-xs font-medium text-white/70">
-                          {program.name}
-                        </div>
-                      </div>
+          {/* Comparison Table */}
+          <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg shadow-lg overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse">
+                <thead>
+                  <tr className="bg-[#533F67]/40 border-b-2 border-[#8A6FA0]/30">
+                    <th className="text-left p-4 font-semibold text-white sticky left-0 bg-[#533F67]/40 z-10 min-w-[200px]">
+                      Feature
                     </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {/* Eligibility Row */}
-                <tr className="border-b border-[#8A6FA0]/30 hover:bg-[#271E37]/40 transition-colors">
-                  <td className="p-4 font-semibold text-white sticky left-0 bg-[#271E37]/40 z-10">
-                    <div className="flex items-center gap-2">
-                      <Info className="w-4 h-4 text-white/70" />
-                      Eligibility
-                    </div>
-                  </td>
-                  {programData.map((program) => (
-                    <td
-                      key={program.program}
-                      className="p-4 border-l border-[#8A6FA0]/30"
-                    >
-                      <ul className="space-y-2">
-                        {program.eligibility.map((item, idx) => (
-                          <li
-                            key={idx}
-                            className="flex items-start gap-2 text-sm"
+                    {programData.map((program) => (
+                      <th
+                        key={program.program}
+                        className={`p-4 text-center min-w-[250px] bg-[#271E37]/60 border-l border-[#8A6FA0]/30`}
+                      >
+                        <div className="flex flex-col items-center gap-2">
+                          <div
+                            className={`px-4 py-2 rounded-full font-bold text-sm ${program.color.solid} text-white`}
                           >
-                            <CheckCircle2 className="w-4 h-4 text-[#34A853] mt-0.5 flex-shrink-0" />
-                            <span className="text-white/90">{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </td>
-                  ))}
-                </tr>
-
-                {/* Stipend Amount Row */}
-                <tr className="border-b border-[#8A6FA0]/30 hover:bg-[#271E37]/40 transition-colors">
-                  <td className="p-4 font-semibold text-white sticky left-0 bg-[#271E37]/40 z-10">
-                    <div className="flex items-center gap-2">
-                      <Info className="w-4 h-4 text-white/70" />
-                      Stipend Amount
-                    </div>
-                  </td>
-                  {programData.map((program) => (
-                    <td
-                      key={program.program}
-                      className="p-4 border-l border-[#8A6FA0]/30"
-                    >
-                      <div className="space-y-2">
-                        <div className="text-lg font-bold text-white">
-                          {program.stipend.amount}
-                        </div>
-                        <div className="text-sm text-white/70">
-                          {program.stipend.currency}
-                        </div>
-                        {program.stipend.notes && (
-                          <div className="text-xs text-white/60 italic mt-1">
-                            {program.stipend.notes}
+                            {program.program}
                           </div>
-                        )}
+                          <div className="text-xs font-medium text-white/70">
+                            {program.name}
+                          </div>
+                        </div>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {/* Eligibility Row */}
+                  <tr className="border-b border-[#8A6FA0]/30 hover:bg-[#271E37]/40 transition-colors">
+                    <td className="p-4 font-semibold text-white sticky left-0 bg-[#271E37]/40 z-10">
+                      <div className="flex items-center gap-2">
+                        <Info className="w-4 h-4 text-white/70" />
+                        Eligibility
                       </div>
                     </td>
-                  ))}
-                </tr>
-
-                {/* Program Focus Row */}
-                <tr className="border-b border-[#8A6FA0]/30 hover:bg-[#271E37]/40 transition-colors">
-                  <td className="p-4 font-semibold text-white sticky left-0 bg-[#271E37]/40 z-10">
-                    <div className="flex items-center gap-2">
-                      <Info className="w-4 h-4 text-white/70" />
-                      Program Focus
-                    </div>
-                  </td>
-                  {programData.map((program) => (
-                    <td
-                      key={program.program}
-                      className="p-4 border-l border-[#8A6FA0]/30"
-                    >
-                      <div className="flex flex-wrap gap-2">
-                        {program.programFocus.map((focus, idx) => (
-                          <span
-                            key={idx}
-                            className={`px-3 py-1 rounded-full text-xs font-medium bg-[#8A6FA0]/20 text-white border border-[#8A6FA0]/40`}
-                          >
-                            {focus}
-                          </span>
-                        ))}
-                      </div>
-                    </td>
-                  ))}
-                </tr>
-
-                {/* Application Process Row */}
-                <tr className="border-b border-[#8A6FA0]/30">
-                  <td className="p-4 font-semibold text-white sticky left-0 bg-[#271E37]/40 z-10 align-top">
-                    <div className="flex items-center gap-2">
-                      <Info className="w-4 h-4 text-white/70" />
-                      Application Process
-                    </div>
-                  </td>
-                  {programData.map((program) => {
-                    const rowKey = `app-process-${program.program}`
-                    const isExpanded = expandedRows.has(rowKey)
-                    return (
+                    {programData.map((program) => (
                       <td
                         key={program.program}
                         className="p-4 border-l border-[#8A6FA0]/30"
                       >
-                        <button
-                          onClick={() => toggleRow(rowKey)}
-                          className="w-full text-left flex items-center justify-between group mb-2"
-                        >
-                          <span className="font-medium text-white group-hover:text-[#B899D6] transition-colors">
-                            View Details
-                          </span>
-                          <span className="text-white/70">
-                            {isExpanded ? "▼" : "▶"}
-                          </span>
-                        </button>
-                        {isExpanded && (
-                          <div className="mt-4 space-y-4">
-                            <div>
-                              <h4 className="font-semibold text-sm text-white mb-2">
-                                Steps:
-                              </h4>
-                              <ol className="list-decimal list-inside space-y-1 text-sm text-white/90">
-                                {program.applicationProcess.steps.map(
-                                  (step, idx) => (
-                                    <li key={idx}>{step}</li>
-                                  )
-                                )}
-                              </ol>
-                            </div>
-                            <div>
-                              <h4 className="font-semibold text-sm text-white mb-1">
-                                Timeline:
-                              </h4>
-                              <p className="text-sm text-white/70">
-                                {program.applicationProcess.timeline}
-                              </p>
-                            </div>
-                            <div>
-                              <h4 className="font-semibold text-sm text-white mb-2">
-                                Requirements:
-                              </h4>
-                              <ul className="space-y-1 text-sm text-white/90">
-                                {program.applicationProcess.requirements.map(
-                                  (req, idx) => (
-                                    <li
-                                      key={idx}
-                                      className="flex items-start gap-2"
-                                    >
-                                      <span className="text-[#B899D6]">•</span>
-                                      <span>{req}</span>
-                                    </li>
-                                  )
-                                )}
-                              </ul>
-                            </div>
-                            <a
-                              href={program.officialUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white ${program.color.solid} hover:opacity-90 transition-opacity`}
+                        <ul className="space-y-2">
+                          {program.eligibility.map((item, idx) => (
+                            <li
+                              key={idx}
+                              className="flex items-start gap-2 text-sm"
                             >
-                              Visit Official Site
-                              <ExternalLink className="w-4 h-4" />
-                            </a>
-                          </div>
-                        )}
+                              <CheckCircle2 className="w-4 h-4 text-[#34A853] mt-0.5 flex-shrink-0" />
+                              <span className="text-white/90">{item}</span>
+                            </li>
+                          ))}
+                        </ul>
                       </td>
-                    )
-                  })}
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+                    ))}
+                  </tr>
 
-        {/* Additional Information */}
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg p-6">
-            <h3 className="text-xl font-bold text-white mb-4">
-              💡 Tips for Choosing
-            </h3>
-            <ul className="space-y-3 text-white/70">
-              <li className="flex items-start gap-2">
-                <span className="text-[#B899D6] mt-0.5">•</span>
-                <span className="flex-1">
-                  <strong className="text-white">GSoC</strong> is best if
-                  you want a wide variety of projects and technologies. Great
-                  for beginners exploring different domains.
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-[#B899D6] mt-0.5">•</span>
-                <span className="flex-1">
-                  <strong className="text-white">LFX</strong> is ideal for
-                  cloud native and infrastructure projects. Perfect if you want
-                  to work with Kubernetes, CNCF, or Linux kernel.
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-[#B899D6] mt-0.5">•</span>
-                <span className="flex-1">
-                  <strong className="text-white">SoB</strong> is perfect if
-                  you&apos;re passionate about Bitcoin and blockchain. Ideal for
-                  developers interested in cryptocurrency and decentralized
-                  systems.
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-[#B899D6] mt-0.5">•</span>
-                <span className="flex-1">
-                  <strong className="text-white">ESoC</strong> focuses on
-                  AI/ML and European open source projects. Best for those
-                  interested in machine learning, data science, and scientific
-                  computing.
-                </span>
-              </li>
-            </ul>
-          </div>
+                  {/* Stipend Amount Row */}
+                  <tr className="border-b border-[#8A6FA0]/30 hover:bg-[#271E37]/40 transition-colors">
+                    <td className="p-4 font-semibold text-white sticky left-0 bg-[#271E37]/40 z-10">
+                      <div className="flex items-center gap-2">
+                        <Info className="w-4 h-4 text-white/70" />
+                        Stipend Amount
+                      </div>
+                    </td>
+                    {programData.map((program) => (
+                      <td
+                        key={program.program}
+                        className="p-4 border-l border-[#8A6FA0]/30"
+                      >
+                        <div className="space-y-2">
+                          <div className="text-lg font-bold text-white">
+                            {program.stipend.amount}
+                          </div>
+                          <div className="text-sm text-white/70">
+                            {program.stipend.currency}
+                          </div>
+                          {program.stipend.notes && (
+                            <div className="text-xs text-white/60 italic mt-1">
+                              {program.stipend.notes}
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                    ))}
+                  </tr>
 
-          <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg p-6">
-            <h3 className="text-xl font-bold text-white mb-3">
-              📅 Application Timeline
-            </h3>
-            <div className="space-y-3 text-sm">
-              <div>
-                <div className="font-semibold text-white">GSoC</div>
-                <div className="text-white/70">
-                  March - April (Applications)
-                </div>
-              </div>
-              <div>
-                <div className="font-semibold text-white">LFX</div>
-                <div className="text-white/70">
-                  Three terms: Spring (Jan), Summer (Apr), Fall (Jul)
-                </div>
-              </div>
-              <div>
-                <div className="font-semibold text-white">SoB</div>
-                <div className="text-white/70">
-                  January - March (Applications)
-                </div>
-              </div>
-              <div>
-                <div className="font-semibold text-white">ESoC</div>
-                <div className="text-white/70">
-                  March - May (Applications)
-                </div>
-              </div>
+                  {/* Program Focus Row */}
+                  <tr className="border-b border-[#8A6FA0]/30 hover:bg-[#271E37]/40 transition-colors">
+                    <td className="p-4 font-semibold text-white sticky left-0 bg-[#271E37]/40 z-10">
+                      <div className="flex items-center gap-2">
+                        <Info className="w-4 h-4 text-white/70" />
+                        Program Focus
+                      </div>
+                    </td>
+                    {programData.map((program) => (
+                      <td
+                        key={program.program}
+                        className="p-4 border-l border-[#8A6FA0]/30"
+                      >
+                        <div className="flex flex-wrap gap-2">
+                          {program.programFocus.map((focus, idx) => (
+                            <span
+                              key={idx}
+                              className={`px-3 py-1 rounded-full text-xs font-medium bg-[#8A6FA0]/20 text-white border border-[#8A6FA0]/40`}
+                            >
+                              {focus}
+                            </span>
+                          ))}
+                        </div>
+                      </td>
+                    ))}
+                  </tr>
+
+                  {/* Application Process Row */}
+                  <tr className="border-b border-[#8A6FA0]/30">
+                    <td className="p-4 font-semibold text-white sticky left-0 bg-[#271E37]/40 z-10 align-top">
+                      <div className="flex items-center gap-2">
+                        <Info className="w-4 h-4 text-white/70" />
+                        Application Process
+                      </div>
+                    </td>
+                    {programData.map((program) => {
+                      const rowKey = `app-process-${program.program}`
+                      const isExpanded = expandedRows.has(rowKey)
+                      return (
+                        <td
+                          key={program.program}
+                          className="p-4 border-l border-[#8A6FA0]/30"
+                        >
+                          <button
+                            onClick={() => toggleRow(rowKey)}
+                            className="w-full text-left flex items-center justify-between group mb-2"
+                          >
+                            <span className="font-medium text-white group-hover:text-[#B899D6] transition-colors">
+                              View Details
+                            </span>
+                            <span className="text-white/70">
+                              {isExpanded ? "▼" : "▶"}
+                            </span>
+                          </button>
+                          {isExpanded && (
+                            <div className="mt-4 space-y-4">
+                              <div>
+                                <h4 className="font-semibold text-sm text-white mb-2">
+                                  Steps:
+                                </h4>
+                                <ol className="list-decimal list-inside space-y-1 text-sm text-white/90">
+                                  {program.applicationProcess.steps.map(
+                                    (step, idx) => (
+                                      <li key={idx}>{step}</li>
+                                    )
+                                  )}
+                                </ol>
+                              </div>
+                              <div>
+                                <h4 className="font-semibold text-sm text-white mb-1">
+                                  Timeline:
+                                </h4>
+                                <p className="text-sm text-white/70">
+                                  {program.applicationProcess.timeline}
+                                </p>
+                              </div>
+                              <div>
+                                <h4 className="font-semibold text-sm text-white mb-2">
+                                  Requirements:
+                                </h4>
+                                <ul className="space-y-1 text-sm text-white/90">
+                                  {program.applicationProcess.requirements.map(
+                                    (req, idx) => (
+                                      <li
+                                        key={idx}
+                                        className="flex items-start gap-2"
+                                      >
+                                        <span className="text-[#B899D6]">
+                                          •
+                                        </span>
+                                        <span>{req}</span>
+                                      </li>
+                                    )
+                                  )}
+                                </ul>
+                              </div>
+                              <a
+                                href={program.officialUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white ${program.color.solid} hover:opacity-90 transition-opacity`}
+                              >
+                                Visit Official Site
+                                <ExternalLink className="w-4 h-4" />
+                              </a>
+                            </div>
+                          )}
+                        </td>
+                      )
+                    })}
+                  </tr>
+                </tbody>
+              </table>
             </div>
-            <Link
-              href="/timeline"
-              className="mt-4 inline-flex items-center gap-2 text-[#B899D6] hover:text-[#8A6FA0] hover:underline text-sm font-medium transition-colors"
-            >
-              View detailed timeline →
-            </Link>
+          </div>
+
+          {/* Additional Information */}
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg p-6">
+              <h3 className="text-xl font-bold text-white mb-4">
+                💡 Tips for Choosing
+              </h3>
+              <ul className="space-y-3 text-white/70">
+                <li className="flex items-start gap-2">
+                  <span className="text-[#B899D6] mt-0.5">•</span>
+                  <span className="flex-1">
+                    <strong className="text-white">GSoC</strong> is best if you
+                    want a wide variety of projects and technologies. Great for
+                    beginners exploring different domains.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-[#B899D6] mt-0.5">•</span>
+                  <span className="flex-1">
+                    <strong className="text-white">LFX</strong> is ideal for
+                    cloud native and infrastructure projects. Perfect if you
+                    want to work with Kubernetes, CNCF, or Linux kernel.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-[#B899D6] mt-0.5">•</span>
+                  <span className="flex-1">
+                    <strong className="text-white">SoB</strong> is perfect if
+                    you&apos;re passionate about Bitcoin and blockchain. Ideal
+                    for developers interested in cryptocurrency and
+                    decentralized systems.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-[#B899D6] mt-0.5">•</span>
+                  <span className="flex-1">
+                    <strong className="text-white">ESoC</strong> focuses on
+                    AI/ML and European open source projects. Best for those
+                    interested in machine learning, data science, and scientific
+                    computing.
+                  </span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg p-6">
+              <h3 className="text-xl font-bold text-white mb-3">
+                📅 Application Timeline
+              </h3>
+              <div className="space-y-3 text-sm">
+                <div>
+                  <div className="font-semibold text-white">GSoC</div>
+                  <div className="text-white/70">
+                    March - April (Applications)
+                  </div>
+                </div>
+                <div>
+                  <div className="font-semibold text-white">LFX</div>
+                  <div className="text-white/70">
+                    Three terms: Spring (Jan), Summer (Apr), Fall (Jul)
+                  </div>
+                </div>
+                <div>
+                  <div className="font-semibold text-white">SoB</div>
+                  <div className="text-white/70">
+                    January - March (Applications)
+                  </div>
+                </div>
+                <div>
+                  <div className="font-semibold text-white">ESoC</div>
+                  <div className="text-white/70">
+                    March - May (Applications)
+                  </div>
+                </div>
+              </div>
+              <Link
+                href="/timeline"
+                className="mt-4 inline-flex items-center gap-2 text-[#B899D6] hover:text-[#8A6FA0] hover:underline text-sm font-medium transition-colors"
+              >
+                View detailed timeline →
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
       </div>
     </div>
   )

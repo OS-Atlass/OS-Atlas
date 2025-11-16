@@ -170,11 +170,11 @@ export default function EmailAlertsPage() {
       <div className="relative min-h-screen">
         {/* Background matching landing page */}
         <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
-        
+
         {/* Flowing Organic Shapes - Purple */}
         <div className="fixed top-0 left-0 w-full h-1/2 bg-gradient-to-br from-[#533F67]/20 via-[#8A6FA0]/15 to-transparent rounded-b-[50%] blur-3xl -z-10" />
         <div className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10" />
-        
+
         {/* Radial Gradients for Depth */}
         <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
         <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
@@ -183,7 +183,9 @@ export default function EmailAlertsPage() {
           <Header />
           <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
           {/* Breadcrumb Navigation */}
-          <div className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+          <div
+            className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}
+          >
             <div className="max-w-7xl mx-auto">
               <nav className="flex items-center gap-2 text-sm">
                 <Link
@@ -201,22 +203,24 @@ export default function EmailAlertsPage() {
                   Organizations
                 </Link>
                 <span className="text-white/50">/</span>
-                <span className="text-white font-medium">
-                  Email Alerts
-                </span>
+                <span className="text-white font-medium">Email Alerts</span>
               </nav>
             </div>
           </div>
 
           {/* Main Content - Centered Login Prompt */}
-          <div className={`flex items-center justify-center min-h-[calc(100vh-120px)] transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+          <div
+            className={`flex items-center justify-center min-h-[calc(100vh-120px)] transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}
+          >
             <div className="text-center max-w-md w-full">
               <div className="text-6xl mb-6">🔒</div>
               <h2 className="text-3xl font-bold text-white mb-4">
                 Please log in to manage email alerts
               </h2>
               <p className="text-white/70 mb-8 text-base">
-                Sign in to create and manage your email notifications for program announcements, new mentorships, and application deadlines
+                Sign in to create and manage your email notifications for
+                program announcements, new mentorships, and application
+                deadlines
               </p>
               <div className="flex items-center justify-center gap-4">
                 <Link
@@ -243,11 +247,11 @@ export default function EmailAlertsPage() {
     <div className="relative min-h-screen">
       {/* Background matching landing page */}
       <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
-      
+
       {/* Flowing Organic Shapes - Purple */}
       <div className="fixed top-0 left-0 w-full h-1/2 bg-gradient-to-br from-[#533F67]/20 via-[#8A6FA0]/15 to-transparent rounded-b-[50%] blur-3xl -z-10" />
       <div className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10" />
-      
+
       {/* Radial Gradients for Depth */}
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
@@ -257,7 +261,9 @@ export default function EmailAlertsPage() {
         <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
 
         {/* Breadcrumb Navigation */}
-        <div className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+        <div
+          className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}
+        >
           <div className="max-w-7xl mx-auto">
             <nav className="flex items-center gap-2 text-sm">
               <Link
@@ -275,28 +281,28 @@ export default function EmailAlertsPage() {
                 Organizations
               </Link>
               <span className="text-white/50">/</span>
-              <span className="text-white font-medium">
-                Email Alerts
-              </span>
+              <span className="text-white font-medium">Email Alerts</span>
             </nav>
           </div>
         </div>
 
         {/* Main Content */}
         {loading ? (
-          <div className={`flex items-center justify-center min-h-[calc(100vh-120px)] transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+          <div
+            className={`flex items-center justify-center min-h-[calc(100vh-120px)] transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}
+          >
             <div className="text-center">
               <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
               <p className="mt-4 text-white/70">Loading your alerts...</p>
             </div>
           </div>
         ) : alerts.length === 0 && !showForm ? (
-          <div className={`flex items-center justify-center min-h-[calc(100vh-120px)] transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+          <div
+            className={`flex items-center justify-center min-h-[calc(100vh-120px)] transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}
+          >
             <div className="text-center max-w-md w-full bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-8">
               <Mail className="w-12 h-12 mx-auto mb-4 text-white/50" />
-              <p className="text-white/70">
-                No email alerts configured
-              </p>
+              <p className="text-white/70">No email alerts configured</p>
               <p className="text-sm text-white/70 mt-2 mb-6">
                 Create an alert to get notified about programs and opportunities
               </p>
@@ -310,7 +316,9 @@ export default function EmailAlertsPage() {
             </div>
           </div>
         ) : (
-          <div className={`max-w-4xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+          <div
+            className={`max-w-4xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}
+          >
             <>
               <div className="mb-8">
                 <h1 className="text-4xl font-bold mb-3 flex items-center gap-3">
@@ -360,7 +368,8 @@ export default function EmailAlertsPage() {
                         onChange={(e) =>
                           setFormData({
                             ...formData,
-                            alertType: e.target.value as typeof formData.alertType,
+                            alertType: e.target
+                              .value as typeof formData.alertType,
                           })
                         }
                         className="w-full px-3 py-2 border border-border rounded-lg bg-background"
@@ -386,7 +395,8 @@ export default function EmailAlertsPage() {
                             onChange={(e) =>
                               setFormData({
                                 ...formData,
-                                program: e.target.value as typeof formData.program,
+                                program: e.target
+                                  .value as typeof formData.program,
                               })
                             }
                             className="w-full px-3 py-2 border border-border rounded-lg bg-background"
@@ -428,7 +438,10 @@ export default function EmailAlertsPage() {
                           type="text"
                           value={formData.technology}
                           onChange={(e) =>
-                            setFormData({ ...formData, technology: e.target.value })
+                            setFormData({
+                              ...formData,
+                              technology: e.target.value,
+                            })
                           }
                           placeholder="e.g., Python, Go, Rust"
                           className="w-full px-3 py-2 border border-border rounded-lg bg-background"
@@ -448,7 +461,8 @@ export default function EmailAlertsPage() {
                             onChange={(e) =>
                               setFormData({
                                 ...formData,
-                                program: e.target.value as typeof formData.program,
+                                program: e.target
+                                  .value as typeof formData.program,
                               })
                             }
                             className="w-full px-3 py-2 border border-border rounded-lg bg-background"

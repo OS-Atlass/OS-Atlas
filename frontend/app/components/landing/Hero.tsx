@@ -47,8 +47,6 @@ export default function Hero() {
           >
             <ProgramCards />
           </motion.div>
-
-            
         </div>
       </div>
     </section>
