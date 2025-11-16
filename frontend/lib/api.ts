@@ -436,6 +436,32 @@ export async function fetchStatistics(params?: {
   return response.json()
 }
 
+// User count API
+export interface UserCountResponse {
+  count: number
+}
+
+export async function fetchUserCount(): Promise<UserCountResponse> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/statistics/users/count`, {
+      headers: {
+        Accept: "application/json",
+      },
+    })
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch user count")
+    }
+
+    return response.json()
+  } catch (error) {
+    // Return a fallback count if the request fails
+    // This allows the component to gracefully handle errors
+    throw error
+  }
+}
+
+// Email Alerts API
 export interface EmailAlert {
   _id: string
   email?: string

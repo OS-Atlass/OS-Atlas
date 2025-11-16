@@ -1,5 +1,6 @@
 import express, { Request, Response } from "express";
 import Organization from "../models/Organization.js";
+import User from "../models/User.js";
 
 const router = express.Router();
 
@@ -211,6 +212,26 @@ router.get("/", async (req: Request, res: Response) => {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     console.error("Error fetching statistics:", error);
     res.status(500).json({ error: "Failed to fetch statistics", message: errorMessage });
+  }
+});
+
+// GET user count
+router.get("/users/count", async (req: Request, res: Response) => {
+  try {
+    const cacheKey = "user_count";
+    const cached = getCached<{ count: number }>(cacheKey);
+    if (cached) {
+      return res.json(cached);
+    }
+
+    const count = await User.countDocuments();
+    const result = { count };
+    setCache(cacheKey, result);
+    res.json(result);
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
+    console.error("Error fetching user count:", error);
+    res.status(500).json({ error: "Failed to fetch user count", message: errorMessage });
   }
 });
 
