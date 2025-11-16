@@ -114,7 +114,7 @@ router.get("/prs", authMiddleware, async (req: AuthRequest, res: Response) => {
     // If user has githubId, try to get username from GitHub API
     // Otherwise, use stored username (which should be GitHub username if they signed up with GitHub)
     let githubUsername = user.username;
-    
+
     if (user.githubId) {
       const apiUsername = await getGitHubUsernameFromId(user.githubId);
       if (apiUsername) {
@@ -122,18 +122,23 @@ router.get("/prs", authMiddleware, async (req: AuthRequest, res: Response) => {
       } else {
         // If we can't get username from API, try using the stored username
         // But log a warning
-        console.warn(`Could not fetch GitHub username for githubId: ${user.githubId}, using stored username: ${user.username}`);
+        console.warn(
+          `Could not fetch GitHub username for githubId: ${user.githubId}, using stored username: ${user.username}`
+        );
       }
     } else {
       // User doesn't have githubId - they might not have connected GitHub
       // But we can still try with their username in case it's their GitHub username
-      console.log(`User ${user._id} does not have githubId, trying with username: ${user.username}`);
+      console.log(
+        `User ${user._id} does not have githubId, trying with username: ${user.username}`
+      );
     }
 
     if (!githubUsername || githubUsername.trim() === "") {
       return res.status(400).json({
         error: "GitHub username not found",
-        message: "Please connect your GitHub account to view your PRs. If you signed up with email, please link your GitHub account.",
+        message:
+          "Please connect your GitHub account to view your PRs. If you signed up with email, please link your GitHub account.",
       });
     }
 
@@ -143,7 +148,8 @@ router.get("/prs", authMiddleware, async (req: AuthRequest, res: Response) => {
     if (!userAccessToken && !user.githubId) {
       return res.status(400).json({
         error: "GitHub account not connected",
-        message: "Please connect your GitHub account to view your PRs. You can do this by logging in with GitHub.",
+        message:
+          "Please connect your GitHub account to view your PRs. You can do this by logging in with GitHub.",
       });
     }
 
@@ -186,7 +192,7 @@ router.get("/prs", authMiddleware, async (req: AuthRequest, res: Response) => {
     }
 
     if (!prsData) {
-      console.warn(`No data returned from GitHub API for PRs query: ${prsUrl}`);
+      console.warn(`No data returned from GitHub API for PRs query`);
       return res.json({ prs: [], total: 0 });
     }
 
@@ -201,7 +207,7 @@ router.get("/prs", authMiddleware, async (req: AuthRequest, res: Response) => {
       let repoFullName = "";
       let repoName = "";
       let repoUrl = "";
-      
+
       if (item.repository_url) {
         // repository_url format: https://api.github.com/repos/owner/repo
         const match = item.repository_url.match(/\/repos\/([^\/]+)\/([^\/]+)/);
@@ -226,10 +232,10 @@ router.get("/prs", authMiddleware, async (req: AuthRequest, res: Response) => {
           name: repoName,
           url: repoUrl,
         },
-      author: {
-        login: item.user?.login || verifiedUsername,
-        avatarUrl: item.user?.avatar_url || "",
-      },
+        author: {
+          login: item.user?.login || verifiedUsername,
+          avatarUrl: item.user?.avatar_url || "",
+        },
       };
     });
 
@@ -240,7 +246,7 @@ router.get("/prs", authMiddleware, async (req: AuthRequest, res: Response) => {
   } catch (error: any) {
     console.error("Error fetching PRs:", error);
     const errorMessage = error.message || "An error occurred while fetching your PRs";
-    
+
     // Provide more specific error messages
     if (errorMessage.includes("rate limit")) {
       return res.status(429).json({
@@ -248,14 +254,14 @@ router.get("/prs", authMiddleware, async (req: AuthRequest, res: Response) => {
         message: "Please try again in a few minutes. GitHub API rate limits have been exceeded.",
       });
     }
-    
+
     if (errorMessage.includes("404") || errorMessage.includes("not found")) {
       return res.status(404).json({
         error: "GitHub user not found",
         message: `Could not find GitHub user: ${errorMessage}. Please verify your GitHub username is correct.`,
       });
     }
-    
+
     res.status(500).json({
       error: "Failed to fetch pull requests",
       message: errorMessage,
@@ -278,7 +284,7 @@ router.get("/issues/opened", authMiddleware, async (req: AuthRequest, res: Respo
 
     // Get GitHub username from user model
     let githubUsername = user.username;
-    
+
     if (user.githubId) {
       const apiUsername = await getGitHubUsernameFromId(user.githubId);
       if (apiUsername) {
@@ -289,7 +295,8 @@ router.get("/issues/opened", authMiddleware, async (req: AuthRequest, res: Respo
     if (!githubUsername || githubUsername.trim() === "") {
       return res.status(400).json({
         error: "GitHub username not found",
-        message: "Please connect your GitHub account to view your issues. If you signed up with email, please link your GitHub account.",
+        message:
+          "Please connect your GitHub account to view your issues. If you signed up with email, please link your GitHub account.",
       });
     }
 
@@ -299,7 +306,8 @@ router.get("/issues/opened", authMiddleware, async (req: AuthRequest, res: Respo
     if (!userAccessToken && !user.githubId) {
       return res.status(400).json({
         error: "GitHub account not connected",
-        message: "Please connect your GitHub account to view your issues. You can do this by logging in with GitHub.",
+        message:
+          "Please connect your GitHub account to view your issues. You can do this by logging in with GitHub.",
       });
     }
 
@@ -331,7 +339,7 @@ router.get("/issues/opened", authMiddleware, async (req: AuthRequest, res: Respo
       let repoFullName = "";
       let repoName = "";
       let repoUrl = "";
-      
+
       if (item.repository_url) {
         const match = item.repository_url.match(/\/repos\/([^\/]+)\/([^\/]+)/);
         if (match) {
@@ -359,10 +367,11 @@ router.get("/issues/opened", authMiddleware, async (req: AuthRequest, res: Respo
           login: item.user?.login || verifiedUsername,
           avatarUrl: item.user?.avatar_url || "",
         },
-        labels: item.labels?.map((label: any) => ({
-          name: label.name,
-          color: label.color,
-        })) || [],
+        labels:
+          item.labels?.map((label: any) => ({
+            name: label.name,
+            color: label.color,
+          })) || [],
       };
     });
 
@@ -394,7 +403,7 @@ router.get("/issues/assigned", authMiddleware, async (req: AuthRequest, res: Res
 
     // Get GitHub username from user model
     let githubUsername = user.username;
-    
+
     if (user.githubId) {
       const apiUsername = await getGitHubUsernameFromId(user.githubId);
       if (apiUsername) {
@@ -405,7 +414,8 @@ router.get("/issues/assigned", authMiddleware, async (req: AuthRequest, res: Res
     if (!githubUsername || githubUsername.trim() === "") {
       return res.status(400).json({
         error: "GitHub username not found",
-        message: "Please connect your GitHub account to view your assigned issues. If you signed up with email, please link your GitHub account.",
+        message:
+          "Please connect your GitHub account to view your assigned issues. If you signed up with email, please link your GitHub account.",
       });
     }
 
@@ -415,7 +425,8 @@ router.get("/issues/assigned", authMiddleware, async (req: AuthRequest, res: Res
     if (!userAccessToken && !user.githubId) {
       return res.status(400).json({
         error: "GitHub account not connected",
-        message: "Please connect your GitHub account to view your assigned issues. You can do this by logging in with GitHub.",
+        message:
+          "Please connect your GitHub account to view your assigned issues. You can do this by logging in with GitHub.",
       });
     }
 
@@ -447,7 +458,7 @@ router.get("/issues/assigned", authMiddleware, async (req: AuthRequest, res: Res
       let repoFullName = "";
       let repoName = "";
       let repoUrl = "";
-      
+
       if (item.repository_url) {
         const match = item.repository_url.match(/\/repos\/([^\/]+)\/([^\/]+)/);
         if (match) {
@@ -475,14 +486,16 @@ router.get("/issues/assigned", authMiddleware, async (req: AuthRequest, res: Res
           login: item.user?.login || "",
           avatarUrl: item.user?.avatar_url || "",
         },
-        assignees: item.assignees?.map((assignee: any) => ({
-          login: assignee.login,
-          avatarUrl: assignee.avatar_url,
-        })) || [],
-        labels: item.labels?.map((label: any) => ({
-          name: label.name,
-          color: label.color,
-        })) || [],
+        assignees:
+          item.assignees?.map((assignee: any) => ({
+            login: assignee.login,
+            avatarUrl: assignee.avatar_url,
+          })) || [],
+        labels:
+          item.labels?.map((label: any) => ({
+            name: label.name,
+            color: label.color,
+          })) || [],
       };
     });
 
@@ -511,4 +524,3 @@ async function getGitHubUsernameFromId(githubId: string): Promise<string | null>
 }
 
 export default router;
-

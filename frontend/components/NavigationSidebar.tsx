@@ -31,7 +31,12 @@ const navItems: NavItem[] = [
   { name: "Programs", href: "/programs/compare", icon: GitCompare },
   { name: "Statistics", href: "/statistics", icon: BarChart3 },
   { name: "Showcase", href: "/showcase", icon: Award },
-  { name: "Analytics", href: "/analytics", icon: TrendingUp, requiresAuth: true },
+  {
+    name: "Analytics",
+    href: "/analytics",
+    icon: TrendingUp,
+    requiresAuth: true,
+  },
   { name: "Wishlist", href: "/wishlist", icon: Heart, requiresAuth: true },
   { name: "Alerts", href: "/settings/alerts", icon: Bell, requiresAuth: true },
 ]

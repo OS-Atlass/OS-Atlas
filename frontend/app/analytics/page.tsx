@@ -1,11 +1,10 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import Link from "next/link"
 import {
   Home,
   GitPullRequest,
-  GitBranch,
   AlertCircle,
   CheckCircle2,
   Clock,
@@ -25,9 +24,11 @@ import {
 import { useAuth } from "@/contexts/AuthContext"
 
 export default function AnalyticsPage() {
-  const { user, token } = useAuth()
+  const { token } = useAuth()
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
-  const [activeTab, setActiveTab] = useState<"prs" | "opened" | "assigned">("prs")
+  const [activeTab, setActiveTab] = useState<"prs" | "opened" | "assigned">(
+    "prs"
+  )
   const [prs, setPRs] = useState<GitHubPR[]>([])
   const [openedIssues, setOpenedIssues] = useState<GitHubIssue[]>([])
   const [assignedIssues, setAssignedIssues] = useState<GitHubIssue[]>([])
@@ -35,61 +36,77 @@ export default function AnalyticsPage() {
   const [error, setError] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
 
-  const loadData = async (showRefreshing = false) => {
-    if (!token) {
-      setError("Please log in to view your analytics")
-      setLoading(false)
-      return
-    }
-
-    try {
-      if (showRefreshing) {
-        setRefreshing(true)
-      } else {
-        setLoading(true)
+  const loadData = useCallback(
+    async (showRefreshing = false) => {
+      if (!token) {
+        setError("Please log in to view your analytics")
+        setLoading(false)
+        return
       }
-      setError(null)
 
-      const [prsData, openedData, assignedData] = await Promise.all([
-        fetchUserPRs(token),
-        fetchUserOpenedIssues(token),
-        fetchUserAssignedIssues(token),
-      ])
-
-      setPRs(prsData.prs)
-      setOpenedIssues(openedData.issues)
-      setAssignedIssues(assignedData.issues)
-    } catch (err) {
-      let errorMessage = "Failed to load analytics"
-      
-      if (err instanceof Error) {
-        errorMessage = err.message
-        
-        // Provide more user-friendly error messages
-        if (err.message.includes("rate limit")) {
-          errorMessage = "GitHub API rate limit exceeded. Please try again in a few minutes."
-        } else if (err.message.includes("GitHub username not found") || err.message.includes("connect your GitHub")) {
-          errorMessage = "Please connect your GitHub account to view your analytics. If you signed up with email, please link your GitHub account in settings."
-        } else if (err.message.includes("Unauthorized") || err.message.includes("401")) {
-          errorMessage = "Please log in to view your analytics."
-        } else if (err.message.includes("not found") || err.message.includes("404")) {
-          errorMessage = "Could not find your GitHub account. Please verify your GitHub username is correct."
+      try {
+        if (showRefreshing) {
+          setRefreshing(true)
+        } else {
+          setLoading(true)
         }
-      } else {
-        errorMessage = "Failed to load analytics. Please make sure your GitHub account is connected."
+        setError(null)
+
+        const [prsData, openedData, assignedData] = await Promise.all([
+          fetchUserPRs(token),
+          fetchUserOpenedIssues(token),
+          fetchUserAssignedIssues(token),
+        ])
+
+        setPRs(prsData.prs)
+        setOpenedIssues(openedData.issues)
+        setAssignedIssues(assignedData.issues)
+      } catch (err) {
+        let errorMessage = "Failed to load analytics"
+
+        if (err instanceof Error) {
+          errorMessage = err.message
+
+          // Provide more user-friendly error messages
+          if (err.message.includes("rate limit")) {
+            errorMessage =
+              "GitHub API rate limit exceeded. Please try again in a few minutes."
+          } else if (
+            err.message.includes("GitHub username not found") ||
+            err.message.includes("connect your GitHub")
+          ) {
+            errorMessage =
+              "Please connect your GitHub account to view your analytics. If you signed up with email, please link your GitHub account in settings."
+          } else if (
+            err.message.includes("Unauthorized") ||
+            err.message.includes("401")
+          ) {
+            errorMessage = "Please log in to view your analytics."
+          } else if (
+            err.message.includes("not found") ||
+            err.message.includes("404")
+          ) {
+            errorMessage =
+              "Could not find your GitHub account. Please verify your GitHub username is correct."
+          }
+        } else {
+          errorMessage =
+            "Failed to load analytics. Please make sure your GitHub account is connected."
+        }
+
+        setError(errorMessage)
+        console.error("Analytics fetch error:", err)
+      } finally {
+        setLoading(false)
+        setRefreshing(false)
       }
-      
-      setError(errorMessage)
-      console.error("Analytics fetch error:", err)
-    } finally {
-      setLoading(false)
-      setRefreshing(false)
-    }
-  }
+    },
+    [token]
+  )
 
   useEffect(() => {
     loadData()
-  }, [token])
+  }, [loadData])
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString)
@@ -108,7 +125,8 @@ export default function AnalyticsPage() {
     if (diffInSeconds < 60) return "just now"
     if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`
     if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`
-    if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)}d ago`
+    if (diffInSeconds < 604800)
+      return `${Math.floor(diffInSeconds / 86400)}d ago`
     return formatDate(dateString)
   }
 
@@ -149,8 +167,8 @@ export default function AnalyticsPage() {
                       pr.state === "open"
                         ? "text-green-400"
                         : pr.mergedAt
-                        ? "text-purple-400"
-                        : "text-gray-400"
+                          ? "text-purple-400"
+                          : "text-gray-400"
                     }`}
                   />
                   <a
@@ -234,7 +252,9 @@ export default function AnalyticsPage() {
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <AlertCircle
                     className={`w-4 h-4 flex-shrink-0 ${
-                      issue.state === "open" ? "text-green-400" : "text-gray-400"
+                      issue.state === "open"
+                        ? "text-green-400"
+                        : "text-gray-400"
                     }`}
                   />
                   <a
@@ -301,9 +321,11 @@ export default function AnalyticsPage() {
     openPRs: prs.filter((pr) => pr.state === "open").length,
     mergedPRs: prs.filter((pr) => pr.mergedAt).length,
     totalOpenedIssues: openedIssues.length,
-    openOpenedIssues: openedIssues.filter((issue) => issue.state === "open").length,
+    openOpenedIssues: openedIssues.filter((issue) => issue.state === "open")
+      .length,
     totalAssignedIssues: assignedIssues.length,
-    openAssignedIssues: assignedIssues.filter((issue) => issue.state === "open").length,
+    openAssignedIssues: assignedIssues.filter((issue) => issue.state === "open")
+      .length,
   }
 
   return (
@@ -350,7 +372,9 @@ export default function AnalyticsPage() {
             {/* Header */}
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h1 className="text-3xl font-bold text-white mb-2">Analytics</h1>
+                <h1 className="text-3xl font-bold text-white mb-2">
+                  Analytics
+                </h1>
                 <p className="text-white/70">
                   Track your GitHub contributions, pull requests, and issues
                 </p>
@@ -382,7 +406,9 @@ export default function AnalyticsPage() {
                   </div>
                   <div>
                     <p className="text-white/60 text-sm">Total PRs</p>
-                    <p className="text-2xl font-bold text-white">{stats.totalPRs}</p>
+                    <p className="text-2xl font-bold text-white">
+                      {stats.totalPRs}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -393,7 +419,9 @@ export default function AnalyticsPage() {
                   </div>
                   <div>
                     <p className="text-white/60 text-sm">Merged PRs</p>
-                    <p className="text-2xl font-bold text-white">{stats.mergedPRs}</p>
+                    <p className="text-2xl font-bold text-white">
+                      {stats.mergedPRs}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -465,7 +493,8 @@ export default function AnalyticsPage() {
             <div className="bg-[#271E37]/40 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-6">
               {activeTab === "prs" && renderPRs()}
               {activeTab === "opened" && renderIssues(openedIssues, "opened")}
-              {activeTab === "assigned" && renderIssues(assignedIssues, "assigned")}
+              {activeTab === "assigned" &&
+                renderIssues(assignedIssues, "assigned")}
             </div>
           </div>
         </div>
@@ -473,4 +502,3 @@ export default function AnalyticsPage() {
     </div>
   )
 }
-

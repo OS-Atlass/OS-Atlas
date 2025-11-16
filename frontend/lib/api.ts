@@ -760,7 +760,7 @@ export async function fetchUserPRs(token: string): Promise<PRsResponse> {
     })
 
     if (!response.ok) {
-      let errorData: any = {}
+      let errorData: { message?: string; error?: string } = {}
       try {
         errorData = await response.json()
       } catch {
@@ -769,8 +769,11 @@ export async function fetchUserPRs(token: string): Promise<PRsResponse> {
         console.error("Analytics API Error:", errorMsg)
         throw new Error(errorMsg)
       }
-      
-      const errorMessage = errorData.message || errorData.error || `Failed to fetch pull requests (${response.status})`
+
+      const errorMessage =
+        errorData.message ||
+        errorData.error ||
+        `Failed to fetch pull requests (${response.status})`
       console.error("Analytics API Error:", errorMessage, errorData)
       throw new Error(errorMessage)
     }
@@ -786,7 +789,9 @@ export async function fetchUserPRs(token: string): Promise<PRsResponse> {
   }
 }
 
-export async function fetchUserOpenedIssues(token: string): Promise<IssuesResponse> {
+export async function fetchUserOpenedIssues(
+  token: string
+): Promise<IssuesResponse> {
   const response = await fetch(`${API_BASE_URL}/api/analytics/issues/opened`, {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -794,36 +799,51 @@ export async function fetchUserOpenedIssues(token: string): Promise<IssuesRespon
   })
 
   if (!response.ok) {
-    let errorData: any = {}
+    let errorData: { message?: string; error?: string } = {}
     try {
       errorData = await response.json()
     } catch {
-      throw new Error(`Failed to fetch opened issues: ${response.status} ${response.statusText}`)
+      throw new Error(
+        `Failed to fetch opened issues: ${response.status} ${response.statusText}`
+      )
     }
-    
-    const errorMessage = errorData.message || errorData.error || `Failed to fetch opened issues (${response.status})`
+
+    const errorMessage =
+      errorData.message ||
+      errorData.error ||
+      `Failed to fetch opened issues (${response.status})`
     throw new Error(errorMessage)
   }
 
   return response.json()
 }
 
-export async function fetchUserAssignedIssues(token: string): Promise<IssuesResponse> {
-  const response = await fetch(`${API_BASE_URL}/api/analytics/issues/assigned`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
+export async function fetchUserAssignedIssues(
+  token: string
+): Promise<IssuesResponse> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/analytics/issues/assigned`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  )
 
   if (!response.ok) {
-    let errorData: any = {}
+    let errorData: { message?: string; error?: string } = {}
     try {
       errorData = await response.json()
     } catch {
-      throw new Error(`Failed to fetch assigned issues: ${response.status} ${response.statusText}`)
+      throw new Error(
+        `Failed to fetch assigned issues: ${response.status} ${response.statusText}`
+      )
     }
-    
-    const errorMessage = errorData.message || errorData.error || `Failed to fetch assigned issues (${response.status})`
+
+    const errorMessage =
+      errorData.message ||
+      errorData.error ||
+      `Failed to fetch assigned issues (${response.status})`
     throw new Error(errorMessage)
   }
 
