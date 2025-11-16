@@ -2,8 +2,49 @@
 
 import { motion } from "framer-motion"
 import { Target, Users, Zap } from "lucide-react"
+import { useEffect, useState } from "react"
+import { fetchOrganizations } from "@/lib/api"
 
 export default function About() {
+  const [organizationsCount, setOrganizationsCount] = useState<number | null>(
+    null
+  )
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    async function loadOrganizationsCount() {
+      try {
+        // Fetch organizations data to get total count
+        const orgsResponse = await fetchOrganizations({
+          limit: 1, // Only need total count, not actual data
+        })
+
+        if (orgsResponse?.pagination?.total !== undefined) {
+          setOrganizationsCount(orgsResponse.pagination.total)
+        } else {
+          // Fallback if response structure is unexpected
+          setOrganizationsCount(null)
+        }
+      } catch (error) {
+        // Log error in development mode for debugging
+        if (process.env.NODE_ENV === "development") {
+          console.warn("Failed to load organizations count:", error)
+        }
+        // Set to null to show fallback value
+        setOrganizationsCount(null)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadOrganizationsCount()
+  }, [])
+
+  const formatNumber = (num: number) => {
+    // Show exact number with comma formatting for readability
+    return num.toLocaleString()
+  }
+
   return (
     <section className="relative py-24">
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -43,7 +84,13 @@ export default function About() {
                 className="p-4 bg-[#271E37]/40 backdrop-blur-md rounded-xl border border-[#8A6FA0]/30"
               >
                 <div className="text-4xl font-extrabold bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] bg-clip-text text-transparent mb-2">
-                  1000+
+                  {loading ? (
+                    <span className="inline-block w-16 h-8 bg-[#8A6FA0]/20 rounded animate-pulse" />
+                  ) : organizationsCount !== null ? (
+                    formatNumber(organizationsCount)
+                  ) : (
+                    "1,000"
+                  )}
                 </div>
                 <div className="text-sm font-medium text-white/70">
                   Organizations
@@ -54,7 +101,7 @@ export default function About() {
                 className="p-4 bg-[#271E37]/40 backdrop-blur-md rounded-xl border border-[#8A6FA0]/30"
               >
                 <div className="text-4xl font-extrabold bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] bg-clip-text text-transparent mb-2">
-                  5+
+                  4
                 </div>
                 <div className="text-sm font-medium text-white/70">
                   Programs
@@ -65,7 +112,7 @@ export default function About() {
                 className="p-4 bg-[#271E37]/40 backdrop-blur-md rounded-xl border border-[#8A6FA0]/30"
               >
                 <div className="text-4xl font-extrabold bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] bg-clip-text text-transparent mb-2">
-                  1000+
+                  1,000
                 </div>
                 <div className="text-sm font-medium text-white/70">
                   Developers

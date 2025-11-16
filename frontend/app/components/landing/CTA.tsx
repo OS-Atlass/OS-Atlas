@@ -3,9 +3,45 @@
 import { motion } from "framer-motion"
 import { ArrowRight, Users, Building2 } from "lucide-react"
 import { useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
+import { fetchUserCount } from "@/lib/api"
 
 export default function CTA() {
   const router = useRouter()
+  const [userCount, setUserCount] = useState<number | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    async function loadUserCount() {
+      try {
+        const response = await fetchUserCount()
+        if (response?.count !== undefined) {
+          setUserCount(response.count)
+        } else {
+          setUserCount(null)
+        }
+      } catch (error) {
+        // Log error in development mode for debugging
+        if (process.env.NODE_ENV === "development") {
+          console.warn("Failed to load user count:", error)
+        }
+        // Set to null to show fallback value
+        setUserCount(null)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadUserCount()
+  }, [])
+
+  const formatDeveloperCount = (count: number | null): string => {
+    if (count === null) {
+      return "1,000+"
+    }
+    // Format with locale and add "+" suffix
+    return `${count.toLocaleString()}+`
+  }
 
   const handleExploreClick = () => {
     router.push("/organizations?showModal=true")
@@ -23,7 +59,13 @@ export default function CTA() {
         >
           <Users className="w-4 h-4" />
           <span>
-            Join 1,000+ developers tracking open-source opportunities!
+            Join{" "}
+            {loading ? (
+              <span className="inline-block w-16 h-4 bg-white/20 rounded animate-pulse" />
+            ) : (
+              formatDeveloperCount(userCount)
+            )}{" "}
+            developers tracking open-source opportunities!
           </span>
         </motion.div>
 
