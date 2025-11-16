@@ -107,7 +107,7 @@ async function getRecentClosedIssues(repo: string): Promise<number> {
 // Calculate response time score (1-100)
 function calculateResponseTimeScore(avgResponseDays?: number): number {
   if (!avgResponseDays) return 50;
-  
+
   // Score inversely proportional to response time
   // < 1 day = 100, 1-3 days = 80-99, 3-7 days = 50-79, > 7 days = 1-49
   if (avgResponseDays < 1) return 100;
@@ -172,7 +172,7 @@ function calculateBeginnerFriendlyScore(data: {
 // Infer contribution types from repo data
 function inferContributionTypes(repoData: GitHubRepo, hasWiki: boolean): string[] {
   const types = new Set<string>(["Code"]); // Default
-  
+
   if (repoData.description?.toLowerCase().includes("document")) {
     types.add("Documentation");
   }
@@ -185,29 +185,29 @@ function inferContributionTypes(repoData: GitHubRepo, hasWiki: boolean): string[
   if (hasWiki) {
     types.add("Documentation");
   }
-  
+
   return Array.from(types);
 }
 
 // Infer communication channels from organization data
 function inferCommunicationChannels(org: any): string[] {
   const channels: string[] = [];
-  
+
   if (org.irc_channel) channels.push("IRC");
   if (org.mailing_list) channels.push("Mailing List");
-  
+
   // Check description for mentions
   const desc = (org.description || "").toLowerCase();
   if (desc.includes("discord")) channels.push("Discord");
   if (desc.includes("slack")) channels.push("Slack");
   if (desc.includes("gitter")) channels.push("Gitter");
   if (desc.includes("zulip")) channels.push("Zulip");
-  
+
   // Default to GitHub Discussions if nothing else found
   if (channels.length === 0) {
     channels.push("GitHub Discussions");
   }
-  
+
   return channels;
 }
 
@@ -220,12 +220,12 @@ async function enrichOrganization(org: any) {
 
     if (!org.github_url) {
       console.log("  ⚠️  No GitHub URL, adding basic data only");
-      
+
       // Add basic inferred data
       updates.contribution_types = ["Code", "Documentation"];
       updates.eligibility = ["Open to All"];
       updates.communication_channels = inferCommunicationChannels(org);
-      
+
       await Organization.updateOne({ _id: org._id }, { $set: updates });
       console.log("  ✅ Added basic data");
       return;
@@ -266,7 +266,7 @@ async function enrichOrganization(org: any) {
     );
 
     const avgResponseTime = closedIssuesLast30Days > 10 ? 2 : closedIssuesLast30Days > 5 ? 4 : 7;
-    
+
     const beginnerFriendlyScore = calculateBeginnerFriendlyScore({
       has_contributing_guide: hasContributing,
       has_code_of_conduct: hasCodeOfConduct,
@@ -341,7 +341,9 @@ async function enrichOrganization(org: any) {
     // Update organization
     await Organization.updateOne({ _id: org._id }, { $set: updates });
 
-    console.log(`  ✅ Enriched! Scores: 🌱${beginnerFriendlyScore}/5 | ⚡${responseTimeScore}/100 | 📊${activityScore}/100`);
+    console.log(
+      `  ✅ Enriched! Scores: 🌱${beginnerFriendlyScore}/5 | ⚡${responseTimeScore}/100 | 📊${activityScore}/100`
+    );
     console.log(`     - Good First Issues: ${goodFirstIssuesCount}`);
     console.log(`     - Contributors: ${contributorsCount}`);
     console.log(`     - Contribution Types: ${updates.contribution_types.join(", ")}`);
@@ -399,7 +401,7 @@ async function main() {
     console.log("   ✓ Eligibility information");
     console.log("   ✓ Project scope and difficulty");
     console.log("   ✓ Onboarding tags");
-    
+
     process.exit(0);
   } catch (error: any) {
     console.error("❌ Error:", error.message);
@@ -408,4 +410,3 @@ async function main() {
 }
 
 main();
-

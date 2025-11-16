@@ -51,7 +51,7 @@ app.use(passport.session());
 // Connect to MongoDB before starting the server
 const connectToMongoDB = async () => {
   const mongoUri = process.env.MONGO_URI;
-  
+
   if (!mongoUri) {
     console.error("❌ MONGO_URI environment variable is not set!");
     console.error("Please set MONGO_URI in your .env file");
@@ -70,14 +70,18 @@ const connectToMongoDB = async () => {
     console.error("\n📋 Troubleshooting Steps:");
     console.error("  1. Check your MongoDB URI in .env file");
     console.error("  2. For MongoDB Atlas:");
-    console.error("     - Verify your IP address is whitelisted: https://www.mongodb.com/docs/atlas/security-whitelist/");
+    console.error(
+      "     - Verify your IP address is whitelisted: https://www.mongodb.com/docs/atlas/security-whitelist/"
+    );
     console.error("     - Check your database user credentials");
     console.error("     - Ensure your cluster is running");
     console.error("  3. For local MongoDB:");
     console.error("     - Ensure MongoDB is running: brew services start mongodb-community (Mac)");
     console.error("     - Use: mongodb://localhost:27017/your-database-name");
     console.error("  4. Check your network connection");
-    console.error("\n💡 Tip: You can whitelist all IPs (0.0.0.0/0) in Atlas for development (not recommended for production)");
+    console.error(
+      "\n💡 Tip: You can whitelist all IPs (0.0.0.0/0) in Atlas for development (not recommended for production)"
+    );
     process.exit(1);
   }
 };

@@ -86,8 +86,8 @@ async function getAverageResponseTime(repo: string): Promise<number | undefined>
 
     for (const issue of issues.slice(0, 20)) {
       // Get issue timeline to find first response
-      const timelineUrl = `${GITHUB_API_BASE}/repos/${repo}/issues/${issue.created_at.split('T')[0]}/timeline`;
-      
+      const timelineUrl = `${GITHUB_API_BASE}/repos/${repo}/issues/${issue.created_at.split("T")[0]}/timeline`;
+
       // For simplicity, use comment count as a proxy
       // In production, you'd parse the timeline to get exact first response
       if (issue.comments > 0) {
@@ -303,7 +303,9 @@ async function main() {
     const batchSize = 10;
     for (let i = 0; i < organizations.length; i += batchSize) {
       const batch = organizations.slice(i, i + batchSize);
-      console.log(`\n🔄 Processing batch ${Math.floor(i / batchSize) + 1}/${Math.ceil(organizations.length / batchSize)}`);
+      console.log(
+        `\n🔄 Processing batch ${Math.floor(i / batchSize) + 1}/${Math.ceil(organizations.length / batchSize)}`
+      );
 
       for (const org of batch) {
         await updateOrganizationHealth(org);
@@ -325,5 +327,3 @@ async function main() {
 }
 
 main();
-
-

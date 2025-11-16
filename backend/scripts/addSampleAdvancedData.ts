@@ -103,7 +103,9 @@ async function addSampleData() {
     console.log(`   - Design-focused: ~${Math.floor(updated / 4)} orgs`);
 
     console.log("\n🎯 New Filters Available:");
-    console.log("   - Contribution Types: Code, Documentation, Design, Testing, Translation, Project Management");
+    console.log(
+      "   - Contribution Types: Code, Documentation, Design, Testing, Translation, Project Management"
+    );
     console.log("   - Difficulty: Beginner, Intermediate, Advanced");
     console.log("   - Eligibility: Student Only, Open to All, Beginner-Friendly");
     console.log("   - Communication: Discord, Slack, IRC, Mailing List, Zulip, GitHub Discussions");
@@ -118,5 +120,3 @@ async function addSampleData() {
 }
 
 addSampleData();
-
-

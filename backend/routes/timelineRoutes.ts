@@ -25,7 +25,7 @@ function setCache(key: string, data: unknown): void {
 router.get("/", async (req: Request, res: Response) => {
   try {
     const { year, program } = req.query;
-    
+
     // Create cache key
     const cacheKey = `timeline:${year || "all"}:${program || "all"}`;
     const cached = getCached<{ timelines: unknown[] }>(cacheKey);
@@ -92,10 +92,7 @@ router.get("/active", async (req: Request, res: Response) => {
 
     // Get all timelines for current and next year
     const timelines = await ProgramTimeline.find({
-      $or: [
-        { year: currentYear },
-        { year: currentYear + 1 },
-      ],
+      $or: [{ year: currentYear }, { year: currentYear + 1 }],
     })
       .select("program year phases application_url")
       .sort({ program: 1 })
@@ -192,13 +189,15 @@ router.post("/", async (req: Request, res: Response) => {
     // Calculate is_active dynamically based on current date and phase dates
     const currentDate = new Date();
     currentDate.setHours(0, 0, 0, 0);
-    const hasActivePhase = phases.some((phase: { start_date: string | Date; end_date: string | Date }) => {
-      const start = new Date(phase.start_date);
-      const end = new Date(phase.end_date);
-      start.setHours(0, 0, 0, 0);
-      end.setHours(23, 59, 59, 999);
-      return currentDate >= start && currentDate <= end;
-    });
+    const hasActivePhase = phases.some(
+      (phase: { start_date: string | Date; end_date: string | Date }) => {
+        const start = new Date(phase.start_date);
+        const end = new Date(phase.end_date);
+        start.setHours(0, 0, 0, 0);
+        end.setHours(23, 59, 59, 999);
+        return currentDate >= start && currentDate <= end;
+      }
+    );
 
     const timeline = await ProgramTimeline.findOneAndUpdate(
       { program, year },
@@ -222,4 +221,3 @@ router.post("/", async (req: Request, res: Response) => {
 });
 
 export default router;
-
