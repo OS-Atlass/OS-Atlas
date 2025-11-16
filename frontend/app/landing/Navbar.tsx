@@ -56,13 +56,6 @@ export default function Navbar() {
           {/* Desktop Menu */}
           <div className="hidden md:flex items-center space-x-6">
             <Link
-              href="/"
-              className="text-white/80 hover:text-[#B899D6] transition-colors font-medium relative group"
-            >
-              Home
-              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] group-hover:w-full transition-all duration-300" />
-            </Link>
-            <Link
               href="/organizations"
               className="text-white/80 hover:text-[#B899D6] transition-colors font-medium relative group"
             >
@@ -81,34 +74,6 @@ export default function Navbar() {
               className="text-white/80 hover:text-[#B899D6] transition-colors font-medium relative group"
             >
               Programs
-              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] group-hover:w-full transition-all duration-300" />
-            </Link>
-            <Link
-              href="/statistics"
-              className="text-white/80 hover:text-[#B899D6] transition-colors font-medium relative group"
-            >
-              Statistics
-              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] group-hover:w-full transition-all duration-300" />
-            </Link>
-            <Link
-              href="/showcase"
-              className="text-white/80 hover:text-[#B899D6] transition-colors font-medium relative group"
-            >
-              Showcase
-              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] group-hover:w-full transition-all duration-300" />
-            </Link>
-            <Link
-              href="/wishlist"
-              className="text-white/80 hover:text-[#B899D6] transition-colors font-medium relative group"
-            >
-              Wishlist
-              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] group-hover:w-full transition-all duration-300" />
-            </Link>
-            <Link
-              href="/settings/alerts"
-              className="text-white/80 hover:text-[#B899D6] transition-colors font-medium relative group"
-            >
-              Alerts
               <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] group-hover:w-full transition-all duration-300" />
             </Link>
             {loading ? (
@@ -190,13 +155,6 @@ export default function Navbar() {
             className="md:hidden py-4 space-y-4 border-t border-[#8A6FA0]/30"
           >
             <Link
-              href="/"
-              className="block text-white/80 hover:text-[#B899D6] transition-colors"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              Home
-            </Link>
-            <Link
               href="/organizations"
               className="block text-white/80 hover:text-[#B899D6] transition-colors"
               onClick={() => setIsMobileMenuOpen(false)}
@@ -216,34 +174,6 @@ export default function Navbar() {
               onClick={() => setIsMobileMenuOpen(false)}
             >
               Programs
-            </Link>
-            <Link
-              href="/statistics"
-              className="block text-white/80 hover:text-[#B899D6] transition-colors"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              Statistics
-            </Link>
-            <Link
-              href="/showcase"
-              className="block text-white/80 hover:text-[#B899D6] transition-colors"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              Showcase
-            </Link>
-            <Link
-              href="/wishlist"
-              className="block text-white/80 hover:text-[#B899D6] transition-colors"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              Wishlist
-            </Link>
-            <Link
-              href="/settings/alerts"
-              className="block text-white/80 hover:text-[#B899D6] transition-colors"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              Alerts
             </Link>
             {loading ? (
               <div className="px-4 py-2 text-white/60 text-sm text-center">

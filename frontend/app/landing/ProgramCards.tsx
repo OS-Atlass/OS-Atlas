@@ -10,13 +10,13 @@ const programs = [
     name: "GSoC",
     fullName: "Google Summer of Code",
     href: "/organizations?program=GSoC",
-    // Google colors: blue, green, yellow, red
-    bgGradient: "from-[#4285F4]/20 via-[#34A853]/20 to-[#FBBC05]/20",
-    borderColor: "border-[#4285F4]/40",
-    hoverBorderColor: "group-hover:border-[#4285F4]/70",
-    shadowColor: "hover:shadow-[#4285F4]/30",
-    glowGradient: "from-[#4285F4] via-[#34A853] to-[#FBBC05]",
-    hoverTextColor: "group-hover:text-[#4285F4]",
+    // Yellow theme
+    bgGradient: "from-[#FBBF24]/20 via-[#FCD34D]/20 to-[#FBBF24]/20",
+    borderColor: "border-[#FBBF24]/40",
+    hoverBorderColor: "group-hover:border-[#FBBF24]/70",
+    shadowColor: "hover:shadow-[#FBBF24]/30",
+    glowGradient: "from-[#FBBF24] to-[#FCD34D]",
+    hoverTextColor: "group-hover:text-[#FBBF24]",
     logo: (
       <Image
         src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Google_Summer_of_Code_sun_logo_2022.svg/1200px-Google_Summer_of_Code_sun_logo_2022.svg.png"
@@ -32,20 +32,20 @@ const programs = [
     name: "LFX",
     fullName: "Linux Foundation Mentorship",
     href: "/organizations?program=LFX",
-    // Linux Foundation blue
-    bgGradient: "from-[#1793D1]/20 via-[#0E6BA8]/20 to-[#1793D1]/20",
-    borderColor: "border-[#1793D1]/40",
-    hoverBorderColor: "group-hover:border-[#1793D1]/70",
-    shadowColor: "hover:shadow-[#1793D1]/30",
-    glowGradient: "from-[#1793D1] to-[#0E6BA8]",
-    hoverTextColor: "group-hover:text-[#1793D1]",
+    // Blue theme
+    bgGradient: "from-[#3B82F6]/20 via-[#2563EB]/20 to-[#3B82F6]/20",
+    borderColor: "border-[#3B82F6]/40",
+    hoverBorderColor: "group-hover:border-[#3B82F6]/70",
+    shadowColor: "hover:shadow-[#3B82F6]/30",
+    glowGradient: "from-[#3B82F6] to-[#2563EB]",
+    hoverTextColor: "group-hover:text-[#3B82F6]",
     logo: (
       <Image
         src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Linux_Foundation_logo_2013.svg/1200px-Linux_Foundation_logo_2013.svg.png"
         alt="Linux Foundation Mentorship"
         width={80}
         height={80}
-        className="w-20 h-20 object-contain"
+        className="w-20 h-20 object-contain brightness-0 invert"
         unoptimized
       />
     ),
@@ -76,13 +76,13 @@ const programs = [
     name: "ESoC",
     fullName: "European Summer of Code",
     href: "/organizations?program=ESoC",
-    // European purple
-    bgGradient: "from-[#627EEA]/20 via-[#4E5D94]/20 to-[#627EEA]/20",
-    borderColor: "border-[#627EEA]/40",
-    hoverBorderColor: "group-hover:border-[#627EEA]/70",
-    shadowColor: "hover:shadow-[#627EEA]/30",
-    glowGradient: "from-[#627EEA] to-[#4E5D94]",
-    hoverTextColor: "group-hover:text-[#627EEA]",
+    // Dark blue theme
+    bgGradient: "from-[#1E40AF]/20 via-[#1E3A8A]/20 to-[#1E40AF]/20",
+    borderColor: "border-[#1E40AF]/40",
+    hoverBorderColor: "group-hover:border-[#1E40AF]/70",
+    shadowColor: "hover:shadow-[#1E40AF]/30",
+    glowGradient: "from-[#1E40AF] to-[#1E3A8A]",
+    hoverTextColor: "group-hover:text-[#1E40AF]",
     logo: (
       <Image
         src="https://www.esoc.dev/logo.png"
@@ -130,7 +130,7 @@ export default function ProgramCards() {
                     <div
                       className={`absolute inset-0 bg-gradient-to-br ${program.glowGradient} rounded-full blur-xl opacity-50 group-hover:opacity-75 transition-opacity`}
                     />
-                    <div className="relative bg-white/10 rounded-full p-4 backdrop-blur-sm border border-white/20 group-hover:scale-110 transition-transform duration-300">
+                    <div className="relative group-hover:scale-110 transition-transform duration-300">
                       {program.logo}
                     </div>
                   </div>
@@ -153,7 +153,9 @@ export default function ProgramCards() {
                   <div
                     className={`flex items-center gap-2 text-white/60 ${program.hoverTextColor} transition-colors`}
                   >
-                    <span className="text-sm font-medium">Explore</span>
+                    <span className="text-sm font-medium">
+                      Explore all organizations
+                    </span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </div>
