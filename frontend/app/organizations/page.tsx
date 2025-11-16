@@ -774,6 +774,35 @@ function OrganizationsPageContent() {
                     </div>
                   </div>
 
+                  {/* Compare Button - Shows when organizations are selected */}
+                  {selectedForCompare.size > 0 && (
+                    <button
+                      onClick={handleCompare}
+                      disabled={selectedForCompare.size < 2}
+                      className="px-4 py-3 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed text-white rounded-xl font-medium transition-all flex items-center gap-2 shadow-lg hover:shadow-xl disabled:hover:shadow-lg whitespace-nowrap"
+                      title={
+                        selectedForCompare.size < 2
+                          ? "Select at least 2 organizations"
+                          : `Compare ${selectedForCompare.size} organizations`
+                      }
+                    >
+                      <svg
+                        className="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                        />
+                      </svg>
+                      Compare ({selectedForCompare.size})
+                    </button>
+                  )}
+
                   {/* Results Count */}
                   {loading && initialLoad ? (
                     <div className="px-5 py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white/70 text-sm font-medium whitespace-nowrap">
@@ -799,37 +828,6 @@ function OrganizationsPageContent() {
                   )}
                 </div>
               </div>
-
-              {/* Compare Button */}
-              {selectedForCompare.size > 0 && (
-                <div className="mb-6 flex justify-end">
-                  <button
-                    onClick={handleCompare}
-                    disabled={selectedForCompare.size < 2}
-                    className="px-4 py-2 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-all flex items-center gap-2 shadow-lg hover:shadow-xl disabled:hover:shadow-lg"
-                    title={
-                      selectedForCompare.size < 2
-                        ? "Select at least 2 organizations"
-                        : `Compare ${selectedForCompare.size} organizations`
-                    }
-                  >
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                      />
-                    </svg>
-                    Compare
-                  </button>
-                </div>
-              )}
 
               {/* Error Message */}
               {error && (
