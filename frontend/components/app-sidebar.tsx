@@ -70,7 +70,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   ]
 
   const navSecondary = [
-
     {
       title: "Alerts",
       url: "/settings/alerts",

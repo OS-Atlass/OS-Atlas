@@ -37,8 +37,18 @@ const navItems: NavItem[] = [
     icon: TrendingUp,
     requiresAuth: true,
   },
-  { name: "Wishlist", href: "/dashboard/wishlist", icon: Heart, requiresAuth: true },
-  { name: "Alerts", href: "/dashboard/settings/alerts", icon: Bell, requiresAuth: true },
+  {
+    name: "Wishlist",
+    href: "/dashboard/wishlist",
+    icon: Heart,
+    requiresAuth: true,
+  },
+  {
+    name: "Alerts",
+    href: "/dashboard/settings/alerts",
+    icon: Bell,
+    requiresAuth: true,
+  },
 ]
 
 interface NavigationSidebarProps {

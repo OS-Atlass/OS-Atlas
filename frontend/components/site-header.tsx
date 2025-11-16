@@ -80,7 +80,7 @@ export function SiteHeader() {
     <header className="flex shrink-0 items-center gap-2 border-b text-white py-3">
       <div className="flex w-full items-center gap-4 px-4 lg:gap-6 lg:px-8">
         <SidebarTrigger className="text-white" />
-        
+
         {/* Center - Program Filters */}
         <div className="hidden lg:flex items-center justify-center flex-1 px-6">
           <div className="flex items-center gap-3">
@@ -170,4 +170,3 @@ export function SiteHeader() {
     </header>
   )
 }
-

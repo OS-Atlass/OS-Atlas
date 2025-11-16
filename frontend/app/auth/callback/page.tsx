@@ -169,7 +169,11 @@ function AuthCallbackContent() {
               })
             )
 
-            router.push("/")
+            // Get redirect URL from localStorage (stored before OAuth) or default to dashboard
+            const redirectUrl =
+              localStorage.getItem("auth_redirect") || "/dashboard"
+            localStorage.removeItem("auth_redirect") // Clear after use
+            router.push(redirectUrl)
             return
           } else {
             console.error("Invalid response from backend:", data)
@@ -210,8 +214,11 @@ function AuthCallbackContent() {
       window.dispatchEvent(
         new CustomEvent("auth-token-stored", { detail: { isNewLogin: true } })
       )
+      // Get redirect URL from localStorage or default to dashboard
+      const redirectUrl = localStorage.getItem("auth_redirect") || "/dashboard"
+      localStorage.removeItem("auth_redirect") // Clear after use
       setTimeout(() => {
-        router.push("/")
+        router.push(redirectUrl)
       }, 500)
       return
     }

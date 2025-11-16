@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
-import Link from "next/link"
 import {
   GitPullRequest,
   AlertCircle,
@@ -326,135 +325,132 @@ export default function AnalyticsPage() {
 
   return (
     <div className="min-h-screen p-4 pt-6">
-          <div className="max-w-7xl mx-auto">
-            {/* Header */}
-            <div className="flex items-center justify-between mb-6">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="text-3xl font-bold text-white mb-2">Analytics</h1>
+            <p className="text-white/70">
+              Track your GitHub contributions, pull requests, and issues
+            </p>
+          </div>
+          <button
+            onClick={() => loadData(true)}
+            disabled={refreshing || loading}
+            className="flex items-center gap-2 px-4 py-2 bg-[#8A6FA0]/20 hover:bg-[#8A6FA0]/30 border border-[#8A6FA0]/30 rounded-lg text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <RefreshCw
+              className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`}
+            />
+            <span>Refresh</span>
+          </button>
+        </div>
+
+        {error && (
+          <div className="mb-6 p-4 bg-red-500/20 border border-red-500/30 rounded-lg text-red-400">
+            {error}
+          </div>
+        )}
+
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-purple-500/20 rounded-lg">
+                <GitPullRequest className="w-5 h-5 text-purple-400" />
+              </div>
               <div>
-                <h1 className="text-3xl font-bold text-white mb-2">
-                  Analytics
-                </h1>
-                <p className="text-white/70">
-                  Track your GitHub contributions, pull requests, and issues
+                <p className="text-white/60 text-sm">Total PRs</p>
+                <p className="text-2xl font-bold text-white">
+                  {stats.totalPRs}
                 </p>
               </div>
-              <button
-                onClick={() => loadData(true)}
-                disabled={refreshing || loading}
-                className="flex items-center gap-2 px-4 py-2 bg-[#8A6FA0]/20 hover:bg-[#8A6FA0]/30 border border-[#8A6FA0]/30 rounded-lg text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <RefreshCw
-                  className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`}
-                />
-                <span>Refresh</span>
-              </button>
             </div>
-
-            {error && (
-              <div className="mb-6 p-4 bg-red-500/20 border border-red-500/30 rounded-lg text-red-400">
-                {error}
+          </div>
+          <div className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-green-500/20 rounded-lg">
+                <CheckCircle2 className="w-5 h-5 text-green-400" />
               </div>
-            )}
-
-            {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-              <div className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-purple-500/20 rounded-lg">
-                    <GitPullRequest className="w-5 h-5 text-purple-400" />
-                  </div>
-                  <div>
-                    <p className="text-white/60 text-sm">Total PRs</p>
-                    <p className="text-2xl font-bold text-white">
-                      {stats.totalPRs}
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-green-500/20 rounded-lg">
-                    <CheckCircle2 className="w-5 h-5 text-green-400" />
-                  </div>
-                  <div>
-                    <p className="text-white/60 text-sm">Merged PRs</p>
-                    <p className="text-2xl font-bold text-white">
-                      {stats.mergedPRs}
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-blue-500/20 rounded-lg">
-                    <AlertCircle className="w-5 h-5 text-blue-400" />
-                  </div>
-                  <div>
-                    <p className="text-white/60 text-sm">Opened Issues</p>
-                    <p className="text-2xl font-bold text-white">
-                      {stats.totalOpenedIssues}
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-orange-500/20 rounded-lg">
-                    <TrendingUp className="w-5 h-5 text-orange-400" />
-                  </div>
-                  <div>
-                    <p className="text-white/60 text-sm">Assigned Issues</p>
-                    <p className="text-2xl font-bold text-white">
-                      {stats.totalAssignedIssues}
-                    </p>
-                  </div>
-                </div>
+              <div>
+                <p className="text-white/60 text-sm">Merged PRs</p>
+                <p className="text-2xl font-bold text-white">
+                  {stats.mergedPRs}
+                </p>
               </div>
             </div>
-
-            {/* Tabs */}
-            <div className="mb-6">
-              <div className="flex gap-2 border-b border-[#8A6FA0]/30">
-                <button
-                  onClick={() => setActiveTab("prs")}
-                  className={`px-6 py-3 font-medium transition-colors ${
-                    activeTab === "prs"
-                      ? "text-white border-b-2 border-[#8A6FA0]"
-                      : "text-white/60 hover:text-white"
-                  }`}
-                >
-                  Pull Requests ({stats.totalPRs})
-                </button>
-                <button
-                  onClick={() => setActiveTab("opened")}
-                  className={`px-6 py-3 font-medium transition-colors ${
-                    activeTab === "opened"
-                      ? "text-white border-b-2 border-[#8A6FA0]"
-                      : "text-white/60 hover:text-white"
-                  }`}
-                >
-                  Opened Issues ({stats.totalOpenedIssues})
-                </button>
-                <button
-                  onClick={() => setActiveTab("assigned")}
-                  className={`px-6 py-3 font-medium transition-colors ${
-                    activeTab === "assigned"
-                      ? "text-white border-b-2 border-[#8A6FA0]"
-                      : "text-white/60 hover:text-white"
-                  }`}
-                >
-                  Assigned Issues ({stats.totalAssignedIssues})
-                </button>
+          </div>
+          <div className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-blue-500/20 rounded-lg">
+                <AlertCircle className="w-5 h-5 text-blue-400" />
+              </div>
+              <div>
+                <p className="text-white/60 text-sm">Opened Issues</p>
+                <p className="text-2xl font-bold text-white">
+                  {stats.totalOpenedIssues}
+                </p>
               </div>
             </div>
-
-            {/* Content */}
-            <div className="bg-[#271E37]/40 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-6">
-              {activeTab === "prs" && renderPRs()}
-              {activeTab === "opened" && renderIssues(openedIssues, "opened")}
-              {activeTab === "assigned" &&
-                renderIssues(assignedIssues, "assigned")}
+          </div>
+          <div className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-orange-500/20 rounded-lg">
+                <TrendingUp className="w-5 h-5 text-orange-400" />
+              </div>
+              <div>
+                <p className="text-white/60 text-sm">Assigned Issues</p>
+                <p className="text-2xl font-bold text-white">
+                  {stats.totalAssignedIssues}
+                </p>
+              </div>
             </div>
           </div>
         </div>
+
+        {/* Tabs */}
+        <div className="mb-6">
+          <div className="flex gap-2 border-b border-[#8A6FA0]/30">
+            <button
+              onClick={() => setActiveTab("prs")}
+              className={`px-6 py-3 font-medium transition-colors ${
+                activeTab === "prs"
+                  ? "text-white border-b-2 border-[#8A6FA0]"
+                  : "text-white/60 hover:text-white"
+              }`}
+            >
+              Pull Requests ({stats.totalPRs})
+            </button>
+            <button
+              onClick={() => setActiveTab("opened")}
+              className={`px-6 py-3 font-medium transition-colors ${
+                activeTab === "opened"
+                  ? "text-white border-b-2 border-[#8A6FA0]"
+                  : "text-white/60 hover:text-white"
+              }`}
+            >
+              Opened Issues ({stats.totalOpenedIssues})
+            </button>
+            <button
+              onClick={() => setActiveTab("assigned")}
+              className={`px-6 py-3 font-medium transition-colors ${
+                activeTab === "assigned"
+                  ? "text-white border-b-2 border-[#8A6FA0]"
+                  : "text-white/60 hover:text-white"
+              }`}
+            >
+              Assigned Issues ({stats.totalAssignedIssues})
+            </button>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="bg-[#271E37]/40 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-6">
+          {activeTab === "prs" && renderPRs()}
+          {activeTab === "opened" && renderIssues(openedIssues, "opened")}
+          {activeTab === "assigned" && renderIssues(assignedIssues, "assigned")}
+        </div>
+      </div>
+    </div>
   )
 }

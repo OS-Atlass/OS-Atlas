@@ -45,7 +45,7 @@ const OrganizationCard = memo(function OrganizationCard({
 }: OrganizationCardProps) {
   const pathname = usePathname()
   const isDashboardRoute = pathname?.startsWith("/dashboard") ?? false
-  
+
   const getOrganizationHref = (slug: string) => {
     if (isDashboardRoute) {
       return `/dashboard/organizations/${slug}`

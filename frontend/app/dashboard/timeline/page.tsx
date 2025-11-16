@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useMemo, Suspense, memo } from "react"
 import { useSearchParams } from "next/navigation"
-import Link from "next/link"
 import { Calendar, ExternalLink } from "lucide-react"
 import { fetchTimelines, ProgramTimeline, Phase } from "@/lib/api"
 
@@ -543,34 +542,34 @@ function TimelinePageContent() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold mb-2 flex items-center gap-2">
-              <Calendar className="w-8 h-8 text-[#B899D6]" />
-              <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-                Program Timeline
-              </span>
-            </h1>
-            <p className="text-white/70">
-              View application periods, proposal deadlines, and coding phases
-              for all mentorship programs
-            </p>
-          </div>
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold mb-2 flex items-center gap-2">
+          <Calendar className="w-8 h-8 text-[#B899D6]" />
+          <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+            Program Timeline
+          </span>
+        </h1>
+        <p className="text-white/70">
+          View application periods, proposal deadlines, and coding phases for
+          all mentorship programs
+        </p>
+      </div>
 
-          {error && (
-            <div className="mb-6 p-4 bg-red-900/20 backdrop-blur-sm border border-red-800/50 rounded-lg text-red-200">
-              {error}
-            </div>
-          )}
-
-          {loading ? (
-            <div className="text-center py-12">
-              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#8A6FA0]"></div>
-              <p className="mt-4 text-white/70">Loading timelines...</p>
-            </div>
-          ) : (
-            <GanttChart timelines={timelines} />
-          )}
+      {error && (
+        <div className="mb-6 p-4 bg-red-900/20 backdrop-blur-sm border border-red-800/50 rounded-lg text-red-200">
+          {error}
         </div>
+      )}
+
+      {loading ? (
+        <div className="text-center py-12">
+          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#8A6FA0]"></div>
+          <p className="mt-4 text-white/70">Loading timelines...</p>
+        </div>
+      ) : (
+        <GanttChart timelines={timelines} />
+      )}
+    </div>
   )
 }
 

@@ -80,10 +80,10 @@ const programFilters = [
 export default function Header() {
   const { user, isAuthenticated, logout, loading } = useAuth()
   const pathname = usePathname()
-  
+
   // Check if we're on a dashboard route
   const isDashboardRoute = pathname?.startsWith("/dashboard") ?? false
-  
+
   // Get the correct href based on current route
   const getProgramHref = (program: string) => {
     if (isDashboardRoute) {

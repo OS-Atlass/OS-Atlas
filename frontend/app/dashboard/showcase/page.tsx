@@ -148,350 +148,345 @@ export default function ShowcasePage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
-          <div className="mb-8 flex items-center justify-between">
-            <div>
-              <h1 className="text-4xl font-bold mb-3 flex items-center gap-3">
-                <Award className="w-10 h-10 text-[#B899D6]" />
-                <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-                  Proposal Showcase
-                </span>
-              </h1>
-              <p className="text-lg text-white/70">
-                Explore successful projects from past participants and get
-                inspired
-              </p>
-            </div>
-            {isAuthenticated && user ? (
-              <button
-                onClick={() => setShowForm(!showForm)}
-                className="px-4 py-2 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl flex items-center gap-2 font-medium"
-              >
-                <Plus className="w-4 h-4" />
-                Submit Project
-              </button>
-            ) : (
-              <Link
-                href="/login?redirect=/showcase"
-                className="px-4 py-2 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl flex items-center gap-2 font-medium"
-              >
-                <Plus className="w-4 h-4" />
-                Log In to Submit
-              </Link>
-            )}
-          </div>
-
-          {showForm && isAuthenticated && user && (
-            <div className="mb-6 p-6 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-semibold">Submit Your Project</h2>
-                <button
-                  onClick={() => setShowForm(false)}
-                  className="text-muted-foreground hover:text-foreground"
-                >
-                  <span className="text-2xl">×</span>
-                </button>
-              </div>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Project Name *
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.projectName}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          projectName: e.target.value,
-                        })
-                      }
-                      className="w-full px-3 py-2 border border-border rounded-lg bg-background"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Your Name *
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.studentName}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          studentName: e.target.value,
-                        })
-                      }
-                      className="w-full px-3 py-2 border border-border rounded-lg bg-background"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Organization *
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.organizationName}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          organizationName: e.target.value,
-                        })
-                      }
-                      placeholder="Organization name"
-                      className="w-full px-3 py-2 border border-border rounded-lg bg-background"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Program *
-                    </label>
-                    <select
-                      value={formData.program}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          program: e.target.value as typeof formData.program,
-                        })
-                      }
-                      className="w-full px-3 py-2 border border-border rounded-lg bg-background"
-                    >
-                      <option value="GSoC">GSoC</option>
-                      <option value="LFX">LFX</option>
-                      <option value="SoB">SoB</option>
-                      <option value="ESoC">ESoC</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Year *
-                    </label>
-                    <input
-                      type="number"
-                      value={isNaN(formData.year) ? "" : formData.year}
-                      onChange={(e) => {
-                        const inputValue = e.target.value
-                        if (inputValue === "") {
-                          setFormData({
-                            ...formData,
-                            year: new Date().getFullYear() - 1,
-                          })
-                        } else {
-                          const yearValue = parseInt(inputValue, 10)
-                          if (!isNaN(yearValue)) {
-                            setFormData({ ...formData, year: yearValue })
-                          }
-                        }
-                      }}
-                      className="w-full px-3 py-2 border border-border rounded-lg bg-background"
-                      required
-                      min="2020"
-                      max={new Date().getFullYear() + 1}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Email
-                    </label>
-                    <input
-                      type="email"
-                      value={formData.studentEmail}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          studentEmail: e.target.value,
-                        })
-                      }
-                      className="w-full px-3 py-2 border border-border rounded-lg bg-background"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">
-                    Description *
-                  </label>
-                  <textarea
-                    value={formData.description}
-                    onChange={(e) =>
-                      setFormData({ ...formData, description: e.target.value })
-                    }
-                    rows={4}
-                    className="w-full px-3 py-2 border border-border rounded-lg bg-background"
-                    required
-                  />
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Proposal URL
-                    </label>
-                    <input
-                      type="url"
-                      value={formData.proposalUrl}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          proposalUrl: e.target.value,
-                        })
-                      }
-                      placeholder="https://..."
-                      className="w-full px-3 py-2 border border-border rounded-lg bg-background"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Project URL
-                    </label>
-                    <input
-                      type="url"
-                      value={formData.projectUrl}
-                      onChange={(e) =>
-                        setFormData({ ...formData, projectUrl: e.target.value })
-                      }
-                      placeholder="https://..."
-                      className="w-full px-3 py-2 border border-border rounded-lg bg-background"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Code URL (GitHub)
-                    </label>
-                    <input
-                      type="url"
-                      value={formData.codeUrl}
-                      onChange={(e) =>
-                        setFormData({ ...formData, codeUrl: e.target.value })
-                      }
-                      placeholder="https://github.com/..."
-                      className="w-full px-3 py-2 border border-border rounded-lg bg-background"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">
-                    Tags (comma-separated)
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.tags}
-                    onChange={(e) =>
-                      setFormData({ ...formData, tags: e.target.value })
-                    }
-                    placeholder="Python, Machine Learning, Web Development"
-                    className="w-full px-3 py-2 border border-border rounded-lg bg-background"
-                  />
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    type="submit"
-                    className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90"
-                  >
-                    Submit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowForm(false)}
-                    className="px-4 py-2 border border-border rounded-lg hover:bg-muted"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            </div>
-          )}
-
-          {loading ? (
-            <div className="text-center py-12">
-              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-            </div>
-          ) : projects.length === 0 ? (
-            <div className="text-center py-12 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl">
-              <Award className="w-12 h-12 mx-auto mb-4 text-white/50" />
-              <p className="text-white/70">No showcase projects yet</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {projects.map((project) => (
-                <div
-                  key={project._id}
-                  className="p-6 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl hover:shadow-lg hover:border-[#8A6FA0]/50 transition-all"
-                >
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-1 text-xs font-semibold rounded-full bg-primary/10 text-primary">
-                        {project.program} {project.year}
-                      </span>
-                      {project.status === "pending" && (
-                        <span className="px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 border border-yellow-200 dark:border-yellow-700">
-                          Pending Review
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <h3 className="font-semibold text-lg text-white mb-2">
-                    {project.projectName}
-                  </h3>
-                  <p className="text-sm text-white/70 mb-2">
-                    By {project.studentName}
-                  </p>
-                  <p className="text-sm text-white/70 mb-3">
-                    {project.organizationName}
-                  </p>
-                  <p className="text-sm text-white mb-4 line-clamp-3">
-                    {project.description}
-                  </p>
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {project.tags?.map((tag, idx) => (
-                      <span
-                        key={idx}
-                        className="px-2 py-1 text-xs bg-muted rounded"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="flex gap-2">
-                    {project.proposalUrl && (
-                      <a
-                        href={project.proposalUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-sm text-primary hover:underline"
-                      >
-                        <FileText className="w-4 h-4" />
-                        Proposal
-                      </a>
-                    )}
-                    {project.codeUrl && (
-                      <a
-                        href={project.codeUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-sm text-primary hover:underline"
-                      >
-                        <Github className="w-4 h-4" />
-                        Code
-                      </a>
-                    )}
-                    {project.projectUrl && (
-                      <a
-                        href={project.projectUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-1 text-sm text-primary hover:underline"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                        Project
-                      </a>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+      <div className="mb-8 flex items-center justify-between">
+        <div>
+          <h1 className="text-4xl font-bold mb-3 flex items-center gap-3">
+            <Award className="w-10 h-10 text-[#B899D6]" />
+            <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+              Proposal Showcase
+            </span>
+          </h1>
+          <p className="text-lg text-white/70">
+            Explore successful projects from past participants and get inspired
+          </p>
         </div>
+        {isAuthenticated && user ? (
+          <button
+            onClick={() => setShowForm(!showForm)}
+            className="px-4 py-2 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl flex items-center gap-2 font-medium"
+          >
+            <Plus className="w-4 h-4" />
+            Submit Project
+          </button>
+        ) : (
+          <Link
+            href="/login?redirect=/showcase"
+            className="px-4 py-2 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl flex items-center gap-2 font-medium"
+          >
+            <Plus className="w-4 h-4" />
+            Log In to Submit
+          </Link>
+        )}
+      </div>
+
+      {showForm && isAuthenticated && user && (
+        <div className="mb-6 p-6 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-semibold">Submit Your Project</h2>
+            <button
+              onClick={() => setShowForm(false)}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <span className="text-2xl">×</span>
+            </button>
+          </div>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  Project Name *
+                </label>
+                <input
+                  type="text"
+                  value={formData.projectName}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      projectName: e.target.value,
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  Your Name *
+                </label>
+                <input
+                  type="text"
+                  value={formData.studentName}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      studentName: e.target.value,
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  Organization *
+                </label>
+                <input
+                  type="text"
+                  value={formData.organizationName}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      organizationName: e.target.value,
+                    })
+                  }
+                  placeholder="Organization name"
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  Program *
+                </label>
+                <select
+                  value={formData.program}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      program: e.target.value as typeof formData.program,
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                >
+                  <option value="GSoC">GSoC</option>
+                  <option value="LFX">LFX</option>
+                  <option value="SoB">SoB</option>
+                  <option value="ESoC">ESoC</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">Year *</label>
+                <input
+                  type="number"
+                  value={isNaN(formData.year) ? "" : formData.year}
+                  onChange={(e) => {
+                    const inputValue = e.target.value
+                    if (inputValue === "") {
+                      setFormData({
+                        ...formData,
+                        year: new Date().getFullYear() - 1,
+                      })
+                    } else {
+                      const yearValue = parseInt(inputValue, 10)
+                      if (!isNaN(yearValue)) {
+                        setFormData({ ...formData, year: yearValue })
+                      }
+                    }
+                  }}
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                  required
+                  min="2020"
+                  max={new Date().getFullYear() + 1}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">Email</label>
+                <input
+                  type="email"
+                  value={formData.studentEmail}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      studentEmail: e.target.value,
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-2">
+                Description *
+              </label>
+              <textarea
+                value={formData.description}
+                onChange={(e) =>
+                  setFormData({ ...formData, description: e.target.value })
+                }
+                rows={4}
+                className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                required
+              />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  Proposal URL
+                </label>
+                <input
+                  type="url"
+                  value={formData.proposalUrl}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      proposalUrl: e.target.value,
+                    })
+                  }
+                  placeholder="https://..."
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  Project URL
+                </label>
+                <input
+                  type="url"
+                  value={formData.projectUrl}
+                  onChange={(e) =>
+                    setFormData({ ...formData, projectUrl: e.target.value })
+                  }
+                  placeholder="https://..."
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  Code URL (GitHub)
+                </label>
+                <input
+                  type="url"
+                  value={formData.codeUrl}
+                  onChange={(e) =>
+                    setFormData({ ...formData, codeUrl: e.target.value })
+                  }
+                  placeholder="https://github.com/..."
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-2">
+                Tags (comma-separated)
+              </label>
+              <input
+                type="text"
+                value={formData.tags}
+                onChange={(e) =>
+                  setFormData({ ...formData, tags: e.target.value })
+                }
+                placeholder="Python, Machine Learning, Web Development"
+                className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+              />
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="submit"
+                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90"
+              >
+                Submit
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowForm(false)}
+                className="px-4 py-2 border border-border rounded-lg hover:bg-muted"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="text-center py-12">
+          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
+      ) : projects.length === 0 ? (
+        <div className="text-center py-12 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl">
+          <Award className="w-12 h-12 mx-auto mb-4 text-white/50" />
+          <p className="text-white/70">No showcase projects yet</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {projects.map((project) => (
+            <div
+              key={project._id}
+              className="p-6 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl hover:shadow-lg hover:border-[#8A6FA0]/50 transition-all"
+            >
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <span className="px-2 py-1 text-xs font-semibold rounded-full bg-primary/10 text-primary">
+                    {project.program} {project.year}
+                  </span>
+                  {project.status === "pending" && (
+                    <span className="px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 border border-yellow-200 dark:border-yellow-700">
+                      Pending Review
+                    </span>
+                  )}
+                </div>
+              </div>
+              <h3 className="font-semibold text-lg text-white mb-2">
+                {project.projectName}
+              </h3>
+              <p className="text-sm text-white/70 mb-2">
+                By {project.studentName}
+              </p>
+              <p className="text-sm text-white/70 mb-3">
+                {project.organizationName}
+              </p>
+              <p className="text-sm text-white mb-4 line-clamp-3">
+                {project.description}
+              </p>
+              <div className="flex flex-wrap gap-2 mb-4">
+                {project.tags?.map((tag, idx) => (
+                  <span
+                    key={idx}
+                    className="px-2 py-1 text-xs bg-muted rounded"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              <div className="flex gap-2">
+                {project.proposalUrl && (
+                  <a
+                    href={project.proposalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1 text-sm text-primary hover:underline"
+                  >
+                    <FileText className="w-4 h-4" />
+                    Proposal
+                  </a>
+                )}
+                {project.codeUrl && (
+                  <a
+                    href={project.codeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1 text-sm text-primary hover:underline"
+                  >
+                    <Github className="w-4 h-4" />
+                    Code
+                  </a>
+                )}
+                {project.projectUrl && (
+                  <a
+                    href={project.projectUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1 text-sm text-primary hover:underline"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    Project
+                  </a>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }

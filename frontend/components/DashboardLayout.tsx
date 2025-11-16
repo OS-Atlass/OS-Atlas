@@ -3,10 +3,7 @@
 import { ReactNode } from "react"
 import { AppSidebar } from "@/components/app-sidebar"
 import { SiteHeader } from "@/components/site-header"
-import {
-  SidebarInset,
-  SidebarProvider,
-} from "@/components/ui/sidebar"
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 
 interface DashboardLayoutProps {
   children: ReactNode
@@ -37,12 +34,9 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
           <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
 
-          <div className="relative z-0">
-            {children}
-          </div>
+          <div className="relative z-0">{children}</div>
         </div>
       </SidebarInset>
     </SidebarProvider>
   )
 }
-

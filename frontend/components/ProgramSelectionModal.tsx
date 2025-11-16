@@ -96,7 +96,7 @@ export default function ProgramSelectionModal({
 }: ProgramSelectionModalProps) {
   const pathname = usePathname()
   const isDashboardRoute = pathname?.startsWith("/dashboard") ?? false
-  
+
   const getProgramHref = (program: string) => {
     if (isDashboardRoute) {
       return `/dashboard/organizations?program=${program}`
