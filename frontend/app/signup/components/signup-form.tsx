@@ -109,26 +109,29 @@ export function SignupForm({
 
   // Calculate cooldown status based on lastSignupAttempt and blockedUntil
   const isCooldownActive = useMemo(() => {
-    const now = Date.now()
+    // Use currentTime state instead of Date.now() to avoid impure function calls
+    const now = currentTime
     // 5 seconds to match MIN_REQUEST_INTERVAL in supabaseAuth.ts
     const basicCooldown =
       lastSignupAttempt > 0 && now - lastSignupAttempt < COOLDOWN_INTERVAL_MS
     const rateLimitBlock = blockedUntil && blockedUntil > now
     return basicCooldown || rateLimitBlock || false
-  }, [lastSignupAttempt, blockedUntil])
+  }, [lastSignupAttempt, blockedUntil, currentTime])
 
   // Calculate remaining wait time
   const remainingWaitTime = useMemo(() => {
-    if (blockedUntil && blockedUntil > Date.now()) {
-      return Math.ceil((blockedUntil - Date.now()) / 1000)
+    // Use currentTime state instead of Date.now() to avoid impure function calls
+    const now = currentTime
+    if (blockedUntil && blockedUntil > now) {
+      return Math.ceil((blockedUntil - now) / 1000)
     }
     if (lastSignupAttempt > 0) {
       // 5 seconds to match MIN_REQUEST_INTERVAL in supabaseAuth.ts
-      const remaining = COOLDOWN_INTERVAL_MS - (Date.now() - lastSignupAttempt)
+      const remaining = COOLDOWN_INTERVAL_MS - (now - lastSignupAttempt)
       return remaining > 0 ? Math.ceil(remaining / 1000) : 0
     }
     return 0
-  }, [blockedUntil, lastSignupAttempt])
+  }, [blockedUntil, lastSignupAttempt, currentTime])
 
   // Debounce function to prevent rapid submissions
   const handleEmailSignup = async (e: React.FormEvent) => {
@@ -170,7 +173,10 @@ export function SignupForm({
     const now = Date.now()
     const timeSinceLastAttempt = now - lastSignupAttempt
     if (timeSinceLastAttempt < COOLDOWN_INTERVAL_MS) {
-      const remainingTime = ((COOLDOWN_INTERVAL_MS - timeSinceLastAttempt) / 1000).toFixed(1)
+      const remainingTime = (
+        (COOLDOWN_INTERVAL_MS - timeSinceLastAttempt) /
+        1000
+      ).toFixed(1)
       setError(`Please wait ${remainingTime} seconds before trying again.`)
       return
     }
@@ -227,7 +233,10 @@ export function SignupForm({
 
     // Clear rate limit state only if email is different from last signup attempt
     const trimmedEmail = email.trim()
-    if (lastAttemptedEmailRef.current && lastAttemptedEmailRef.current !== trimmedEmail) {
+    if (
+      lastAttemptedEmailRef.current &&
+      lastAttemptedEmailRef.current !== trimmedEmail
+    ) {
       // User is trying to sign up with a different email - clear rate limit state
       clearRateLimitState()
       setBlockedUntil(null)
