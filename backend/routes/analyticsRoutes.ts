@@ -105,7 +105,7 @@ router.get("/prs", authMiddleware, async (req: AuthRequest, res: Response) => {
       return res.status(401).json({ error: "Unauthorized" });
     }
 
-    const user = await User.findById(userId);
+    const user = await User.findById(userId).select("+githubAccessToken");
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
@@ -142,8 +142,8 @@ router.get("/prs", authMiddleware, async (req: AuthRequest, res: Response) => {
       });
     }
 
-    // Use user's GitHub access token if available
-    const userAccessToken = user.githubAccessToken;
+    // Use user's GitHub access token if available (decrypt it)
+    const userAccessToken = user.decryptGitHubToken();
 
     if (!userAccessToken && !user.githubId) {
       return res.status(400).json({
@@ -158,7 +158,7 @@ router.get("/prs", authMiddleware, async (req: AuthRequest, res: Response) => {
     if (userAccessToken) {
       // If we have access token, use /user endpoint to get authenticated user info
       try {
-        const userInfo = await githubRequest(`${GITHUB_API_BASE}/user`, userAccessToken);
+        const userInfo = await githubRequest(`${GITHUB_API_BASE}/user`, userAccessToken || undefined);
         if (userInfo && userInfo.login) {
           verifiedUsername = userInfo.login;
         }
@@ -178,21 +178,21 @@ router.get("/prs", authMiddleware, async (req: AuthRequest, res: Response) => {
     }
 
     // Fetch all PRs created by the user
-    // Use /user/issues endpoint if we have access token (includes private repos), otherwise use search
+    // Use /search/issues endpoint (same URL for both authenticated and unauthenticated requests)
+    const prsUrl = `${GITHUB_API_BASE}/search/issues?q=author:${verifiedUsername}+type:pr&sort=updated&order=desc&per_page=100`;
     let prsData;
+    
     if (userAccessToken) {
-      // Use /search/issues with authenticated token for better results
-      const prsUrl = `${GITHUB_API_BASE}/search/issues?q=author:${verifiedUsername}+type:pr&sort=updated&order=desc&per_page=100`;
+      // Use authenticated token for better results and rate limits
       console.log(`Fetching PRs for authenticated user: ${verifiedUsername}`);
-      prsData = await githubRequest(prsUrl, userAccessToken);
+      prsData = await githubRequest(prsUrl, userAccessToken || undefined);
     } else {
-      const prsUrl = `${GITHUB_API_BASE}/search/issues?q=author:${verifiedUsername}+type:pr&sort=updated&order=desc&per_page=100`;
       console.log(`Fetching PRs for user: ${verifiedUsername}`);
       prsData = await githubRequest(prsUrl);
     }
 
     if (!prsData) {
-      console.warn(`No data returned from GitHub API for PRs query`);
+      console.warn(`No data returned from GitHub API for PRs query: ${prsUrl}`);
       return res.json({ prs: [], total: 0 });
     }
 
@@ -300,8 +300,8 @@ router.get("/issues/opened", authMiddleware, async (req: AuthRequest, res: Respo
       });
     }
 
-    // Use user's GitHub access token if available
-    const userAccessToken = user.githubAccessToken;
+    // Use user's GitHub access token if available (decrypt it)
+    const userAccessToken = user.decryptGitHubToken();
 
     if (!userAccessToken && !user.githubId) {
       return res.status(400).json({
@@ -327,7 +327,7 @@ router.get("/issues/opened", authMiddleware, async (req: AuthRequest, res: Respo
     // Fetch all issues opened by the user
     const issuesUrl = `${GITHUB_API_BASE}/search/issues?q=author:${verifiedUsername}+type:issue&sort=updated&order=desc&per_page=100`;
     console.log(`Fetching opened issues for user: ${verifiedUsername}`);
-    const issuesData = await githubRequest(issuesUrl, userAccessToken);
+    const issuesData = await githubRequest(issuesUrl, userAccessToken || undefined);
 
     if (!issuesData || !issuesData.items) {
       return res.json({ issues: [], total: 0 });
@@ -419,8 +419,8 @@ router.get("/issues/assigned", authMiddleware, async (req: AuthRequest, res: Res
       });
     }
 
-    // Use user's GitHub access token if available
-    const userAccessToken = user.githubAccessToken;
+    // Use user's GitHub access token if available (decrypt it)
+    const userAccessToken = user.decryptGitHubToken();
 
     if (!userAccessToken && !user.githubId) {
       return res.status(400).json({
@@ -446,7 +446,7 @@ router.get("/issues/assigned", authMiddleware, async (req: AuthRequest, res: Res
     // Fetch all issues assigned to the user
     const issuesUrl = `${GITHUB_API_BASE}/search/issues?q=assignee:${verifiedUsername}+type:issue&sort=updated&order=desc&per_page=100`;
     console.log(`Fetching assigned issues for user: ${verifiedUsername}`);
-    const issuesData = await githubRequest(issuesUrl, userAccessToken);
+    const issuesData = await githubRequest(issuesUrl, userAccessToken || undefined);
 
     if (!issuesData || !issuesData.items) {
       return res.json({ issues: [], total: 0 });

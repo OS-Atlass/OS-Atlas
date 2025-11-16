@@ -693,6 +693,12 @@ export async function submitCommunitySuggestion(
 }
 
 // Analytics API
+interface AnalyticsError {
+  message?: string
+  error?: string
+  [key: string]: unknown
+}
+
 export interface GitHubPR {
   id: number
   number: number
@@ -760,7 +766,7 @@ export async function fetchUserPRs(token: string): Promise<PRsResponse> {
     })
 
     if (!response.ok) {
-      let errorData: { message?: string; error?: string } = {}
+      let errorData: AnalyticsError = {}
       try {
         errorData = await response.json()
       } catch {
@@ -799,7 +805,7 @@ export async function fetchUserOpenedIssues(
   })
 
   if (!response.ok) {
-    let errorData: { message?: string; error?: string } = {}
+    let errorData: AnalyticsError = {}
     try {
       errorData = await response.json()
     } catch {
@@ -831,7 +837,7 @@ export async function fetchUserAssignedIssues(
   )
 
   if (!response.ok) {
-    let errorData: { message?: string; error?: string } = {}
+    let errorData: AnalyticsError = {}
     try {
       errorData = await response.json()
     } catch {
