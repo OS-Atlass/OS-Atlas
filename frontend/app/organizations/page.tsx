@@ -8,7 +8,7 @@ import {
   useRef,
   Suspense,
 } from "react"
-import { useSearchParams } from "next/navigation"
+import { useSearchParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import { Home, ChevronRight } from "lucide-react"
 import { fetchOrganizations, Organization } from "@/lib/api"
@@ -62,11 +62,57 @@ const organizationsCache = new Map<
 
 const CACHE_DURATION = 5 * 60 * 1000 // 5 minutes
 
+// LocalStorage key for saving filters
+const FILTERS_STORAGE_KEY = "organizationFilters"
+
+// Type for saved filters
+type SavedFilters = {
+  years: number[]
+  categories: string[]
+  technologies: string[]
+  topics: string[]
+  contributionTypes: string[]
+  difficulties: string[]
+  eligibility: string[]
+  communicationChannels: string[]
+  minScore: number | null
+  searchTerm: string
+}
+
+// Save filters to localStorage
+const saveFiltersToStorage = (filters: SavedFilters) => {
+  if (typeof window !== "undefined") {
+    try {
+      localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(filters))
+    } catch (error) {
+      console.error("Failed to save filters to localStorage:", error)
+    }
+  }
+}
+
+// Load filters from localStorage
+const loadFiltersFromStorage = (): SavedFilters | null => {
+  if (typeof window !== "undefined") {
+    try {
+      const saved = localStorage.getItem(FILTERS_STORAGE_KEY)
+      if (saved) {
+        return JSON.parse(saved) as SavedFilters
+      }
+    } catch (error) {
+      console.error("Failed to load filters from localStorage:", error)
+    }
+  }
+  return null
+}
+
 function OrganizationsPageContent() {
   const searchParams = useSearchParams()
+  const router = useRouter()
   const isFetchingRef = useRef(false)
   const abortControllerRef = useRef<AbortController | null>(null)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const hasRedirectedRef = useRef(false)
+  const filtersRestoredRef = useRef(false)
 
   // Data states
   const [organizations, setOrganizations] = useState<Organization[]>([])
@@ -87,10 +133,6 @@ function OrganizationsPageContent() {
   const [initialLoad, setInitialLoad] = useState(true)
   const previousProgramsRef = useRef<ProgramName[]>([])
 
-  // Filter states
-  const [searchTerm, setSearchTerm] = useState("")
-  const debouncedSearchTerm = useDebounce(searchTerm, 150)
-
   // Initialize selectedPrograms from URL params
   const getInitialPrograms = useCallback((): ProgramName[] => {
     const programParam = searchParams.get("program")
@@ -107,20 +149,46 @@ function OrganizationsPageContent() {
   )
   const [selectedPrograms, setSelectedPrograms] =
     useState<ProgramName[]>(initialPrograms)
-  const [selectedYears, setSelectedYears] = useState<number[]>([])
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([])
-  const [selectedTechnologies, setSelectedTechnologies] = useState<string[]>([])
-  const [selectedTopics, setSelectedTopics] = useState<string[]>([])
+
+  // Load saved filters from localStorage on initial load
+  const savedFilters = useMemo(() => {
+    if (!filtersRestoredRef.current && typeof window !== "undefined") {
+      return loadFiltersFromStorage()
+    }
+    return null
+  }, [])
+
+  // Filter states - initialize from saved filters if available
+  const [searchTerm, setSearchTerm] = useState(savedFilters?.searchTerm || "")
+  const debouncedSearchTerm = useDebounce(searchTerm, 150)
+  const [selectedYears, setSelectedYears] = useState<number[]>(
+    savedFilters?.years || []
+  )
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(
+    savedFilters?.categories || []
+  )
+  const [selectedTechnologies, setSelectedTechnologies] = useState<string[]>(
+    savedFilters?.technologies || []
+  )
+  const [selectedTopics, setSelectedTopics] = useState<string[]>(
+    savedFilters?.topics || []
+  )
 
   // Advanced filter states
   const [selectedContributionTypes, setSelectedContributionTypes] = useState<
     string[]
-  >([])
-  const [selectedDifficulties, setSelectedDifficulties] = useState<string[]>([])
-  const [selectedEligibility, setSelectedEligibility] = useState<string[]>([])
+  >(savedFilters?.contributionTypes || [])
+  const [selectedDifficulties, setSelectedDifficulties] = useState<string[]>(
+    savedFilters?.difficulties || []
+  )
+  const [selectedEligibility, setSelectedEligibility] = useState<string[]>(
+    savedFilters?.eligibility || []
+  )
   const [selectedCommunicationChannels, setSelectedCommunicationChannels] =
-    useState<string[]>([])
-  const [minScore, setMinScore] = useState<number | null>(null)
+    useState<string[]>(savedFilters?.communicationChannels || [])
+  const [minScore, setMinScore] = useState<number | null>(
+    savedFilters?.minScore ?? null
+  )
 
   // Compare feature states
   const [selectedForCompare, setSelectedForCompare] = useState<Set<string>>(
@@ -172,7 +240,51 @@ function OrganizationsPageContent() {
   useEffect(() => {
     const programs = getInitialPrograms()
     setSelectedPrograms(programs)
+    
+    // Save program to localStorage when selected from URL
+    if (programs.length > 0 && typeof window !== "undefined") {
+      localStorage.setItem("lastOpenedProgram", programs[0])
+    }
   }, [getInitialPrograms])
+
+  // Mark filters as restored after initial load
+  useEffect(() => {
+    if (!filtersRestoredRef.current) {
+      filtersRestoredRef.current = true
+    }
+  }, [])
+
+  // Save filters to localStorage whenever they change
+  useEffect(() => {
+    // Don't save on initial load (before filters are restored)
+    if (!filtersRestoredRef.current) return
+
+    const filtersToSave: SavedFilters = {
+      years: selectedYears,
+      categories: selectedCategories,
+      technologies: selectedTechnologies,
+      topics: selectedTopics,
+      contributionTypes: selectedContributionTypes,
+      difficulties: selectedDifficulties,
+      eligibility: selectedEligibility,
+      communicationChannels: selectedCommunicationChannels,
+      minScore: minScore,
+      searchTerm: searchTerm,
+    }
+
+    saveFiltersToStorage(filtersToSave)
+  }, [
+    selectedYears,
+    selectedCategories,
+    selectedTechnologies,
+    selectedTopics,
+    selectedContributionTypes,
+    selectedDifficulties,
+    selectedEligibility,
+    selectedCommunicationChannels,
+    minScore,
+    searchTerm,
+  ])
 
   // Check if program is selected from URL (coming from landing page or navbar)
   // Check directly from URL params to avoid flash during state initialization
@@ -184,22 +296,76 @@ function OrganizationsPageContent() {
     )
   }, [searchParams])
 
-  // Show modal if no program is selected
-  // Initialize based on URL params to prevent flash
+  // Check if we should show modal or redirect to last program
   const shouldShowModal = useMemo(() => {
+    const showModalParam = searchParams.get("showModal")
     const programParam = searchParams.get("program")
-    return (
-      programParam === null ||
-      !["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)
-    )
+    
+    // If showModal=true is explicitly set, show the modal
+    if (showModalParam === "true") {
+      return true
+    }
+    
+    // If a program is already selected in URL, don't show modal
+    if (programParam && ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)) {
+      return false
+    }
+    
+    // Otherwise, check if we should redirect to last program
+    return false
   }, [searchParams])
 
   const [showProgramModal, setShowProgramModal] = useState(shouldShowModal)
 
+  // Handle redirect to last opened program
   useEffect(() => {
-    // Update modal state when URL changes
-    setShowProgramModal(shouldShowModal)
-  }, [shouldShowModal])
+    const showModalParam = searchParams.get("showModal")
+    const programParam = searchParams.get("program")
+    
+    // If showModal=true is set, show modal and don't redirect
+    if (showModalParam === "true") {
+      setShowProgramModal(true)
+      return
+    }
+    
+    // If program is already in URL, don't redirect
+    if (programParam && ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)) {
+      setShowProgramModal(false)
+      return
+    }
+    
+    // Only redirect if we haven't redirected yet and no program/showModal param exists
+    if (!hasRedirectedRef.current) {
+      // Check localStorage for last opened program
+      if (typeof window !== "undefined") {
+        const lastProgram = localStorage.getItem("lastOpenedProgram")
+        if (lastProgram && ["GSoC", "LFX", "SoB", "ESoC"].includes(lastProgram)) {
+          // Redirect to last opened program
+          hasRedirectedRef.current = true
+          router.replace(`/organizations?program=${lastProgram}`)
+          return
+        }
+      }
+      
+      // No last program found, show modal
+      setShowProgramModal(true)
+      hasRedirectedRef.current = true
+    }
+  }, [searchParams, router])
+
+  useEffect(() => {
+    // Update modal state when URL changes (e.g., when showModal param is removed)
+    const showModalParam = searchParams.get("showModal")
+    const programParam = searchParams.get("program")
+    
+    if (showModalParam === "true") {
+      setShowProgramModal(true)
+      // Reset redirect ref when showModal is explicitly set
+      hasRedirectedRef.current = false
+    } else if (programParam && ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)) {
+      setShowProgramModal(false)
+    }
+  }, [searchParams])
 
   // Fetch organizations when filters change
   const loadOrganizations = useCallback(async () => {
@@ -540,6 +706,10 @@ function OrganizationsPageContent() {
       setSelectedCommunicationChannels([])
       setMinScore(null)
       setSearchTerm("")
+      // Clear saved filters from localStorage
+      if (typeof window !== "undefined") {
+        localStorage.removeItem(FILTERS_STORAGE_KEY)
+      }
     } else {
       // Clear everything including programs
       setSelectedPrograms([])
@@ -553,6 +723,10 @@ function OrganizationsPageContent() {
       setSelectedCommunicationChannels([])
       setMinScore(null)
       setSearchTerm("")
+      // Clear saved filters from localStorage
+      if (typeof window !== "undefined") {
+        localStorage.removeItem(FILTERS_STORAGE_KEY)
+      }
     }
   }, [isProgramFromURL, selectedPrograms])
 
