@@ -1,0 +1,21 @@
+name: Notify Discord on PR closed
+
+on:
+  pull_request:
+    types: [closed]
+
+jobs:
+  discord:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send to Discord (Ilshidur)
+        uses: Ilshidur/action-discord@0.4.0
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_PR }}
+        with:
+          args: |
+            🚪 Pull Request Closed
+            **Title:** ${{ github.event.pull_request.title }}
+            **By:** ${{ github.event.pull_request.user.login }}
+            **URL:** ${{ github.event.pull_request.html_url }}
+            **Was Merged?:** ${{ github.event.pull_request.merged }}
