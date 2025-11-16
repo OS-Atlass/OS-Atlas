@@ -3,11 +3,12 @@
 import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import Link from "next/link"
-import { Home } from "lucide-react"
+import { Home, Heart, Plus } from "lucide-react"
 import { Organization } from "@/lib/api"
 import OrganizationCard from "@/components/OrganizationCard"
 import Header from "@/components/Header"
 import NavigationSidebar from "@/components/NavigationSidebar"
+import ProgramSelectionModal from "@/components/ProgramSelectionModal"
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
@@ -26,6 +27,7 @@ export default function WishlistPage() {
   const [wishlist, setWishlist] = useState<WishlistItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [showProgramModal, setShowProgramModal] = useState(false)
 
   useEffect(() => {
     if (authLoading) {
@@ -94,6 +96,12 @@ export default function WishlistPage() {
 
   return (
     <div className="relative min-h-screen">
+      {/* Program Selection Modal */}
+      <ProgramSelectionModal
+        isOpen={showProgramModal}
+        onClose={() => setShowProgramModal(false)}
+      />
+
       {/* Background matching landing page */}
       <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
       
@@ -136,111 +144,106 @@ export default function WishlistPage() {
         </div>
 
         {/* Main Content */}
-        <div className={`max-w-7xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
-          <div className="mb-8">
-            <h1 className="text-4xl font-bold mb-3 flex items-center gap-3">
-              <span className="text-4xl"></span>
-              <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-                My Wishlist
-              </span>
-            </h1>
-            <p className="text-lg text-white/70">
-              {!authLoading && !isAuthenticated
-                ? "Save your favorite organizations for easy access"
-                : loading
-                ? "Loading..."
-                : (
-                  <>
-                    You have {wishlist.length}{" "}
-                    {wishlist.length === 1 ? "organization" : "organizations"} saved
-                  </>
-                )}
-            </p>
-          </div>
-
-          {!authLoading && !isAuthenticated ? (
-            <div className="flex items-center justify-center min-h-[60vh]">
-              <div className="text-center max-w-md w-full">
-                <div className="text-6xl mb-6">🔒</div>
-                <h2 className="text-3xl font-bold text-white mb-4">
-                  Please log in to view your wishlist
-                </h2>
-                <p className="text-white/70 mb-8 text-base">
-                  Sign in to save and manage your favorite organizations for easy access
-                </p>
-                <div className="flex items-center justify-center gap-4">
-                  <Link
-                    href="/login?redirect=/wishlist"
-                    className="px-6 py-2.5 bg-[#8A6FA0] hover:bg-[#8A6FA0]/90 text-white rounded-lg font-medium transition-all"
-                  >
-                    Log In
-                  </Link>
-                  <Link
-                    href="/signup?redirect=/wishlist"
-                    className="px-6 py-2.5 bg-white hover:bg-white/90 text-[#533F67] rounded-lg font-medium transition-all"
-                  >
-                    Sign Up
-                  </Link>
-                </div>
+        {!authLoading && !isAuthenticated ? (
+          <div className={`flex items-center justify-center min-h-[calc(100vh-120px)] transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+            <div className="text-center max-w-md w-full">
+              <div className="text-6xl mb-6">🔒</div>
+              <h2 className="text-3xl font-bold text-white mb-4">
+                Please log in to view your wishlist
+              </h2>
+              <p className="text-white/70 mb-8 text-base">
+                Sign in to save and manage your favorite organizations for easy access
+              </p>
+              <div className="flex items-center justify-center gap-4">
+                <Link
+                  href="/login?redirect=/wishlist"
+                  className="px-6 py-2.5 bg-[#8A6FA0] hover:bg-[#8A6FA0]/90 text-white rounded-lg font-medium transition-all"
+                >
+                  Log In
+                </Link>
+                <Link
+                  href="/signup?redirect=/wishlist"
+                  className="px-6 py-2.5 bg-white hover:bg-white/90 text-[#533F67] rounded-lg font-medium transition-all"
+                >
+                  Sign Up
+                </Link>
               </div>
             </div>
-          ) : (
-            <>
-              {error && (
-                <div className="bg-red-900/20 backdrop-blur-md border border-red-500/30 rounded-xl p-4 mb-6 text-red-200">
-                  <p>{error}</p>
-                </div>
-              )}
+          </div>
+        ) : loading ? (
+          <div className={`flex items-center justify-center min-h-[calc(100vh-120px)] transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+            <div className="text-center">
+              <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#8A6FA0]"></div>
+              <p className="mt-4 text-white/70">Loading your wishlist...</p>
+            </div>
+          </div>
+        ) : wishlist.length === 0 ? (
+          <div className={`flex items-center justify-center min-h-[calc(100vh-120px)] transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+            <div className="text-center max-w-md w-full">
+              <div className="relative inline-flex items-center justify-center mb-4">
+                <Heart className="w-16 h-16 text-white/50" strokeWidth={1.5} />
+                <Plus className="w-5 h-5 text-white/50 absolute -top-1 -right-1" strokeWidth={3} />
+              </div>
+              <h2 className="text-2xl font-semibold text-white mb-2">
+                Your wishlist is empty
+              </h2>
+              <p className="text-white/70 mb-6">
+                Start adding organizations you&apos;re interested in!
+              </p>
+              <button
+                onClick={() => setShowProgramModal(true)}
+                className="inline-block px-6 py-3 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg font-medium transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl"
+              >
+                Explore Organizations
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className={`max-w-7xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+            <div className="mb-8">
+              <h1 className="text-4xl font-bold mb-3 flex items-center gap-3">
+                <span className="text-4xl"></span>
+                <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                  My Wishlist
+                </span>
+              </h1>
+              <p className="text-lg text-white/70">
+                You have {wishlist.length}{" "}
+                {wishlist.length === 1 ? "organization" : "organizations"} saved
+              </p>
+            </div>
 
-              {loading ? (
-                <div className="text-center py-16">
-                  <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#8A6FA0]"></div>
-                  <p className="mt-4 text-white/70">Loading your wishlist...</p>
+            {error && (
+              <div className="bg-red-900/20 backdrop-blur-md border border-red-500/30 rounded-xl p-4 mb-6 text-red-200">
+                <p>{error}</p>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {wishlist.map((item) => (
+                <div key={item.organization_id._id} className="flex flex-col">
+                  <div className="flex-1">
+                    <OrganizationCard organization={item.organization_id} />
+                  </div>
+                  <div className="mt-3 flex items-center gap-2">
+                    <button
+                      onClick={() => handleRemove(item.organization_id._id)}
+                      className="flex-1 px-3 py-2 text-sm bg-red-900/20 hover:bg-red-900/30 text-red-300 border border-red-500/30 rounded-lg transition-all font-medium"
+                    >
+                      🗑️ Remove
+                    </button>
+                    <Link
+                      href={`/organizations/${item.organization_id.slug}`}
+                      className="flex-1 px-3 py-2 text-sm bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white border border-[#8A6FA0]/50 rounded-lg transition-all text-center font-medium"
+                    >
+                      View Details
+                    </Link>
+                  </div>
                 </div>
-              ) : wishlist.length === 0 ? (
-                <div className="text-center py-16">
-                  <div className="text-6xl mb-4">💔</div>
-                  <h2 className="text-2xl font-semibold text-white mb-2">
-                    Your wishlist is empty
-                  </h2>
-                  <p className="text-white/70 mb-6">
-                    Start adding organizations you&apos;re interested in!
-                  </p>
-                  <Link
-                    href="/organizations"
-                    className="inline-block px-6 py-3 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg font-medium transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl"
-                  >
-                    Explore Organizations
-                  </Link>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {wishlist.map((item) => (
-                    <div key={item.organization_id._id} className="flex flex-col">
-                      <div className="flex-1">
-                        <OrganizationCard organization={item.organization_id} />
-                      </div>
-                      <div className="mt-3 flex items-center gap-2">
-                        <button
-                          onClick={() => handleRemove(item.organization_id._id)}
-                          className="flex-1 px-3 py-2 text-sm bg-red-900/20 hover:bg-red-900/30 text-red-300 border border-red-500/30 rounded-lg transition-all font-medium"
-                        >
-                          🗑️ Remove
-                        </button>
-                        <Link
-                          href={`/organizations/${item.organization_id.slug}`}
-                          className="flex-1 px-3 py-2 text-sm bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white border border-[#8A6FA0]/50 rounded-lg transition-all text-center font-medium"
-                        >
-                          View Details
-                        </Link>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-        </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )

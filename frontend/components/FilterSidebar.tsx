@@ -26,6 +26,7 @@ interface FilterSidebarProps {
   selectedEligibility: string[]
   selectedCommunicationChannels: string[]
   minScore: number | null
+  isProgramFromURL?: boolean
   onProgramToggle: (program: ProgramName) => void
   onYearToggle: (year: number) => void
   onCategoryToggle: (category: string) => void
@@ -51,6 +52,7 @@ export default function FilterSidebar({
   selectedEligibility,
   selectedCommunicationChannels,
   minScore,
+  isProgramFromURL = false,
   onProgramToggle,
   onYearToggle,
   onCategoryToggle,
@@ -118,8 +120,9 @@ export default function FilterSidebar({
     c.toLowerCase().includes(communicationChannelSearch.toLowerCase())
   )
 
+  // Don't count program filter if it came from URL
   const hasActiveFilters =
-    selectedPrograms.length > 0 ||
+    (!isProgramFromURL && selectedPrograms.length > 0) ||
     selectedYears.length > 0 ||
     selectedCategories.length > 0 ||
     selectedTechnologies.length > 0 ||

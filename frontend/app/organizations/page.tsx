@@ -16,6 +16,7 @@ import FilterSidebar from "@/components/FilterSidebar"
 import OrganizationGrid from "@/components/OrganizationGrid"
 import Header from "@/components/Header"
 import NavigationSidebar from "@/components/NavigationSidebar"
+import ProgramSelectionModal from "@/components/ProgramSelectionModal"
 
 type ProgramName = "GSoC" | "LFX" | "SoB" | "ESoC"
 
@@ -73,7 +74,9 @@ function OrganizationsPageContent() {
     return []
   }, [searchParams])
 
-  const [selectedPrograms, setSelectedPrograms] = useState<ProgramName[]>([])
+  // Initialize selectedPrograms directly from URL to prevent flash
+  const initialPrograms = useMemo(() => getInitialPrograms(), [getInitialPrograms])
+  const [selectedPrograms, setSelectedPrograms] = useState<ProgramName[]>(initialPrograms)
   const [selectedYears, setSelectedYears] = useState<number[]>([])
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
   const [selectedTechnologies, setSelectedTechnologies] = useState<string[]>([])
@@ -141,13 +144,39 @@ function OrganizationsPageContent() {
     setSelectedPrograms(programs)
   }, [getInitialPrograms])
 
-  // Check if program is selected from URL (coming from landing page)
+  // Check if program is selected from URL (coming from landing page or navbar)
+  // Check directly from URL params to avoid flash during state initialization
   const isProgramFromURL = useMemo(() => {
-    return searchParams.get("program") !== null && selectedPrograms.length === 1
-  }, [searchParams, selectedPrograms])
+    const programParam = searchParams.get("program")
+    return programParam !== null && 
+           ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)
+  }, [searchParams])
+
+  // Show modal if no program is selected
+  // Initialize based on URL params to prevent flash
+  const shouldShowModal = useMemo(() => {
+    const programParam = searchParams.get("program")
+    return programParam === null || !["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)
+  }, [searchParams])
+  
+  const [showProgramModal, setShowProgramModal] = useState(shouldShowModal)
+  
+  useEffect(() => {
+    // Update modal state when URL changes
+    setShowProgramModal(shouldShowModal)
+  }, [shouldShowModal])
 
   // Fetch organizations when filters change
   const loadOrganizations = useCallback(async () => {
+    // Don't fetch if no program is selected
+    if (selectedPrograms.length === 0) {
+      setOrganizations([])
+      setTotalResults(0)
+      setInitialLoad(false)
+      setLoading(false)
+      return
+    }
+
     // Prevent concurrent requests
     if (isFetchingRef.current) {
       console.log("Request already in progress, skipping...")
@@ -356,6 +385,12 @@ function OrganizationsPageContent() {
 
   return (
     <div className="relative min-h-screen">
+      {/* Program Selection Modal */}
+      <ProgramSelectionModal
+        isOpen={showProgramModal}
+        onClose={() => setShowProgramModal(false)}
+      />
+
       {/* Background matching landing page */}
       <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
       
@@ -452,6 +487,7 @@ function OrganizationsPageContent() {
               selectedEligibility={selectedEligibility}
               selectedCommunicationChannels={selectedCommunicationChannels}
               minScore={minScore}
+              isProgramFromURL={isProgramFromURL}
               {...handlers}
             />
           </div>

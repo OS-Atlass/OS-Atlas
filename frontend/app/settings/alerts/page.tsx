@@ -297,242 +297,258 @@ export default function EmailAlertsPage() {
         </div>
 
         {/* Main Content */}
-        <div className={`max-w-4xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
-          <div className="mb-8">
-            <h1 className="text-4xl font-bold mb-3 flex items-center gap-3">
-              <Bell className="w-10 h-10 text-[#B899D6]" />
-              <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-                Email Alerts
-              </span>
-            </h1>
-            <p className="text-lg text-white/70">
-              Get notified about program announcements, new mentorships, and
-              application deadlines
-            </p>
-          </div>
-
-          {error && (
-            <div className="mb-4 p-4 bg-red-900/20 backdrop-blur-md border border-red-500/30 rounded-xl text-red-200">
-              {error}
-            </div>
-          )}
-
-          {!showForm ? (
-            <button
-              onClick={() => setShowForm(true)}
-              className="mb-6 px-4 py-2 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl flex items-center gap-2 font-medium"
-            >
-              <Plus className="w-4 h-4" />
-              Create New Alert
-            </button>
-          ) : (
-            <div className="mb-6 p-6 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-semibold">Create New Alert</h2>
-                <button
-                  onClick={() => setShowForm(false)}
-                  className="text-muted-foreground hover:text-foreground"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium mb-2">
-                    Alert Type
-                  </label>
-                  <select
-                    value={formData.alertType}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        alertType: e.target.value as typeof formData.alertType,
-                      })
-                    }
-                    className="w-full px-3 py-2 border border-border rounded-lg bg-background"
-                  >
-                    <option value="program_announcement">
-                      Program Announcement
-                    </option>
-                    <option value="new_mentorship">New Mentorship</option>
-                    <option value="application_reminder">
-                      Application Reminder
-                    </option>
-                  </select>
-                </div>
-
-                {formData.alertType === "program_announcement" && (
-                  <>
-                    <div>
-                      <label className="block text-sm font-medium mb-2">
-                        Program
-                      </label>
-                      <select
-                        value={formData.program}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            program: e.target.value as typeof formData.program,
-                          })
-                        }
-                        className="w-full px-3 py-2 border border-border rounded-lg bg-background"
-                        required
-                      >
-                        <option value="">Select program</option>
-                        <option value="GSoC">GSoC</option>
-                        <option value="LFX">LFX</option>
-                        <option value="SoB">SoB</option>
-                        <option value="ESoC">ESoC</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium mb-2">
-                        Year
-                      </label>
-                      <input
-                        type="number"
-                        value={formData.year}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            year: parseInt(e.target.value),
-                          })
-                        }
-                        className="w-full px-3 py-2 border border-border rounded-lg bg-background"
-                        required
-                      />
-                    </div>
-                  </>
-                )}
-
-                {formData.alertType === "new_mentorship" && (
-                  <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Technology
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.technology}
-                      onChange={(e) =>
-                        setFormData({ ...formData, technology: e.target.value })
-                      }
-                      placeholder="e.g., Python, Go, Rust"
-                      className="w-full px-3 py-2 border border-border rounded-lg bg-background"
-                      required
-                    />
-                  </div>
-                )}
-
-                {formData.alertType === "application_reminder" && (
-                  <>
-                    <div>
-                      <label className="block text-sm font-medium mb-2">
-                        Program
-                      </label>
-                      <select
-                        value={formData.program}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            program: e.target.value as typeof formData.program,
-                          })
-                        }
-                        className="w-full px-3 py-2 border border-border rounded-lg bg-background"
-                        required
-                      >
-                        <option value="">Select program</option>
-                        <option value="GSoC">GSoC</option>
-                        <option value="LFX">LFX</option>
-                        <option value="SoB">SoB</option>
-                        <option value="ESoC">ESoC</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium mb-2">
-                        Remind me (days before deadline)
-                      </label>
-                      <input
-                        type="number"
-                        value={formData.reminderDaysBefore}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            reminderDaysBefore: parseInt(e.target.value),
-                          })
-                        }
-                        min="1"
-                        max="30"
-                        className="w-full px-3 py-2 border border-border rounded-lg bg-background"
-                        required
-                      />
-                    </div>
-                  </>
-                )}
-
-                <div className="flex gap-2">
-                  <button
-                    type="submit"
-                    className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90"
-                  >
-                    Create Alert
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowForm(false)}
-                    className="px-4 py-2 border border-border rounded-lg hover:bg-muted"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            </div>
-          )}
-
-          {loading ? (
-            <div className="text-center py-12">
+        {loading ? (
+          <div className={`flex items-center justify-center min-h-[calc(100vh-120px)] transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+            <div className="text-center">
               <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+              <p className="mt-4 text-white/70">Loading your alerts...</p>
             </div>
-          ) : alerts.length === 0 ? (
-            <div className="text-center py-12 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl">
+          </div>
+        ) : alerts.length === 0 && !showForm ? (
+          <div className={`flex items-center justify-center min-h-[calc(100vh-120px)] transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+            <div className="text-center max-w-md w-full bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-8">
               <Mail className="w-12 h-12 mx-auto mb-4 text-white/50" />
               <p className="text-white/70">
                 No email alerts configured
               </p>
-              <p className="text-sm text-white/70 mt-2">
+              <p className="text-sm text-white/70 mt-2 mb-6">
                 Create an alert to get notified about programs and opportunities
               </p>
+              <button
+                onClick={() => setShowForm(true)}
+                className="px-6 py-3 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl flex items-center gap-2 font-medium mx-auto"
+              >
+                <Plus className="w-4 h-4" />
+                Create New Alert
+              </button>
             </div>
-          ) : (
-            <div className="space-y-3">
-              {alerts.map((alert) => (
-                <div
-                  key={alert._id}
-                  className="p-4 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl flex items-center justify-between"
-                >
-                  <div>
-                    <div className="font-semibold text-white">
-                      {alert.alertType === "program_announcement" &&
-                        `${alert.program} ${alert.year} Announcement`}
-                      {alert.alertType === "new_mentorship" &&
-                        `New ${alert.technology} Mentorships`}
-                      {alert.alertType === "application_reminder" &&
-                        `${alert.program} Application Reminder (${alert.reminderDaysBefore} days before)`}
-                    </div>
-                    <div className="text-sm text-white/70 mt-1">
-                      {alert.email || user.email}
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => handleDelete(alert._id)}
-                    className="text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
+          </div>
+        ) : (
+          <div className={`max-w-4xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}>
+            <>
+              <div className="mb-8">
+                <h1 className="text-4xl font-bold mb-3 flex items-center gap-3">
+                  <Bell className="w-10 h-10 text-[#B899D6]" />
+                  <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                    Email Alerts
+                  </span>
+                </h1>
+                <p className="text-lg text-white/70">
+                  Get notified about program announcements, new mentorships, and
+                  application deadlines
+                </p>
+              </div>
+
+              {error && (
+                <div className="mb-4 p-4 bg-red-900/20 backdrop-blur-md border border-red-500/30 rounded-xl text-red-200">
+                  {error}
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
+              )}
+
+              {!showForm ? (
+                <button
+                  onClick={() => setShowForm(true)}
+                  className="mb-6 px-4 py-2 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl flex items-center gap-2 font-medium"
+                >
+                  <Plus className="w-4 h-4" />
+                  Create New Alert
+                </button>
+              ) : (
+                <div className="mb-6 p-6 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl">
+                  <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-xl font-semibold">Create New Alert</h2>
+                    <button
+                      onClick={() => setShowForm(false)}
+                      className="text-muted-foreground hover:text-foreground"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+                  <form onSubmit={handleSubmit} className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium mb-2">
+                        Alert Type
+                      </label>
+                      <select
+                        value={formData.alertType}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            alertType: e.target.value as typeof formData.alertType,
+                          })
+                        }
+                        className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                      >
+                        <option value="program_announcement">
+                          Program Announcement
+                        </option>
+                        <option value="new_mentorship">New Mentorship</option>
+                        <option value="application_reminder">
+                          Application Reminder
+                        </option>
+                      </select>
+                    </div>
+
+                    {formData.alertType === "program_announcement" && (
+                      <>
+                        <div>
+                          <label className="block text-sm font-medium mb-2">
+                            Program
+                          </label>
+                          <select
+                            value={formData.program}
+                            onChange={(e) =>
+                              setFormData({
+                                ...formData,
+                                program: e.target.value as typeof formData.program,
+                              })
+                            }
+                            className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                            required
+                          >
+                            <option value="">Select program</option>
+                            <option value="GSoC">GSoC</option>
+                            <option value="LFX">LFX</option>
+                            <option value="SoB">SoB</option>
+                            <option value="ESoC">ESoC</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium mb-2">
+                            Year
+                          </label>
+                          <input
+                            type="number"
+                            value={formData.year}
+                            onChange={(e) =>
+                              setFormData({
+                                ...formData,
+                                year: parseInt(e.target.value),
+                              })
+                            }
+                            className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                            required
+                          />
+                        </div>
+                      </>
+                    )}
+
+                    {formData.alertType === "new_mentorship" && (
+                      <div>
+                        <label className="block text-sm font-medium mb-2">
+                          Technology
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.technology}
+                          onChange={(e) =>
+                            setFormData({ ...formData, technology: e.target.value })
+                          }
+                          placeholder="e.g., Python, Go, Rust"
+                          className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                          required
+                        />
+                      </div>
+                    )}
+
+                    {formData.alertType === "application_reminder" && (
+                      <>
+                        <div>
+                          <label className="block text-sm font-medium mb-2">
+                            Program
+                          </label>
+                          <select
+                            value={formData.program}
+                            onChange={(e) =>
+                              setFormData({
+                                ...formData,
+                                program: e.target.value as typeof formData.program,
+                              })
+                            }
+                            className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                            required
+                          >
+                            <option value="">Select program</option>
+                            <option value="GSoC">GSoC</option>
+                            <option value="LFX">LFX</option>
+                            <option value="SoB">SoB</option>
+                            <option value="ESoC">ESoC</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium mb-2">
+                            Remind me (days before deadline)
+                          </label>
+                          <input
+                            type="number"
+                            value={formData.reminderDaysBefore}
+                            onChange={(e) =>
+                              setFormData({
+                                ...formData,
+                                reminderDaysBefore: parseInt(e.target.value),
+                              })
+                            }
+                            min="1"
+                            max="30"
+                            className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                            required
+                          />
+                        </div>
+                      </>
+                    )}
+
+                    <div className="flex gap-2">
+                      <button
+                        type="submit"
+                        className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90"
+                      >
+                        Create Alert
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowForm(false)}
+                        className="px-4 py-2 border border-border rounded-lg hover:bg-muted"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              )}
+
+              {alerts.length > 0 && (
+                <div className="space-y-3">
+                  {alerts.map((alert) => (
+                    <div
+                      key={alert._id}
+                      className="p-4 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl flex items-center justify-between"
+                    >
+                      <div>
+                        <div className="font-semibold text-white">
+                          {alert.alertType === "program_announcement" &&
+                            `${alert.program} ${alert.year} Announcement`}
+                          {alert.alertType === "new_mentorship" &&
+                            `New ${alert.technology} Mentorships`}
+                          {alert.alertType === "application_reminder" &&
+                            `${alert.program} Application Reminder (${alert.reminderDaysBefore} days before)`}
+                        </div>
+                        <div className="text-sm text-white/70 mt-1">
+                          {alert.email || user.email}
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => handleDelete(alert._id)}
+                        className="text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+                      >
+                        <X className="w-5 h-5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          </div>
+        )}
       </div>
     </div>
   )
