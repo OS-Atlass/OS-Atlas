@@ -16,6 +16,123 @@ let tokenVerificationCache: {
 
 const TOKEN_CACHE_TTL = 30 * 1000 // 30 seconds
 
+// Rate limiting utilities - prevents rapid consecutive requests
+const RATE_LIMIT_KEY = "supabase_auth_rate_limit"
+const MIN_REQUEST_INTERVAL = 5000 // 5 seconds minimum between requests
+const BASE_BLOCK_DURATION = 60000 // 60 seconds base block after rate limit error
+
+interface RateLimitState {
+  lastRequestTime: number
+  consecutiveFailures: number
+  blockedUntil?: number
+  lastRateLimitTime?: number // Track when we last got rate limited
+}
+
+function getRateLimitState(): RateLimitState {
+  if (typeof window === "undefined") {
+    return { lastRequestTime: 0, consecutiveFailures: 0 }
+  }
+
+  try {
+    const stored = localStorage.getItem(RATE_LIMIT_KEY)
+    if (stored) {
+      const state = JSON.parse(stored) as RateLimitState
+      // Clear expired block
+      if (state.blockedUntil && state.blockedUntil < Date.now()) {
+        return {
+          lastRequestTime: state.lastRequestTime,
+          consecutiveFailures: 0,
+        }
+      }
+      return state
+    }
+  } catch (e) {
+    console.warn("Failed to read rate limit state:", e)
+  }
+
+  return { lastRequestTime: 0, consecutiveFailures: 0 }
+}
+
+function setRateLimitState(state: RateLimitState): void {
+  if (typeof window === "undefined") return
+
+  try {
+    localStorage.setItem(RATE_LIMIT_KEY, JSON.stringify(state))
+  } catch (e) {
+    console.warn("Failed to save rate limit state:", e)
+  }
+}
+
+function clearRateLimitState(): void {
+  if (typeof window === "undefined") return
+  localStorage.removeItem(RATE_LIMIT_KEY)
+}
+
+function calculateBlockDuration(failures: number): number {
+  // Block for increasing duration: 60s, 120s, 180s, etc.
+  // This prevents repeated attempts after rate limiting
+  return BASE_BLOCK_DURATION * failures
+}
+
+async function waitForRateLimit(): Promise<void> {
+  const state = getRateLimitState()
+  const now = Date.now()
+
+  // Check if we're blocked
+  if (state.blockedUntil && state.blockedUntil > now) {
+    const waitTime = state.blockedUntil - now
+    throw new Error(
+      `Too many signup attempts. Please wait ${Math.ceil(waitTime / 1000)} seconds before trying again.`
+    )
+  }
+
+  // If we were recently rate limited, enforce a cooldown (reduced from 30s to 10s)
+  // This allows legitimate retries after a reasonable wait
+  if (state.lastRateLimitTime) {
+    const timeSinceLastRateLimit = now - state.lastRateLimitTime
+    // Enforce at least 10 seconds after a rate limit error (reduced from 30s)
+    if (timeSinceLastRateLimit < 10000) {
+      const waitTime = 10000 - timeSinceLastRateLimit
+      await new Promise((resolve) => setTimeout(resolve, waitTime))
+      // Don't throw error, just wait and continue
+    }
+  }
+
+  // Check minimum interval
+  const timeSinceLastRequest = now - state.lastRequestTime
+  if (timeSinceLastRequest < MIN_REQUEST_INTERVAL) {
+    const waitTime = MIN_REQUEST_INTERVAL - timeSinceLastRequest
+    await new Promise((resolve) => setTimeout(resolve, waitTime))
+  }
+}
+
+function recordRateLimitError(): void {
+  const state = getRateLimitState()
+  const newFailures = state.consecutiveFailures + 1
+  const now = Date.now()
+
+  // Block for increasing duration based on consecutive failures
+  // After retries are exhausted, block for a longer period
+  const blockDuration = calculateBlockDuration(newFailures)
+  const blockedUntil = now + blockDuration
+
+  setRateLimitState({
+    lastRequestTime: now,
+    consecutiveFailures: newFailures,
+    blockedUntil,
+    lastRateLimitTime: now, // Track when we got rate limited
+  })
+}
+
+function recordSuccess(): void {
+  setRateLimitState({
+    lastRequestTime: Date.now(),
+    consecutiveFailures: 0,
+    // Keep lastRateLimitTime to enforce cooldown even after success
+    // This prevents immediate retries after a successful signup following rate limits
+  })
+}
+
 export interface User {
   _id: string
   supabaseId?: string
@@ -55,7 +172,6 @@ export async function getSupabaseSession() {
 export function setToken(token: string): void {
   if (typeof window === "undefined") return
   localStorage.setItem("auth_token", token)
-  console.log("✅ Token stored with key 'auth_token'")
 }
 
 // Remove token
@@ -65,7 +181,6 @@ export function removeToken(): void {
   localStorage.removeItem("authProvider")
   localStorage.removeItem("user")
   localStorage.removeItem("supabase_session")
-  console.log("✅ Auth data cleared from localStorage")
 }
 
 // Check if user is authenticated
@@ -75,246 +190,118 @@ export async function isAuthenticated(): Promise<boolean> {
   return !!session
 }
 
-// Sign up with email/password
+// Sign up with email/password with rate limiting
+// Uses backend API endpoint to avoid Supabase frontend rate limiting
 export async function signUpWithEmail(
   email: string,
   password: string,
   username: string
-) {
-  if (!supabase) {
-    throw new Error("Supabase is not configured")
+): Promise<{ accessToken: string; user: User; refreshToken?: string }> {
+  // Check rate limits before making request
+  try {
+    await waitForRateLimit()
+  } catch (rateLimitError) {
+    // Re-throw rate limit errors immediately
+    throw rateLimitError
   }
 
   try {
-    // First, create user in Supabase
-    const { data: authData, error: authError } = await supabase.auth.signUp({
-      email: email.toLowerCase(),
-      password,
-      options: {
-        data: {
-          username,
-          preferred_username: username,
-        },
+    // Use backend API endpoint instead of calling Supabase directly
+    // This uses the Admin API which has higher rate limits
+    const response = await fetch(`${API_BASE_URL}/api/supabase-auth/signup`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
       },
+      body: JSON.stringify({
+        email: email.toLowerCase(),
+        password,
+        username,
+      }),
     })
 
-    if (authError) {
-      // Handle rate limiting errors
-      if (
-        authError.message?.includes("2 seconds") ||
-        authError.message?.includes("rate limit") ||
-        authError.status === 429 ||
-        authError.message?.includes("security purposes") ||
-        authError.message?.includes("Too Many Requests")
-      ) {
-        throw new Error(
-          "Too many signup attempts. Please wait a few seconds before trying again."
+    const data = await response.json()
+
+    // If backend signup succeeded, return the data
+    if (response.ok && data.accessToken) {
+      recordSuccess() // Record success and clear rate limit state
+      setToken(data.accessToken)
+      localStorage.setItem("authProvider", "local")
+      if (data.supabaseSession?.access_token) {
+        localStorage.setItem(
+          "supabase_session",
+          data.supabaseSession.access_token
         )
       }
-
-      // If user already exists in Supabase, try to sign them in automatically
-      if (
-        authError.message?.includes("already registered") ||
-        authError.message?.includes("already exists") ||
-        authError.message?.includes("User already registered") ||
-        authError.message?.includes(
-          "A user with this email address has already been registered"
-        )
-      ) {
-        // Try to sign in with the provided credentials
-        console.log("User exists in Supabase, attempting to sign in...")
-        const { data: signInData, error: signInError } =
-          await supabase.auth.signInWithPassword({
-            email: email.toLowerCase(),
-            password,
-          })
-
-        if (signInError) {
-          // Password is wrong or account issue
-          throw new Error(
-            "An account with this email already exists. Please use the login page to sign in."
-          )
-        }
-
-        if (signInData.user && signInData.session) {
-          // Sign in successful, sync with backend
-          const response = await fetch(
-            `${API_BASE_URL}/api/supabase-auth/verify-session`,
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                access_token: signInData.session.access_token,
-              }),
-            }
-          )
-
-          const data = await response.json()
-
-          if (response.ok && data.accessToken) {
-            // Successfully signed in and synced
-            setToken(data.accessToken)
-            localStorage.setItem("authProvider", "local")
-            if (signInData.session.access_token) {
-              localStorage.setItem(
-                "supabase_session",
-                signInData.session.access_token
-              )
-            }
-            return data
-          } else {
-            // Backend sync failed, but user exists in Supabase
-            throw new Error(
-              "Account found but sync failed. Please try logging in."
-            )
-          }
-        }
-
-        throw new Error(
-          "An account with this email already exists. Please use the login page to sign in."
-        )
-      }
-      throw new Error(authError.message)
+      return data
     }
 
-    // If user was successfully created in Supabase, sync with backend
-    if (authData.user) {
-      // If we have a session, use it to sync
-      if (authData.session) {
-        const response = await fetch(
-          `${API_BASE_URL}/api/supabase-auth/verify-session`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              access_token: authData.session.access_token,
-            }),
-          }
+    // If backend signup failed, handle the error
+    if (!response.ok) {
+      const errorMessage =
+        data.error ||
+        data.message ||
+        `Signup failed with status ${response.status}`
+
+      // Handle rate limiting from backend
+      if (
+        response.status === 429 ||
+        errorMessage.includes("429") ||
+        errorMessage.includes("rate limit")
+      ) {
+        recordRateLimitError()
+        const currentState = getRateLimitState()
+        const waitTime = currentState.blockedUntil
+          ? Math.ceil((currentState.blockedUntil - Date.now()) / 1000)
+          : 60
+
+        throw new Error(
+          `Too many signup attempts. Please wait ${waitTime} seconds before trying again.`
         )
-
-        const data = await response.json()
-
-        if (response.ok && data.accessToken) {
-          // Successfully synced to MongoDB
-          setToken(data.accessToken)
-          localStorage.setItem("authProvider", "local")
-          if (authData.session.access_token) {
-            localStorage.setItem(
-              "supabase_session",
-              authData.session.access_token
-            )
-          }
-          return data
-        } else {
-          // Sync failed, but user exists in Supabase - try fallback
-          console.warn(
-            "verify-session failed, trying signup endpoint as fallback:",
-            data
-          )
-        }
       }
 
-      // If no session or verify-session failed, use signup endpoint with user ID
-      // This will sync the existing Supabase user to MongoDB
-      const response = await fetch(`${API_BASE_URL}/api/supabase-auth/signup`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: email.toLowerCase(),
-          password,
-          username,
-          supabase_user_id: authData.user.id, // Pass the Supabase user ID so backend knows user already exists
-        }),
-      })
+      throw new Error(errorMessage)
+    }
 
-      const data = await response.json()
+    // If we reach here, something unexpected happened
+    throw new Error("Unexpected response from backend signup endpoint")
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error)
 
-      if (response.ok && data.accessToken) {
-        // Successfully synced to MongoDB
-        setToken(data.accessToken)
-        localStorage.setItem("authProvider", "local")
-        if (authData.session?.access_token) {
-          localStorage.setItem(
-            "supabase_session",
-            authData.session.access_token
-          )
-        }
-        return data
-      } else {
-        // Sync failed, but user exists in Supabase
-        throw new Error(
-          data.message ||
-            data.error ||
-            "Account created but sync failed. Please try logging in."
-        )
+    // Check if this is a network/fetch error that might contain 429
+    let isNetwork429 = false
+    if (error && typeof error === "object") {
+      const errorStr = JSON.stringify(error)
+      if (errorStr.includes("429") || errorStr.includes("Too Many Requests")) {
+        isNetwork429 = true
       }
     }
 
-    // If no user returned but no error, user might already exist
-    if (!authData.user) {
-      // Check if user exists by trying to sign in
-      const { data: signInData, error: signInError } =
-        await supabase.auth.signInWithPassword({
-          email: email.toLowerCase(),
-          password,
-        })
+    // Handle rate limit errors
+    const isRateLimitError =
+      errorMessage.includes("429") ||
+      errorMessage.includes("Too Many Requests") ||
+      errorMessage.includes("rate limit") ||
+      errorMessage.includes("wait") ||
+      isNetwork429
 
-      if (signInError) {
-        throw new Error(
-          "An account with this email already exists. Please try logging in instead."
-        )
-      }
-
-      if (signInData.user && signInData.session) {
-        // User exists, sync with backend and return
-        const response = await fetch(
-          `${API_BASE_URL}/api/supabase-auth/verify-session`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              access_token: signInData.session.access_token,
-            }),
-          }
-        )
-
-        const data = await response.json()
-
-        if (response.ok && data.accessToken) {
-          setToken(data.accessToken)
-          localStorage.setItem("authProvider", "local")
-          if (signInData.session.access_token) {
-            localStorage.setItem(
-              "supabase_session",
-              signInData.session.access_token
-            )
-          }
-          return data
-        }
-      }
+    if (isRateLimitError && !errorMessage.includes("Please wait")) {
+      // Rate limit error not yet formatted for user - format it
+      const currentState = getRateLimitState()
+      const waitTime = currentState.blockedUntil
+        ? Math.ceil((currentState.blockedUntil - Date.now()) / 1000)
+        : 60
 
       throw new Error(
-        "An account with this email already exists. Please try logging in instead."
+        `Too many signup attempts. Please wait ${waitTime} seconds before trying again.`
       )
     }
 
-    // This code should never be reached if authData.user exists (handled above)
-    // But keeping as a safety fallback
-    throw new Error(
-      "Unexpected error: User creation completed but no user data returned"
-    )
-  } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error)
-    console.error("Signup error:", error)
-    throw new Error(errorMessage)
+    // Re-throw error as-is (already formatted)
+    if (error instanceof Error) {
+      throw error
+    }
+    throw new Error(errorMessage || "Unknown signup error occurred")
   }
 }
 
@@ -607,8 +594,13 @@ export async function logout(): Promise<void> {
     console.error("Logout error:", error)
   } finally {
     removeToken()
+    // Clear rate limit state on logout
+    clearRateLimitState()
   }
 }
+
+// Export clearRateLimitState for external use if needed
+export { clearRateLimitState }
 
 // Get OAuth URLs (for Supabase)
 export function getGitHubAuthUrl(): string {
