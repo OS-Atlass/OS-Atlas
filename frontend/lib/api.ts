@@ -279,7 +279,6 @@ export async function fetchOrganizationBySlug(
   return response.json()
 }
 
-// Timeline API interfaces and functions
 export interface Phase {
   name: string
   start_date: string
@@ -372,7 +371,6 @@ export async function fetchUpcomingDeadlines(): Promise<UpcomingDeadlinesRespons
   return response.json()
 }
 
-// Statistics API interfaces and functions
 export interface StatisticsResponse {
   popularTechnologies: Array<{ technology: string; count: number }>
   technologyGrowth: Array<{ year: number; count: number }> | null
@@ -424,7 +422,6 @@ export async function fetchStatistics(params?: {
   return response.json()
 }
 
-// Email Alerts API
 export interface EmailAlert {
   _id: string
   email?: string
@@ -620,7 +617,6 @@ export async function submitShowcaseProject(
   return response.json()
 }
 
-// Community Suggestions API
 export interface CommunitySuggestion {
   _id: string
   organization: string
@@ -691,6 +687,170 @@ export async function submitCommunitySuggestion(
       .json()
       .catch(() => ({ error: "Failed to submit suggestion" }))
     throw new Error(error.error || "Failed to submit suggestion")
+  }
+
+  return response.json()
+}
+
+// Analytics API
+interface AnalyticsError {
+  message?: string
+  error?: string
+  [key: string]: unknown
+}
+
+export interface GitHubPR {
+  id: number
+  number: number
+  title: string
+  state: string
+  url: string
+  createdAt: string
+  updatedAt: string
+  mergedAt: string | null
+  repository: {
+    fullName: string
+    name: string
+    url: string
+  }
+  author: {
+    login: string
+    avatarUrl: string
+  }
+}
+
+export interface GitHubIssue {
+  id: number
+  number: number
+  title: string
+  state: string
+  url: string
+  createdAt: string
+  updatedAt: string
+  closedAt: string | null
+  repository: {
+    fullName: string
+    name: string
+    url: string
+  }
+  author: {
+    login: string
+    avatarUrl: string
+  }
+  assignees?: Array<{
+    login: string
+    avatarUrl: string
+  }>
+  labels: Array<{
+    name: string
+    color: string
+  }>
+}
+
+export interface PRsResponse {
+  prs: GitHubPR[]
+  total: number
+}
+
+export interface IssuesResponse {
+  issues: GitHubIssue[]
+  total: number
+}
+
+export async function fetchUserPRs(token: string): Promise<PRsResponse> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/analytics/prs`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+
+    if (!response.ok) {
+      let errorData: AnalyticsError = {}
+      try {
+        errorData = await response.json()
+      } catch {
+        // If response is not JSON, use status text
+        const errorMsg = `Failed to fetch pull requests: ${response.status} ${response.statusText}`
+        console.error("Analytics API Error:", errorMsg)
+        throw new Error(errorMsg)
+      }
+
+      const errorMessage =
+        errorData.message ||
+        errorData.error ||
+        `Failed to fetch pull requests (${response.status})`
+      console.error("Analytics API Error:", errorMessage, errorData)
+      throw new Error(errorMessage)
+    }
+
+    return response.json()
+  } catch (error) {
+    // Re-throw if it's already an Error, otherwise wrap it
+    if (error instanceof Error) {
+      throw error
+    }
+    console.error("Unexpected error in fetchUserPRs:", error)
+    throw new Error("Failed to fetch pull requests: Unexpected error")
+  }
+}
+
+export async function fetchUserOpenedIssues(
+  token: string
+): Promise<IssuesResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/analytics/issues/opened`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    let errorData: AnalyticsError = {}
+    try {
+      errorData = await response.json()
+    } catch {
+      throw new Error(
+        `Failed to fetch opened issues: ${response.status} ${response.statusText}`
+      )
+    }
+
+    const errorMessage =
+      errorData.message ||
+      errorData.error ||
+      `Failed to fetch opened issues (${response.status})`
+    throw new Error(errorMessage)
+  }
+
+  return response.json()
+}
+
+export async function fetchUserAssignedIssues(
+  token: string
+): Promise<IssuesResponse> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/analytics/issues/assigned`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  )
+
+  if (!response.ok) {
+    let errorData: AnalyticsError = {}
+    try {
+      errorData = await response.json()
+    } catch {
+      throw new Error(
+        `Failed to fetch assigned issues: ${response.status} ${response.statusText}`
+      )
+    }
+
+    const errorMessage =
+      errorData.message ||
+      errorData.error ||
+      `Failed to fetch assigned issues (${response.status})`
+    throw new Error(errorMessage)
   }
 
   return response.json()
