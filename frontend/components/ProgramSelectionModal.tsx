@@ -3,6 +3,7 @@
 import { motion, AnimatePresence } from "framer-motion"
 import Link from "next/link"
 import Image from "next/image"
+import { X } from "lucide-react"
 
 interface ProgramSelectionModalProps {
   isOpen: boolean
@@ -102,6 +103,7 @@ export default function ProgramSelectionModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50"
+            onClick={onClose}
           />
 
           {/* Modal */}
@@ -109,10 +111,12 @@ export default function ProgramSelectionModal({
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none"
           >
-            <div className="bg-[#271E37]/95 backdrop-blur-md border border-[#8A6FA0]/30 rounded-2xl p-8 max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div
+              className="bg-[#271E37]/95 backdrop-blur-md border border-[#8A6FA0]/30 rounded-2xl p-8 max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl pointer-events-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
               {/* Header */}
               <div className="flex items-center justify-between mb-6">
                 <div>
@@ -123,6 +127,13 @@ export default function ProgramSelectionModal({
                     Please choose a program to explore organizations
                   </p>
                 </div>
+                <button
+                  onClick={onClose}
+                  className="ml-4 p-2 rounded-lg hover:bg-white/10 transition-colors duration-200 text-white/70 hover:text-white"
+                  aria-label="Close modal"
+                >
+                  <X className="w-6 h-6" />
+                </button>
               </div>
 
               {/* Program Cards Grid */}
@@ -136,7 +147,16 @@ export default function ProgramSelectionModal({
                   >
                     <Link
                       href={program.href}
-                      onClick={onClose}
+                      onClick={() => {
+                        // Save selected program to localStorage
+                        if (typeof window !== "undefined") {
+                          localStorage.setItem(
+                            "lastOpenedProgram",
+                            program.name
+                          )
+                        }
+                        onClose()
+                      }}
                       className={`group relative block p-6 rounded-xl border-2 ${program.borderColor} ${program.hoverBorderColor} bg-gradient-to-br ${program.bgGradient} transition-all duration-300 ${program.shadowColor} hover:scale-105`}
                     >
                       <div className="flex flex-col items-center text-center space-y-4">
