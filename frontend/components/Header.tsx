@@ -107,6 +107,15 @@ export default function Header() {
                   e.currentTarget.style.borderColor = program.accentColor + "80"
                   e.currentTarget.style.boxShadow = `0 10px 25px -5px ${program.accentColor}40`
                   e.currentTarget.style.backgroundColor = `${program.accentColor}15`
+                  // Prefetch on hover
+                  if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+                    window.requestIdleCallback(() => {
+                      const link = document.createElement("link")
+                      link.rel = "prefetch"
+                      link.href = program.href
+                      document.head.appendChild(link)
+                    })
+                  }
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.borderColor = "rgba(138, 111, 160, 0.4)"

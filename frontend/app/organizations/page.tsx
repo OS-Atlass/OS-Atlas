@@ -37,6 +37,16 @@ function useDebounce<T>(value: T, delay: number): T {
   return debouncedValue
 }
 
+// Simple in-memory cache for organizations by program
+const organizationsCache = new Map<string, {
+  organizations: Organization[]
+  totalResults: number
+  filterOptions: any
+  timestamp: number
+}>()
+
+const CACHE_DURATION = 5 * 60 * 1000 // 5 minutes
+
 function OrganizationsPageContent() {
   const searchParams = useSearchParams()
   const isFetchingRef = useRef(false)
@@ -60,6 +70,7 @@ function OrganizationsPageContent() {
   const [error, setError] = useState<string | null>(null)
   const [totalResults, setTotalResults] = useState(0)
   const [initialLoad, setInitialLoad] = useState(true)
+  const previousProgramsRef = useRef<ProgramName[]>([])
 
   // Filter states
   const [searchTerm, setSearchTerm] = useState("")
@@ -174,8 +185,17 @@ function OrganizationsPageContent() {
       setTotalResults(0)
       setInitialLoad(false)
       setLoading(false)
+      previousProgramsRef.current = []
       return
     }
+
+    // Check if program changed - if so, clear organizations immediately
+    const programChanged = JSON.stringify(previousProgramsRef.current) !== JSON.stringify(selectedPrograms)
+    if (programChanged && !initialLoad) {
+      setOrganizations([])
+      setTotalResults(0)
+    }
+    previousProgramsRef.current = [...selectedPrograms]
 
     // Prevent concurrent requests
     if (isFetchingRef.current) {
@@ -186,6 +206,72 @@ function OrganizationsPageContent() {
     // Cancel previous request if any
     if (abortControllerRef.current) {
       abortControllerRef.current.abort()
+    }
+
+    // Create cache key
+    const cacheKey = JSON.stringify({
+      program: selectedPrograms,
+      year: selectedYears,
+      category: selectedCategories,
+      technology: selectedTechnologies,
+      topic: selectedTopics,
+      contribution_type: selectedContributionTypes,
+      difficulty: selectedDifficulties,
+      eligibility: selectedEligibility,
+      communication_channel: selectedCommunicationChannels,
+      min_score: minScore,
+      search: debouncedSearchTerm.trim() || undefined,
+    })
+
+    // Check cache first (only if no search term and no additional filters)
+    const hasOnlyProgramFilter = selectedPrograms.length === 1 && 
+      selectedYears.length === 0 && 
+      selectedCategories.length === 0 && 
+      selectedTechnologies.length === 0 && 
+      selectedTopics.length === 0 &&
+      selectedContributionTypes.length === 0 &&
+      selectedDifficulties.length === 0 &&
+      selectedEligibility.length === 0 &&
+      selectedCommunicationChannels.length === 0 &&
+      minScore === null &&
+      !debouncedSearchTerm.trim()
+
+    // Only use cache if it's available and we're not switching programs
+    if (hasOnlyProgramFilter && !programChanged) {
+      const cached = organizationsCache.get(cacheKey)
+      if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
+        // Use cached data immediately
+        setOrganizations(cached.organizations)
+        setTotalResults(cached.totalResults)
+        if (cached.filterOptions) {
+          setFilterOptions(cached.filterOptions)
+        }
+        setInitialLoad(false)
+        setLoading(false)
+        // Still fetch in background to update cache
+        isFetchingRef.current = true
+        fetchOrganizations({
+          program: selectedPrograms,
+          page: 1,
+          limit: 1000,
+        }).then((response) => {
+          organizationsCache.set(cacheKey, {
+            organizations: response.organizations,
+            totalResults: response.pagination.total,
+            filterOptions: response.filters,
+            timestamp: Date.now(),
+          })
+          setOrganizations(response.organizations)
+          setTotalResults(response.pagination.total)
+          if (response.filters) {
+            setFilterOptions(response.filters)
+          }
+          isFetchingRef.current = false
+        }).catch(() => {
+          isFetchingRef.current = false
+        })
+        return
+      }
     }
 
     isFetchingRef.current = true
@@ -227,6 +313,16 @@ function OrganizationsPageContent() {
         setFilterOptions(response.filters)
       }
       setInitialLoad(false)
+
+      // Cache the result if it's a simple program-only query
+      if (hasOnlyProgramFilter) {
+        organizationsCache.set(cacheKey, {
+          organizations: response.organizations,
+          totalResults: response.pagination.total,
+          filterOptions: response.filters,
+          timestamp: Date.now(),
+        })
+      }
     } catch (err: unknown) {
       // Don't set error if request was aborted
       if (err instanceof Error && err.name === "AbortError") {
@@ -341,18 +437,34 @@ function OrganizationsPageContent() {
   }, [])
 
   const handleClearAll = useCallback(() => {
-    setSelectedPrograms([])
-    setSelectedYears([])
-    setSelectedCategories([])
-    setSelectedTechnologies([])
-    setSelectedTopics([])
-    setSelectedContributionTypes([])
-    setSelectedDifficulties([])
-    setSelectedEligibility([])
-    setSelectedCommunicationChannels([])
-    setMinScore(null)
-    setSearchTerm("")
-  }, [])
+    // Preserve program filter if it came from URL
+    if (isProgramFromURL && selectedPrograms.length > 0) {
+      // Keep the program, clear everything else
+      setSelectedYears([])
+      setSelectedCategories([])
+      setSelectedTechnologies([])
+      setSelectedTopics([])
+      setSelectedContributionTypes([])
+      setSelectedDifficulties([])
+      setSelectedEligibility([])
+      setSelectedCommunicationChannels([])
+      setMinScore(null)
+      setSearchTerm("")
+    } else {
+      // Clear everything including programs
+      setSelectedPrograms([])
+      setSelectedYears([])
+      setSelectedCategories([])
+      setSelectedTechnologies([])
+      setSelectedTopics([])
+      setSelectedContributionTypes([])
+      setSelectedDifficulties([])
+      setSelectedEligibility([])
+      setSelectedCommunicationChannels([])
+      setMinScore(null)
+      setSearchTerm("")
+    }
+  }, [isProgramFromURL, selectedPrograms])
 
   const handlers = useMemo(
     () => ({
@@ -443,12 +555,21 @@ function OrganizationsPageContent() {
           <div className="mb-6">
             {isProgramFromURL && selectedPrograms.length > 0 ? (
               <>
-                <h1 className="text-3xl font-bold mb-2">
+                <h1 className={`text-3xl font-bold mb-2 transition-opacity ${
+                  loading && !initialLoad ? "opacity-70" : ""
+                }`}>
                   <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
                     {selectedPrograms[0]} Organizations
+                    {loading && !initialLoad && (
+                      <span className="ml-3 inline-block">
+                        <div className="w-5 h-5 border-2 border-[#B899D6]/50 border-t-[#B899D6] rounded-full animate-spin"></div>
+                      </span>
+                    )}
                   </span>
                 </h1>
-                <p className="text-white/70 text-base">
+                <p className={`text-white/70 text-base transition-opacity ${
+                  loading && !initialLoad ? "opacity-60" : ""
+                }`}>
                   Discover and explore organizations participating in {selectedPrograms[0]}
                 </p>
               </>
@@ -547,8 +668,17 @@ function OrganizationsPageContent() {
                     Loading...
                   </div>
                 ) : (
-                  <div className="px-5 py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white text-sm font-semibold whitespace-nowrap shadow-lg">
-                    {totalResults} result{totalResults !== 1 ? "s" : ""}
+                  <div className={`px-5 py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white text-sm font-semibold whitespace-nowrap shadow-lg transition-opacity ${
+                    loading && !initialLoad ? "opacity-50" : ""
+                  }`}>
+                    {loading && !initialLoad ? (
+                      <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 border-2 border-white/50 border-t-white rounded-full animate-spin"></div>
+                        <span>{totalResults} result{totalResults !== 1 ? "s" : ""}</span>
+                      </div>
+                    ) : (
+                      `${totalResults} result${totalResults !== 1 ? "s" : ""}`
+                    )}
                   </div>
                 )}
               </div>
@@ -600,22 +730,24 @@ function OrganizationsPageContent() {
                   </p>
                 </div>
               </div>
-            ) : (
-              <>
-                <OrganizationGrid
-                  organizations={organizations}
-                  onCompareToggle={handleCompareToggle}
-                  selectedForCompare={selectedForCompare}
-                />
-                {loading && !initialLoad && (
-                  <div className="mt-6 text-center">
-                    <div className="inline-flex items-center gap-2 text-white/70">
-                      <div className="w-4 h-4 border-2 border-[#8A6FA0]/50 border-t-[#8A6FA0] rounded-full animate-spin"></div>
-                      <p className="text-sm">Updating results...</p>
-                    </div>
+            ) : loading && organizations.length === 0 ? (
+              <div className="text-center py-20">
+                <div className="inline-flex flex-col items-center gap-4">
+                  <div className="relative">
+                    <div className="w-12 h-12 border-3 border-white/20 rounded-full"></div>
+                    <div className="absolute top-0 left-0 w-12 h-12 border-3 border-[#8A6FA0] border-t-transparent rounded-full animate-spin"></div>
                   </div>
-                )}
-              </>
+                  <p className="text-white/70 font-medium">
+                    Loading {selectedPrograms[0]} organizations...
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <OrganizationGrid
+                organizations={organizations}
+                onCompareToggle={handleCompareToggle}
+                selectedForCompare={selectedForCompare}
+              />
             )}
           </div>
           </div>
