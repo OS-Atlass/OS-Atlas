@@ -26,7 +26,7 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
     if (supabaseUser.identities && Array.isArray(supabaseUser.identities)) {
       const githubIdentity = supabaseUser.identities.find((id: any) => id.provider === "github");
       const googleIdentity = supabaseUser.identities.find((id: any) => id.provider === "google");
-      
+
       if (githubIdentity) {
         provider = "github";
         githubId = githubIdentity.id || githubIdentity.user_id;
@@ -41,18 +41,23 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
     if (provider === "local" && supabaseUser.app_metadata?.provider) {
       const metadataProvider = supabaseUser.app_metadata.provider;
       // Validate that it's one of our accepted values
-      if (metadataProvider === "github" || metadataProvider === "google" || metadataProvider === "local") {
+      if (
+        metadataProvider === "github" ||
+        metadataProvider === "google" ||
+        metadataProvider === "local"
+      ) {
         provider = metadataProvider;
       }
       // If it's "email" or any other value, keep it as "local"
     }
 
     // Extract username from various sources
-    let username = supabaseUser.user_metadata?.preferred_username || 
-                   supabaseUser.user_metadata?.user_name ||
-                   supabaseUser.user_metadata?.full_name ||
-                   supabaseUser.user_metadata?.name ||
-                   "";
+    let username =
+      supabaseUser.user_metadata?.preferred_username ||
+      supabaseUser.user_metadata?.user_name ||
+      supabaseUser.user_metadata?.full_name ||
+      supabaseUser.user_metadata?.name ||
+      "";
 
     // If no username from metadata, generate from email
     if (!username || username.trim() === "") {
@@ -60,11 +65,17 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
     }
 
     // Clean username: lowercase, remove spaces, keep only alphanumeric, underscore, hyphen
-    username = username.toLowerCase().replace(/\s+/g, "").replace(/[^a-z0-9_-]/g, "");
+    username = username
+      .toLowerCase()
+      .replace(/\s+/g, "")
+      .replace(/[^a-z0-9_-]/g, "");
 
     // Ensure username is valid (at least 3 chars, max 30)
     if (username.length < 3) {
-      username = email.split("@")[0].toLowerCase().replace(/[^a-z0-9_-]/g, "");
+      username = email
+        .split("@")[0]
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]/g, "");
       if (username.length < 3) {
         username = "user" + Date.now().toString().slice(-6);
       }
@@ -74,10 +85,11 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
     }
 
     // Extract avatar
-    const avatar = supabaseUser.user_metadata?.avatar_url || 
-                   supabaseUser.user_metadata?.picture ||
-                   supabaseUser.user_metadata?.avatar ||
-                   `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(username)}`;
+    const avatar =
+      supabaseUser.user_metadata?.avatar_url ||
+      supabaseUser.user_metadata?.picture ||
+      supabaseUser.user_metadata?.avatar ||
+      `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(username)}`;
 
     // Check if user exists in MongoDB - check by OAuth ID first, then email/supabaseId
     let user = null;
@@ -92,10 +104,7 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
     // If not found by OAuth ID, check by email or supabaseId
     if (!user) {
       user = await User.findOne({
-        $or: [
-          { email: email.toLowerCase() },
-          { supabaseId: supabaseUser.id },
-        ],
+        $or: [{ email: email.toLowerCase() }, { supabaseId: supabaseUser.id }],
       });
     }
 
@@ -103,7 +112,7 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
       // Update existing user
       user.supabaseId = supabaseUser.id;
       user.email = email.toLowerCase();
-      
+
       if (username && username !== user.username) {
         // Check if username is already taken
         const existingUsername = await User.findOne({ username, _id: { $ne: user._id } });
@@ -111,9 +120,9 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
           user.username = username;
         }
       }
-      
+
       user.avatar = avatar;
-      
+
       // Only update OAuth IDs if they're not already set (to avoid conflicts)
       if (githubId && !user.githubId) {
         user.githubId = githubId;
@@ -121,12 +130,12 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
       if (googleId && !user.googleId) {
         user.googleId = googleId;
       }
-      
+
       if (provider !== "local") {
         user.provider = provider;
       }
       user.isEmailVerified = supabaseUser.email_confirmed_at ? true : false;
-      
+
       try {
         await user.save();
       } catch (saveError: any) {
@@ -136,7 +145,10 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
           // If it's a duplicate githubId or googleId, find that user and merge
           if (saveError.keyPattern?.githubId && githubId) {
             const existingUser = await User.findOne({ githubId });
-            if (existingUser && (existingUser._id as any).toString() !== (user._id as any).toString()) {
+            if (
+              existingUser &&
+              (existingUser._id as any).toString() !== (user._id as any).toString()
+            ) {
               // Merge: update the existing user with Supabase info
               existingUser.supabaseId = supabaseUser.id;
               existingUser.email = email.toLowerCase();
@@ -149,7 +161,10 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
             }
           } else if (saveError.keyPattern?.googleId && googleId) {
             const existingUser = await User.findOne({ googleId });
-            if (existingUser && (existingUser._id as any).toString() !== (user._id as any).toString()) {
+            if (
+              existingUser &&
+              (existingUser._id as any).toString() !== (user._id as any).toString()
+            ) {
               // Merge: update the existing user with Supabase info
               existingUser.supabaseId = supabaseUser.id;
               existingUser.email = email.toLowerCase();
@@ -191,7 +206,7 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
           return existingGithubUser;
         }
       }
-      
+
       if (googleId) {
         const existingGoogleUser = await User.findOne({ googleId });
         if (existingGoogleUser) {
@@ -234,7 +249,7 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
           } else if (createError.keyPattern?.supabaseId) {
             user = await User.findOne({ supabaseId: supabaseUser.id });
           }
-          
+
           if (user) {
             // Update the existing user
             user.supabaseId = supabaseUser.id;
@@ -285,7 +300,7 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
     // Check if user already exists in MongoDB first
     const User = (await import("../models/User.js")).default;
     const existingMongoUser = await User.findOne({ email: email.toLowerCase() });
-    
+
     if (existingMongoUser) {
       return res.status(409).json({
         error: "An account with this email already exists. Please try logging in instead.",
@@ -296,8 +311,9 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
     if (supabase_user_id) {
       try {
         // Get user by ID from Supabase admin API
-        const { data: userData, error: getUserError } = await supabaseAdmin.auth.admin.getUserById(supabase_user_id);
-        
+        const { data: userData, error: getUserError } =
+          await supabaseAdmin.auth.admin.getUserById(supabase_user_id);
+
         if (getUserError || !userData?.user) {
           console.error("Error getting user from Supabase:", getUserError);
           return res.status(400).json({
@@ -307,7 +323,11 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
         }
 
         // Update user metadata with username if provided and not already set
-        if (username && !userData.user.user_metadata?.username && !userData.user.user_metadata?.preferred_username) {
+        if (
+          username &&
+          !userData.user.user_metadata?.username &&
+          !userData.user.user_metadata?.preferred_username
+        ) {
           try {
             await supabaseAdmin.auth.admin.updateUserById(supabase_user_id, {
               user_metadata: {
@@ -317,7 +337,8 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
               },
             });
             // Refresh user data after update
-            const { data: updatedUserData } = await supabaseAdmin.auth.admin.getUserById(supabase_user_id);
+            const { data: updatedUserData } =
+              await supabaseAdmin.auth.admin.getUserById(supabase_user_id);
             if (updatedUserData?.user) {
               userData.user = updatedUserData.user;
             }
@@ -359,7 +380,7 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
     // Try to create user in Supabase (fallback - should rarely be used)
     let authData;
     let authError;
-    
+
     try {
       const result = await supabaseAdmin.auth.admin.createUser({
         email: email.toLowerCase(),
@@ -378,23 +399,24 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
 
     // If user already exists in Supabase, try to get the existing user
     if (authError) {
-      if (authError.message?.includes("already registered") || 
-          authError.message?.includes("already exists") ||
-          authError.code === "user_already_exists") {
-        
+      if (
+        authError.message?.includes("already registered") ||
+        authError.message?.includes("already exists") ||
+        authError.code === "user_already_exists"
+      ) {
         // Try to get the existing user from Supabase by listing users with email filter
         try {
           const { data: usersList, error: listError } = await supabaseAdmin.auth.admin.listUsers();
-          
+
           if (!listError && usersList?.users) {
             const existingSupabaseUser = usersList.users.find(
               (u: any) => u.email?.toLowerCase() === email.toLowerCase()
             );
-            
+
             if (existingSupabaseUser) {
               // User exists in Supabase, sync to MongoDB
               const user = await syncSupabaseUserToMongoDB(existingSupabaseUser);
-              
+
               // Generate JWT tokens
               const { accessToken, refreshToken } = generateTokenPair((user._id as any).toString());
               user.refreshToken = refreshToken;
@@ -415,12 +437,12 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
         } catch (syncError: any) {
           console.error("Error syncing existing user:", syncError);
         }
-        
+
         return res.status(409).json({
           error: "An account with this email already exists. Please try logging in instead.",
         });
       }
-      
+
       return res.status(400).json({
         error: authError.message || "Error creating user",
       });
@@ -480,7 +502,7 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
     // Authenticate with Supabase
     let authData;
     let authError;
-    
+
     try {
       const result = await supabaseAdmin.auth.signInWithPassword({
         email: email.toLowerCase(),
@@ -493,22 +515,26 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
     }
 
     // If email not confirmed, auto-confirm it and retry
-    if (authError && (authError.message?.includes("Email not confirmed") || authError.message?.includes("email_not_confirmed"))) {
+    if (
+      authError &&
+      (authError.message?.includes("Email not confirmed") ||
+        authError.message?.includes("email_not_confirmed"))
+    ) {
       try {
         // Get user by email using admin API
         const { data: usersList, error: listError } = await supabaseAdmin.auth.admin.listUsers();
-        
+
         if (!listError && usersList?.users) {
           const userToConfirm = usersList.users.find(
             (u: any) => u.email?.toLowerCase() === email.toLowerCase()
           );
-          
+
           if (userToConfirm && !userToConfirm.email_confirmed_at) {
             // Auto-confirm the email
             await supabaseAdmin.auth.admin.updateUserById(userToConfirm.id, {
               email_confirm: true,
             });
-            
+
             // Retry login after confirming
             const retryResult = await supabaseAdmin.auth.signInWithPassword({
               email: email.toLowerCase(),
@@ -548,10 +574,12 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
       user: userResponse,
       accessToken,
       refreshToken,
-      supabaseSession: authData.session ? {
-        access_token: authData.session.access_token,
-        refresh_token: authData.session.refresh_token,
-      } : undefined,
+      supabaseSession: authData.session
+        ? {
+            access_token: authData.session.access_token,
+            refresh_token: authData.session.refresh_token,
+          }
+        : undefined,
     });
   } catch (error: any) {
     console.error("Login error:", error);
@@ -584,7 +612,10 @@ router.post("/verify-session", authLimiter, async (req: Request, res: Response) 
     }
 
     // Verify token with Supabase
-    const { data: { user: supabaseUser }, error } = await supabaseAdmin.auth.getUser(access_token);
+    const {
+      data: { user: supabaseUser },
+      error,
+    } = await supabaseAdmin.auth.getUser(access_token);
 
     if (error) {
       console.error("Supabase getUser error:", error);
@@ -614,7 +645,7 @@ router.post("/verify-session", authLimiter, async (req: Request, res: Response) 
       if (supabaseUser.identities && Array.isArray(supabaseUser.identities)) {
         const githubIdentity = supabaseUser.identities.find((id: any) => id.provider === "github");
         const googleIdentity = supabaseUser.identities.find((id: any) => id.provider === "google");
-        
+
         if (githubIdentity) {
           const githubId = githubIdentity.id || githubIdentity.user_id;
           existingUser = await User.findOne({ githubId });
@@ -627,10 +658,7 @@ router.post("/verify-session", authLimiter, async (req: Request, res: Response) 
       // If not found by OAuth ID, check by email or supabaseId
       if (!existingUser) {
         existingUser = await User.findOne({
-          $or: [
-            { supabaseId: supabaseUser.id },
-            { email: supabaseUser.email?.toLowerCase() },
-          ],
+          $or: [{ supabaseId: supabaseUser.id }, { email: supabaseUser.email?.toLowerCase() }],
         });
       }
 
@@ -643,22 +671,35 @@ router.post("/verify-session", authLimiter, async (req: Request, res: Response) 
       // Check if isLogin is explicitly true (boolean) or "true" (string from query params)
       // Default to false (signup) if undefined to allow account creation
       const isLoginAttempt = isLogin === true || isLogin === "true";
-      
-      console.log("Checking login attempt - isLogin:", isLogin, "type:", typeof isLogin, "isLoginAttempt:", isLoginAttempt, "existingUser:", !!existingUser);
-      
+
+      console.log(
+        "Checking login attempt - isLogin:",
+        isLogin,
+        "type:",
+        typeof isLogin,
+        "isLoginAttempt:",
+        isLoginAttempt,
+        "existingUser:",
+        !!existingUser
+      );
+
       if (isLoginAttempt && !existingUser) {
         // Determine which provider was used for better error message
         let providerName = "OAuth";
         if (supabaseUser.identities && Array.isArray(supabaseUser.identities)) {
-          const githubIdentity = supabaseUser.identities.find((id: any) => id.provider === "github");
-          const googleIdentity = supabaseUser.identities.find((id: any) => id.provider === "google");
+          const githubIdentity = supabaseUser.identities.find(
+            (id: any) => id.provider === "github"
+          );
+          const googleIdentity = supabaseUser.identities.find(
+            (id: any) => id.provider === "google"
+          );
           if (githubIdentity) {
             providerName = "GitHub";
           } else if (googleIdentity) {
             providerName = "Google";
           }
         }
-        
+
         console.log("User not found during login attempt, returning 404");
         return res.status(404).json({
           error: "User not found",

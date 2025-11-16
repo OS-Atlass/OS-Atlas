@@ -43,5 +43,3 @@ WishlistSchema.index({ user_id: 1 });
 WishlistSchema.index({ "items.organization_id": 1 });
 
 export default mongoose.model<IWishlist>("Wishlist", WishlistSchema);
-
-

@@ -51,7 +51,8 @@ router.get("/", async (req: Request, res: Response) => {
       ESoC: new Set(),
     };
     const yearData: Record<number, Record<string, number>> = {};
-    const orgActivity: Array<{ name: string; slug: string; years: number; programs: string[] }> = [];
+    const orgActivity: Array<{ name: string; slug: string; years: number; programs: string[] }> =
+      [];
     const techLower = techParam ? techParam.toLowerCase().trim() : null;
     const techGrowthData: Record<number, number> = {};
 
@@ -73,9 +74,7 @@ router.get("/", async (req: Request, res: Response) => {
 
           // Technology growth calculation
           if (techLower && org.technologies) {
-            const hasTech = org.technologies.some((tech) =>
-              tech.toLowerCase().includes(techLower)
-            );
+            const hasTech = org.technologies.some((tech) => tech.toLowerCase().includes(techLower));
             if (hasTech && y >= 2020 && y <= 2025) {
               techGrowthData[y] = (techGrowthData[y] || 0) + 1;
             }
@@ -83,8 +82,10 @@ router.get("/", async (req: Request, res: Response) => {
         });
 
         // Popular technologies
-        if ((!programParam || participation.program === programParam) &&
-            (!yearParam || participation.years.includes(yearParam))) {
+        if (
+          (!programParam || participation.program === programParam) &&
+          (!yearParam || participation.years.includes(yearParam))
+        ) {
           org.technologies?.forEach((tech) => {
             const normalizedTech = tech.trim();
             if (normalizedTech) {
@@ -109,12 +110,13 @@ router.get("/", async (req: Request, res: Response) => {
       .slice(0, 20);
 
     // 2. Technology growth
-    const technologyGrowth = techParam && techParam.trim()
-      ? Array.from({ length: 6 }, (_, i) => 2020 + i).map((y) => ({
-          year: y,
-          count: techGrowthData[y] || 0,
-        }))
-      : null;
+    const technologyGrowth =
+      techParam && techParam.trim()
+        ? Array.from({ length: 6 }, (_, i) => 2020 + i).map((y) => ({
+            year: y,
+            count: techGrowthData[y] || 0,
+          }))
+        : null;
 
     // 3. Cross-program participation
     const crossProgram: Array<{
@@ -134,9 +136,7 @@ router.get("/", async (req: Request, res: Response) => {
     ];
 
     programPairs.forEach(([prog1, prog2]) => {
-      const intersection = new Set(
-        [...programMap[prog1]].filter((x) => programMap[prog2].has(x))
-      );
+      const intersection = new Set([...programMap[prog1]].filter((x) => programMap[prog2].has(x)));
       if (intersection.size > 0) {
         crossProgram.push({
           programs: [prog1, prog2],
@@ -156,9 +156,7 @@ router.get("/", async (req: Request, res: Response) => {
 
     threePrograms.forEach(([prog1, prog2, prog3]) => {
       const intersection = new Set(
-        [...programMap[prog1]].filter(
-          (x) => programMap[prog2].has(x) && programMap[prog3].has(x)
-        )
+        [...programMap[prog1]].filter((x) => programMap[prog2].has(x) && programMap[prog3].has(x))
       );
       if (intersection.size > 0) {
         crossProgram.push({
@@ -172,8 +170,7 @@ router.get("/", async (req: Request, res: Response) => {
     // All four programs
     const allFour = new Set(
       [...programMap["GSoC"]].filter(
-        (x) =>
-          programMap["LFX"].has(x) && programMap["SoB"].has(x) && programMap["ESoC"].has(x)
+        (x) => programMap["LFX"].has(x) && programMap["SoB"].has(x) && programMap["ESoC"].has(x)
       )
     );
     if (allFour.size > 0) {
@@ -195,9 +192,7 @@ router.get("/", async (req: Request, res: Response) => {
       .sort((a, b) => b.year - a.year);
 
     // 5. Most active organizations
-    const mostActiveOrganizations = orgActivity
-      .sort((a, b) => b.years - a.years)
-      .slice(0, 20);
+    const mostActiveOrganizations = orgActivity.sort((a, b) => b.years - a.years).slice(0, 20);
 
     // Build response
     const stats = {
@@ -220,4 +215,3 @@ router.get("/", async (req: Request, res: Response) => {
 });
 
 export default router;
-

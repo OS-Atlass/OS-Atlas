@@ -113,7 +113,7 @@ export default function ProgramSelectionModal({
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
             className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none"
           >
-            <div 
+            <div
               className="bg-[#271E37]/95 backdrop-blur-md border border-[#8A6FA0]/30 rounded-2xl p-8 max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl pointer-events-auto"
               onClick={(e) => e.stopPropagation()}
             >
@@ -150,7 +150,10 @@ export default function ProgramSelectionModal({
                       onClick={() => {
                         // Save selected program to localStorage
                         if (typeof window !== "undefined") {
-                          localStorage.setItem("lastOpenedProgram", program.name)
+                          localStorage.setItem(
+                            "lastOpenedProgram",
+                            program.name
+                          )
                         }
                         onClose()
                       }}

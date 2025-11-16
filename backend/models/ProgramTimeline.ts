@@ -47,8 +47,4 @@ const ProgramTimelineSchema = new Schema<IProgramTimeline>(
 ProgramTimelineSchema.index({ program: 1, year: 1 }, { unique: true });
 ProgramTimelineSchema.index({ is_active: 1 });
 
-export default mongoose.model<IProgramTimeline>(
-  "ProgramTimeline",
-  ProgramTimelineSchema
-);
-
+export default mongoose.model<IProgramTimeline>("ProgramTimeline", ProgramTimelineSchema);

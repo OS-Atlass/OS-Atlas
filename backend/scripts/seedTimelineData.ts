@@ -1,19 +1,19 @@
-import dotenv from "dotenv"
-import mongoose from "mongoose"
-import ProgramTimeline from "../models/ProgramTimeline.js"
+import dotenv from "dotenv";
+import mongoose from "mongoose";
+import ProgramTimeline from "../models/ProgramTimeline.js";
 
-dotenv.config()
+dotenv.config();
 
 const seedTimelineData = async () => {
   try {
     // Connect to MongoDB
-    const mongoUri = process.env.MONGO_URI
+    const mongoUri = process.env.MONGO_URI;
     if (!mongoUri) {
-      throw new Error("MONGO_URI environment variable is not set")
+      throw new Error("MONGO_URI environment variable is not set");
     }
 
-    await mongoose.connect(mongoUri)
-    console.log("✅ Connected to MongoDB")
+    await mongoose.connect(mongoUri);
+    console.log("✅ Connected to MongoDB");
 
     // Timeline data for 2025 based on official sources
     // Sources:
@@ -50,7 +50,8 @@ const seedTimelineData = async () => {
             name: "Discussion Period",
             start_date: new Date("2025-02-27"),
             end_date: new Date("2025-03-24"),
-            description: "Potential GSoC contributors discuss application ideas with mentoring organizations",
+            description:
+              "Potential GSoC contributors discuss application ideas with mentoring organizations",
           },
           {
             name: "Contributor Application Period",
@@ -74,7 +75,8 @@ const seedTimelineData = async () => {
             name: "Community Bonding Period",
             start_date: new Date("2025-05-08"),
             end_date: new Date("2025-06-01"),
-            description: "GSoC contributors get to know mentors, read documentation, get up to speed",
+            description:
+              "GSoC contributors get to know mentors, read documentation, get up to speed",
           },
           {
             name: "Coding Period (Standard)",
@@ -92,13 +94,15 @@ const seedTimelineData = async () => {
             name: "Final Evaluations (Standard)",
             start_date: new Date("2025-08-25"),
             end_date: new Date("2025-09-08"),
-            description: "Final week: Contributors submit final work and evaluations (standard coding period)",
+            description:
+              "Final week: Contributors submit final work and evaluations (standard coding period)",
           },
           {
             name: "Extended Projects Period",
             start_date: new Date("2025-09-01"),
             end_date: new Date("2025-11-10"),
-            description: "GSoC contributors with extended timelines continue coding (up to 22 weeks)",
+            description:
+              "GSoC contributors with extended timelines continue coding (up to 22 weeks)",
           },
           {
             name: "Final Deadline (Extended)",
@@ -119,7 +123,8 @@ const seedTimelineData = async () => {
             name: "Spring Term - Applications Open",
             start_date: new Date("2025-01-15"),
             end_date: new Date("2025-02-15"),
-            description: "Mentorships available on LFX Mentorship (mid-January), mentee applications open (~4 weeks)",
+            description:
+              "Mentorships available on LFX Mentorship (mid-January), mentee applications open (~4 weeks)",
           },
           {
             name: "Spring Term - Mentorship Period",
@@ -131,7 +136,8 @@ const seedTimelineData = async () => {
             name: "Summer Term - Applications Open",
             start_date: new Date("2025-04-15"),
             end_date: new Date("2025-05-15"),
-            description: "Mentorships available on LFX Mentorship (mid-April), mentee applications open (~4 weeks)",
+            description:
+              "Mentorships available on LFX Mentorship (mid-April), mentee applications open (~4 weeks)",
           },
           {
             name: "Summer Term - Mentorship Period",
@@ -143,7 +149,8 @@ const seedTimelineData = async () => {
             name: "Fall Term - Applications Open",
             start_date: new Date("2025-07-15"),
             end_date: new Date("2025-08-15"),
-            description: "Mentorships available on LFX Mentorship (mid-July), mentee applications open (~4 weeks)",
+            description:
+              "Mentorships available on LFX Mentorship (mid-July), mentee applications open (~4 weeks)",
           },
           {
             name: "Fall Term - Mentorship Period",
@@ -209,7 +216,8 @@ const seedTimelineData = async () => {
             name: "Application Period",
             start_date: new Date("2025-03-27"),
             end_date: new Date("2025-05-15"),
-            description: "Applicants register for ESoC and follow project-specific application steps. Results announced no later than 6 weeks after application deadline",
+            description:
+              "Applicants register for ESoC and follow project-specific application steps. Results announced no later than 6 weeks after application deadline",
           },
           {
             name: "Coding Period",
@@ -219,29 +227,28 @@ const seedTimelineData = async () => {
           },
         ],
       },
-    ]
+    ];
 
     // Clear existing data for these programs/years
     for (const timeline of timelines) {
       await ProgramTimeline.deleteOne({
         program: timeline.program,
         year: timeline.year,
-      })
+      });
     }
 
     // Insert new timeline data
     for (const timeline of timelines) {
-      await ProgramTimeline.create(timeline)
-      console.log(`✅ Created timeline for ${timeline.program} ${timeline.year}`)
+      await ProgramTimeline.create(timeline);
+      console.log(`✅ Created timeline for ${timeline.program} ${timeline.year}`);
     }
 
-    console.log("\n✅ Timeline data seeded successfully!")
-    process.exit(0)
+    console.log("\n✅ Timeline data seeded successfully!");
+    process.exit(0);
   } catch (error) {
-    console.error("❌ Error seeding timeline data:", error)
-    process.exit(1)
+    console.error("❌ Error seeding timeline data:", error);
+    process.exit(1);
   }
-}
+};
 
-seedTimelineData()
-
+seedTimelineData();

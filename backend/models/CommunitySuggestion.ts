@@ -90,4 +90,3 @@ export default mongoose.model<ICommunitySuggestion>(
   "CommunitySuggestion",
   communitySuggestionSchema
 );
-

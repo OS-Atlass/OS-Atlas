@@ -240,7 +240,7 @@ function OrganizationsPageContent() {
   useEffect(() => {
     const programs = getInitialPrograms()
     setSelectedPrograms(programs)
-    
+
     // Save program to localStorage when selected from URL
     if (programs.length > 0 && typeof window !== "undefined") {
       localStorage.setItem("lastOpenedProgram", programs[0])
@@ -300,17 +300,17 @@ function OrganizationsPageContent() {
   const shouldShowModal = useMemo(() => {
     const showModalParam = searchParams.get("showModal")
     const programParam = searchParams.get("program")
-    
+
     // If showModal=true is explicitly set, show the modal
     if (showModalParam === "true") {
       return true
     }
-    
+
     // If a program is already selected in URL, don't show modal
     if (programParam && ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)) {
       return false
     }
-    
+
     // Otherwise, check if we should redirect to last program
     return false
   }, [searchParams])
@@ -321,32 +321,35 @@ function OrganizationsPageContent() {
   useEffect(() => {
     const showModalParam = searchParams.get("showModal")
     const programParam = searchParams.get("program")
-    
+
     // If showModal=true is set, show modal and don't redirect
     if (showModalParam === "true") {
       setShowProgramModal(true)
       return
     }
-    
+
     // If program is already in URL, don't redirect
     if (programParam && ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)) {
       setShowProgramModal(false)
       return
     }
-    
+
     // Only redirect if we haven't redirected yet and no program/showModal param exists
     if (!hasRedirectedRef.current) {
       // Check localStorage for last opened program
       if (typeof window !== "undefined") {
         const lastProgram = localStorage.getItem("lastOpenedProgram")
-        if (lastProgram && ["GSoC", "LFX", "SoB", "ESoC"].includes(lastProgram)) {
+        if (
+          lastProgram &&
+          ["GSoC", "LFX", "SoB", "ESoC"].includes(lastProgram)
+        ) {
           // Redirect to last opened program
           hasRedirectedRef.current = true
           router.replace(`/organizations?program=${lastProgram}`)
           return
         }
       }
-      
+
       // No last program found, show modal
       setShowProgramModal(true)
       hasRedirectedRef.current = true
@@ -357,12 +360,15 @@ function OrganizationsPageContent() {
     // Update modal state when URL changes (e.g., when showModal param is removed)
     const showModalParam = searchParams.get("showModal")
     const programParam = searchParams.get("program")
-    
+
     if (showModalParam === "true") {
       setShowProgramModal(true)
       // Reset redirect ref when showModal is explicitly set
       hasRedirectedRef.current = false
-    } else if (programParam && ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)) {
+    } else if (
+      programParam &&
+      ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)
+    ) {
       setShowProgramModal(false)
     }
   }, [searchParams])

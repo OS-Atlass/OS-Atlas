@@ -343,9 +343,9 @@ router.post("/compare", async (req: Request, res: Response) => {
     }
 
     // Return in the same order as requested
-    const orderedOrgs = slugs.map((slug) =>
-      organizations.find((org) => org.slug === slug)
-    ).filter(Boolean);
+    const orderedOrgs = slugs
+      .map((slug) => organizations.find((org) => org.slug === slug))
+      .filter(Boolean);
 
     res.json({ organizations: orderedOrgs, count: orderedOrgs.length });
   } catch (error: any) {

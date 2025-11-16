@@ -84,4 +84,3 @@ showcaseProjectSchema.index({ organization: 1 });
 showcaseProjectSchema.index({ submittedBy: 1 });
 
 export default mongoose.model<IShowcaseProject>("ShowcaseProject", showcaseProjectSchema);
-
