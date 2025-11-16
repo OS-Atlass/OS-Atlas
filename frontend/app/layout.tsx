@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "OS Atlas — Open Source Atlas | Explore GSoC, LFX, SoB, ESoC & More",
+  title: "OS Atlas - Open Source Atlas",
   description:
     "OS Atlas (Open Source Atlas) — Your comprehensive guide to open-source mentorship programs. Discover organizations, track deadlines, and prepare smarter for GSoC, LFX, Summer of Bitcoin, ESoC, and more. Join developers tracking open-source opportunities!",
   keywords: [

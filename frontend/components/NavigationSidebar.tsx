@@ -26,19 +26,19 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { name: "Home", href: "/", icon: Home },
-  { name: "Organizations", href: "/organizations", icon: Building2 },
-  { name: "Timeline", href: "/timeline", icon: Calendar },
-  { name: "Programs", href: "/programs/compare", icon: GitCompare },
-  { name: "Statistics", href: "/statistics", icon: BarChart3 },
-  { name: "Showcase", href: "/showcase", icon: Award },
+  { name: "Organizations", href: "/dashboard/organizations", icon: Building2 },
+  { name: "Timeline", href: "/dashboard/timeline", icon: Calendar },
+  { name: "Programs", href: "/dashboard/programs/compare", icon: GitCompare },
+  { name: "Statistics", href: "/dashboard/statistics", icon: BarChart3 },
+  { name: "Showcase", href: "/dashboard/showcase", icon: Award },
   {
     name: "Analytics",
-    href: "/analytics",
+    href: "/dashboard/analytics",
     icon: TrendingUp,
     requiresAuth: true,
   },
-  { name: "Wishlist", href: "/wishlist", icon: Heart, requiresAuth: true },
-  { name: "Alerts", href: "/settings/alerts", icon: Bell, requiresAuth: true },
+  { name: "Wishlist", href: "/dashboard/wishlist", icon: Heart, requiresAuth: true },
+  { name: "Alerts", href: "/dashboard/settings/alerts", icon: Bell, requiresAuth: true },
 ]
 
 interface NavigationSidebarProps {
