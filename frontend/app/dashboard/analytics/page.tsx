@@ -39,6 +39,7 @@ import {
   ProgramAnalyticsResponse,
 } from "@/lib/api"
 import { useAuth } from "@/contexts/AuthContext"
+import { DistributionPieChart } from "@/components/DistributionPieChart"
 
 type Program = "GSoC" | "LFX" | "SoB" | "ESoC"
 
@@ -174,6 +175,14 @@ export default function AnalyticsPage() {
         activityByMonth: [],
       }
     }
+
+    // Ensure we have valid data structures
+    const prOpen = programAnalytics.pr?.open || []
+    const prMerged = programAnalytics.pr?.merged || []
+    const prClosed = programAnalytics.pr?.closed || []
+    const issuesOpen = programAnalytics.issues?.open || []
+    const issuesClosed = programAnalytics.issues?.closed || []
+    const issuesAssigned = programAnalytics.issues?.assignedOpen || []
 
     const totalPRs =
       programAnalytics.pr.open.length +
@@ -754,254 +763,56 @@ export default function AnalyticsPage() {
               </div>
 
           {/* Charts Section */}
-          {programAnalytics && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
               {/* Left Side - Pie Charts */}
               <div className="lg:col-span-1 grid grid-cols-1 gap-4 h-full">
                 {/* PR Distribution Pie Chart */}
-                <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-3 shadow-lg">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <PieChart className="w-5 h-5 text-[#B899D6]" />
-                      <h3 className="text-base font-semibold text-white">
-                        Pull Request Distribution
-                      </h3>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-xl font-bold text-white">
-                        {stats.totalPRs}
-                      </p>
-                      <p className="text-xs text-white/60">Total PRs</p>
-                    </div>
-                  </div>
-                  {stats.totalPRs > 0 ? (
-                    <div className="relative" style={{ height: '240px' }}>
-                    <ResponsiveContainer width="100%" height={240}>
-                      <RechartsPieChart>
-                        <Pie
-                          data={stats.prDistribution}
-                          cx="50%"
-                          cy="50%"
-                          labelLine={false}
-                          label={false}
-                          outerRadius={85}
-                          innerRadius={42}
-                          fill="#8884d8"
-                          dataKey="value"
-                          animationBegin={0}
-                          animationDuration={800}
-                          stroke="#1a1528"
-                          strokeWidth={2}
-                          paddingAngle={2}
-                        >
-                          {stats.prDistribution.map((entry, index) => (
-                            <Cell
-                              key={`cell-${index}`}
-                              fill={entry.color}
-                              style={{
-                                filter: "drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3))",
-                              }}
-                            />
-                          ))}
-                        </Pie>
-                        <Tooltip
-                          content={({ active, payload }) => {
-                            if (active && payload && payload.length) {
-                              const data = payload[0]
-                              return (
-                                <div className="bg-[#1a1528] border border-[#8a6fa0] rounded-lg p-3 shadow-xl">
-                                  <p className="text-white font-semibold mb-1">
-                                    {data.name}
-                                  </p>
-                                  <p className="text-[#b899d6] text-sm">
-                                    {data.value} PRs (
-                                    {(
-                                      ((data.value as number) / stats.totalPRs) *
-                                      100
-                                    ).toFixed(1)}
-                                    %)
-                                  </p>
-                                </div>
-                              )
-                            }
-                            return null
-                          }}
-                        />
-                      </RechartsPieChart>
-                    </ResponsiveContainer>
-                    {/* Center Label */}
-                    <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-                      <div className="text-center">
-                        <p className="text-3xl font-bold text-white leading-none">
-                          {stats.totalPRs}
-                        </p>
-                        <p className="text-xs text-white/60 mt-1">Total</p>
-                      </div>
-                    </div>
-                    {/* Custom Legend */}
-                    <div className="flex flex-wrap justify-center gap-2 mt-8 pt-2 border-t border-[#8A6FA0]/20">
-                      {stats.prDistribution.map((entry, index) => (
-                        <div
-                          key={index}
-                          className="flex items-center gap-2"
-                        >
-                          <div
-                            className="w-3 h-3 rounded-full"
-                            style={{ backgroundColor: entry.color }}
-                          />
-                          <span className="text-sm text-white/80">
-                            {entry.name}
-                          </span>
-                          <span className="text-sm font-semibold text-white">
-                            {entry.value}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                    </div>
-                  ) : (
-                    <div className="text-center py-16 text-white/50">
-                      <GitPullRequest className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                      <p>No PR data available</p>
-                    </div>
-                  )}
-                </div>
+                <DistributionPieChart
+                  title="Pull Request Distribution"
+                  data={stats.prDistribution}
+                  totalLabel="Total PRs"
+                  totalCount={stats.totalPRs}
+                  emptyStateIcon={GitPullRequest}
+                  emptyStateMessage="No PR data available"
+                  tooltipLabel="PRs"
+                />
 
                 {/* Issue Distribution Pie Chart */}
-                <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-3 shadow-lg">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <PieChart className="w-5 h-5 text-[#B899D6]" />
-                      <h3 className="text-base font-semibold text-white">
-                        Issue Distribution
-                      </h3>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-xl font-bold text-white">
-                        {stats.totalOpenedIssues}
-                      </p>
-                      <p className="text-xs text-white/60">Total Issues</p>
-                    </div>
-                  </div>
-                {stats.totalOpenedIssues > 0 ? (
-                  <div className="relative" style={{ height: '240px' }}>
-                    <ResponsiveContainer width="100%" height={240}>
-                      <RechartsPieChart>
-                        <Pie
-                          data={stats.issueDistribution}
-                          cx="50%"
-                          cy="50%"
-                          labelLine={false}
-                          label={false}
-                          outerRadius={85}
-                          innerRadius={42}
-                          fill="#8884d8"
-                          dataKey="value"
-                          animationBegin={0}
-                          animationDuration={800}
-                          stroke="#1a1528"
-                          strokeWidth={2}
-                          paddingAngle={2}
-                        >
-                          {stats.issueDistribution.map((entry, index) => (
-                            <Cell
-                              key={`cell-${index}`}
-                              fill={entry.color}
-                              style={{
-                                filter: "drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3))",
-                              }}
-                            />
-                          ))}
-                        </Pie>
-                        <Tooltip
-                          content={({ active, payload }) => {
-                            if (active && payload && payload.length) {
-                              const data = payload[0]
-                              return (
-                                <div className="bg-[#1a1528] border border-[#8a6fa0] rounded-lg p-3 shadow-xl">
-                                  <p className="text-white font-semibold mb-1">
-                                    {data.name}
-                                  </p>
-                                  <p className="text-[#b899d6] text-sm">
-                                    {data.value} Issues (
-                                    {(
-                                      ((data.value as number) /
-                                        stats.totalOpenedIssues) *
-                                      100
-                                    ).toFixed(1)}
-                                    %)
-                                  </p>
-                                </div>
-                              )
-                            }
-                            return null
-                          }}
-                        />
-                      </RechartsPieChart>
-                    </ResponsiveContainer>
-                    {/* Center Label */}
-                    <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-                      <div className="text-center">
-                        <p className="text-3xl font-bold text-white leading-none">
-                          {stats.totalOpenedIssues}
-                        </p>
-                        <p className="text-xs text-white/60 mt-1">Total</p>
-                      </div>
-                    </div>
-                    {/* Custom Legend */}
-                    <div className="flex flex-wrap justify-center gap-2 mt-8 pt-2 border-t border-[#8A6FA0]/20">
-                      {stats.issueDistribution.map((entry, index) => (
-                        <div
-                          key={index}
-                          className="flex items-center gap-2"
-                        >
-                          <div
-                            className="w-3 h-3 rounded-full"
-                            style={{ backgroundColor: entry.color }}
-                          />
-                          <span className="text-sm text-white/80">
-                            {entry.name}
-                          </span>
-                          <span className="text-sm font-semibold text-white">
-                            {entry.value}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="text-center py-16 text-white/50">
-                    <AlertCircle className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                    <p>No issue data available</p>
-                  </div>
-                )}
-                </div>
+                <DistributionPieChart
+                  title="Issue Distribution"
+                  data={stats.issueDistribution}
+                  totalLabel="Total Issues"
+                  totalCount={stats.totalOpenedIssues}
+                  emptyStateIcon={AlertCircle}
+                  emptyStateMessage="No issue data available"
+                  tooltipLabel="Issues"
+                />
               </div>
 
               {/* Right Side - Bar Graph and Activity Timeline */}
               <div className="lg:col-span-2 flex flex-col gap-6 h-full">
                 {/* Top Organizations Bar Chart */}
-                {stats.orgBreakdown.length > 0 && (
-                  <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-6 shadow-lg pb-2 flex-1 flex flex-col" style={{ minHeight: '400px', maxHeight: '400px' }}>
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-2">
-                        <BarChart3 className="w-5 h-5 text-[#B899D6]" />
-                        <h3 className="text-lg font-semibold text-white">
-                          Top Organizations
-                        </h3>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-xs text-white/60">
-                          Total:{" "}
-                          <span className="text-white font-semibold text-sm">
-                            {stats.orgBreakdown.reduce(
-                              (sum, org) => sum + org.prs + org.issues,
-                              0
-                            )}
-                          </span>
-                        </p>
-                      </div>
+                <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-6 shadow-lg pb-2 flex-1 flex flex-col" style={{ minHeight: '400px', maxHeight: '400px' }}>
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <BarChart3 className="w-5 h-5 text-[#B899D6]" />
+                      <h3 className="text-lg font-semibold text-white">
+                        Top Organizations
+                      </h3>
                     </div>
+                    <div className="text-right">
+                      <p className="text-xs text-white/60">
+                        Total:{" "}
+                        <span className="text-white font-semibold text-sm">
+                          {stats.orgBreakdown.reduce(
+                            (sum, org) => sum + org.prs + org.issues,
+                            0
+                          )}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                  {stats.orgBreakdown.length > 0 ? (
                     <div className="w-full -mb-2 mt-auto flex-1">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart
@@ -1120,56 +931,69 @@ export default function AnalyticsPage() {
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
-                  </div>
-                )}
+                  ) : (
+                    <div className="flex-1 flex items-center justify-center">
+                      <div className="text-center py-16 text-white/50">
+                        <BarChart3 className="w-12 h-12 mx-auto mb-3 opacity-30" />
+                        <p>No organization data available</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
 
                 {/* Activity Timeline */}
-                {stats.activityByMonth.length > 0 && (
-                  <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-6 shadow-lg pb-2 flex-1 flex flex-col" style={{ minHeight: '400px', maxHeight: '400px' }}>
-                    <div className="flex items-center gap-2 mb-2">
-                      <Activity className="w-5 h-5 text-[#B899D6]" />
-                      <h3 className="text-lg font-semibold text-white">
-                        Activity Timeline (Last 6 Months)
-                      </h3>
-                    </div>
+                <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-6 shadow-lg pb-2 flex-1 flex flex-col" style={{ minHeight: '400px', maxHeight: '400px' }}>
+                  <div className="flex items-center gap-2 mb-2">
+                    <Activity className="w-5 h-5 text-[#B899D6]" />
+                    <h3 className="text-lg font-semibold text-white">
+                      Activity Timeline (Last 6 Months)
+                    </h3>
+                  </div>
+                  {stats.activityByMonth.length > 0 ? (
                     <div className="w-full -mb-2 flex-1 flex items-center">
                       <ResponsiveContainer width="100%" height="80%">
-                      <LineChart data={stats.activityByMonth}>
-                        <CartesianGrid
-                          strokeDasharray="3 3"
-                          stroke="#8a6fa0"
-                          opacity={0.2}
-                        />
-                        <XAxis
-                          dataKey="month"
-                          stroke="#b899d6"
-                          style={{ fontSize: "12px" }}
-                        />
-                        <YAxis stroke="#b899d6" style={{ fontSize: "12px" }} />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: "#1a1528",
-                            border: "1px solid #8a6fa0",
-                            borderRadius: "8px",
-                            color: "#fff",
-                          }}
-                        />
-                        <Line
-                          type="monotone"
-                          dataKey="count"
-                          stroke="#8a6fa0"
-                          strokeWidth={2}
-                          dot={{ fill: "#b899d6", r: 4 }}
-                          activeDot={{ r: 6 }}
-                        />
-                      </LineChart>
-                    </ResponsiveContainer>
+                        <LineChart data={stats.activityByMonth}>
+                          <CartesianGrid
+                            strokeDasharray="3 3"
+                            stroke="#8a6fa0"
+                            opacity={0.2}
+                          />
+                          <XAxis
+                            dataKey="month"
+                            stroke="#b899d6"
+                            style={{ fontSize: "12px" }}
+                          />
+                          <YAxis stroke="#b899d6" style={{ fontSize: "12px" }} />
+                          <Tooltip
+                            contentStyle={{
+                              backgroundColor: "#1a1528",
+                              border: "1px solid #8a6fa0",
+                              borderRadius: "8px",
+                              color: "#fff",
+                            }}
+                          />
+                          <Line
+                            type="monotone"
+                            dataKey="count"
+                            stroke="#8a6fa0"
+                            strokeWidth={2}
+                            dot={{ fill: "#b899d6", r: 4 }}
+                            activeDot={{ r: 6 }}
+                          />
+                        </LineChart>
+                      </ResponsiveContainer>
                     </div>
-                  </div>
-                )}
+                  ) : (
+                    <div className="flex-1 flex items-center justify-center">
+                      <div className="text-center py-16 text-white/50">
+                        <Activity className="w-12 h-12 mx-auto mb-3 opacity-30" />
+                        <p>No activity data available</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
-          )}
 
           {/* Main Tabs */}
             <div className="mb-6">
