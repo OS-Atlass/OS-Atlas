@@ -272,6 +272,7 @@ export default function AnalyticsPage() {
     })
 
     const activityByMonth = Array.from(monthMap.entries())
+      .sort((a, b) => a[0].localeCompare(b[0])) // Sort by YYYY-MM string chronologically
       .map(([month, count]) => ({
         month: new Date(month + "-01").toLocaleDateString("en-US", {
           month: "short",
@@ -279,7 +280,6 @@ export default function AnalyticsPage() {
         }),
         count,
       }))
-      .sort((a, b) => a.month.localeCompare(b.month))
       .slice(-6) // Last 6 months
 
     return {
@@ -646,7 +646,6 @@ export default function AnalyticsPage() {
                       className={`w-6 h-6 object-contain ${
                         program === "LFX" ? "brightness-0 invert" : ""
                       }`}
-                      unoptimized
                     />
                   </button>
                 )
