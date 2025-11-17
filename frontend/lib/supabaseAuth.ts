@@ -630,3 +630,88 @@ export function getGitHubAuthUrl(): string {
 export function getGoogleAuthUrl(): string {
   return "#" // Will be handled by signInWithOAuth
 }
+// Forgot password - request OTP
+export async function forgotPassword(email: string): Promise<{
+  message: string
+  devMode?: boolean
+  otp?: string
+  note?: string
+}> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/supabase-auth/forgot-password`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ email: email.toLowerCase() }),
+    }
+  )
+
+  const data = await response.json()
+
+  if (!response.ok) {
+    throw new Error(
+      data.error || data.message || "Failed to send password reset OTP"
+    )
+  }
+
+  return data
+}
+
+// Verify OTP
+export async function verifyOTP(
+  email: string,
+  otp: string
+): Promise<{ message: string; verified: boolean }> {
+  const response = await fetch(`${API_BASE_URL}/api/supabase-auth/verify-otp`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ email: email.toLowerCase(), otp }),
+  })
+
+  const data = await response.json()
+
+  if (!response.ok) {
+    throw new Error(data.error || data.message || "Failed to verify OTP")
+  }
+
+  return data
+}
+
+// Reset password with OTP
+export async function resetPassword(
+  email: string,
+  otp: string,
+  newPassword: string
+): Promise<{ message: string }> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/supabase-auth/reset-password`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email: email.toLowerCase(),
+        otp,
+        newPassword,
+      }),
+    }
+  )
+
+  const data = await response.json()
+
+  if (!response.ok) {
+    const errorMessage =
+      data.error || data.message || "Failed to reset password"
+    if (data.details && Array.isArray(data.details)) {
+      throw new Error(`${errorMessage}: ${data.details.join(", ")}`)
+    }
+    throw new Error(errorMessage)
+  }
+
+  return data
+}
