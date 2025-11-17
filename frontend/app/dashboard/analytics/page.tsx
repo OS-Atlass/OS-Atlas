@@ -381,6 +381,29 @@ export default function AnalyticsPage() {
     return filtered
   }
 
+  // Memoized filtered counts for tab labels to avoid redundant computation
+  const filteredCounts = useMemo(() => {
+    if (!programAnalytics) {
+      return {
+        openPRs: 0,
+        mergedPRs: 0,
+        closedPRs: 0,
+        openIssues: 0,
+        closedIssues: 0,
+        assignedIssues: 0,
+      }
+    }
+
+    return {
+      openPRs: filterPRs(programAnalytics.pr.open, searchQuery).length,
+      mergedPRs: filterPRs(programAnalytics.pr.merged, searchQuery).length,
+      closedPRs: filterPRs(programAnalytics.pr.closed, searchQuery).length,
+      openIssues: filterIssues(programAnalytics.issues.open, searchQuery).length,
+      closedIssues: filterIssues(programAnalytics.issues.closed, searchQuery).length,
+      assignedIssues: filterIssues(programAnalytics.issues.assignedOpen, searchQuery).length,
+    }
+  }, [programAnalytics, searchQuery, dateFilter, selectedYear, selectedMonth, selectedDate])
+
   const renderProgramPRs = (
     prs: ProgramPR[],
     category: "open" | "merged" | "closed"
@@ -1201,7 +1224,7 @@ export default function AnalyticsPage() {
                               : "text-white/60 hover:text-white"
                           }`}
                         >
-                          Open ({filterPRs(programAnalytics.pr.open, searchQuery).length})
+                          Open ({filteredCounts.openPRs})
                         </button>
                         <button
                           onClick={() => setActivePRTab("merged")}
@@ -1211,7 +1234,7 @@ export default function AnalyticsPage() {
                               : "text-white/60 hover:text-white"
                           }`}
                         >
-                          Merged ({filterPRs(programAnalytics.pr.merged, searchQuery).length})
+                          Merged ({filteredCounts.mergedPRs})
                         </button>
                         <button
                           onClick={() => setActivePRTab("closed")}
@@ -1221,7 +1244,7 @@ export default function AnalyticsPage() {
                               : "text-white/60 hover:text-white"
                           }`}
                         >
-                          Closed ({filterPRs(programAnalytics.pr.closed, searchQuery).length})
+                          Closed ({filteredCounts.closedPRs})
                         </button>
                       </div>
                     </div>
@@ -1258,7 +1281,7 @@ export default function AnalyticsPage() {
                               : "text-white/60 hover:text-white"
                           }`}
                         >
-                          Open ({filterIssues(programAnalytics.issues.open, searchQuery).length})
+                          Open ({filteredCounts.openIssues})
                         </button>
                         <button
                           onClick={() => setActiveIssueTab("closed")}
@@ -1268,7 +1291,7 @@ export default function AnalyticsPage() {
                               : "text-white/60 hover:text-white"
                           }`}
                         >
-                          Closed ({filterIssues(programAnalytics.issues.closed, searchQuery).length})
+                          Closed ({filteredCounts.closedIssues})
                         </button>
                         <button
                           onClick={() => setActiveIssueTab("assigned")}
@@ -1278,7 +1301,7 @@ export default function AnalyticsPage() {
                               : "text-white/60 hover:text-white"
                           }`}
                         >
-                          Assigned ({filterIssues(programAnalytics.issues.assignedOpen, searchQuery).length})
+                          Assigned ({filteredCounts.assignedIssues})
                         </button>
                       </div>
                     </div>

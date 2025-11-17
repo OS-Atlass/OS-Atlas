@@ -75,8 +75,8 @@ export function DistributionPieChart({
               </Pie>
               <Tooltip
                 content={({ active, payload }) => {
-                  if (active && payload && payload.length) {
-                    const data = payload[0]
+                  if (active && payload && payload.length && payload[0]?.payload) {
+                    const { payload: data } = payload[0]
                     return (
                       <div className="bg-[#1a1528] border border-[#8a6fa0] rounded-lg p-3 shadow-xl">
                         <p className="text-white font-semibold mb-1">
