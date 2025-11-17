@@ -6,6 +6,11 @@ import axios from "axios";
 
 const router = express.Router();
 
+// Health check route for analytics
+router.get("/health", (req: Request, res: Response) => {
+  res.json({ status: "ok", service: "analytics" });
+});
+
 const GITHUB_API_BASE = "https://api.github.com";
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN; // Optional: for better rate limits
 
@@ -962,15 +967,21 @@ const PROGRAM_MAP: Record<string, string> = {
 // Get program-specific analytics (PRs and issues for program organizations)
 router.get("/program/:program", authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
+    console.log(`[Analytics] Received request for program: ${req.params.program}`);
+    
     const userId = req.user?._id || req.user?.id;
     if (!userId) {
+      console.log(`[Analytics] No user ID found`);
       return res.status(401).json({ error: "Unauthorized" });
     }
 
     const programParam = req.params.program?.toLowerCase();
+    console.log(`[Analytics] Program param: ${programParam}`);
     const program = PROGRAM_MAP[programParam || ""];
+    console.log(`[Analytics] Mapped program: ${program}`);
     
     if (!program || !["GSoC", "LFX", "SoB", "ESoC"].includes(program)) {
+      console.log(`[Analytics] Invalid program: ${program}`);
       return res.status(400).json({
         error: "Invalid program",
         message: "Program must be one of: GSoC, LFX, SoB, ESoC",
