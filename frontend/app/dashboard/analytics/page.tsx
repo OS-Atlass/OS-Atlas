@@ -1,9 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
-import Link from "next/link"
 import {
-  Home,
   GitPullRequest,
   AlertCircle,
   CheckCircle2,
@@ -12,8 +10,6 @@ import {
   RefreshCw,
   TrendingUp,
 } from "lucide-react"
-import Header from "@/components/Header"
-import NavigationSidebar from "@/components/NavigationSidebar"
 import {
   fetchProgramAnalytics,
   ProgramPR,
@@ -26,7 +22,6 @@ type Program = "GSoC" | "LFX" | "SoB" | "ESoC"
 
 export default function AnalyticsPage() {
   const { token } = useAuth()
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [selectedProgram, setSelectedProgram] = useState<Program>("GSoC")
   const [activeTab, setActiveTab] = useState<"prs" | "opened" | "assigned">(
     "prs"
@@ -325,91 +320,54 @@ export default function AnalyticsPage() {
       }
 
   return (
-    <div className="relative min-h-screen">
-      {/* Background matching landing page */}
-      <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
-
-      {/* Flowing Organic Shapes - Purple */}
-      <div className="fixed top-0 left-0 w-full h-1/2 bg-gradient-to-br from-[#533F67]/20 via-[#8A6FA0]/15 to-transparent rounded-b-[50%] blur-3xl -z-10" />
-      <div className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10" />
-
-      {/* Radial Gradients for Depth */}
-      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
-      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
-
-      <div className="relative z-0">
-        <Header />
-        <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
-
-        {/* Breadcrumb Navigation */}
-        <div
-          className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}
-        >
-          <div className="max-w-7xl mx-auto">
-            <nav className="flex items-center gap-2 text-sm">
-              <Link
-                href="/"
-                className="flex items-center gap-1 text-white/70 hover:text-white transition-colors"
-              >
-                <Home className="w-4 h-4" />
-                <span>Home</span>
-              </Link>
-              <span className="text-white/50">/</span>
-              <span className="text-white">Analytics</span>
-            </nav>
-          </div>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h1 className="text-3xl font-bold mb-2">
+            <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+              Analytics
+            </span>
+          </h1>
+          <p className="text-white/70">
+            Track your GitHub contributions, pull requests, and issues
+          </p>
         </div>
-
-        {/* Main Content */}
-        <div
-          className={`min-h-screen p-4 pt-6 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}
-        >
-          <div className="max-w-7xl mx-auto">
-            {/* Header */}
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h1 className="text-3xl font-bold text-white mb-2">
-                  Analytics
-                </h1>
-                <p className="text-white/70">
-                  Track your GitHub contributions, pull requests, and issues
-                </p>
-              </div>
-              <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 w-full sm:w-auto">
                 {/* Program Selector */}
-                <select
-                  value={selectedProgram}
-                  onChange={(e) =>
-                    setSelectedProgram(e.target.value as Program)
-                  }
-                  className="px-4 py-2 bg-[#271E37]/60 border border-[#8A6FA0]/30 rounded-lg text-white focus:outline-none focus:border-[#8A6FA0]/50 transition-colors"
-                >
-                  <option value="GSoC">GSoC</option>
-                  <option value="LFX">LFX</option>
-                  <option value="SoB">SoB</option>
-                  <option value="ESoC">ESoC</option>
-                </select>
-                <button
-                  onClick={() => loadData(true)}
-                  disabled={refreshing || loading}
-                  className="flex items-center gap-2 px-4 py-2 bg-[#8A6FA0]/20 hover:bg-[#8A6FA0]/30 border border-[#8A6FA0]/30 rounded-lg text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <RefreshCw
-                    className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`}
-                  />
-                  <span>Refresh</span>
-                </button>
-              </div>
-            </div>
+          <select
+            value={selectedProgram}
+            onChange={(e) =>
+              setSelectedProgram(e.target.value as Program)
+            }
+            className="px-4 py-2 bg-[#271E37]/60 border border-[#8A6FA0]/30 rounded-lg text-white focus:outline-none focus:border-[#8A6FA0]/50 transition-colors flex-1 sm:flex-none"
+          >
+            <option value="GSoC">GSoC</option>
+            <option value="LFX">LFX</option>
+            <option value="SoB">SoB</option>
+            <option value="ESoC">ESoC</option>
+          </select>
+          <button
+            onClick={() => loadData(true)}
+            disabled={refreshing || loading}
+            className="flex items-center gap-2 px-4 py-2 bg-[#8A6FA0]/20 hover:bg-[#8A6FA0]/30 border border-[#8A6FA0]/30 rounded-lg text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+          >
+            <RefreshCw
+              className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`}
+            />
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
 
-            {error && (
-              <div className="mb-6 p-4 bg-red-500/20 border border-red-500/30 rounded-lg text-red-400">
-                {error}
-              </div>
-            )}
+      {error && (
+        <div className="mb-6 p-4 bg-red-500/20 border border-red-500/30 rounded-lg text-red-400">
+          {error}
+        </div>
+      )}
 
-            {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
               <div className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4">
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-purple-500/20 rounded-lg">
@@ -461,47 +419,47 @@ export default function AnalyticsPage() {
                     </p>
                   </div>
                 </div>
-              </div>
-            </div>
+        </div>
+      </div>
 
-            {/* Tabs */}
-            <div className="mb-6">
-              <div className="flex gap-2 border-b border-[#8A6FA0]/30">
-                <button
-                  onClick={() => setActiveTab("prs")}
-                  className={`px-6 py-3 font-medium transition-colors ${
-                    activeTab === "prs"
-                      ? "text-white border-b-2 border-[#8A6FA0]"
-                      : "text-white/60 hover:text-white"
-                  }`}
-                >
-                  Pull Requests ({stats.totalPRs})
-                </button>
-                <button
-                  onClick={() => setActiveTab("opened")}
-                  className={`px-6 py-3 font-medium transition-colors ${
-                    activeTab === "opened"
-                      ? "text-white border-b-2 border-[#8A6FA0]"
-                      : "text-white/60 hover:text-white"
-                  }`}
-                >
-                  Opened Issues ({stats.totalOpenedIssues})
-                </button>
-                <button
-                  onClick={() => setActiveTab("assigned")}
-                  className={`px-6 py-3 font-medium transition-colors ${
-                    activeTab === "assigned"
-                      ? "text-white border-b-2 border-[#8A6FA0]"
-                      : "text-white/60 hover:text-white"
-                  }`}
-                >
-                  Assigned Issues ({stats.totalAssignedIssues})
-                </button>
-              </div>
-            </div>
+      {/* Tabs */}
+      <div className="mb-6">
+        <div className="flex gap-2 border-b border-[#8A6FA0]/30 overflow-x-auto">
+          <button
+            onClick={() => setActiveTab("prs")}
+            className={`px-4 sm:px-6 py-3 font-medium transition-colors whitespace-nowrap ${
+              activeTab === "prs"
+                ? "text-white border-b-2 border-[#8A6FA0]"
+                : "text-white/60 hover:text-white"
+            }`}
+          >
+            Pull Requests ({stats.totalPRs})
+          </button>
+          <button
+            onClick={() => setActiveTab("opened")}
+            className={`px-4 sm:px-6 py-3 font-medium transition-colors whitespace-nowrap ${
+              activeTab === "opened"
+                ? "text-white border-b-2 border-[#8A6FA0]"
+                : "text-white/60 hover:text-white"
+            }`}
+          >
+            Opened Issues ({stats.totalOpenedIssues})
+          </button>
+          <button
+            onClick={() => setActiveTab("assigned")}
+            className={`px-4 sm:px-6 py-3 font-medium transition-colors whitespace-nowrap ${
+              activeTab === "assigned"
+                ? "text-white border-b-2 border-[#8A6FA0]"
+                : "text-white/60 hover:text-white"
+            }`}
+          >
+            Assigned Issues ({stats.totalAssignedIssues})
+          </button>
+        </div>
+      </div>
 
-            {/* Content */}
-            <div className="bg-[#271E37]/40 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-6">
+      {/* Content */}
+      <div className="bg-[#271E37]/40 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4 sm:p-6">
               {programAnalytics ? (
                 <>
                   {activeTab === "prs" && (
@@ -570,9 +528,6 @@ export default function AnalyticsPage() {
                   </p>
                 </div>
               )}
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   )
