@@ -457,7 +457,8 @@ export async function fetchUserCount(): Promise<UserCountResponse> {
   } catch (error) {
     // Return a fallback count if the request fails
     // This allows the component to gracefully handle errors
-    throw error
+    console.warn("Failed to fetch user count:", error)
+    return { count: 0 }
   }
 }
 

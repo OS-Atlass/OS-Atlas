@@ -307,7 +307,9 @@ export default function AnalyticsPage() {
           programAnalytics.pr.closed.length,
         openPRs: programAnalytics.pr.open.length,
         mergedPRs: programAnalytics.pr.merged.length,
-        totalOpenedIssues: programAnalytics.issues.open.length,
+        totalOpenedIssues:
+          programAnalytics.issues.open.length +
+          programAnalytics.issues.closed.length,
         openOpenedIssues: programAnalytics.issues.open.length,
         totalAssignedIssues: programAnalytics.issues.assignedOpen.length,
         openAssignedIssues: programAnalytics.issues.assignedOpen.length,
