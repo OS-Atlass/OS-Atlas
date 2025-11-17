@@ -457,7 +457,8 @@ export async function fetchUserCount(): Promise<UserCountResponse> {
   } catch (error) {
     // Return a fallback count if the request fails
     // This allows the component to gracefully handle errors
-    throw error
+    console.warn("Failed to fetch user count:", error)
+    return { count: 0 }
   }
 }
 
@@ -797,6 +798,40 @@ export interface IssuesResponse {
   total: number
 }
 
+// Program-specific analytics types
+export interface ProgramPR {
+  orgName: string
+  repoName: string
+  title: string
+  url: string
+  state: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ProgramIssue {
+  orgName: string
+  repoName: string
+  title: string
+  url: string
+  state: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ProgramAnalyticsResponse {
+  pr: {
+    open: ProgramPR[]
+    merged: ProgramPR[]
+    closed: ProgramPR[]
+  }
+  issues: {
+    open: ProgramIssue[]
+    assignedOpen: ProgramIssue[]
+    closed: ProgramIssue[]
+  }
+}
+
 export async function fetchUserPRs(token: string): Promise<PRsResponse> {
   try {
     const response = await fetch(`${API_BASE_URL}/api/analytics/prs`, {
@@ -894,4 +929,46 @@ export async function fetchUserAssignedIssues(
   }
 
   return response.json()
+}
+
+export async function fetchProgramAnalytics(
+  token: string,
+  program: "GSoC" | "LFX" | "SoB" | "ESoC"
+): Promise<ProgramAnalyticsResponse> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/api/analytics/program/${program.toLowerCase()}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    )
+
+    if (!response.ok) {
+      let errorData: AnalyticsError = {}
+      try {
+        errorData = await response.json()
+      } catch {
+        const errorMsg = `Failed to fetch ${program} analytics: ${response.status} ${response.statusText}`
+        console.error("Program Analytics API Error:", errorMsg)
+        throw new Error(errorMsg)
+      }
+
+      const errorMessage =
+        errorData.message ||
+        errorData.error ||
+        `Failed to fetch ${program} analytics (${response.status})`
+      console.error("Program Analytics API Error:", errorMessage, errorData)
+      throw new Error(errorMessage)
+    }
+
+    return response.json()
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error
+    }
+    console.error("Unexpected error in fetchProgramAnalytics:", error)
+    throw new Error(`Failed to fetch ${program} analytics: Unexpected error`)
+  }
 }
