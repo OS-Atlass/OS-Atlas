@@ -39,9 +39,11 @@ export function ForgotPasswordForm({
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
 
-  // Guard to prevent concurrent OTP sends
+  // Guard to prevent concurrent OTP sends and track if auto-send was attempted
   const isSendingRef = useRef(false)
+  const hasAutoSentRef = useRef(false)
   const abortControllerRef = useRef<AbortController | null>(null)
+  const transitioningToOtpRef = useRef(false)
 
   // Prevent hydration mismatch
   useEffect(() => {
@@ -64,13 +66,15 @@ export function ForgotPasswordForm({
       !initialEmail.trim() ||
       step !== "email" ||
       loading ||
-      isSendingRef.current
+      isSendingRef.current ||
+      hasAutoSentRef.current
     ) {
       return
     }
 
-    // Set guard to prevent concurrent sends
+    // Set guard to prevent concurrent sends and mark that we've attempted auto-send
     isSendingRef.current = true
+    hasAutoSentRef.current = true
 
     // Create AbortController for this request
     const abortController = new AbortController()
@@ -101,10 +105,14 @@ export function ForgotPasswordForm({
             `OTP has been sent! Development mode: Your OTP is ${response.otp}. Check your email or backend console.`
           )
         } else {
-          setSuccess(
-            "OTP has been sent to your email. Please check your inbox."
-          )
+          setSuccess("OTP has been sent to your email. Please check your inbox.")
         }
+
+        // Update step and loading state together
+        // React will batch these updates
+        // Mark that we're transitioning to OTP to prevent cleanup from interfering
+        transitioningToOtpRef.current = true
+        setLoading(false)
         setStep("otp")
       } catch (err) {
         // Check if aborted before updating state
@@ -117,11 +125,11 @@ export function ForgotPasswordForm({
             ? err.message
             : "Failed to send OTP. Please try again."
         setError(errorMessage)
+        setLoading(false)
+        // Reset refs on error so user can retry
+        hasAutoSentRef.current = false
+        transitioningToOtpRef.current = false
       } finally {
-        // Only update loading state if not aborted
-        if (!abortController.signal.aborted) {
-          setLoading(false)
-        }
         isSendingRef.current = false
       }
     }
@@ -130,11 +138,14 @@ export function ForgotPasswordForm({
 
     // Cleanup function to cancel ongoing request on unmount or dependency change
     return () => {
-      abortController.abort()
+      // Only abort if we're not transitioning to OTP step
+      if (!transitioningToOtpRef.current) {
+        abortController.abort()
+      }
       isSendingRef.current = false
       abortControllerRef.current = null
     }
-  }, [mounted, initialEmail, step, loading])
+  }, [mounted, initialEmail])
 
   const handleRequestOTP = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -299,7 +310,7 @@ export function ForgotPasswordForm({
           )}
 
           {/* Step 2: OTP */}
-          {step === "otp" && (
+          {mounted && step === "otp" && (
             <form onSubmit={handleVerifyOTP}>
               <FieldGroup>
                 <Field>
