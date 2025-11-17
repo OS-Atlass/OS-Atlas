@@ -6,6 +6,8 @@ import nodemailer from "nodemailer";
 let etherealAccount: nodemailer.TestAccount | null = null;
 
 const createTransporter = async () => {
+  const isProduction = process.env.NODE_ENV === "production";
+
   // Use environment variables if available
   if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
     const transporter = nodemailer.createTransport({
@@ -30,33 +32,44 @@ const createTransporter = async () => {
     return transporter;
   }
 
-  // For development, use Ethereal Email (creates a test account)
-  if (!etherealAccount) {
-    try {
-      console.log("📧 Creating Ethereal Email test account for development...");
-      etherealAccount = await nodemailer.createTestAccount();
-      console.log("✅ Ethereal Email account created!");
-      console.log("📧 Test Email Account:");
-      console.log("   User: ", etherealAccount.user);
-      console.log("   Pass: ", etherealAccount.pass);
-      console.log("   SMTP: smtp.ethereal.email:587");
-      console.log("   Web: https://ethereal.email");
-    } catch (error) {
-      console.error("❌ Failed to create Ethereal Email account:", error);
-      return null;
-    }
+  // In production, fail fast if SMTP credentials are missing
+  if (isProduction) {
+    console.error("❌ CRITICAL: SMTP credentials are required in production!");
+    console.error("   Please set SMTP_HOST, SMTP_USER, and SMTP_PASS in your .env file");
+    throw new Error(
+      "SMTP configuration is required in production. Set SMTP_HOST, SMTP_USER, and SMTP_PASS environment variables."
+    );
   }
 
-  if (etherealAccount) {
-    return nodemailer.createTransport({
-      host: "smtp.ethereal.email",
-      port: 587,
-      secure: false,
-      auth: {
-        user: etherealAccount.user,
-        pass: etherealAccount.pass,
-      },
-    });
+  // For development only, use Ethereal Email (creates a test account)
+  if (!isProduction) {
+    if (!etherealAccount) {
+      try {
+        console.log("📧 Creating Ethereal Email test account for development...");
+        etherealAccount = await nodemailer.createTestAccount();
+        console.log("✅ Ethereal Email account created!");
+        console.log("📧 Test Email Account:");
+        console.log("   User: ", etherealAccount.user);
+        console.log("   Pass: ", etherealAccount.pass);
+        console.log("   SMTP: smtp.ethereal.email:587");
+        console.log("   Web: https://ethereal.email");
+      } catch (error) {
+        console.error("❌ Failed to create Ethereal Email account:", error);
+        return null;
+      }
+    }
+
+    if (etherealAccount) {
+      return nodemailer.createTransport({
+        host: "smtp.ethereal.email",
+        port: 587,
+        secure: false,
+        auth: {
+          user: etherealAccount.user,
+          pass: etherealAccount.pass,
+        },
+      });
+    }
   }
 
   return null;
@@ -86,8 +99,8 @@ export const sendEmail = async (options: EmailOptions): Promise<boolean> => {
       text: options.text || options.html.replace(/<[^>]*>/g, ""), // Strip HTML for text version
     });
 
-    // If using Ethereal Email, log the preview URL for development
-    if (etherealAccount) {
+    // If using Ethereal Email, log the preview URL for development (non-production only)
+    if (etherealAccount && process.env.NODE_ENV !== "production") {
       try {
         // getTestMessageUrl is available when using test accounts
         const getTestMessageUrl = (nodemailer as any).getTestMessageUrl;
@@ -107,7 +120,7 @@ export const sendEmail = async (options: EmailOptions): Promise<boolean> => {
         console.log("   Subject: ", options.subject);
         console.log("   Check https://ethereal.email for test emails");
       }
-    } else {
+    } else if (!etherealAccount) {
       console.log("✅ Email sent successfully!");
       console.log("   To: ", options.to);
       console.log("   Subject: ", options.subject);

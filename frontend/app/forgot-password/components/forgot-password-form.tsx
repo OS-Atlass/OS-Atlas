@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -39,6 +39,10 @@ export function ForgotPasswordForm({
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
 
+  // Guard to prevent concurrent OTP sends
+  const isSendingRef = useRef(false)
+  const abortControllerRef = useRef<AbortController | null>(null)
+
   // Prevent hydration mismatch
   useEffect(() => {
     setMounted(true)
@@ -53,47 +57,84 @@ export function ForgotPasswordForm({
 
   // Auto-send OTP if email is provided from login form
   useEffect(() => {
+    // Check if we should send OTP
     if (
-      mounted &&
-      initialEmail &&
-      initialEmail.trim() &&
-      step === "email" &&
-      !loading
+      !mounted ||
+      !initialEmail ||
+      !initialEmail.trim() ||
+      step !== "email" ||
+      loading ||
+      isSendingRef.current
     ) {
-      // Automatically send OTP when email comes from login form
-      const sendOTP = async () => {
-        setError(null)
-        setSuccess(null)
-        setLoading(true)
+      return
+    }
 
-        try {
-          const response = await forgotPassword(initialEmail.trim())
-          // In development mode, show OTP if provided
-          if (response.devMode && response.otp) {
-            setSuccess(
-              `OTP has been sent! Development mode: Your OTP is ${response.otp}. Check your email or backend console.`
-            )
-          } else {
-            setSuccess(
-              "OTP has been sent to your email. Please check your inbox."
-            )
-          }
-          setStep("otp")
-        } catch (err) {
-          const errorMessage =
-            err instanceof Error
-              ? err.message
-              : "Failed to send OTP. Please try again."
-          setError(errorMessage)
-        } finally {
-          setLoading(false)
-        }
+    // Set guard to prevent concurrent sends
+    isSendingRef.current = true
+
+    // Create AbortController for this request
+    const abortController = new AbortController()
+    abortControllerRef.current = abortController
+
+    // Automatically send OTP when email comes from login form
+    const sendOTP = async () => {
+      // Check if component is still mounted and not aborted
+      if (abortController.signal.aborted) {
+        return
       }
 
-      sendOTP()
+      setError(null)
+      setSuccess(null)
+      setLoading(true)
+
+      try {
+        const response = await forgotPassword(initialEmail.trim())
+
+        // Check again if aborted before updating state
+        if (abortController.signal.aborted) {
+          return
+        }
+
+        // In development mode, show OTP if provided
+        if (response.devMode && response.otp) {
+          setSuccess(
+            `OTP has been sent! Development mode: Your OTP is ${response.otp}. Check your email or backend console.`
+          )
+        } else {
+          setSuccess(
+            "OTP has been sent to your email. Please check your inbox."
+          )
+        }
+        setStep("otp")
+      } catch (err) {
+        // Check if aborted before updating state
+        if (abortController.signal.aborted) {
+          return
+        }
+
+        const errorMessage =
+          err instanceof Error
+            ? err.message
+            : "Failed to send OTP. Please try again."
+        setError(errorMessage)
+      } finally {
+        // Only update loading state if not aborted
+        if (!abortController.signal.aborted) {
+          setLoading(false)
+        }
+        isSendingRef.current = false
+      }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted, initialEmail])
+
+    sendOTP()
+
+    // Cleanup function to cancel ongoing request on unmount or dependency change
+    return () => {
+      abortController.abort()
+      isSendingRef.current = false
+      abortControllerRef.current = null
+    }
+  }, [mounted, initialEmail, step, loading])
 
   const handleRequestOTP = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -184,6 +225,12 @@ export function ForgotPasswordForm({
             {mounted &&
               step === "email" &&
               initialEmail &&
+              !loading &&
+              "Enter your email address to receive a reset OTP"}
+            {mounted &&
+              step === "email" &&
+              initialEmail &&
+              loading &&
               "Sending OTP to your email..."}
             {mounted && step === "otp" && "Enter the OTP sent to your email"}
             {mounted && step === "password" && "Enter your new password"}
@@ -202,37 +249,44 @@ export function ForgotPasswordForm({
             </div>
           )}
 
-          {/* Step 1: Email - Only show if email not provided from login */}
-          {step === "email" && !initialEmail && (
-            <form onSubmit={handleRequestOTP}>
-              <FieldGroup>
-                <Field>
-                  <FieldLabel htmlFor="email">Email</FieldLabel>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="Enter your email address"
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value)
-                      setError(null)
-                    }}
-                    required
-                    disabled={loading}
-                  />
-                </Field>
-                <Field>
-                  <Button
-                    type="submit"
-                    className="w-full"
-                    disabled={loading || !email.trim()}
-                  >
-                    {loading ? "Sending OTP..." : "Send OTP"}
-                  </Button>
-                </Field>
-              </FieldGroup>
-            </form>
-          )}
+          {/* Step 1: Email - Show if email not provided from login OR if auto-send failed */}
+          {step === "email" &&
+            (!initialEmail || (initialEmail && !loading)) && (
+              <form onSubmit={handleRequestOTP}>
+                <FieldGroup>
+                  <Field>
+                    <FieldLabel htmlFor="email">Email</FieldLabel>
+                    <Input
+                      id="email"
+                      type="email"
+                      placeholder="Enter your email address"
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value)
+                        setError(null)
+                      }}
+                      required
+                      disabled={loading}
+                    />
+                    {initialEmail && (
+                      <FieldDescription>
+                        Email pre-filled from login form. You can edit it if
+                        needed.
+                      </FieldDescription>
+                    )}
+                  </Field>
+                  <Field>
+                    <Button
+                      type="submit"
+                      className="w-full"
+                      disabled={loading || !email.trim()}
+                    >
+                      {loading ? "Sending OTP..." : "Send OTP"}
+                    </Button>
+                  </Field>
+                </FieldGroup>
+              </form>
+            )}
 
           {/* Show loading state when auto-sending OTP from login */}
           {step === "email" && initialEmail && loading && (

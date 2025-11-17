@@ -11,6 +11,24 @@ const router = express.Router();
 
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
 
+// In-memory tracking for OTP verification failed attempts (email -> { count, lockedUntil })
+// In production, consider using Redis or database for distributed systems
+const otpFailedAttempts = new Map<string, { count: number; lockedUntil: number }>();
+
+// Clean up old entries periodically (every 10 minutes)
+setInterval(
+  () => {
+    const now = Date.now();
+    for (const [email, data] of otpFailedAttempts.entries()) {
+      // Remove entries that are no longer locked
+      if (data.lockedUntil < now) {
+        otpFailedAttempts.delete(email);
+      }
+    }
+  },
+  10 * 60 * 1000
+);
+
 // Helper function to sync Supabase user with MongoDB
 async function syncSupabaseUserToMongoDB(supabaseUser: any) {
   try {
@@ -817,8 +835,8 @@ router.post("/forgot-password", authLimiter, async (req: Request, res: Response)
       console.error("Error fetching user from Supabase:", error);
     }
 
-    // Generate 6-digit OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    // Generate 6-digit OTP using cryptographically secure random number generator
+    const otp = crypto.randomInt(100000, 1000000).toString();
 
     // Hash the OTP before storing
     const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
@@ -887,8 +905,13 @@ router.post("/forgot-password", authLimiter, async (req: Request, res: Response)
   }
 });
 
-// Verify OTP endpoint
+// Verify OTP endpoint - secure implementation with constant-time comparison
 router.post("/verify-otp", authLimiter, async (req: Request, res: Response) => {
+  const GENERIC_ERROR =
+    "Unable to verify OTP. Please check your email and OTP, or request a new password reset.";
+  const LOCKOUT_DURATION = 15 * 60 * 1000; // 15 minutes
+  const MAX_FAILED_ATTEMPTS = 5;
+
   try {
     const { email, otp } = req.body;
 
@@ -898,40 +921,94 @@ router.post("/verify-otp", authLimiter, async (req: Request, res: Response) => {
       });
     }
 
-    // Find user
-    const user = await User.findOne({ email: email.toLowerCase() }).select(
+    const emailLower = email.toLowerCase();
+    const now = Date.now();
+
+    // Check if account is temporarily locked due to too many failed attempts
+    const attemptData = otpFailedAttempts.get(emailLower);
+    if (attemptData && attemptData.lockedUntil > now) {
+      const waitMinutes = Math.ceil((attemptData.lockedUntil - now) / 60000);
+      // Still return generic error, but log the lockout
+      console.warn(`OTP verification blocked for ${emailLower} - too many failed attempts`);
+      // Perform constant-time operations to maintain timing consistency
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      return res.status(400).json({
+        error: GENERIC_ERROR,
+      });
+    }
+
+    // Always hash the provided OTP to maintain consistent timing
+    const providedOtpHash = crypto.createHash("sha256").update(otp).digest("hex");
+
+    // Find user - always perform this operation for consistent timing
+    const user = await User.findOne({ email: emailLower }).select(
       "+passwordResetOTP +passwordResetOTPExpires +passwordResetOTPVerified"
     );
 
-    if (!user) {
+    // Create a dummy hash for comparison if user doesn't exist or OTP doesn't exist
+    // This ensures constant-time comparison regardless of user/OTP state
+    const dummyHash = crypto.createHash("sha256").update("dummy").digest("hex");
+    const storedOtpHash = user?.passwordResetOTP || dummyHash;
+
+    // Constant-time comparison using timingSafeEqual
+    // Both hashes must be the same length (SHA256 produces 64 hex chars = 32 bytes)
+    const storedHashBuffer = Buffer.from(storedOtpHash, "hex");
+    const providedHashBuffer = Buffer.from(providedOtpHash, "hex");
+
+    // Ensure buffers are the same length for timingSafeEqual
+    if (storedHashBuffer.length !== providedHashBuffer.length) {
+      // Hash mismatch - perform same operations for timing consistency
+      if (user) {
+        const currentAttempts = attemptData?.count || 0;
+        otpFailedAttempts.set(emailLower, {
+          count: currentAttempts + 1,
+          lockedUntil: currentAttempts + 1 >= MAX_FAILED_ATTEMPTS ? now + LOCKOUT_DURATION : 0,
+        });
+      }
+      // Perform dummy operations to maintain timing
+      await new Promise((resolve) => setTimeout(resolve, 50));
       return res.status(400).json({
-        error: "Invalid email or OTP",
+        error: GENERIC_ERROR,
       });
     }
 
-    // Check if OTP exists and is not expired
-    if (!user.passwordResetOTP || !user.passwordResetOTPExpires) {
+    // Constant-time comparison
+    const otpMatches = crypto.timingSafeEqual(storedHashBuffer, providedHashBuffer);
+
+    // Check expiration only if user exists and OTP matches (to avoid timing leaks)
+    const isExpired = user
+      ? !user.passwordResetOTPExpires || user.passwordResetOTPExpires < new Date()
+      : true;
+
+    // Verify OTP only if: user exists, OTP matches, and not expired
+    const isValid = user && otpMatches && !isExpired;
+
+    if (!isValid) {
+      // Increment failed attempt counter
+      if (user) {
+        const currentAttempts = attemptData?.count || 0;
+        const newCount = currentAttempts + 1;
+        otpFailedAttempts.set(emailLower, {
+          count: newCount,
+          lockedUntil: newCount >= MAX_FAILED_ATTEMPTS ? now + LOCKOUT_DURATION : 0,
+        });
+
+        if (newCount >= MAX_FAILED_ATTEMPTS) {
+          console.warn(
+            `OTP verification locked for ${emailLower} after ${newCount} failed attempts`
+          );
+        }
+      }
+
+      // Perform dummy operations to maintain consistent timing
+      await new Promise((resolve) => setTimeout(resolve, 50));
       return res.status(400).json({
-        error: "No OTP found. Please request a new password reset.",
+        error: GENERIC_ERROR,
       });
     }
 
-    if (user.passwordResetOTPExpires < new Date()) {
-      return res.status(400).json({
-        error: "OTP has expired. Please request a new password reset.",
-      });
-    }
-
-    // Hash the provided OTP and compare
-    const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
-
-    if (user.passwordResetOTP !== otpHash) {
-      return res.status(400).json({
-        error: "Invalid OTP",
-      });
-    }
-
-    // Mark OTP as verified
+    // OTP is valid - clear failed attempts and mark as verified
+    otpFailedAttempts.delete(emailLower);
     user.passwordResetOTPVerified = true;
     await user.save();
 
@@ -941,9 +1018,9 @@ router.post("/verify-otp", authLimiter, async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     console.error("Verify OTP error:", error);
+    // Return generic error even for server errors to prevent information leakage
     res.status(500).json({
-      error: "Error verifying OTP",
-      message: error.message,
+      error: GENERIC_ERROR,
     });
   }
 });

@@ -631,19 +631,12 @@ export function getGoogleAuthUrl(): string {
   return "#" // Will be handled by signInWithOAuth
 }
 // Forgot password - request OTP
-export async function forgotPassword(
-  email: string
-): Promise<{
+export async function forgotPassword(email: string): Promise<{
   message: string
   devMode?: boolean
   otp?: string
   note?: string
 }> {
-  const API_BASE_URL =
-    process.env.NEXT_PUBLIC_API_BASE_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    "http://localhost:4000"
-
   const response = await fetch(
     `${API_BASE_URL}/api/supabase-auth/forgot-password`,
     {
@@ -671,11 +664,6 @@ export async function verifyOTP(
   email: string,
   otp: string
 ): Promise<{ message: string; verified: boolean }> {
-  const API_BASE_URL =
-    process.env.NEXT_PUBLIC_API_BASE_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    "http://localhost:4000"
-
   const response = await fetch(`${API_BASE_URL}/api/supabase-auth/verify-otp`, {
     method: "POST",
     headers: {
@@ -699,11 +687,6 @@ export async function resetPassword(
   otp: string,
   newPassword: string
 ): Promise<{ message: string }> {
-  const API_BASE_URL =
-    process.env.NEXT_PUBLIC_API_BASE_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    "http://localhost:4000"
-
   const response = await fetch(
     `${API_BASE_URL}/api/supabase-auth/reset-password`,
     {
