@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import Link from "next/link"
 import Image from "next/image"
 import { X } from "lucide-react"
+import { usePathname } from "next/navigation"
 
 interface ProgramSelectionModalProps {
   isOpen: boolean
@@ -93,6 +94,16 @@ export default function ProgramSelectionModal({
   isOpen,
   onClose,
 }: ProgramSelectionModalProps) {
+  const pathname = usePathname()
+  const isDashboardRoute = pathname?.startsWith("/dashboard") ?? false
+
+  const getProgramHref = (program: string) => {
+    if (isDashboardRoute) {
+      return `/dashboard/organizations?program=${program}`
+    }
+    return `/organizations?program=${program}`
+  }
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -146,7 +157,7 @@ export default function ProgramSelectionModal({
                     transition={{ delay: index * 0.1 }}
                   >
                     <Link
-                      href={program.href}
+                      href={getProgramHref(program.name)}
                       onClick={() => {
                         // Save selected program to localStorage
                         if (typeof window !== "undefined") {

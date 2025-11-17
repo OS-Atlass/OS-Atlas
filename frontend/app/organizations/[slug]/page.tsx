@@ -470,7 +470,7 @@ export default function OrganizationDetailPage() {
             {error || "The organization you're looking for doesn't exist."}
           </p>
           <Link
-            href="/organizations"
+            href="/dashboard/organizations"
             className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
           >
             Back to Organizations
@@ -487,7 +487,7 @@ export default function OrganizationDetailPage() {
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <Link
-              href="/organizations"
+              href="/dashboard/organizations"
               className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
             >
               ← Back to Organizations
@@ -799,7 +799,7 @@ export default function OrganizationDetailPage() {
                     {relatedOrgs.map((org) => (
                       <Link
                         key={org._id}
-                        href={`/organizations/${org.slug}`}
+                        href={`/dashboard/organizations/${org.slug}`}
                         className="block p-2 rounded hover:bg-gray-50 transition-colors"
                       >
                         <div className="flex items-center gap-2">

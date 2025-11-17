@@ -2,6 +2,7 @@
 
 import Image from "next/image"
 import { memo } from "react"
+import { usePathname } from "next/navigation"
 import { Organization } from "@/lib/api"
 import WishlistButton from "./WishlistButton"
 
@@ -42,6 +43,16 @@ const OrganizationCard = memo(function OrganizationCard({
   onCompareToggle,
   isSelected = false,
 }: OrganizationCardProps) {
+  const pathname = usePathname()
+  const isDashboardRoute = pathname?.startsWith("/dashboard") ?? false
+
+  const getOrganizationHref = (slug: string) => {
+    if (isDashboardRoute) {
+      return `/dashboard/organizations/${slug}`
+    }
+    return `/organizations/${slug}`
+  }
+
   const handleCompareChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     e.stopPropagation()
     onCompareToggle?.(organization._id, e.target.checked)
@@ -75,7 +86,7 @@ const OrganizationCard = memo(function OrganizationCard({
       </div>
 
       <a
-        href={`/organizations/${organization.slug}`}
+        href={getOrganizationHref(organization.slug)}
         className="block relative z-10 flex-1 flex flex-col"
       >
         {/* Logo and Name - Fixed to prevent overlap */}

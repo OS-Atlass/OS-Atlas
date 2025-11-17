@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext"
 import { ThemeSwitcher } from "./theme-switcher"
 import Link from "next/link"
 import Image from "next/image"
+import { usePathname } from "next/navigation"
 
 const programFilters = [
   {
@@ -78,6 +79,18 @@ const programFilters = [
 
 export default function Header() {
   const { user, isAuthenticated, logout, loading } = useAuth()
+  const pathname = usePathname()
+
+  // Check if we're on a dashboard route
+  const isDashboardRoute = pathname?.startsWith("/dashboard") ?? false
+
+  // Get the correct href based on current route
+  const getProgramHref = (program: string) => {
+    if (isDashboardRoute) {
+      return `/dashboard/organizations?program=${program}`
+    }
+    return `/organizations?program=${program}`
+  }
 
   return (
     <header className="bg-gradient-to-r from-[#271E37] to-[#8A6FA0] dark:from-[#271E37] dark:to-[#533F67] text-white py-3 px-4 fixed top-0 left-0 right-0 z-50 shadow-md">
@@ -109,7 +122,7 @@ export default function Header() {
             {programFilters.map((program) => (
               <Link
                 key={program.name}
-                href={program.href}
+                href={getProgramHref(program.name)}
                 className="group relative px-3 py-2 bg-transparent backdrop-blur-sm border border-[#8A6FA0]/40 hover:border-[#8A6FA0]/60 rounded-lg text-xs font-bold text-white transition-all duration-300 hover:scale-105 flex items-center gap-2 overflow-hidden"
                 style={{
                   borderColor: `rgba(138, 111, 160, 0.4)`,
@@ -127,7 +140,7 @@ export default function Header() {
                     window.requestIdleCallback(() => {
                       const link = document.createElement("link")
                       link.rel = "prefetch"
-                      link.href = program.href
+                      link.href = getProgramHref(program.name)
                       document.head.appendChild(link)
                     })
                   }

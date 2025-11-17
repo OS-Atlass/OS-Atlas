@@ -129,6 +129,7 @@ export async function fetchOrganizations(params: {
   min_score?: number
   page?: number
   limit?: number
+  signal?: AbortSignal
 }): Promise<OrganizationsResponse> {
   const queryParams = new URLSearchParams()
 
@@ -194,25 +195,36 @@ export async function fetchOrganizations(params: {
 
   // Add timeout and retry logic
   const fetchWithRetry = async (retries = 2): Promise<Response> => {
-    const controller = new AbortController()
-    const timeoutId = setTimeout(() => controller.abort(), 10000) // 10 second timeout
+    // Use external signal if provided, otherwise create timeout controller
+    let signal: AbortSignal
+    let timeoutId: NodeJS.Timeout | null = null
+
+    if (params.signal) {
+      // Use external signal directly (caller is responsible for aborting)
+      signal = params.signal
+    } else {
+      // Create timeout controller for automatic timeout
+      const timeoutController = new AbortController()
+      timeoutId = setTimeout(() => timeoutController.abort(), 10000) // 10 second timeout
+      signal = timeoutController.signal
+    }
 
     try {
       const response = await fetch(
         `${API_BASE_URL}/api/organizations?${queryParams.toString()}`,
         {
           cache: "default",
-          signal: controller.signal,
+          signal,
           headers: {
             Accept: "application/json",
             "Accept-Encoding": "gzip, deflate, br",
           },
         }
       )
-      clearTimeout(timeoutId)
+      if (timeoutId) clearTimeout(timeoutId)
       return response
     } catch (error) {
-      clearTimeout(timeoutId)
+      if (timeoutId) clearTimeout(timeoutId)
 
       // If it's an abort (timeout) or network error and we have retries left
       const errorName = error instanceof Error ? error.name : String(error)

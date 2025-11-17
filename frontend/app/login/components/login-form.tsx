@@ -1,7 +1,7 @@
 "use client"
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
+import { useState, Suspense } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
@@ -20,17 +20,41 @@ import {
 import { Input } from "@/components/ui/input"
 import { signInWithEmail, signInWithOAuth } from "@/lib/supabaseAuth"
 
-export function LoginForm({
+function LoginFormContent({
   className,
   ...props
 }: React.ComponentProps<"div">) {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [emailLoading, setEmailLoading] = useState(false)
   const [githubLoading, setGithubLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const validateRedirectPath = (path: string | null): string => {
+    if (!path) {
+      return "/dashboard"
+    }
+
+    // Ensure it's an internal path: starts with '/' and doesn't start with '//' or contain '://'
+    if (
+      path.startsWith("/") &&
+      !path.startsWith("//") &&
+      !path.includes("://")
+    ) {
+      return path
+    }
+
+    // Invalid path, return default
+    return "/dashboard"
+  }
+
+  const getRedirectUrl = () => {
+    const redirect = searchParams.get("redirect")
+    return validateRedirectPath(redirect)
+  }
 
   const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -45,8 +69,9 @@ export function LoginForm({
         new CustomEvent("auth-token-stored", { detail: { isNewLogin: true } })
       )
 
-      // Redirect to home page
-      router.push("/")
+      // Redirect to the redirect URL or home page
+      const redirectUrl = getRedirectUrl()
+      router.push(redirectUrl)
     } catch (err) {
       const errorMessage =
         err instanceof Error
@@ -64,6 +89,9 @@ export function LoginForm({
     setGithubLoading(true)
     setError(null)
     try {
+      // Store redirect URL before OAuth redirect
+      const redirectUrl = getRedirectUrl()
+      localStorage.setItem("auth_redirect", redirectUrl)
       await signInWithOAuth("github", false) // false indicates this is login, not signup
       // Note: signInWithOAuth redirects, so we don't need to set loading to false
     } catch (err) {
@@ -80,6 +108,9 @@ export function LoginForm({
     setGoogleLoading(true)
     setError(null)
     try {
+      // Store redirect URL before OAuth redirect
+      const redirectUrl = getRedirectUrl()
+      localStorage.setItem("auth_redirect", redirectUrl)
       await signInWithOAuth("google", false) // false indicates this is login, not signup
       // Note: signInWithOAuth redirects, so we don't need to set loading to false
     } catch (err) {
@@ -228,5 +259,22 @@ export function LoginForm({
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+export function LoginForm(props: React.ComponentProps<"div">) {
+  return (
+    <Suspense
+      fallback={
+        <div className={cn("flex flex-col gap-6", props.className)}>
+          <div className="text-center">
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
+            <p className="mt-4 text-gray-600">Loading...</p>
+          </div>
+        </div>
+      }
+    >
+      <LoginFormContent {...props} />
+    </Suspense>
   )
 }
