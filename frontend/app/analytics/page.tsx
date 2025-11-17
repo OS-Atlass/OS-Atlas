@@ -15,12 +15,7 @@ import {
 import Header from "@/components/Header"
 import NavigationSidebar from "@/components/NavigationSidebar"
 import {
-  fetchUserPRs,
-  fetchUserOpenedIssues,
-  fetchUserAssignedIssues,
   fetchProgramAnalytics,
-  GitHubPR,
-  GitHubIssue,
   ProgramPR,
   ProgramIssue,
   ProgramAnalyticsResponse,
@@ -36,9 +31,6 @@ export default function AnalyticsPage() {
   const [activeTab, setActiveTab] = useState<"prs" | "opened" | "assigned">(
     "prs"
   )
-  const [prs, setPRs] = useState<GitHubPR[]>([])
-  const [openedIssues, setOpenedIssues] = useState<GitHubIssue[]>([])
-  const [assignedIssues, setAssignedIssues] = useState<GitHubIssue[]>([])
   const [programAnalytics, setProgramAnalytics] =
     useState<ProgramAnalyticsResponse | null>(null)
   const [loading, setLoading] = useState(true)
@@ -61,12 +53,9 @@ export default function AnalyticsPage() {
         }
         setError(null)
 
-        // Load program-specific analytics (including "All" which aggregates all programs)
+        // Load program-specific analytics
         const programData = await fetchProgramAnalytics(token, selectedProgram)
         setProgramAnalytics(programData)
-        setPRs([])
-        setOpenedIssues([])
-        setAssignedIssues([])
       } catch (err) {
         let errorMessage = "Failed to load analytics"
 
@@ -141,194 +130,11 @@ export default function AnalyticsPage() {
     return formatDate(dateString)
   }
 
-  const renderPRs = () => {
-    if (loading && prs.length === 0) {
-      return (
-        <div className="text-center py-12">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#8A6FA0]"></div>
-          <p className="mt-4 text-white/70">Loading your pull requests...</p>
-        </div>
-      )
-    }
-
-    if (prs.length === 0) {
-      return (
-        <div className="text-center py-12">
-          <GitPullRequest className="w-16 h-16 mx-auto text-white/30 mb-4" />
-          <p className="text-white/70">No pull requests found</p>
-          <p className="text-white/50 text-sm mt-2">
-            Start contributing to see your PRs here!
-          </p>
-        </div>
-      )
-    }
-
-    return (
-      <div className="space-y-4">
-        {prs.map((pr) => (
-          <div
-            key={pr.id}
-            className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4 hover:border-[#8A6FA0]/50 transition-all"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-2">
-                  <GitPullRequest
-                    className={`w-4 h-4 flex-shrink-0 ${
-                      pr.state === "open"
-                        ? "text-green-400"
-                        : pr.mergedAt
-                          ? "text-purple-400"
-                          : "text-gray-400"
-                    }`}
-                  />
-                  <a
-                    href={pr.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-white font-semibold hover:text-[#B899D6] transition-colors truncate"
-                  >
-                    {pr.title}
-                  </a>
-                  <ExternalLink className="w-3 h-3 text-white/50 flex-shrink-0" />
-                </div>
-                <div className="flex items-center gap-4 text-sm text-white/60">
-                  <span className="truncate">{pr.repository.fullName}</span>
-                  <span>#{pr.number}</span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    {getTimeAgo(pr.updatedAt)}
-                  </span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 flex-shrink-0">
-                {pr.state === "open" && (
-                  <span className="px-2 py-1 bg-green-500/20 text-green-400 rounded text-xs font-medium">
-                    Open
-                  </span>
-                )}
-                {pr.mergedAt && (
-                  <span className="px-2 py-1 bg-purple-500/20 text-purple-400 rounded text-xs font-medium">
-                    Merged
-                  </span>
-                )}
-                {pr.state === "closed" && !pr.mergedAt && (
-                  <span className="px-2 py-1 bg-gray-500/20 text-gray-400 rounded text-xs font-medium">
-                    Closed
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    )
-  }
-
-  const renderIssues = (issues: GitHubIssue[], type: "opened" | "assigned") => {
-    if (loading && issues.length === 0) {
-      return (
-        <div className="text-center py-12">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#8A6FA0]"></div>
-          <p className="mt-4 text-white/70">Loading your issues...</p>
-        </div>
-      )
-    }
-
-    if (issues.length === 0) {
-      return (
-        <div className="text-center py-12">
-          <AlertCircle className="w-16 h-16 mx-auto text-white/30 mb-4" />
-          <p className="text-white/70">
-            No {type === "opened" ? "opened" : "assigned"} issues found
-          </p>
-          <p className="text-white/50 text-sm mt-2">
-            {type === "opened"
-              ? "Start opening issues to see them here!"
-              : "No issues are currently assigned to you."}
-          </p>
-        </div>
-      )
-    }
-
-    return (
-      <div className="space-y-4">
-        {issues.map((issue) => (
-          <div
-            key={issue.id}
-            className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4 hover:border-[#8A6FA0]/50 transition-all"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <AlertCircle
-                    className={`w-4 h-4 flex-shrink-0 ${
-                      issue.state === "open"
-                        ? "text-green-400"
-                        : "text-gray-400"
-                    }`}
-                  />
-                  <a
-                    href={issue.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-white font-semibold hover:text-[#B899D6] transition-colors truncate"
-                  >
-                    {issue.title}
-                  </a>
-                  <ExternalLink className="w-3 h-3 text-white/50 flex-shrink-0" />
-                </div>
-                <div className="flex items-center gap-4 text-sm text-white/60 flex-wrap">
-                  <span className="truncate">{issue.repository.fullName}</span>
-                  <span>#{issue.number}</span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    {getTimeAgo(issue.updatedAt)}
-                  </span>
-                </div>
-                {issue.labels.length > 0 && (
-                  <div className="flex items-center gap-2 mt-2 flex-wrap">
-                    {issue.labels.slice(0, 3).map((label, idx) => (
-                      <span
-                        key={idx}
-                        className="px-2 py-0.5 rounded text-xs font-medium"
-                        style={{
-                          backgroundColor: `#${label.color}20`,
-                          color: `#${label.color}`,
-                        }}
-                      >
-                        {label.name}
-                      </span>
-                    ))}
-                    {issue.labels.length > 3 && (
-                      <span className="text-white/50 text-xs">
-                        +{issue.labels.length - 3} more
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
-              <div className="flex items-center gap-2 flex-shrink-0">
-                {issue.state === "open" && (
-                  <span className="px-2 py-1 bg-green-500/20 text-green-400 rounded text-xs font-medium">
-                    Open
-                  </span>
-                )}
-                {issue.state === "closed" && (
-                  <span className="px-2 py-1 bg-gray-500/20 text-gray-400 rounded text-xs font-medium">
-                    Closed
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    )
-  }
-
   // Render program-specific PRs
-  const renderProgramPRs = (prs: ProgramPR[], category: "open" | "merged" | "closed") => {
+  const renderProgramPRs = (
+    prs: ProgramPR[],
+    category: "open" | "merged" | "closed"
+  ) => {
     if (loading && prs.length === 0) {
       return (
         <div className="text-center py-12">
@@ -377,7 +183,9 @@ export default function AnalyticsPage() {
                   <ExternalLink className="w-3 h-3 text-white/50 flex-shrink-0" />
                 </div>
                 <div className="flex items-center gap-4 text-sm text-white/60 flex-wrap">
-                  <span className="font-medium text-white/80">{pr.orgName}</span>
+                  <span className="font-medium text-white/80">
+                    {pr.orgName}
+                  </span>
                   <span className="text-white/50">/</span>
                   <span className="truncate">{pr.repoName}</span>
                   <span className="flex items-center gap-1">
@@ -396,7 +204,11 @@ export default function AnalyticsPage() {
                         : "bg-gray-500/20 text-gray-400"
                   }`}
                 >
-                  {category === "open" ? "Open" : category === "merged" ? "Merged" : "Closed"}
+                  {category === "open"
+                    ? "Open"
+                    : category === "merged"
+                      ? "Merged"
+                      : "Closed"}
                 </span>
               </div>
             </div>
@@ -407,7 +219,10 @@ export default function AnalyticsPage() {
   }
 
   // Render program-specific issues
-  const renderProgramIssues = (issues: ProgramIssue[], category: "open" | "assignedOpen" | "closed") => {
+  const renderProgramIssues = (
+    issues: ProgramIssue[],
+    category: "open" | "assignedOpen" | "closed"
+  ) => {
     if (loading && issues.length === 0) {
       return (
         <div className="text-center py-12">
@@ -421,7 +236,10 @@ export default function AnalyticsPage() {
       return (
         <div className="text-center py-12">
           <AlertCircle className="w-16 h-16 mx-auto text-white/30 mb-4" />
-          <p className="text-white/70">No {category === "assignedOpen" ? "assigned open" : category} issues found</p>
+          <p className="text-white/70">
+            No {category === "assignedOpen" ? "assigned open" : category} issues
+            found
+          </p>
         </div>
       )
     }
@@ -452,7 +270,9 @@ export default function AnalyticsPage() {
                   <ExternalLink className="w-3 h-3 text-white/50 flex-shrink-0" />
                 </div>
                 <div className="flex items-center gap-4 text-sm text-white/60 flex-wrap">
-                  <span className="font-medium text-white/80">{issue.orgName}</span>
+                  <span className="font-medium text-white/80">
+                    {issue.orgName}
+                  </span>
                   <span className="text-white/50">/</span>
                   <span className="truncate">{issue.repoName}</span>
                   <span className="flex items-center gap-1">
@@ -557,7 +377,9 @@ export default function AnalyticsPage() {
                 {/* Program Selector */}
                 <select
                   value={selectedProgram}
-                  onChange={(e) => setSelectedProgram(e.target.value as Program)}
+                  onChange={(e) =>
+                    setSelectedProgram(e.target.value as Program)
+                  }
                   className="px-4 py-2 bg-[#271E37]/60 border border-[#8A6FA0]/30 rounded-lg text-white focus:outline-none focus:border-[#8A6FA0]/50 transition-colors"
                 >
                   <option value="GSoC">GSoC</option>
@@ -708,29 +530,42 @@ export default function AnalyticsPage() {
                         <h3 className="text-lg font-semibold text-white mb-4">
                           Open Issues ({programAnalytics.issues.open.length})
                         </h3>
-                        {renderProgramIssues(programAnalytics.issues.open, "open")}
+                        {renderProgramIssues(
+                          programAnalytics.issues.open,
+                          "open"
+                        )}
                       </div>
                       <div>
                         <h3 className="text-lg font-semibold text-white mb-4">
-                          Closed Issues ({programAnalytics.issues.closed.length})
+                          Closed Issues ({programAnalytics.issues.closed.length}
+                          )
                         </h3>
-                        {renderProgramIssues(programAnalytics.issues.closed, "closed")}
+                        {renderProgramIssues(
+                          programAnalytics.issues.closed,
+                          "closed"
+                        )}
                       </div>
                     </div>
                   )}
                   {activeTab === "assigned" && (
                     <div>
                       <h3 className="text-lg font-semibold text-white mb-4">
-                        Assigned Open Issues ({programAnalytics.issues.assignedOpen.length})
+                        Assigned Open Issues (
+                        {programAnalytics.issues.assignedOpen.length})
                       </h3>
-                      {renderProgramIssues(programAnalytics.issues.assignedOpen, "assignedOpen")}
+                      {renderProgramIssues(
+                        programAnalytics.issues.assignedOpen,
+                        "assignedOpen"
+                      )}
                     </div>
                   )}
                 </>
               ) : (
                 <div className="text-center py-12">
                   <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#8A6FA0]"></div>
-                  <p className="mt-4 text-white/70">Loading {selectedProgram} analytics...</p>
+                  <p className="mt-4 text-white/70">
+                    Loading {selectedProgram} analytics...
+                  </p>
                 </div>
               )}
             </div>

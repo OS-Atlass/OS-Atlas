@@ -164,7 +164,10 @@ router.get("/prs", authMiddleware, async (req: AuthRequest, res: Response) => {
     if (userAccessToken) {
       // If we have access token, use /user endpoint to get authenticated user info
       try {
-        const userInfo = await githubRequest(`${GITHUB_API_BASE}/user`, userAccessToken || undefined);
+        const userInfo = await githubRequest(
+          `${GITHUB_API_BASE}/user`,
+          userAccessToken || undefined
+        );
         if (userInfo && userInfo.login) {
           verifiedUsername = userInfo.login;
         }
@@ -187,7 +190,7 @@ router.get("/prs", authMiddleware, async (req: AuthRequest, res: Response) => {
     // Use /search/issues endpoint (same URL for both authenticated and unauthenticated requests)
     const prsUrl = `${GITHUB_API_BASE}/search/issues?q=author:${verifiedUsername}+type:pr&sort=updated&order=desc&per_page=100`;
     let prsData;
-    
+
     if (userAccessToken) {
       // Use authenticated token for better results and rate limits
       console.log(`Fetching PRs for authenticated user: ${verifiedUsername}`);
@@ -521,17 +524,17 @@ router.get("/issues/assigned", authMiddleware, async (req: AuthRequest, res: Res
 // Helper function to extract GitHub org/repo from URL
 function extractGitHubOrgOrRepo(githubUrl: string): { org: string; repo?: string } | null {
   if (!githubUrl) return null;
-  
+
   // Match patterns like:
   // https://github.com/orgname
   // https://github.com/orgname/reponame
   // https://github.com/orgname/reponame.git
   const match = githubUrl.match(/github\.com\/([^\/]+)(?:\/([^\/]+))?/);
   if (!match) return null;
-  
+
   const org = match[1];
   const repo = match[2]?.replace(/\.git$/, "");
-  
+
   return { org, repo: repo || undefined };
 }
 
@@ -541,28 +544,28 @@ async function fetchOrgRepositories(orgName: string, userAccessToken?: string): 
   let page = 1;
   const perPage = 100;
   const maxPages = 3; // Limit to 300 repos per org for speed (most orgs have fewer)
-  
+
   try {
     while (page <= maxPages) {
       const url = `${GITHUB_API_BASE}/orgs/${orgName}/repos?per_page=${perPage}&page=${page}&type=all&sort=updated`;
       const data = await githubRequest(url, userAccessToken);
-      
+
       if (!data || !Array.isArray(data) || data.length === 0) {
         break;
       }
-      
+
       repos.push(...data.map((repo: any) => repo.full_name));
-      
+
       if (data.length < perPage) {
         break;
       }
-      
+
       page++;
     }
   } catch (error: any) {
     // Silently fail - org might not exist or be private
   }
-  
+
   return repos;
 }
 
@@ -582,7 +585,7 @@ async function fetchProgramAnalyticsData(
 
   // Get GitHub username
   let githubUsername = user.username;
-  
+
   if (user.githubId && userAccessToken) {
     try {
       const userInfo = await githubRequest(`${GITHUB_API_BASE}/user`, userAccessToken || undefined);
@@ -612,10 +615,7 @@ async function fetchProgramAnalyticsData(
   }
 
   // Create mapping: repoFullName -> organization info
-  const repoToOrgMap = new Map<
-    string,
-    { name: string; program: string; githubOrg: string }
-  >();
+  const repoToOrgMap = new Map<string, { name: string; program: string; githubOrg: string }>();
   const allRepos = new Set<string>();
 
   // Process organizations in parallel for much faster performance
@@ -637,9 +637,7 @@ async function fetchProgramAnalyticsData(
     }
 
     // Get the program(s) this org participates in
-    const orgPrograms = org.participation
-      .map((p) => p.program)
-      .filter((p) => programs.includes(p));
+    const orgPrograms = org.participation.map((p) => p.program).filter((p) => programs.includes(p));
 
     return {
       repos,
@@ -668,7 +666,7 @@ async function fetchProgramAnalyticsData(
         githubOrg: githubOrgName,
       });
     }
-    
+
     // Also add the organization itself as a potential match
     if (!repoName) {
       repoToOrgMap.set(githubOrgName.toLowerCase(), {
@@ -678,7 +676,7 @@ async function fetchProgramAnalyticsData(
       });
     }
   }
-  
+
   // Log summary
   if (repoToOrgMap.size === 0) {
     console.warn(`No repositories found for programs: ${programs.join(", ")}`);
@@ -686,7 +684,11 @@ async function fetchProgramAnalyticsData(
 
   // Step 2: Fetch PRs and issues from GitHub (optimized - limit to first 2 pages for speed)
   // Helper to fetch limited pages of results (optimized for speed)
-  const fetchLimitedPages = async (baseUrl: string, type: string, maxPages: number = 2): Promise<any[]> => {
+  const fetchLimitedPages = async (
+    baseUrl: string,
+    type: string,
+    maxPages: number = 2
+  ): Promise<any[]> => {
     const allItems: any[] = [];
     let page = 1;
     const perPage = 100;
@@ -696,7 +698,7 @@ async function fetchProgramAnalyticsData(
         // Construct URL with proper query parameter separator
         const separator = baseUrl.includes("?") ? "&" : "?";
         const url = `${baseUrl}${separator}page=${page}&per_page=${perPage}`;
-        
+
         const data = await githubRequest(url, userAccessToken || undefined);
 
         if (!data || data.message || !data.items || data.items.length === 0) {
@@ -726,7 +728,7 @@ async function fetchProgramAnalyticsData(
   const prsBaseUrl = `${GITHUB_API_BASE}/search/issues?q=author:${encodedUsername}+type:pr&sort=updated&order=desc`;
   const openedIssuesBaseUrl = `${GITHUB_API_BASE}/search/issues?q=author:${encodedUsername}+type:issue&sort=updated&order=desc`;
   const assignedIssuesBaseUrl = `${GITHUB_API_BASE}/search/issues?q=assignee:${encodedUsername}+type:issue+state:open&sort=updated&order=desc`;
-  
+
   // Fetch data in parallel (limit to 2 pages = 200 items max each for faster response)
   const [allPRs, allOpenedIssues, allAssignedIssues] = await Promise.all([
     fetchLimitedPages(prsBaseUrl, "PRs", 2),
@@ -764,7 +766,7 @@ async function fetchProgramAnalyticsData(
     if (item.repository?.full_name) {
       return item.repository.full_name;
     }
-    
+
     // 2. From repository_url (format: https://api.github.com/repos/owner/repo)
     if (item.repository_url) {
       const match = item.repository_url.match(/\/repos\/([^\/]+\/[^\/]+)/);
@@ -772,7 +774,7 @@ async function fetchProgramAnalyticsData(
         return match[1];
       }
     }
-    
+
     // 3. From html_url (format: https://github.com/owner/repo/issues/123)
     if (item.html_url) {
       const match = item.html_url.match(/github\.com\/([^\/]+\/[^\/]+)/);
@@ -780,7 +782,7 @@ async function fetchProgramAnalyticsData(
         return match[1];
       }
     }
-    
+
     // 4. From url field (format: https://api.github.com/repos/owner/repo/issues/123)
     if (item.url) {
       const match = item.url.match(/\/repos\/([^\/]+\/[^\/]+)/);
@@ -788,7 +790,7 @@ async function fetchProgramAnalyticsData(
         return match[1];
       }
     }
-    
+
     return null;
   };
 
@@ -799,9 +801,7 @@ async function fetchProgramAnalyticsData(
     const extracted = extractGitHubOrgOrRepo(org.github_url);
     if (!extracted) continue;
     const { org: githubOrgName } = extracted;
-    const orgPrograms = org.participation
-      .map((p) => p.program)
-      .filter((p) => programs.includes(p));
+    const orgPrograms = org.participation.map((p) => p.program).filter((p) => programs.includes(p));
     if (orgPrograms.length > 0) {
       orgNameToOrgMap.set(githubOrgName.toLowerCase(), {
         name: org.name,
@@ -817,7 +817,7 @@ async function fetchProgramAnalyticsData(
     if (!prRepoFullName) continue;
 
     let orgInfo = repoToOrgMap.get(prRepoFullName);
-    
+
     // Fallback: if exact repo not found, check if the org matches
     if (!orgInfo) {
       const [orgName] = prRepoFullName.split("/");
@@ -956,19 +956,19 @@ async function fetchProgramAnalyticsData(
 
 // Map program names from URL to database format
 const PROGRAM_MAP: Record<string, string> = {
-  "gsoc": "GSoC",
-  "gsoс": "GSoC", // Cyrillic 'с' variant
-  "lfx": "LFX",
-  "sob": "SoB",
-  "esoc": "ESoC",
-  "esoс": "ESoC", // Cyrillic 'с' variant
+  gsoc: "GSoC",
+  gsoс: "GSoC", // Cyrillic 'с' variant
+  lfx: "LFX",
+  sob: "SoB",
+  esoc: "ESoC",
+  esoс: "ESoC", // Cyrillic 'с' variant
 };
 
 // Get program-specific analytics (PRs and issues for program organizations)
 router.get("/program/:program", authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
     console.log(`[Analytics] Received request for program: ${req.params.program}`);
-    
+
     const userId = req.user?._id || req.user?.id;
     if (!userId) {
       console.log(`[Analytics] No user ID found`);
@@ -979,7 +979,7 @@ router.get("/program/:program", authMiddleware, async (req: AuthRequest, res: Re
     console.log(`[Analytics] Program param: ${programParam}`);
     const program = PROGRAM_MAP[programParam || ""];
     console.log(`[Analytics] Mapped program: ${program}`);
-    
+
     if (!program || !["GSoC", "LFX", "SoB", "ESoC"].includes(program)) {
       console.log(`[Analytics] Invalid program: ${program}`);
       return res.status(400).json({
