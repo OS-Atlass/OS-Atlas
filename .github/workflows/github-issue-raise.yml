@@ -1,0 +1,21 @@
+name: Notify Discord on new issue
+
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  discord:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send to Discord (Ilshidur)
+        uses: Ilshidur/action-discord@0.4.0
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        with:
+          args: |
+            🆕 New Issue Created!
+            **Title:** ${{ github.event.issue.title }}
+            **By:** ${{ github.actor }}
+            **URL:** ${{ github.event.issue.html_url }}
+            **Description:** ${{ github.event.issue.body }}
