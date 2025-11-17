@@ -44,6 +44,7 @@ export function ForgotPasswordForm({
   const hasAutoSentRef = useRef(false)
   const abortControllerRef = useRef<AbortController | null>(null)
   const transitioningToOtpRef = useRef(false)
+  const redirectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Prevent hydration mismatch
   useEffect(() => {
@@ -56,6 +57,16 @@ export function ForgotPasswordForm({
       setEmail(initialEmail)
     }
   }, [initialEmail])
+
+  // Cleanup timeout on unmount to prevent router.push after component unmounts
+  useEffect(() => {
+    return () => {
+      if (redirectTimeoutRef.current) {
+        clearTimeout(redirectTimeoutRef.current)
+        redirectTimeoutRef.current = null
+      }
+    }
+  }, [])
 
   // Auto-send OTP if email is provided from login form
   useEffect(() => {
@@ -145,7 +156,7 @@ export function ForgotPasswordForm({
       isSendingRef.current = false
       abortControllerRef.current = null
     }
-  }, [mounted, initialEmail])
+  }, [mounted, initialEmail, step, loading])
 
   const handleRequestOTP = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -194,14 +205,64 @@ export function ForgotPasswordForm({
     }
   }
 
+  // Client-side password validation function
+  const validatePassword = (password: string): { isValid: boolean; errors: string[] } => {
+    const errors: string[] = []
+
+    if (!password) {
+      return {
+        isValid: false,
+        errors: ["Password is required"],
+      }
+    }
+
+    if (password.length < 8) {
+      errors.push("Password must be at least 8 characters long")
+    }
+
+    if (!/[A-Z]/.test(password)) {
+      errors.push("Password must contain at least one uppercase letter")
+    }
+
+    if (!/[a-z]/.test(password)) {
+      errors.push("Password must contain at least one lowercase letter")
+    }
+
+    if (!/[0-9]/.test(password)) {
+      errors.push("Password must contain at least one number")
+    }
+
+    if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password)) {
+      errors.push("Password must contain at least one special character")
+    }
+
+    return {
+      isValid: errors.length === 0,
+      errors,
+    }
+  }
+
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
     setSuccess(null)
 
+    // Clear any existing redirect timeout
+    if (redirectTimeoutRef.current) {
+      clearTimeout(redirectTimeoutRef.current)
+      redirectTimeoutRef.current = null
+    }
+
     // Validate passwords match
     if (newPassword !== confirmPassword) {
       setError("Passwords do not match")
+      return
+    }
+
+    // Validate password requirements
+    const passwordValidation = validatePassword(newPassword)
+    if (!passwordValidation.isValid) {
+      setError(passwordValidation.errors.join(". "))
       return
     }
 
@@ -210,7 +271,10 @@ export function ForgotPasswordForm({
     try {
       await resetPassword(email.trim(), otp.trim(), newPassword)
       setSuccess("Password reset successful! Redirecting to login...")
-      setTimeout(() => {
+      setLoading(false)
+      // Store timeout ID in ref and clear it on unmount
+      redirectTimeoutRef.current = setTimeout(() => {
+        redirectTimeoutRef.current = null
         router.push("/login")
       }, 2000)
     } catch (err) {
@@ -220,6 +284,11 @@ export function ForgotPasswordForm({
           : "Failed to reset password. Please try again."
       setError(errorMessage)
       setLoading(false)
+      // Clear timeout on error
+      if (redirectTimeoutRef.current) {
+        clearTimeout(redirectTimeoutRef.current)
+        redirectTimeoutRef.current = null
+      }
     }
   }
 
@@ -351,6 +420,11 @@ export function ForgotPasswordForm({
                     variant="outline"
                     className="w-full"
                     onClick={() => {
+                      // If initialEmail was provided, clear it to show the email form
+                      if (initialEmail) {
+                        router.push("/forgot-password")
+                        return
+                      }
                       setStep("email")
                       setOtp("")
                       setError(null)

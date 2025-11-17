@@ -921,6 +921,15 @@ router.post("/verify-otp", authLimiter, async (req: Request, res: Response) => {
       });
     }
 
+    // Trim and normalize OTP (remove any whitespace)
+    const otpTrimmed = String(otp).trim().replace(/\s/g, "");
+
+    if (!otpTrimmed || otpTrimmed.length !== 6) {
+      return res.status(400).json({
+        error: "OTP must be a 6-digit number",
+      });
+    }
+
     const emailLower = email.toLowerCase();
     const now = Date.now();
 
@@ -938,17 +947,32 @@ router.post("/verify-otp", authLimiter, async (req: Request, res: Response) => {
     }
 
     // Always hash the provided OTP to maintain consistent timing
-    const providedOtpHash = crypto.createHash("sha256").update(otp).digest("hex");
+    const providedOtpHash = crypto.createHash("sha256").update(otpTrimmed).digest("hex");
 
     // Find user - always perform this operation for consistent timing
     const user = await User.findOne({ email: emailLower }).select(
       "+passwordResetOTP +passwordResetOTPExpires +passwordResetOTPVerified"
     );
 
-    // Create a dummy hash for comparison if user doesn't exist or OTP doesn't exist
+    // Check if OTP exists before verification
+    if (!user || !user.passwordResetOTP) {
+      // Perform dummy operations to maintain timing consistency
+      const dummyHash = crypto.createHash("sha256").update("dummy").digest("hex");
+      const dummyBuffer = Buffer.from(dummyHash, "hex");
+      const providedHashBuffer = Buffer.from(providedOtpHash, "hex");
+      if (dummyBuffer.length === providedHashBuffer.length) {
+        crypto.timingSafeEqual(dummyBuffer, providedHashBuffer);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      return res.status(400).json({
+        error: "No OTP found. Please request a new password reset.",
+      });
+    }
+
+    // Create a dummy hash for comparison if OTP doesn't exist (shouldn't happen after check above)
     // This ensures constant-time comparison regardless of user/OTP state
     const dummyHash = crypto.createHash("sha256").update("dummy").digest("hex");
-    const storedOtpHash = user?.passwordResetOTP || dummyHash;
+    const storedOtpHash = user.passwordResetOTP || dummyHash;
 
     // Constant-time comparison using timingSafeEqual
     // Both hashes must be the same length (SHA256 produces 64 hex chars = 32 bytes)
@@ -976,12 +1000,28 @@ router.post("/verify-otp", authLimiter, async (req: Request, res: Response) => {
     const otpMatches = crypto.timingSafeEqual(storedHashBuffer, providedHashBuffer);
 
     // Check expiration only if user exists and OTP matches (to avoid timing leaks)
-    const isExpired = user
-      ? !user.passwordResetOTPExpires || user.passwordResetOTPExpires < new Date()
+    const isExpired = user.passwordResetOTPExpires
+      ? user.passwordResetOTPExpires < new Date()
       : true;
 
+    // Development logging for debugging
+    if (process.env.NODE_ENV !== "production") {
+      console.log("\n" + "=".repeat(60));
+      console.log("🔍 OTP VERIFICATION DEBUG");
+      console.log("=".repeat(60));
+      console.log("   Email:", emailLower);
+      console.log("   OTP Provided:", otpTrimmed);
+      console.log("   OTP Hash (provided):", providedOtpHash.substring(0, 16) + "...");
+      console.log("   OTP Hash (stored):", storedOtpHash.substring(0, 16) + "...");
+      console.log("   OTP Matches:", otpMatches);
+      console.log("   OTP Expires:", user.passwordResetOTPExpires);
+      console.log("   Is Expired:", isExpired);
+      console.log("   OTP Verified Flag:", user.passwordResetOTPVerified);
+      console.log("=".repeat(60) + "\n");
+    }
+
     // Verify OTP only if: user exists, OTP matches, and not expired
-    const isValid = user && otpMatches && !isExpired;
+    const isValid = otpMatches && !isExpired;
 
     if (!isValid) {
       // Increment failed attempt counter
@@ -1079,15 +1119,15 @@ router.post("/reset-password", authLimiter, async (req: Request, res: Response) 
     const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
 
     if (user.passwordResetOTP !== otpHash) {
-      return res.status(400).json({
-        error: "Invalid OTP",
-      });
-    }
-
-    // Mark OTP as verified if not already verified
-    if (!user.passwordResetOTPVerified) {
-      user.passwordResetOTPVerified = true;
+      // Clear OTP after failed attempt to prevent brute force
+      user.passwordResetOTP = undefined;
+      user.passwordResetOTPExpires = undefined;
+      user.passwordResetOTPVerified = undefined;
       await user.save();
+
+      return res.status(400).json({
+        error: "Invalid or expired OTP. Please request a new password reset.",
+      });
     }
 
     // Update password in Supabase if user exists there
