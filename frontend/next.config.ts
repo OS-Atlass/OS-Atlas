@@ -13,10 +13,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // Disable Turbopack temporarily to fix Tailwind CSS v4 import issue
-  experimental: {
-    turbo: false,
-  },
 }
 
 export default nextConfig

@@ -10,7 +10,6 @@ import {
   ExternalLink,
   RefreshCw,
   TrendingUp,
-  TrendingDown,
   Activity,
   BarChart3,
   PieChart,
@@ -776,8 +775,8 @@ export default function AnalyticsPage() {
                       <p className="text-xs text-white/60">Total PRs</p>
                     </div>
                   </div>
-                {stats.totalPRs > 0 ? (
-                  <div className="relative" style={{ height: '240px' }}>
+                  {stats.totalPRs > 0 ? (
+                    <div className="relative" style={{ height: '240px' }}>
                     <ResponsiveContainer width="100%" height={240}>
                       <RechartsPieChart>
                         <Pie
@@ -860,14 +859,14 @@ export default function AnalyticsPage() {
                         </div>
                       ))}
                     </div>
-                  </div>
-                ) : (
-                  <div className="text-center py-16 text-white/50">
-                    <GitPullRequest className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                    <p>No PR data available</p>
-                  </div>
-                )}
-            </div>
+                    </div>
+                  ) : (
+                    <div className="text-center py-16 text-white/50">
+                      <GitPullRequest className="w-12 h-12 mx-auto mb-3 opacity-30" />
+                      <p>No PR data available</p>
+                    </div>
+                  )}
+                </div>
 
                 {/* Issue Distribution Pie Chart */}
                 <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-3 shadow-lg">
