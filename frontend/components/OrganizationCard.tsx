@@ -71,7 +71,7 @@ const OrganizationCard = memo(function OrganizationCard({
       <div className="absolute top-2 right-2 sm:top-3 sm:right-3 flex flex-col items-end gap-1.5 z-20">
         <WishlistButton
           organizationId={organization._id}
-          organizationName={organization.name}
+          organizationName={organization.name || "Unnamed Organization"}
           variant="icon"
         />
         {onCompareToggle && (
@@ -83,8 +83,8 @@ const OrganizationCard = memo(function OrganizationCard({
             title={isSelected ? "Remove from compare" : "Add to compare"}
             aria-label={
               isSelected
-                ? `Remove ${organization.name} from compare`
-                : `Add ${organization.name} to compare`
+                ? `Remove ${organization.name || "organization"} from compare`
+                : `Add ${organization.name || "organization"} to compare`
             }
           >
             <GitCompare className="h-5 w-5" />
@@ -126,7 +126,7 @@ const OrganizationCard = memo(function OrganizationCard({
             </div>
           ) : (
             <div className="flex-shrink-0 w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-[#533F67]/30 to-[#8A6FA0]/30 rounded-lg flex items-center justify-center text-white text-sm sm:text-base font-bold border border-[#8A6FA0]/30">
-              {organization.name.substring(0, 2).toUpperCase()}
+              {(organization.name || "UN").substring(0, 2).toUpperCase()}
             </div>
           )}
           <div className="flex-1 min-w-0">
