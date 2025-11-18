@@ -170,7 +170,7 @@ async function importLFXFromSQL() {
         console.log(`Found parentorgs end at line ${i + 1}`);
       } else if (
         line.includes("copy") &&
-        line.includes("projects") &&
+        line.includes("public.projects") &&
         !line.includes("parentorgs")
       ) {
         projectStartIdx = i + 1;
@@ -246,10 +246,8 @@ async function importLFXFromSQL() {
     for (const [orgId, org] of orgsMap.entries()) {
       const orgProjects = projectsByOrg.get(orgId) || [];
 
-      if (orgProjects.length === 0) {
-        console.log(`⚠️  Skipping ${org.name} - no projects`);
-        continue;
-      }
+      // Process all organizations, even if they have no projects
+      // This ensures all organizations from SQL are imported
 
       // Generate unique slug
       let baseSlug = slugify(org.name, { lower: true, strict: true });
@@ -306,33 +304,45 @@ async function importLFXFromSQL() {
         }
       });
 
-      const years = Object.keys(projectsByYear)
+      // Build year data first
+      const yearData: Record<number, any> = {};
+      Object.keys(projectsByYear).forEach((yearStr) => {
+        const year = parseInt(yearStr, 10);
+        if (!isNaN(year) && year >= 2010 && year <= 2030) {
+          const yearProjects = projectsByYear[year];
+          if (yearProjects && yearProjects.length > 0) {
+            yearData[year] = {
+              projects_url: `https://mentorship.lfx.linuxfoundation.org/project/${yearProjects[0]?.lfxprojectid || ""}`,
+              num_projects: yearProjects.length,
+              projects: yearProjects.map((p) => ({
+                title: p.name,
+                description: p.description || p.name,
+                code_url: p.repository || undefined,
+                project_url: `https://mentorship.lfx.linuxfoundation.org/project/${p.lfxprojectid}`,
+              })),
+            };
+          }
+        }
+      });
+
+      let years = Object.keys(yearData)
         .map(Number)
         .filter((y) => !isNaN(y) && y >= 2010 && y <= 2030)
         .sort((a, b) => b - a);
 
+      // Import organization even if it has no projects/years
+      // This ensures all organizations from SQL are available
       if (years.length === 0) {
-        console.log(`⚠️  Skipping ${org.name} - no valid years`);
-        continue;
+        console.log(`ℹ️  ${org.name} has no projects, creating with basic info`);
+        // Create with a default year (current year) so it appears in results
+        const currentYear = new Date().getFullYear();
+        years.push(currentYear);
+        yearData[currentYear] = {
+          projects_url: `https://mentorship.lfx.linuxfoundation.org`,
+          num_projects: 0,
+          projects: [],
+        };
       }
-
-      // Build year data
-      const yearData: Record<number, any> = {};
-      years.forEach((year) => {
-        const yearProjects = projectsByYear[year];
-        if (yearProjects && yearProjects.length > 0) {
-          yearData[year] = {
-            projects_url: `https://mentorship.lfx.linuxfoundation.org/project/${yearProjects[0]?.lfxprojectid || ""}`,
-            num_projects: yearProjects.length,
-            projects: yearProjects.map((p) => ({
-              title: p.name,
-              description: p.description || p.name,
-              code_url: p.repository || undefined,
-              project_url: `https://mentorship.lfx.linuxfoundation.org/project/${p.lfxprojectid}`,
-            })),
-          };
-        }
-      });
 
       // Determine category
       const industries = Array.from(allIndustries);

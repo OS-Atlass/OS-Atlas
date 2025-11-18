@@ -163,8 +163,9 @@ function extractOrgName(projectName: string, knownOrgs: string[] = []): string {
     }
   }
 
-  if (projectName.includes("-")) {
-    const parts = projectName.split("-");
+  // Handle "Org - Project" pattern (but be careful with single-word orgs)
+  if (projectName.includes(" - ")) {
+    const parts = projectName.split(" - ");
     if (parts.length > 1) {
       const orgName = parts[0].trim();
       // Check if it looks like an organization name (not too short, not too long)
@@ -183,6 +184,29 @@ function extractOrgName(projectName: string, knownOrgs: string[] = []): string {
     }
   }
 
+  // Handle single dash (might be part of org name like "CNCF - Kubernetes")
+  if (projectName.includes("-") && !projectName.includes(" - ")) {
+    const parts = projectName.split("-");
+    if (parts.length > 1) {
+      const orgName = parts[0].trim();
+      // Only use if it's a known org indicator or matches known orgs
+      const orgIndicators = ["CNCF", "LF", "Linux", "Open", "Apache", "Eclipse", "Kubernetes", "CCC"];
+      if (orgIndicators.some(ind => orgName.toUpperCase().startsWith(ind)) || orgName.length > 5) {
+        for (const knownOrg of knownOrgs) {
+          if (
+            orgName.toLowerCase().includes(knownOrg.toLowerCase()) ||
+            knownOrg.toLowerCase().includes(orgName.toLowerCase())
+          ) {
+            return knownOrg;
+          }
+        }
+        if (orgName.length > 2 && orgName.length < 100) {
+          return orgName;
+        }
+      }
+    }
+  }
+
   // Try to find in known organizations
   for (const knownOrg of knownOrgs) {
     if (projectName.toLowerCase().includes(knownOrg.toLowerCase())) {
@@ -197,9 +221,9 @@ function extractOrgName(projectName: string, knownOrgs: string[] = []): string {
   // If it starts with common org indicators, take first 2-3 words
   if (words.length > 2) {
     // Check for common prefixes that indicate organization
-    const orgIndicators = ["CNCF", "LF", "Linux", "Open", "Apache", "Eclipse", "Kubernetes"];
+    const orgIndicators = ["CNCF", "LF", "Linux", "Open", "Apache", "Eclipse", "Kubernetes", "CCC"];
     for (const indicator of orgIndicators) {
-      if (projectName.startsWith(indicator)) {
+      if (projectName.toUpperCase().startsWith(indicator)) {
         // Take words until we hit a verb or project indicator
         const projectIndicators = [
           "project",
@@ -208,27 +232,51 @@ function extractOrgName(projectName: string, knownOrgs: string[] = []): string {
           "bug",
           "fixing",
           "development",
+          "adding",
+          "analysis",
+          "bringing",
+          "basic",
         ];
         let orgWords: string[] = [];
-        for (let i = 0; i < Math.min(words.length, 4); i++) {
-          if (projectIndicators.includes(words[i].toLowerCase())) {
+        for (let i = 0; i < Math.min(words.length, 5); i++) {
+          const wordLower = words[i].toLowerCase();
+          if (projectIndicators.includes(wordLower) && i > 0) {
             break;
           }
           orgWords.push(words[i]);
         }
         if (orgWords.length > 0) {
-          return orgWords.join(" ");
+          const extracted = orgWords.join(" ");
+          // Don't return incomplete names (ending with "of", "the", "and", etc.)
+          const incompleteEndings = [" of", " the", " and", " 2", " a", " an"];
+          if (!incompleteEndings.some(ending => extracted.toLowerCase().endsWith(ending.toLowerCase()))) {
+            return extracted;
+          }
         }
       }
     }
 
-    // Default: take first 2 words if name is long
+    // Default: take first 2-3 words if name is long, but avoid incomplete names
     if (words.length > 4) {
-      return words.slice(0, 2).join(" ");
+      const extracted = words.slice(0, 3).join(" ");
+      const incompleteEndings = [" of", " the", " and", " 2", " a", " an"];
+      if (!incompleteEndings.some(ending => extracted.toLowerCase().endsWith(ending.toLowerCase()))) {
+        return extracted;
+      }
+      // If it ends with incomplete word, try to get more context
+      if (words.length > 5) {
+        return words.slice(0, 4).join(" ");
+      }
     }
   }
 
-  return projectName;
+  // Last resort: return full project name if it's short enough
+  if (projectName.length < 50) {
+    return projectName;
+  }
+
+  // If name is too long, take first few words
+  return words.slice(0, 3).join(" ");
 }
 
 async function importLFXData() {
@@ -406,8 +454,10 @@ async function importLFXProjectsFromData(lfxProjects: LFXProjectResponse[]) {
       // Check if organization exists
       let existingOrg = await Organization.findOne({ slug: uniqueSlug });
       if (!existingOrg) {
+        // Escape special regex characters in organization name
+        const escapedOrgName = orgName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         existingOrg = await Organization.findOne({
-          name: { $regex: new RegExp(`^${orgName}$`, "i") },
+          name: { $regex: new RegExp(`^${escapedOrgName}$`, "i") },
         });
       }
 
