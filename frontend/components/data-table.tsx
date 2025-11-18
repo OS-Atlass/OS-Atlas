@@ -358,7 +358,7 @@ export function DataTable({
       {
         id: "drag",
         header: () => null,
-        cell: ({ row }) => <DragHandleWrapper id={row.original.id} />,
+        cell: () => <DragHandleWrapper />,
       },
       {
         id: "select",
@@ -500,6 +500,7 @@ export function DataTable({
     [handleUpdate]
   )
 
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data,
     columns,

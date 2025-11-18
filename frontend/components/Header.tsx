@@ -171,54 +171,56 @@ export default function Header() {
           </div>
         </div>
 
-        {/* Right side - User info and actions */}
-        <div className="flex items-center gap-2 md:gap-3">
-          {loading ? (
-            <div className="text-xs opacity-75">Loading...</div>
-          ) : isAuthenticated && user ? (
-            <div className="flex items-center gap-2 md:gap-3">
-              {/* User info */}
-              <div className="hidden md:flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-3 py-1.5 border border-white/20">
-                {user.avatar && (
-                  <Image
-                    src={user.avatar}
-                    alt={user.username}
-                    width={24}
-                    height={24}
-                    className="w-6 h-6 rounded-full"
-                    unoptimized
-                  />
-                )}
-                <span className="text-sm font-medium">{user.username}</span>
+        {/* Right side - User info and actions (hidden on dashboard routes) */}
+        {!isDashboardRoute && (
+          <div className="flex items-center gap-2 md:gap-3">
+            {loading ? (
+              <div className="text-xs opacity-75">Loading...</div>
+            ) : isAuthenticated && user ? (
+              <div className="flex items-center gap-2 md:gap-3">
+                {/* User info */}
+                <div className="hidden md:flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-3 py-1.5 border border-white/20">
+                  {user.avatar && (
+                    <Image
+                      src={user.avatar}
+                      alt={user.username}
+                      width={24}
+                      height={24}
+                      className="w-6 h-6 rounded-full"
+                      unoptimized
+                    />
+                  )}
+                  <span className="text-sm font-medium">{user.username}</span>
+                </div>
+
+                {/* Logout button */}
+                <button
+                  onClick={logout}
+                  className="px-3 py-1.5 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-lg text-sm font-medium transition-colors border border-white/20"
+                >
+                  Logout
+                </button>
               </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/login"
+                  className="px-3 py-1.5 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-lg text-sm font-medium transition-colors border border-white/20"
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/signup"
+                  className="px-3 py-1.5 bg-white hover:bg-white/90 text-[#533F67] rounded-lg text-sm font-medium transition-colors shadow-md"
+                >
+                  Sign Up
+                </Link>
+              </div>
+            )}
 
-              {/* Logout button */}
-              <button
-                onClick={logout}
-                className="px-3 py-1.5 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-lg text-sm font-medium transition-colors border border-white/20"
-              >
-                Logout
-              </button>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2">
-              <Link
-                href="/login"
-                className="px-3 py-1.5 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-lg text-sm font-medium transition-colors border border-white/20"
-              >
-                Login
-              </Link>
-              <Link
-                href="/signup"
-                className="px-3 py-1.5 bg-white hover:bg-white/90 text-[#533F67] rounded-lg text-sm font-medium transition-colors shadow-md"
-              >
-                Sign Up
-              </Link>
-            </div>
-          )}
-
-          <ThemeSwitcher />
-        </div>
+            <ThemeSwitcher />
+          </div>
+        )}
       </div>
     </header>
   )

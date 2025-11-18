@@ -129,6 +129,62 @@ router.get("/", async (req: Request, res: Response) => {
             }
           }
         });
+      // Skip organizations without required fields
+      if (!org || !org.slug || !org.name) {
+        return;
+      }
+      
+      // Skip organizations without participation data
+      if (!org.participation || !Array.isArray(org.participation)) {
+        return;
+      }
+
+      const programs = new Set<string>();
+      let totalYears = 0;
+
+      org.participation.forEach((participation) => {
+        // Skip if participation is missing required fields
+        if (!participation || !participation.program) {
+          return;
+        }
+
+        programs.add(participation.program);
+        programMap[participation.program]?.add(org.slug);
+
+        // Check if years is an array before iterating
+        if (participation.years && Array.isArray(participation.years)) {
+          participation.years.forEach((y) => {
+            totalYears++;
+            if (!yearData[y]) {
+              yearData[y] = { GSoC: 0, LFX: 0, SoB: 0, ESoC: 0 };
+            }
+            yearData[y][participation.program] = (yearData[y][participation.program] || 0) + 1;
+
+            // Technology growth calculation
+            if (techLower && org.technologies) {
+              const hasTech = org.technologies.some((tech) => tech.toLowerCase().includes(techLower));
+              if (hasTech && y >= 2020 && y <= 2025) {
+                techGrowthData[y] = (techGrowthData[y] || 0) + 1;
+              }
+            }
+          });
+        }
+
+        // Popular technologies
+        if (
+          (!programParam || participation.program === programParam) &&
+          (!yearParam || (participation.years && Array.isArray(participation.years) && participation.years.includes(yearParam)))
+        ) {
+          if (org.technologies && Array.isArray(org.technologies)) {
+            org.technologies.forEach((tech) => {
+              const normalizedTech = tech.trim();
+              if (normalizedTech) {
+                techCount[normalizedTech] = (techCount[normalizedTech] || 0) + 1;
+              }
+            });
+          }
+        }
+      });
 
         orgActivity.push({
           name: org.name,

@@ -15,6 +15,9 @@ export interface IUser extends Document {
   refreshToken?: string;
   passwordResetToken?: string;
   passwordResetExpires?: Date;
+  passwordResetOTP?: string;
+  passwordResetOTPExpires?: Date;
+  passwordResetOTPVerified?: boolean;
   isEmailVerified?: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -65,6 +68,19 @@ const userSchema = new Schema<IUser>(
     },
     passwordResetExpires: {
       type: Date,
+      select: false,
+    },
+    passwordResetOTP: {
+      type: String,
+      select: false,
+    },
+    passwordResetOTPExpires: {
+      type: Date,
+      select: false,
+    },
+    passwordResetOTPVerified: {
+      type: Boolean,
+      default: false,
       select: false,
     },
     isEmailVerified: {

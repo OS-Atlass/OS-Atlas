@@ -468,6 +468,36 @@ export async function fetchStatistics(params?: {
     throw new Error(
       "Failed to fetch statistics: Network error or invalid response"
     )
+  
+  try {
+    const response = await fetch(url, {
+      headers: {
+        Accept: "application/json",
+      },
+    })
+
+    if (!response.ok) {
+      let errorMessage = "Failed to fetch statistics"
+      try {
+        const errorData = await response.json()
+        errorMessage = errorData.message || errorData.error || errorMessage
+      } catch {
+        // If response is not JSON, use status text
+        errorMessage = `Failed to fetch statistics: ${response.status} ${response.statusText}`
+      }
+      throw new Error(errorMessage)
+    }
+
+    return response.json()
+  } catch (error) {
+    // Handle network errors
+    if (error instanceof TypeError && error.message === "Failed to fetch") {
+      throw new Error(
+        "Network error: Unable to connect to the server. Please check your internet connection and ensure the backend server is running."
+      )
+    }
+    // Re-throw other errors
+    throw error
   }
 }
 
@@ -492,7 +522,8 @@ export async function fetchUserCount(): Promise<UserCountResponse> {
   } catch (error) {
     // Return a fallback count if the request fails
     // This allows the component to gracefully handle errors
-    throw error
+    console.warn("Failed to fetch user count:", error)
+    return { count: 0 }
   }
 }
 
@@ -832,6 +863,40 @@ export interface IssuesResponse {
   total: number
 }
 
+// Program-specific analytics types
+export interface ProgramPR {
+  orgName: string
+  repoName: string
+  title: string
+  url: string
+  state: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ProgramIssue {
+  orgName: string
+  repoName: string
+  title: string
+  url: string
+  state: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ProgramAnalyticsResponse {
+  pr: {
+    open: ProgramPR[]
+    merged: ProgramPR[]
+    closed: ProgramPR[]
+  }
+  issues: {
+    open: ProgramIssue[]
+    assignedOpen: ProgramIssue[]
+    closed: ProgramIssue[]
+  }
+}
+
 export async function fetchUserPRs(token: string): Promise<PRsResponse> {
   try {
     const response = await fetch(`${API_BASE_URL}/api/analytics/prs`, {
@@ -1092,11 +1157,40 @@ export async function fetchProgramAnalytics(
         assignedOpen: assignedOpenIssues,
       },
     }
+    const response = await fetch(
+      `${API_BASE_URL}/api/analytics/program/${program.toLowerCase()}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    )
+
+    if (!response.ok) {
+      let errorData: AnalyticsError = {}
+      try {
+        errorData = await response.json()
+      } catch {
+        const errorMsg = `Failed to fetch ${program} analytics: ${response.status} ${response.statusText}`
+        console.error("Program Analytics API Error:", errorMsg)
+        throw new Error(errorMsg)
+      }
+
+      const errorMessage =
+        errorData.message ||
+        errorData.error ||
+        `Failed to fetch ${program} analytics (${response.status})`
+      console.error("Program Analytics API Error:", errorMessage, errorData)
+      throw new Error(errorMessage)
+    }
+
+    return response.json()
   } catch (error) {
     if (error instanceof Error) {
       throw error
     }
     console.error("Unexpected error in fetchProgramAnalytics:", error)
     throw new Error("Failed to fetch program analytics: Unexpected error")
+    throw new Error(`Failed to fetch ${program} analytics: Unexpected error`)
   }
 }
