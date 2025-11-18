@@ -161,7 +161,7 @@ function FilterSection<T extends string | number>({
                       className="text-sm text-white/90 flex-1 truncate"
                       title={
                         renderItem
-                          ? renderItem(item).toString()
+                          ? String(renderItem(item) ?? item)
                           : item.toString()
                       }
                     >

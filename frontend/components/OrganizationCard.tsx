@@ -131,13 +131,6 @@ const OrganizationCard = memo(function OrganizationCard({
           )}
           <div className="flex-1 min-w-0">
             <h3 className="font-bold text-sm sm:text-base text-white line-clamp-2 mb-1 group-hover:text-[#B899D6] transition-colors leading-tight">
-              {organization.name}
-            <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-[#533F67]/30 to-[#8A6FA0]/30 rounded-lg flex items-center justify-center text-white text-sm font-bold border border-[#8A6FA0]/30">
-              {organization.name ? organization.name.substring(0, 2).toUpperCase() : "??"}
-            </div>
-          )}
-          <div className="flex-1 min-w-0">
-            <h3 className="font-bold text-base text-white line-clamp-2 mb-1 group-hover:text-[#B899D6] transition-colors leading-tight">
               {organization.name || "Unnamed Organization"}
             </h3>
             {organization.category && (
@@ -210,41 +203,44 @@ const OrganizationCard = memo(function OrganizationCard({
 
         {/* Participation Info */}
         <div className="mb-3 space-y-1.5 min-w-0">
-          {organization.participation.map((participation, index) => (
-            <div
-              key={index}
-              className="flex items-center gap-1.5 flex-wrap min-w-0"
-            >
-        <div className="mb-3 space-y-1.5">
-          {organization.participation && Array.isArray(organization.participation) && organization.participation.map((participation, index) => (
-            <div key={index} className="flex items-center gap-1.5 flex-wrap">
-              <span
-                className={`px-1.5 sm:px-2 py-0.5 text-[10px] font-semibold rounded-md border flex-shrink-0 ${getProgramColor(
-                  participation.program
-                )}`}
+          {organization.participation &&
+            Array.isArray(organization.participation) &&
+            organization.participation.map((participation, index) => (
+              <div
+                key={index}
+                className="flex items-center gap-1.5 flex-wrap min-w-0"
               >
-                {participation.program}
-              </span>
-              <div className="flex flex-wrap gap-1">
-                {participation.years && Array.isArray(participation.years) && participation.years
-                  .sort((a, b) => b - a)
-                  .slice(0, 4)
-                  .map((year) => (
-                    <span
-                      key={year}
-                      className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-[#271E37]/60 text-white/80 border border-[#8A6FA0]/30 flex-shrink-0"
-                    >
-                      {year}
-                    </span>
-                  ))}
-                {participation.years && Array.isArray(participation.years) && participation.years.length > 4 && (
-                  <span className="px-1.5 py-0.5 text-[10px] text-white/50">
-                    +{participation.years.length - 4}
-                  </span>
-                )}
+                <span
+                  className={`px-1.5 sm:px-2 py-0.5 text-[10px] font-semibold rounded-md border flex-shrink-0 ${getProgramColor(
+                    participation.program
+                  )}`}
+                >
+                  {participation.program}
+                </span>
+                <div className="flex flex-wrap gap-1">
+                  {participation.years &&
+                    Array.isArray(participation.years) &&
+                    participation.years
+                      .sort((a, b) => b - a)
+                      .slice(0, 4)
+                      .map((year) => (
+                        <span
+                          key={year}
+                          className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-[#271E37]/60 text-white/80 border border-[#8A6FA0]/30 flex-shrink-0"
+                        >
+                          {year}
+                        </span>
+                      ))}
+                  {participation.years &&
+                    Array.isArray(participation.years) &&
+                    participation.years.length > 4 && (
+                      <span className="px-1.5 py-0.5 text-[10px] text-white/50">
+                        +{participation.years.length - 4}
+                      </span>
+                    )}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
         </div>
 
         {/* Technologies */}

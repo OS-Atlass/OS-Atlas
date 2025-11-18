@@ -358,7 +358,7 @@ export function DataTable({
       {
         id: "drag",
         header: () => null,
-        cell: () => <DragHandleWrapper />,
+        cell: ({ row }) => <DragHandleWrapper id={row.original.id} />,
       },
       {
         id: "select",
