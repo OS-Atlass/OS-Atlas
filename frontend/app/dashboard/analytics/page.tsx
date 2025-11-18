@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
+import Image from "next/image"
 import {
   GitPullRequest,
   AlertCircle,
@@ -103,15 +104,6 @@ export default function AnalyticsPage() {
     setActiveTab("prs")
   }, [selectedProgram])
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString)
-    return date.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    })
-  }
-
   const getTimeAgo = (dateString: string) => {
     const date = new Date(dateString)
     const now = new Date()
@@ -122,7 +114,11 @@ export default function AnalyticsPage() {
     if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`
     if (diffInSeconds < 604800)
       return `${Math.floor(diffInSeconds / 86400)}d ago`
-    return formatDate(dateString)
+    return new Date(dateString).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    })
   }
 
   // Render program-specific PRs
@@ -153,7 +149,7 @@ export default function AnalyticsPage() {
         {prs.map((pr, idx) => (
           <div
             key={`${pr.url}-${idx}`}
-            className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4 hover:border-[#8A6FA0]/50 transition-all"
+            className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-4 hover:border-[#8A6FA0]/50 transition-all shadow-lg"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1 min-w-0">
@@ -244,7 +240,7 @@ export default function AnalyticsPage() {
         {issues.map((issue, idx) => (
           <div
             key={`${issue.url}-${idx}`}
-            className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4 hover:border-[#8A6FA0]/50 transition-all"
+            className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-4 hover:border-[#8A6FA0]/50 transition-all shadow-lg"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1 min-w-0">
@@ -320,205 +316,304 @@ export default function AnalyticsPage() {
       }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-3xl font-bold mb-2">
-            <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-              Analytics
-            </span>
-          </h1>
-          <p className="text-white/70">
-            Track your GitHub contributions, pull requests, and issues
-          </p>
-        </div>
-        <div className="flex items-center gap-4 w-full sm:w-auto">
-          {/* Program Selector */}
-          <select
-            value={selectedProgram}
-            onChange={(e) => setSelectedProgram(e.target.value as Program)}
-            className="px-4 py-2 bg-[#271E37]/60 border border-[#8A6FA0]/30 rounded-lg text-white focus:outline-none focus:border-[#8A6FA0]/50 transition-colors flex-1 sm:flex-none"
-          >
-            <option value="GSoC">GSoC</option>
-            <option value="LFX">LFX</option>
-            <option value="SoB">SoB</option>
-            <option value="ESoC">ESoC</option>
-          </select>
-          <button
-            onClick={() => loadData(true)}
-            disabled={refreshing || loading}
-            className="flex items-center gap-2 px-4 py-2 bg-[#8A6FA0]/20 hover:bg-[#8A6FA0]/30 border border-[#8A6FA0]/30 rounded-lg text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
-          >
-            <RefreshCw
-              className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`}
-            />
-            <span>Refresh</span>
-          </button>
-        </div>
-      </div>
-
-      {error && (
-        <div className="mb-6 p-4 bg-red-500/20 border border-red-500/30 rounded-lg text-red-400">
-          {error}
-        </div>
-      )}
-
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-purple-500/20 rounded-lg">
-              <GitPullRequest className="w-5 h-5 text-purple-400" />
-            </div>
-            <div>
-              <p className="text-white/60 text-sm">Total PRs</p>
-              <p className="text-2xl font-bold text-white">{stats.totalPRs}</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-green-500/20 rounded-lg">
-              <CheckCircle2 className="w-5 h-5 text-green-400" />
-            </div>
-            <div>
-              <p className="text-white/60 text-sm">Merged PRs</p>
-              <p className="text-2xl font-bold text-white">{stats.mergedPRs}</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-500/20 rounded-lg">
-              <AlertCircle className="w-5 h-5 text-blue-400" />
-            </div>
-            <div>
-              <p className="text-white/60 text-sm">Opened Issues</p>
-              <p className="text-2xl font-bold text-white">
-                {stats.totalOpenedIssues}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-orange-500/20 rounded-lg">
-              <TrendingUp className="w-5 h-5 text-orange-400" />
-            </div>
-            <div>
-              <p className="text-white/60 text-sm">Assigned Issues</p>
-              <p className="text-2xl font-bold text-white">
-                {stats.totalAssignedIssues}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Tabs */}
-      <div className="mb-6">
-        <div className="flex gap-2 border-b border-[#8A6FA0]/30 overflow-x-auto">
-          <button
-            onClick={() => setActiveTab("prs")}
-            className={`px-4 sm:px-6 py-3 font-medium transition-colors whitespace-nowrap ${
-              activeTab === "prs"
-                ? "text-white border-b-2 border-[#8A6FA0]"
-                : "text-white/60 hover:text-white"
-            }`}
-          >
-            Pull Requests ({stats.totalPRs})
-          </button>
-          <button
-            onClick={() => setActiveTab("opened")}
-            className={`px-4 sm:px-6 py-3 font-medium transition-colors whitespace-nowrap ${
-              activeTab === "opened"
-                ? "text-white border-b-2 border-[#8A6FA0]"
-                : "text-white/60 hover:text-white"
-            }`}
-          >
-            Opened Issues ({stats.totalOpenedIssues})
-          </button>
-          <button
-            onClick={() => setActiveTab("assigned")}
-            className={`px-4 sm:px-6 py-3 font-medium transition-colors whitespace-nowrap ${
-              activeTab === "assigned"
-                ? "text-white border-b-2 border-[#8A6FA0]"
-                : "text-white/60 hover:text-white"
-            }`}
-          >
-            Assigned Issues ({stats.totalAssignedIssues})
-          </button>
-        </div>
-      </div>
-
-      {/* Content */}
-      <div className="bg-[#271E37]/40 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4 sm:p-6">
-        {programAnalytics ? (
-          <>
-            {activeTab === "prs" && (
-              <div className="space-y-6">
-                <div>
-                  <h3 className="text-lg font-semibold text-white mb-4">
-                    Open PRs ({programAnalytics.pr.open.length})
-                  </h3>
-                  {renderProgramPRs(programAnalytics.pr.open, "open")}
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-white mb-4">
-                    Merged PRs ({programAnalytics.pr.merged.length})
-                  </h3>
-                  {renderProgramPRs(programAnalytics.pr.merged, "merged")}
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-white mb-4">
-                    Closed PRs ({programAnalytics.pr.closed.length})
-                  </h3>
-                  {renderProgramPRs(programAnalytics.pr.closed, "closed")}
-                </div>
-              </div>
-            )}
-            {activeTab === "opened" && (
-              <div className="space-y-6">
-                <div>
-                  <h3 className="text-lg font-semibold text-white mb-4">
-                    Open Issues ({programAnalytics.issues.open.length})
-                  </h3>
-                  {renderProgramIssues(programAnalytics.issues.open, "open")}
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-white mb-4">
-                    Closed Issues ({programAnalytics.issues.closed.length})
-                  </h3>
-                  {renderProgramIssues(
-                    programAnalytics.issues.closed,
-                    "closed"
-                  )}
-                </div>
-              </div>
-            )}
-            {activeTab === "assigned" && (
-              <div>
-                <h3 className="text-lg font-semibold text-white mb-4">
-                  Assigned Open Issues (
-                  {programAnalytics.issues.assignedOpen.length})
-                </h3>
-                {renderProgramIssues(
-                  programAnalytics.issues.assignedOpen,
-                  "assignedOpen"
-                )}
-              </div>
-            )}
-          </>
-        ) : (
-          <div className="text-center py-12">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#8A6FA0]"></div>
-            <p className="mt-4 text-white/70">
-              Loading {selectedProgram} analytics...
+    <>
+      {/* Hero Section */}
+      <div className="relative border-b border-[#8A6FA0]/30">
+        <div className="relative w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          {/* Title and Description */}
+          <div className="mb-6">
+            <h1 className="text-3xl font-bold mb-2">
+              <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                Analytics
+              </span>
+            </h1>
+            <p className="text-white/70 text-base">
+              Track your GitHub contributions, pull requests, and issues across
+              open source programs
             </p>
           </div>
-        )}
+
+          {/* Program Selector */}
+          <div className="mb-6">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-sm font-medium text-white/70">
+                Filter by program:
+              </span>
+              {[
+                {
+                  name: "GSoC" as Program,
+                  logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Google_Summer_of_Code_sun_logo_2022.svg/1200px-Google_Summer_of_Code_sun_logo_2022.svg.png",
+                },
+                {
+                  name: "LFX" as Program,
+                  logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Linux_Foundation_logo_2013.svg/1200px-Linux_Foundation_logo_2013.svg.png",
+                },
+                {
+                  name: "SoB" as Program,
+                  logo: "https://assets.softr-files.com/applications/5abf9a13-d06f-44d6-b50c-187328a34a81/assets/c44fe3ae-957b-45e6-b30f-37986cc291f3.png",
+                },
+                {
+                  name: "ESoC" as Program,
+                  logo: "https://www.esoc.dev/logo.png",
+                },
+              ].map(({ name: program, logo }) => {
+                const isSelected = selectedProgram === program
+                const getProgramColor = (prog: Program) => {
+                  switch (prog) {
+                    case "GSoC":
+                      return {
+                        bg: "bg-yellow-500/20 hover:bg-yellow-500/30",
+                        border: isSelected
+                          ? "border-yellow-400 border-2"
+                          : "border-yellow-400/50",
+                        text: "text-yellow-300",
+                      }
+                    case "LFX":
+                      return {
+                        bg: "bg-blue-600/20 hover:bg-blue-600/30",
+                        border: isSelected
+                          ? "border-blue-500 border-2"
+                          : "border-blue-500/50",
+                        text: "text-blue-300",
+                      }
+                    case "SoB":
+                      return {
+                        bg: "bg-orange-600/20 hover:bg-orange-600/30",
+                        border: isSelected
+                          ? "border-orange-500 border-2"
+                          : "border-orange-500/50",
+                        text: "text-orange-300",
+                      }
+                    case "ESoC":
+                      return {
+                        bg: "bg-blue-800/20 hover:bg-blue-800/30",
+                        border: isSelected
+                          ? "border-blue-700 border-2"
+                          : "border-blue-700/50",
+                        text: "text-blue-300",
+                      }
+                  }
+                }
+                const colors = getProgramColor(program)
+                return (
+                  <button
+                    key={program}
+                    onClick={() => setSelectedProgram(program)}
+                    className={`px-3 py-2.5 rounded-lg font-medium text-sm transition-all flex items-center justify-center ${
+                      isSelected
+                        ? `${colors.bg} ${colors.text} ${colors.border} shadow-lg`
+                        : `${colors.bg} ${colors.text} ${colors.border}`
+                    }`}
+                    title={program}
+                  >
+                    <Image
+                      src={logo}
+                      alt={program}
+                      width={24}
+                      height={24}
+                      className={`w-6 h-6 object-contain ${
+                        program === "LFX" ? "brightness-0 invert" : ""
+                      }`}
+                      unoptimized
+                    />
+                  </button>
+                )
+              })}
+              <button
+                onClick={() => loadData(true)}
+                disabled={refreshing || loading}
+                className="px-3 py-2 text-sm text-white/70 hover:text-white border border-white/20 hover:border-white/40 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              >
+                <RefreshCw
+                  className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`}
+                />
+                <span>Refresh</span>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+
+      {/* Main Content */}
+      <div className="w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="max-w-7xl mx-auto">
+          {error && (
+            <div className="mb-6 p-4 bg-red-900/20 backdrop-blur-md border border-red-500/30 rounded-xl text-red-200">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="w-5 h-5" />
+                <span className="font-medium">{error}</span>
+              </div>
+            </div>
+          )}
+
+          {/* Stats Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-4 shadow-lg">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-purple-500/20 rounded-lg">
+                  <GitPullRequest className="w-5 h-5 text-purple-400" />
+                </div>
+                <div>
+                  <p className="text-white/60 text-sm">Total PRs</p>
+                  <p className="text-2xl font-bold text-white">
+                    {stats.totalPRs}
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-4 shadow-lg">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-green-500/20 rounded-lg">
+                  <CheckCircle2 className="w-5 h-5 text-green-400" />
+                </div>
+                <div>
+                  <p className="text-white/60 text-sm">Merged PRs</p>
+                  <p className="text-2xl font-bold text-white">
+                    {stats.mergedPRs}
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-4 shadow-lg">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-blue-500/20 rounded-lg">
+                  <AlertCircle className="w-5 h-5 text-blue-400" />
+                </div>
+                <div>
+                  <p className="text-white/60 text-sm">Opened Issues</p>
+                  <p className="text-2xl font-bold text-white">
+                    {stats.totalOpenedIssues}
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-4 shadow-lg">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-orange-500/20 rounded-lg">
+                  <TrendingUp className="w-5 h-5 text-orange-400" />
+                </div>
+                <div>
+                  <p className="text-white/60 text-sm">Assigned Issues</p>
+                  <p className="text-2xl font-bold text-white">
+                    {stats.totalAssignedIssues}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Tabs */}
+          <div className="mb-6">
+            <div className="flex gap-2 border-b border-[#8A6FA0]/30">
+              <button
+                onClick={() => setActiveTab("prs")}
+                className={`px-6 py-3 font-medium transition-colors ${
+                  activeTab === "prs"
+                    ? "text-white border-b-2 border-[#8A6FA0]"
+                    : "text-white/60 hover:text-white"
+                }`}
+              >
+                Pull Requests ({stats.totalPRs})
+              </button>
+              <button
+                onClick={() => setActiveTab("opened")}
+                className={`px-6 py-3 font-medium transition-colors ${
+                  activeTab === "opened"
+                    ? "text-white border-b-2 border-[#8A6FA0]"
+                    : "text-white/60 hover:text-white"
+                }`}
+              >
+                Opened Issues ({stats.totalOpenedIssues})
+              </button>
+              <button
+                onClick={() => setActiveTab("assigned")}
+                className={`px-6 py-3 font-medium transition-colors ${
+                  activeTab === "assigned"
+                    ? "text-white border-b-2 border-[#8A6FA0]"
+                    : "text-white/60 hover:text-white"
+                }`}
+              >
+                Assigned Issues ({stats.totalAssignedIssues})
+              </button>
+            </div>
+          </div>
+
+          {/* Content */}
+          <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-6 shadow-lg">
+            {programAnalytics ? (
+              <>
+                {activeTab === "prs" && (
+                  <div className="space-y-6">
+                    <div>
+                      <h3 className="text-lg font-semibold text-white mb-4">
+                        Open PRs ({programAnalytics.pr.open.length})
+                      </h3>
+                      {renderProgramPRs(programAnalytics.pr.open, "open")}
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-semibold text-white mb-4">
+                        Merged PRs ({programAnalytics.pr.merged.length})
+                      </h3>
+                      {renderProgramPRs(programAnalytics.pr.merged, "merged")}
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-semibold text-white mb-4">
+                        Closed PRs ({programAnalytics.pr.closed.length})
+                      </h3>
+                      {renderProgramPRs(programAnalytics.pr.closed, "closed")}
+                    </div>
+                  </div>
+                )}
+                {activeTab === "opened" && (
+                  <div className="space-y-6">
+                    <div>
+                      <h3 className="text-lg font-semibold text-white mb-4">
+                        Open Issues ({programAnalytics.issues.open.length})
+                      </h3>
+                      {renderProgramIssues(
+                        programAnalytics.issues.open,
+                        "open"
+                      )}
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-semibold text-white mb-4">
+                        Closed Issues ({programAnalytics.issues.closed.length})
+                      </h3>
+                      {renderProgramIssues(
+                        programAnalytics.issues.closed,
+                        "closed"
+                      )}
+                    </div>
+                  </div>
+                )}
+                {activeTab === "assigned" && (
+                  <div>
+                    <h3 className="text-lg font-semibold text-white mb-4">
+                      Assigned Open Issues (
+                      {programAnalytics.issues.assignedOpen.length})
+                    </h3>
+                    {renderProgramIssues(
+                      programAnalytics.issues.assignedOpen,
+                      "assignedOpen"
+                    )}
+                  </div>
+                )}
+              </>
+            ) : loading ? (
+              <div className="text-center py-12">
+                <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#8A6FA0]"></div>
+                <p className="mt-4 text-white/70">
+                  Loading {selectedProgram} analytics...
+                </p>
+              </div>
+            ) : (
+              <div className="text-center py-12">
+                <p className="text-white/70">No analytics available</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </>
   )
 }
