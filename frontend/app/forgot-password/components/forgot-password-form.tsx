@@ -116,7 +116,9 @@ export function ForgotPasswordForm({
             `OTP has been sent! Development mode: Your OTP is ${response.otp}. Check your email or backend console.`
           )
         } else {
-          setSuccess("OTP has been sent to your email. Please check your inbox.")
+          setSuccess(
+            "OTP has been sent to your email. Please check your inbox."
+          )
         }
 
         // Update step and loading state together
@@ -206,7 +208,9 @@ export function ForgotPasswordForm({
   }
 
   // Client-side password validation function
-  const validatePassword = (password: string): { isValid: boolean; errors: string[] } => {
+  const validatePassword = (
+    password: string
+  ): { isValid: boolean; errors: string[] } => {
     const errors: string[] = []
 
     if (!password) {
