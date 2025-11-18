@@ -168,6 +168,7 @@ export default function AnalyticsPage() {
         openOpenedIssues: 0,
         closedIssues: 0,
         totalAssignedIssues: 0,
+        uniqueTotalIssues: 0,
         mergeRate: 0,
         prDistribution: [],
         issueDistribution: [],
@@ -193,6 +194,20 @@ export default function AnalyticsPage() {
       programAnalytics.issues.closed.length
     const mergedPRs = programAnalytics.pr.merged.length
     const mergeRate = totalPRs > 0 ? (mergedPRs / totalPRs) * 100 : 0
+
+    // Deduplicate issues: issues can appear in both open and assignedOpen
+    // Use URL as unique identifier to avoid double-counting
+    const uniqueIssueMap = new Map<string, ProgramIssue>()
+    programAnalytics.issues.open.forEach((issue) => {
+      uniqueIssueMap.set(issue.url, issue)
+    })
+    programAnalytics.issues.closed.forEach((issue) => {
+      uniqueIssueMap.set(issue.url, issue)
+    })
+    programAnalytics.issues.assignedOpen.forEach((issue) => {
+      uniqueIssueMap.set(issue.url, issue)
+    })
+    const uniqueTotalIssues = uniqueIssueMap.size
 
     // PR Distribution for pie chart
     const prDistribution = [
@@ -245,12 +260,8 @@ export default function AnalyticsPage() {
       orgMap.get(orgName)!.prs++
     })
     
-    // Process Issues
-    const allIssues = [
-      ...programAnalytics.issues.open,
-      ...programAnalytics.issues.closed,
-      ...programAnalytics.issues.assignedOpen,
-    ]
+    // Process Issues - use deduplicated unique issues
+    const allIssues = Array.from(uniqueIssueMap.values())
     
     allIssues.forEach((issue) => {
       const orgName = issue.orgName
@@ -300,6 +311,7 @@ export default function AnalyticsPage() {
       openOpenedIssues: programAnalytics.issues.open.length,
       closedIssues: programAnalytics.issues.closed.length,
       totalAssignedIssues: programAnalytics.issues.assignedOpen.length,
+      uniqueTotalIssues, // Deduplicated total count of unique issues
       mergeRate: Math.round(mergeRate),
       prDistribution,
       issueDistribution,
@@ -1040,7 +1052,7 @@ export default function AnalyticsPage() {
                         : "text-white/60 hover:text-white"
                     }`}
                   >
-                    Issues ({stats.totalOpenedIssues + stats.totalAssignedIssues})
+                    Issues ({stats.uniqueTotalIssues})
                   </button>
                 </div>
                 {/* Date Filter and Search Bar */}
