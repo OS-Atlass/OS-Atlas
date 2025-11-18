@@ -733,10 +733,26 @@ export default function AnalyticsPage() {
                   <div>
                 <p className="text-white/60 text-sm mb-1">Total Pull Requests</p>
                 <p className="text-3xl font-bold text-white mb-1">
-                      {stats.totalPRs}
+                      {loading || refreshing ? (
+                        <span className="inline-flex items-center gap-1">
+                          <span className="w-2 h-2 bg-white/60 rounded-full animate-pulse" style={{ animationDelay: '0ms' }}></span>
+                          <span className="w-2 h-2 bg-white/60 rounded-full animate-pulse" style={{ animationDelay: '150ms' }}></span>
+                          <span className="w-2 h-2 bg-white/60 rounded-full animate-pulse" style={{ animationDelay: '300ms' }}></span>
+                        </span>
+                      ) : (
+                        stats.totalPRs
+                      )}
                     </p>
                 <p className="text-xs text-white/50">
-                  {stats.mergeRate}% merge rate
+                  {loading || refreshing ? (
+                    <span className="inline-flex items-center gap-1">
+                      <span className="w-1 h-1 bg-white/40 rounded-full animate-pulse" style={{ animationDelay: '0ms' }}></span>
+                      <span className="w-1 h-1 bg-white/40 rounded-full animate-pulse" style={{ animationDelay: '150ms' }}></span>
+                      <span className="w-1 h-1 bg-white/40 rounded-full animate-pulse" style={{ animationDelay: '300ms' }}></span>
+                    </span>
+                  ) : (
+                    `${stats.mergeRate}% merge rate`
+                  )}
                     </p>
                   </div>
                 </div>
@@ -751,13 +767,26 @@ export default function AnalyticsPage() {
                   <div>
                 <p className="text-white/60 text-sm mb-1">Merged PRs</p>
                 <p className="text-3xl font-bold text-white mb-1">
-                      {stats.mergedPRs}
+                      {loading || refreshing ? (
+                        <span className="inline-flex items-center gap-1">
+                          <span className="w-2 h-2 bg-white/60 rounded-full animate-pulse" style={{ animationDelay: '0ms' }}></span>
+                          <span className="w-2 h-2 bg-white/60 rounded-full animate-pulse" style={{ animationDelay: '150ms' }}></span>
+                          <span className="w-2 h-2 bg-white/60 rounded-full animate-pulse" style={{ animationDelay: '300ms' }}></span>
+                        </span>
+                      ) : (
+                        stats.mergedPRs
+                      )}
                     </p>
                 <p className="text-xs text-white/50">
-                  {stats.totalPRs > 0
-                    ? Math.round((stats.mergedPRs / stats.totalPRs) * 100)
-                    : 0}
-                  % of total
+                  {loading || refreshing ? (
+                    <span className="inline-flex items-center gap-1">
+                      <span className="w-1 h-1 bg-white/40 rounded-full animate-pulse" style={{ animationDelay: '0ms' }}></span>
+                      <span className="w-1 h-1 bg-white/40 rounded-full animate-pulse" style={{ animationDelay: '150ms' }}></span>
+                      <span className="w-1 h-1 bg-white/40 rounded-full animate-pulse" style={{ animationDelay: '300ms' }}></span>
+                    </span>
+                  ) : (
+                    `${stats.totalPRs > 0 ? Math.round((stats.mergedPRs / stats.totalPRs) * 100) : 0}% of total`
+                  )}
                     </p>
                   </div>
                 </div>
@@ -772,10 +801,26 @@ export default function AnalyticsPage() {
                   <div>
                 <p className="text-white/60 text-sm mb-1">Opened Issues</p>
                 <p className="text-3xl font-bold text-white mb-1">
-                      {stats.totalOpenedIssues}
+                      {loading || refreshing ? (
+                        <span className="inline-flex items-center gap-1">
+                          <span className="w-2 h-2 bg-white/60 rounded-full animate-pulse" style={{ animationDelay: '0ms' }}></span>
+                          <span className="w-2 h-2 bg-white/60 rounded-full animate-pulse" style={{ animationDelay: '150ms' }}></span>
+                          <span className="w-2 h-2 bg-white/60 rounded-full animate-pulse" style={{ animationDelay: '300ms' }}></span>
+                        </span>
+                      ) : (
+                        stats.totalOpenedIssues
+                      )}
                     </p>
                 <p className="text-xs text-white/50">
-                  {stats.openOpenedIssues} currently open
+                  {loading || refreshing ? (
+                    <span className="inline-flex items-center gap-1">
+                      <span className="w-1 h-1 bg-white/40 rounded-full animate-pulse" style={{ animationDelay: '0ms' }}></span>
+                      <span className="w-1 h-1 bg-white/40 rounded-full animate-pulse" style={{ animationDelay: '150ms' }}></span>
+                      <span className="w-1 h-1 bg-white/40 rounded-full animate-pulse" style={{ animationDelay: '300ms' }}></span>
+                    </span>
+                  ) : (
+                    `${stats.openOpenedIssues} currently open`
+                  )}
                     </p>
                   </div>
                 </div>
@@ -790,9 +835,27 @@ export default function AnalyticsPage() {
                   <div>
                 <p className="text-white/60 text-sm mb-1">Assigned Issues</p>
                 <p className="text-3xl font-bold text-white mb-1">
-                      {stats.totalAssignedIssues}
+                      {loading || refreshing ? (
+                        <span className="inline-flex items-center gap-1">
+                          <span className="w-2 h-2 bg-white/60 rounded-full animate-pulse" style={{ animationDelay: '0ms' }}></span>
+                          <span className="w-2 h-2 bg-white/60 rounded-full animate-pulse" style={{ animationDelay: '150ms' }}></span>
+                          <span className="w-2 h-2 bg-white/60 rounded-full animate-pulse" style={{ animationDelay: '300ms' }}></span>
+                        </span>
+                      ) : (
+                        stats.totalAssignedIssues
+                      )}
                     </p>
-                <p className="text-xs text-white/50">Active assignments</p>
+                <p className="text-xs text-white/50">
+                  {loading || refreshing ? (
+                    <span className="inline-flex items-center gap-1">
+                      <span className="w-1 h-1 bg-white/40 rounded-full animate-pulse" style={{ animationDelay: '0ms' }}></span>
+                      <span className="w-1 h-1 bg-white/40 rounded-full animate-pulse" style={{ animationDelay: '150ms' }}></span>
+                      <span className="w-1 h-1 bg-white/40 rounded-full animate-pulse" style={{ animationDelay: '300ms' }}></span>
+                    </span>
+                  ) : (
+                    'Active assignments'
+                  )}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -810,6 +873,7 @@ export default function AnalyticsPage() {
                   emptyStateIcon={GitPullRequest}
                   emptyStateMessage="No PR data available"
                   tooltipLabel="PRs"
+                  loading={loading || refreshing}
                 />
 
                 {/* Issue Distribution Pie Chart */}
@@ -821,6 +885,7 @@ export default function AnalyticsPage() {
                   emptyStateIcon={AlertCircle}
                   emptyStateMessage="No issue data available"
                   tooltipLabel="Issues"
+                  loading={loading || refreshing}
                 />
               </div>
 
@@ -847,7 +912,14 @@ export default function AnalyticsPage() {
                       </p>
                     </div>
                   </div>
-                  {stats.orgBreakdown.length > 0 ? (
+                  {loading || refreshing ? (
+                    <div className="flex-1 flex items-center justify-center">
+                      <div className="text-center">
+                        <RefreshCw className="w-8 h-8 text-[#B899D6] animate-spin mx-auto mb-3" />
+                        <p className="text-sm text-white/60">Loading chart data...</p>
+                      </div>
+                    </div>
+                  ) : stats.orgBreakdown.length > 0 ? (
                     <div className="w-full -mb-2 mt-auto flex-1">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart
@@ -984,7 +1056,14 @@ export default function AnalyticsPage() {
                       Activity Timeline (Last 6 Months)
                     </h3>
                   </div>
-                  {stats.activityByMonth.length > 0 ? (
+                  {loading || refreshing ? (
+                    <div className="flex-1 flex items-center justify-center">
+                      <div className="text-center">
+                        <RefreshCw className="w-8 h-8 text-[#B899D6] animate-spin mx-auto mb-3" />
+                        <p className="text-sm text-white/60">Loading chart data...</p>
+                      </div>
+                    </div>
+                  ) : stats.activityByMonth.length > 0 ? (
                     <div className="w-full -mb-2 flex-1 flex items-center">
                       <ResponsiveContainer width="100%" height="80%">
                         <LineChart data={stats.activityByMonth}>

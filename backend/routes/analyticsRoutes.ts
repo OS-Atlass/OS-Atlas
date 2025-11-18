@@ -657,21 +657,29 @@ async function fetchProgramAnalyticsData(
 
     const { repos, orgName, githubOrgName, orgPrograms, repoName } = result;
 
+    // Only process if org participates in at least one of the requested programs
+    if (orgPrograms.length === 0) continue;
+
+    // Use the first matching program (orgPrograms is already filtered to match requested programs)
+    const matchingProgram = orgPrograms[0];
+
     for (const repoFullName of repos) {
       allRepos.add(repoFullName);
-      const matchingProgram = orgPrograms[0] || programs[0];
-      repoToOrgMap.set(repoFullName, {
-        name: orgName,
-        program: matchingProgram,
-        githubOrg: githubOrgName,
-      });
+      // Only add if the program matches one of the requested programs
+      if (programs.includes(matchingProgram)) {
+        repoToOrgMap.set(repoFullName, {
+          name: orgName,
+          program: matchingProgram,
+          githubOrg: githubOrgName,
+        });
+      }
     }
 
     // Also add the organization itself as a potential match
-    if (!repoName) {
+    if (!repoName && programs.includes(matchingProgram)) {
       repoToOrgMap.set(githubOrgName.toLowerCase(), {
         name: orgName,
-        program: orgPrograms[0] || programs[0],
+        program: matchingProgram,
         githubOrg: githubOrgName,
       });
     }
@@ -795,6 +803,7 @@ async function fetchProgramAnalyticsData(
   };
 
   // Create a reverse mapping: githubOrg -> organization info (for fallback matching)
+  // Only include organizations that participate in the requested programs
   const orgNameToOrgMap = new Map<string, { name: string; program: string; githubOrg: string }>();
   for (const org of organizations) {
     if (!org.github_url) continue;
@@ -802,12 +811,17 @@ async function fetchProgramAnalyticsData(
     if (!extracted) continue;
     const { org: githubOrgName } = extracted;
     const orgPrograms = org.participation.map((p) => p.program).filter((p) => programs.includes(p));
+    // Only add if org participates in at least one of the requested programs
     if (orgPrograms.length > 0) {
-      orgNameToOrgMap.set(githubOrgName.toLowerCase(), {
-        name: org.name,
-        program: orgPrograms[0],
-        githubOrg: githubOrgName,
-      });
+      const matchingProgram = orgPrograms[0];
+      // Double-check that the program matches one of the requested programs
+      if (programs.includes(matchingProgram)) {
+        orgNameToOrgMap.set(githubOrgName.toLowerCase(), {
+          name: org.name,
+          program: matchingProgram,
+          githubOrg: githubOrgName,
+        });
+      }
     }
   }
 
@@ -824,7 +838,8 @@ async function fetchProgramAnalyticsData(
       orgInfo = orgNameToOrgMap.get(orgName.toLowerCase());
     }
 
-    if (orgInfo) {
+    // Only include if orgInfo exists AND the program matches one of the requested programs
+    if (orgInfo && programs.includes(orgInfo.program)) {
       const [, repoName] = prRepoFullName.split("/");
       // Use merged_at from pull_request object if available (from search API response)
       const mergedAt = item.pull_request?.merged_at || null;
@@ -853,7 +868,8 @@ async function fetchProgramAnalyticsData(
       orgInfo = orgNameToOrgMap.get(orgName.toLowerCase());
     }
 
-    if (orgInfo) {
+    // Only include if orgInfo exists AND the program matches one of the requested programs
+    if (orgInfo && programs.includes(orgInfo.program)) {
       const [, repoName] = issueRepoFullName.split("/");
       filteredIssues.push({
         orgName: orgInfo.name,
@@ -880,7 +896,8 @@ async function fetchProgramAnalyticsData(
       orgInfo = orgNameToOrgMap.get(orgName.toLowerCase());
     }
 
-    if (orgInfo) {
+    // Only include if orgInfo exists AND the program matches one of the requested programs
+    if (orgInfo && programs.includes(orgInfo.program)) {
       const [, repoName] = issueRepoFullName.split("/");
       filteredIssues.push({
         orgName: orgInfo.name,
