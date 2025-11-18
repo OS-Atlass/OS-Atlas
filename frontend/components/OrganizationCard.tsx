@@ -79,7 +79,7 @@ const OrganizationCard = memo(function OrganizationCard({
         <div className="flex-shrink-0">
           <WishlistButton
             organizationId={organization._id}
-            organizationName={organization.name}
+            organizationName={organization.name || "Unnamed Organization"}
             variant="icon"
           />
         </div>
@@ -95,7 +95,7 @@ const OrganizationCard = memo(function OrganizationCard({
             <div className="flex-shrink-0 w-12 h-12 relative rounded-lg overflow-hidden bg-[#271E37]/60 p-1.5 border border-[#8A6FA0]/30">
               <Image
                 src={organization.image_url}
-                alt={`${organization.name} logo`}
+                alt={`${organization.name || "Organization"} logo`}
                 fill
                 className="object-contain"
                 loading="lazy"
@@ -110,12 +110,12 @@ const OrganizationCard = memo(function OrganizationCard({
             </div>
           ) : (
             <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-[#533F67]/30 to-[#8A6FA0]/30 rounded-lg flex items-center justify-center text-white text-sm font-bold border border-[#8A6FA0]/30">
-              {organization.name.substring(0, 2).toUpperCase()}
+              {organization.name ? organization.name.substring(0, 2).toUpperCase() : "??"}
             </div>
           )}
           <div className="flex-1 min-w-0">
             <h3 className="font-bold text-base text-white line-clamp-2 mb-1 group-hover:text-[#B899D6] transition-colors leading-tight">
-              {organization.name}
+              {organization.name || "Unnamed Organization"}
             </h3>
             {organization.category && (
               <span
@@ -187,7 +187,7 @@ const OrganizationCard = memo(function OrganizationCard({
 
         {/* Participation Info */}
         <div className="mb-3 space-y-1.5">
-          {organization.participation.map((participation, index) => (
+          {organization.participation && Array.isArray(organization.participation) && organization.participation.map((participation, index) => (
             <div key={index} className="flex items-center gap-1.5 flex-wrap">
               <span
                 className={`px-2 py-0.5 text-[10px] font-semibold rounded-md border ${getProgramColor(
@@ -197,7 +197,7 @@ const OrganizationCard = memo(function OrganizationCard({
                 {participation.program}
               </span>
               <div className="flex flex-wrap gap-1">
-                {participation.years
+                {participation.years && Array.isArray(participation.years) && participation.years
                   .sort((a, b) => b - a)
                   .slice(0, 4)
                   .map((year) => (
@@ -208,7 +208,7 @@ const OrganizationCard = memo(function OrganizationCard({
                       {year}
                     </span>
                   ))}
-                {participation.years.length > 4 && (
+                {participation.years && Array.isArray(participation.years) && participation.years.length > 4 && (
                   <span className="px-1.5 py-0.5 text-[10px] text-white/50">
                     +{participation.years.length - 4}
                   </span>
