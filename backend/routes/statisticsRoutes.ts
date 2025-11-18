@@ -59,40 +59,60 @@ router.get("/", async (req: Request, res: Response) => {
 
     // Single pass through organizations
     organizations.forEach((org) => {
+      // Skip organizations without required fields
+      if (!org || !org.slug || !org.name) {
+        return;
+      }
+      
+      // Skip organizations without participation data
+      if (!org.participation || !Array.isArray(org.participation)) {
+        return;
+      }
+
       const programs = new Set<string>();
       let totalYears = 0;
 
       org.participation.forEach((participation) => {
+        // Skip if participation is missing required fields
+        if (!participation || !participation.program) {
+          return;
+        }
+
         programs.add(participation.program);
         programMap[participation.program]?.add(org.slug);
 
-        participation.years.forEach((y) => {
-          totalYears++;
-          if (!yearData[y]) {
-            yearData[y] = { GSoC: 0, LFX: 0, SoB: 0, ESoC: 0 };
-          }
-          yearData[y][participation.program] = (yearData[y][participation.program] || 0) + 1;
-
-          // Technology growth calculation
-          if (techLower && org.technologies) {
-            const hasTech = org.technologies.some((tech) => tech.toLowerCase().includes(techLower));
-            if (hasTech && y >= 2020 && y <= 2025) {
-              techGrowthData[y] = (techGrowthData[y] || 0) + 1;
+        // Check if years is an array before iterating
+        if (participation.years && Array.isArray(participation.years)) {
+          participation.years.forEach((y) => {
+            totalYears++;
+            if (!yearData[y]) {
+              yearData[y] = { GSoC: 0, LFX: 0, SoB: 0, ESoC: 0 };
             }
-          }
-        });
+            yearData[y][participation.program] = (yearData[y][participation.program] || 0) + 1;
+
+            // Technology growth calculation
+            if (techLower && org.technologies) {
+              const hasTech = org.technologies.some((tech) => tech.toLowerCase().includes(techLower));
+              if (hasTech && y >= 2020 && y <= 2025) {
+                techGrowthData[y] = (techGrowthData[y] || 0) + 1;
+              }
+            }
+          });
+        }
 
         // Popular technologies
         if (
           (!programParam || participation.program === programParam) &&
-          (!yearParam || participation.years.includes(yearParam))
+          (!yearParam || (participation.years && Array.isArray(participation.years) && participation.years.includes(yearParam)))
         ) {
-          org.technologies?.forEach((tech) => {
-            const normalizedTech = tech.trim();
-            if (normalizedTech) {
-              techCount[normalizedTech] = (techCount[normalizedTech] || 0) + 1;
-            }
-          });
+          if (org.technologies && Array.isArray(org.technologies)) {
+            org.technologies.forEach((tech) => {
+              const normalizedTech = tech.trim();
+              if (normalizedTech) {
+                techCount[normalizedTech] = (techCount[normalizedTech] || 0) + 1;
+              }
+            });
+          }
         }
       });
 
@@ -195,13 +215,13 @@ router.get("/", async (req: Request, res: Response) => {
     // 5. Most active organizations
     const mostActiveOrganizations = orgActivity.sort((a, b) => b.years - a.years).slice(0, 20);
 
-    // Build response
+    // Build response - ensure all fields are arrays/objects even if empty
     const stats = {
-      popularTechnologies,
-      technologyGrowth,
-      crossProgramParticipation,
-      programParticipationByYear,
-      mostActiveOrganizations,
+      popularTechnologies: popularTechnologies || [],
+      technologyGrowth: technologyGrowth || null,
+      crossProgramParticipation: crossProgramParticipation || [],
+      programParticipationByYear: programParticipationByYear || [],
+      mostActiveOrganizations: mostActiveOrganizations || [],
     };
 
     // Cache the result
