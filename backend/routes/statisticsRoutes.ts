@@ -60,72 +60,79 @@ router.get("/", async (req: Request, res: Response) => {
     // Single pass through organizations
     organizations.forEach((org) => {
       try {
+        // Skip organizations without required fields
+        if (!org || !org.slug || !org.name) {
+          return;
+        }
+
+        // Skip organizations without participation data
+        if (!org.participation || !Array.isArray(org.participation)) {
+          return;
+        }
+
         const programs = new Set<string>();
         let totalYears = 0;
 
-        // Safely handle participation array
-        if (org.participation && Array.isArray(org.participation)) {
-          org.participation.forEach((participation) => {
-            if (!participation || !participation.program) return;
+        org.participation.forEach((participation) => {
+          // Skip if participation is missing required fields
+          if (!participation || !participation.program) {
+            return;
+          }
 
-            programs.add(participation.program);
-            // Only add to programMap if it's a valid program
-            if (programMap[participation.program]) {
-              programMap[participation.program].add(org.slug);
-            }
+          programs.add(participation.program);
+          // Only add to programMap if it's a valid program
+          programMap[participation.program]?.add(org.slug);
 
-            // Safely handle years array
-            if (participation.years && Array.isArray(participation.years)) {
-              participation.years.forEach((y) => {
-                if (typeof y !== "number" || isNaN(y)) return;
+          // Safely handle years array
+          if (participation.years && Array.isArray(participation.years)) {
+            participation.years.forEach((y) => {
+              if (typeof y !== "number" || isNaN(y)) return;
 
-                totalYears++;
-                if (!yearData[y]) {
-                  yearData[y] = { GSoC: 0, LFX: 0, SoB: 0, ESoC: 0 };
+              totalYears++;
+              if (!yearData[y]) {
+                yearData[y] = { GSoC: 0, LFX: 0, SoB: 0, ESoC: 0 };
+              }
+              if (yearData[y][participation.program] !== undefined) {
+                yearData[y][participation.program] = (yearData[y][participation.program] || 0) + 1;
+              }
+
+              // Technology growth calculation
+              if (techLower && org.technologies && Array.isArray(org.technologies)) {
+                const hasTech = org.technologies.some(
+                  (tech) =>
+                    tech && typeof tech === "string" && tech.toLowerCase().includes(techLower)
+                );
+                if (hasTech && y >= 2020 && y <= 2025) {
+                  techGrowthData[y] = (techGrowthData[y] || 0) + 1;
                 }
-                if (yearData[y][participation.program] !== undefined) {
-                  yearData[y][participation.program] =
-                    (yearData[y][participation.program] || 0) + 1;
-                }
+              }
+            });
+          }
 
-                // Technology growth calculation
-                if (techLower && org.technologies && Array.isArray(org.technologies)) {
-                  const hasTech = org.technologies.some(
-                    (tech) =>
-                      tech && typeof tech === "string" && tech.toLowerCase().includes(techLower)
-                  );
-                  if (hasTech && y >= 2020 && y <= 2025) {
-                    techGrowthData[y] = (techGrowthData[y] || 0) + 1;
+          // Popular technologies
+          if (
+            (!programParam || participation.program === programParam) &&
+            (!yearParam ||
+              (participation.years &&
+                Array.isArray(participation.years) &&
+                participation.years.includes(yearParam)))
+          ) {
+            if (org.technologies && Array.isArray(org.technologies)) {
+              org.technologies.forEach((tech) => {
+                if (tech && typeof tech === "string") {
+                  const normalizedTech = tech.trim();
+                  if (normalizedTech) {
+                    techCount[normalizedTech] = (techCount[normalizedTech] || 0) + 1;
                   }
                 }
               });
             }
-
-            // Popular technologies
-            if (
-              (!programParam || participation.program === programParam) &&
-              (!yearParam ||
-                (participation.years &&
-                  Array.isArray(participation.years) &&
-                  participation.years.includes(yearParam)))
-            ) {
-              if (org.technologies && Array.isArray(org.technologies)) {
-                org.technologies.forEach((tech) => {
-                  if (tech && typeof tech === "string") {
-                    const normalizedTech = tech.trim();
-                    if (normalizedTech) {
-                      techCount[normalizedTech] = (techCount[normalizedTech] || 0) + 1;
-                    }
-                  }
-                });
-              }
-            }
-          });
-        }
+          }
+        });
 
         orgActivity.push({
-          name: org.name || "Unknown",
-          slug: org.slug || "",
+          name: org.name,
+          slug: org.slug,
           years: totalYears,
           programs: Array.from(programs),
         });
@@ -226,13 +233,13 @@ router.get("/", async (req: Request, res: Response) => {
     // 5. Most active organizations
     const mostActiveOrganizations = orgActivity.sort((a, b) => b.years - a.years).slice(0, 20);
 
-    // Build response
+    // Build response - ensure all fields are arrays/objects even if empty
     const stats = {
-      popularTechnologies,
-      technologyGrowth,
-      crossProgramParticipation,
-      programParticipationByYear,
-      mostActiveOrganizations,
+      popularTechnologies: popularTechnologies || [],
+      technologyGrowth: technologyGrowth || null,
+      crossProgramParticipation: crossProgramParticipation || [],
+      programParticipationByYear: programParticipationByYear || [],
+      mostActiveOrganizations: mostActiveOrganizations || [],
     };
 
     // Cache the result
