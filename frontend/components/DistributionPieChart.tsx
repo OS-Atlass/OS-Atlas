@@ -1,6 +1,6 @@
 "use client"
 
-import { PieChart } from "lucide-react"
+import { PieChart, Loader2 } from "lucide-react"
 import {
   PieChart as RechartsPieChart,
   Pie,
@@ -17,6 +17,7 @@ interface DistributionPieChartProps {
   emptyStateIcon: React.ComponentType<{ className?: string }>
   emptyStateMessage: string
   tooltipLabel: string // e.g., "PRs" or "Issues"
+  loading?: boolean
 }
 
 export function DistributionPieChart({
@@ -27,6 +28,7 @@ export function DistributionPieChart({
   emptyStateIcon: Icon,
   emptyStateMessage,
   tooltipLabel,
+  loading = false,
 }: DistributionPieChartProps) {
   // Always render the container, show empty state when no data
   const hasData = totalCount > 0 && data.length > 0
@@ -39,11 +41,18 @@ export function DistributionPieChart({
           <h3 className="text-base font-semibold text-white">{title}</h3>
         </div>
         <div className="text-right">
-          <p className="text-xl font-bold text-white">{totalCount}</p>
+          <p className="text-xl font-bold text-white">{loading ? "..." : totalCount}</p>
           <p className="text-xs text-white/60">{totalLabel}</p>
         </div>
       </div>
-      {hasData ? (
+      {loading ? (
+        <div className="flex items-center justify-center" style={{ height: "240px" }}>
+          <div className="text-center">
+            <Loader2 className="w-8 h-8 text-[#B899D6] animate-spin mx-auto mb-3" />
+            <p className="text-sm text-white/60">Loading chart data...</p>
+          </div>
+        </div>
+      ) : hasData ? (
         <div className="relative" style={{ height: "240px" }}>
           <ResponsiveContainer width="100%" height={240}>
             <RechartsPieChart>

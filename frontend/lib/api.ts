@@ -439,13 +439,37 @@ export async function fetchStatistics(params?: {
   }
 
   const url = `${API_BASE_URL}/api/statistics${queryParams.toString() ? `?${queryParams.toString()}` : ""}`
-  const response = await fetch(url)
+  
+  try {
+    const response = await fetch(url, {
+      headers: {
+        Accept: "application/json",
+      },
+    })
 
-  if (!response.ok) {
-    throw new Error("Failed to fetch statistics")
+    if (!response.ok) {
+      let errorMessage = "Failed to fetch statistics"
+      try {
+        const errorData = await response.json()
+        errorMessage = errorData.message || errorData.error || errorMessage
+      } catch {
+        // If response is not JSON, use status text
+        errorMessage = `Failed to fetch statistics: ${response.status} ${response.statusText}`
+      }
+      throw new Error(errorMessage)
+    }
+
+    return response.json()
+  } catch (error) {
+    // Handle network errors
+    if (error instanceof TypeError && error.message === "Failed to fetch") {
+      throw new Error(
+        "Network error: Unable to connect to the server. Please check your internet connection and ensure the backend server is running."
+      )
+    }
+    // Re-throw other errors
+    throw error
   }
-
-  return response.json()
 }
 
 // User count API
