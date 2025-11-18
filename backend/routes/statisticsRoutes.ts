@@ -4,9 +4,9 @@ import User from "../models/User.js";
 
 const router = express.Router();
 
-// Simple in-memory cache (5 minute TTL)
+// Simple in-memory cache (15 minute TTL for better performance)
 const cache = new Map<string, { data: unknown; expires: number }>();
-const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+const CACHE_TTL = 15 * 60 * 1000; // 15 minutes
 
 function getCached<T>(key: string): T | null {
   const cached = cache.get(key);
@@ -33,10 +33,29 @@ router.get("/", async (req: Request, res: Response) => {
       return res.json(cached);
     }
 
-    // Get all organizations (limit fields to reduce memory usage)
-    const organizations = await Organization.find({})
-      .select("participation technologies name slug")
-      .lean();
+    // Build match filter for aggregation
+    const matchFilter: any = {};
+    if (program) {
+      matchFilter["participation.program"] = program;
+    }
+    if (year) {
+      const yearNum = parseInt(year as string);
+      matchFilter["participation.years"] = yearNum;
+    }
+
+    // Use MongoDB aggregation for much better performance
+    // This processes data at the database level instead of in memory
+    const organizations = await Organization.aggregate([
+      { $match: matchFilter },
+      {
+        $project: {
+          participation: 1,
+          technologies: 1,
+          name: 1,
+          slug: 1,
+        },
+      },
+    ]);
 
     // Pre-process data once for all calculations
     const programParam = program as string | undefined;
@@ -57,72 +76,78 @@ router.get("/", async (req: Request, res: Response) => {
     const techLower = techParam ? techParam.toLowerCase().trim() : null;
     const techGrowthData: Record<number, number> = {};
 
-    // Single pass through organizations
-    organizations.forEach((org) => {
-      // Skip organizations without required fields
-      if (!org || !org.slug || !org.name) {
-        return;
-      }
+    // Optimized single pass through organizations
+    // Process in batches to avoid blocking
+    const BATCH_SIZE = 1000;
+    for (let i = 0; i < organizations.length; i += BATCH_SIZE) {
+      const batch = organizations.slice(i, i + BATCH_SIZE);
       
-      // Skip organizations without participation data
-      if (!org.participation || !Array.isArray(org.participation)) {
-        return;
-      }
-
-      const programs = new Set<string>();
-      let totalYears = 0;
-
-      org.participation.forEach((participation) => {
-        // Skip if participation is missing required fields
-        if (!participation || !participation.program) {
-          return;
+      for (const org of batch) {
+        // Skip organizations without required fields
+        if (!org || !org.slug || !org.name) {
+          continue;
+        }
+        
+        // Skip organizations without participation data
+        if (!org.participation || !Array.isArray(org.participation)) {
+          continue;
         }
 
-        programs.add(participation.program);
-        programMap[participation.program]?.add(org.slug);
+        const programs = new Set<string>();
+        let totalYears = 0;
 
-        // Check if years is an array before iterating
-        if (participation.years && Array.isArray(participation.years)) {
-          participation.years.forEach((y) => {
-            totalYears++;
-            if (!yearData[y]) {
-              yearData[y] = { GSoC: 0, LFX: 0, SoB: 0, ESoC: 0 };
-            }
-            yearData[y][participation.program] = (yearData[y][participation.program] || 0) + 1;
+        for (const participation of org.participation) {
+          // Skip if participation is missing required fields
+          if (!participation || !participation.program) {
+            continue;
+          }
 
-            // Technology growth calculation
-            if (techLower && org.technologies) {
-              const hasTech = org.technologies.some((tech) => tech.toLowerCase().includes(techLower));
-              if (hasTech && y >= 2020 && y <= 2025) {
-                techGrowthData[y] = (techGrowthData[y] || 0) + 1;
+          programs.add(participation.program);
+          programMap[participation.program]?.add(org.slug);
+
+          // Check if years is an array before iterating
+          if (participation.years && Array.isArray(participation.years)) {
+            for (const y of participation.years) {
+              totalYears++;
+              if (!yearData[y]) {
+                yearData[y] = { GSoC: 0, LFX: 0, SoB: 0, ESoC: 0 };
+              }
+              yearData[y][participation.program] = (yearData[y][participation.program] || 0) + 1;
+
+              // Technology growth calculation
+              if (techLower && org.technologies) {
+                const hasTech = org.technologies.some((tech) => tech.toLowerCase().includes(techLower));
+                if (hasTech && y >= 2020 && y <= 2025) {
+                  techGrowthData[y] = (techGrowthData[y] || 0) + 1;
+                }
               }
             }
-          });
-        }
+          }
 
-        // Popular technologies
-        if (
-          (!programParam || participation.program === programParam) &&
-          (!yearParam || (participation.years && Array.isArray(participation.years) && participation.years.includes(yearParam)))
-        ) {
-          if (org.technologies && Array.isArray(org.technologies)) {
-            org.technologies.forEach((tech) => {
-              const normalizedTech = tech.trim();
-              if (normalizedTech) {
-                techCount[normalizedTech] = (techCount[normalizedTech] || 0) + 1;
+          // Popular technologies
+          if (
+            (!programParam || participation.program === programParam) &&
+            (!yearParam || (participation.years && Array.isArray(participation.years) && participation.years.includes(yearParam)))
+          ) {
+            if (org.technologies && Array.isArray(org.technologies)) {
+              for (const tech of org.technologies) {
+                const normalizedTech = tech.trim();
+                if (normalizedTech) {
+                  techCount[normalizedTech] = (techCount[normalizedTech] || 0) + 1;
+                }
               }
-            });
+            }
           }
         }
-      });
 
-      orgActivity.push({
-        name: org.name,
-        slug: org.slug,
-        years: totalYears,
-        programs: Array.from(programs),
-      });
-    });
+        orgActivity.push({
+          name: org.name,
+          slug: org.slug,
+          years: totalYears,
+          programs: Array.from(programs),
+        });
+      }
+    }
 
     // 1. Most popular technologies
     const popularTechnologies = Object.entries(techCount)

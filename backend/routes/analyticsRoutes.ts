@@ -14,6 +14,33 @@ router.get("/health", (req: Request, res: Response) => {
 const GITHUB_API_BASE = "https://api.github.com";
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN; // Optional: for better rate limits
 
+// Cache for GitHub API responses (5 minute TTL)
+const githubCache = new Map<string, { data: any; expires: number }>();
+const GITHUB_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
+function getCachedGitHub<T>(key: string): T | null {
+  const cached = githubCache.get(key);
+  if (cached && cached.expires > Date.now()) {
+    return cached.data as T;
+  }
+  githubCache.delete(key);
+  return null;
+}
+
+function setCachedGitHub(key: string, data: any): void {
+  githubCache.set(key, { data, expires: Date.now() + GITHUB_CACHE_TTL });
+}
+
+// Clean up expired cache entries periodically
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, value] of githubCache.entries()) {
+    if (value.expires <= now) {
+      githubCache.delete(key);
+    }
+  }
+}, 60 * 1000); // Clean up every minute
+
 interface GitHubPR {
   id: number;
   number: number;
@@ -72,8 +99,19 @@ interface GitHubIssue {
   }>;
 }
 
-// Helper function to make GitHub API requests
-async function githubRequest(url: string, userAccessToken?: string): Promise<any> {
+// Helper function to make GitHub API requests with caching
+async function githubRequest(url: string, userAccessToken?: string, useCache: boolean = true): Promise<any> {
+  // Create cache key (don't cache user-specific requests with tokens)
+  const cacheKey = useCache && !userAccessToken ? `github:${url}` : null;
+  
+  // Check cache first
+  if (cacheKey) {
+    const cached = getCachedGitHub(cacheKey);
+    if (cached !== null) {
+      return cached;
+    }
+  }
+
   const headers: Record<string, string> = {
     Accept: "application/vnd.github.v3+json",
   };
@@ -88,7 +126,14 @@ async function githubRequest(url: string, userAccessToken?: string): Promise<any
 
   try {
     const response = await axios.get(url, { headers });
-    return response.data;
+    const data = response.data;
+    
+    // Cache the response if applicable
+    if (cacheKey) {
+      setCachedGitHub(cacheKey, data);
+    }
+    
+    return data;
   } catch (error: any) {
     if (error.response?.status === 404) {
       return null; // User or repo not found
@@ -538,17 +583,27 @@ function extractGitHubOrgOrRepo(githubUrl: string): { org: string; repo?: string
   return { org, repo: repo || undefined };
 }
 
-// Helper function to fetch repositories from a GitHub organization (optimized - limit to 3 pages for speed)
+// Helper function to fetch repositories from a GitHub organization (optimized - limit to 2 pages for speed)
 async function fetchOrgRepositories(orgName: string, userAccessToken?: string): Promise<string[]> {
+  // Check cache first (only for non-authenticated requests)
+  const cacheKey = !userAccessToken ? `org_repos:${orgName}` : null;
+  if (cacheKey) {
+    const cached = getCachedGitHub<string[]>(cacheKey);
+    if (cached !== null) {
+      return cached;
+    }
+  }
+
   const repos: string[] = [];
   let page = 1;
   const perPage = 100;
-  const maxPages = 3; // Limit to 300 repos per org for speed (most orgs have fewer)
+  const maxPages = 2; // Limit to 200 repos per org for speed (reduced from 3)
 
   try {
     while (page <= maxPages) {
       const url = `${GITHUB_API_BASE}/orgs/${orgName}/repos?per_page=${perPage}&page=${page}&type=all&sort=updated`;
-      const data = await githubRequest(url, userAccessToken);
+      // Don't cache authenticated requests
+      const data = await githubRequest(url, userAccessToken, !userAccessToken);
 
       if (!data || !Array.isArray(data) || data.length === 0) {
         break;
@@ -564,6 +619,11 @@ async function fetchOrgRepositories(orgName: string, userAccessToken?: string): 
     }
   } catch (error: any) {
     // Silently fail - org might not exist or be private
+  }
+
+  // Cache the result if applicable
+  if (cacheKey && repos.length > 0) {
+    setCachedGitHub(cacheKey, repos);
   }
 
   return repos;
@@ -602,10 +662,13 @@ async function fetchProgramAnalyticsData(
   }
 
   // Step 1: Build repository mapping from organizations in database
+  // Use lean() and limit fields for better performance
   const organizations = await Organization.find({
     "participation.program": { $in: programs },
     github_url: { $exists: true, $ne: null },
-  }).select("name github_url participation");
+  })
+    .select("name github_url participation.program")
+    .lean();
 
   if (organizations.length === 0) {
     return {
@@ -690,12 +753,13 @@ async function fetchProgramAnalyticsData(
     console.warn(`No repositories found for programs: ${programs.join(", ")}`);
   }
 
-  // Step 2: Fetch PRs and issues from GitHub (optimized - limit to first 2 pages for speed)
+  // Step 2: Fetch PRs and issues from GitHub (optimized - limit to first page for speed)
   // Helper to fetch limited pages of results (optimized for speed)
   const fetchLimitedPages = async (
     baseUrl: string,
     type: string,
-    maxPages: number = 2
+    maxPages: number = 1,
+    accessToken?: string
   ): Promise<any[]> => {
     const allItems: any[] = [];
     let page = 1;
@@ -707,7 +771,8 @@ async function fetchProgramAnalyticsData(
         const separator = baseUrl.includes("?") ? "&" : "?";
         const url = `${baseUrl}${separator}page=${page}&per_page=${perPage}`;
 
-        const data = await githubRequest(url, userAccessToken || undefined);
+        // Don't cache user-specific requests
+        const data = await githubRequest(url, accessToken, false);
 
         if (!data || data.message || !data.items || data.items.length === 0) {
           break;
@@ -730,18 +795,19 @@ async function fetchProgramAnalyticsData(
     return allItems;
   };
 
-  // Fetch PRs and issues in parallel (limited to 2 pages = 200 items each for speed)
+  // Fetch PRs and issues in parallel (limited to 1 page = 100 items each for speed)
   // URL encode the username to handle special characters
   const encodedUsername = encodeURIComponent(githubUsername);
   const prsBaseUrl = `${GITHUB_API_BASE}/search/issues?q=author:${encodedUsername}+type:pr&sort=updated&order=desc`;
   const openedIssuesBaseUrl = `${GITHUB_API_BASE}/search/issues?q=author:${encodedUsername}+type:issue&sort=updated&order=desc`;
   const assignedIssuesBaseUrl = `${GITHUB_API_BASE}/search/issues?q=assignee:${encodedUsername}+type:issue+state:open&sort=updated&order=desc`;
 
-  // Fetch data in parallel (limit to 2 pages = 200 items max each for faster response)
+  // Fetch data in parallel (limit to 1 page = 100 items max each for faster response)
+  // Note: Don't cache user-specific requests
   const [allPRs, allOpenedIssues, allAssignedIssues] = await Promise.all([
-    fetchLimitedPages(prsBaseUrl, "PRs", 2),
-    fetchLimitedPages(openedIssuesBaseUrl, "opened issues", 2),
-    fetchLimitedPages(assignedIssuesBaseUrl, "assigned issues", 2),
+    fetchLimitedPages(prsBaseUrl, "PRs", 1, userAccessToken),
+    fetchLimitedPages(openedIssuesBaseUrl, "opened issues", 1, userAccessToken),
+    fetchLimitedPages(assignedIssuesBaseUrl, "assigned issues", 1, userAccessToken),
   ]);
 
   // Step 3: Filter PRs and issues to only include those from program organizations

@@ -184,10 +184,10 @@ function AuthCallbackContent() {
               "local"
             localStorage.setItem("authProvider", provider)
 
-            // Dispatch event to notify AuthContext
+            // Dispatch event to notify AuthContext with force verify flag
             window.dispatchEvent(
               new CustomEvent("auth-token-stored", {
-                detail: { isNewLogin: true },
+                detail: { isNewLogin: true, forceVerify: true },
               })
             )
 
@@ -195,6 +195,8 @@ function AuthCallbackContent() {
             const storedRedirect = localStorage.getItem("auth_redirect")
             const redirectUrl = validateRedirectPath(storedRedirect)
             localStorage.removeItem("auth_redirect") // Clear after use
+            // Wait a bit for AuthContext to process the token before redirecting
+            await new Promise(resolve => setTimeout(resolve, 300))
             router.push(redirectUrl)
             return
           } else {
@@ -234,15 +236,18 @@ function AuthCallbackContent() {
       setToken(token)
       localStorage.setItem("authProvider", provider || "github")
       window.dispatchEvent(
-        new CustomEvent("auth-token-stored", { detail: { isNewLogin: true } })
+        new CustomEvent("auth-token-stored", { 
+          detail: { isNewLogin: true, forceVerify: true } 
+        })
       )
       // Get redirect URL from localStorage or default to dashboard
       const storedRedirect = localStorage.getItem("auth_redirect")
       const redirectUrl = validateRedirectPath(storedRedirect)
       localStorage.removeItem("auth_redirect") // Clear after use
+      // Wait a bit for AuthContext to process the token before redirecting
       setTimeout(() => {
         router.push(redirectUrl)
-      }, 500)
+      }, 400)
       return
     }
 
