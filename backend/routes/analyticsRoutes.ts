@@ -804,10 +804,12 @@ async function fetchProgramAnalyticsData(
 
   // Fetch data in parallel (limit to 1 page = 100 items max each for faster response)
   // Note: Don't cache user-specific requests
+  // Convert null to undefined for TypeScript compatibility (consistent with codebase pattern)
+  const normalizedToken = userAccessToken || undefined
   const [allPRs, allOpenedIssues, allAssignedIssues] = await Promise.all([
-    fetchLimitedPages(prsBaseUrl, "PRs", 1, userAccessToken),
-    fetchLimitedPages(openedIssuesBaseUrl, "opened issues", 1, userAccessToken),
-    fetchLimitedPages(assignedIssuesBaseUrl, "assigned issues", 1, userAccessToken),
+    fetchLimitedPages(prsBaseUrl, "PRs", 1, normalizedToken),
+    fetchLimitedPages(openedIssuesBaseUrl, "opened issues", 1, normalizedToken),
+    fetchLimitedPages(assignedIssuesBaseUrl, "assigned issues", 1, normalizedToken),
   ]);
 
   // Step 3: Filter PRs and issues to only include those from program organizations

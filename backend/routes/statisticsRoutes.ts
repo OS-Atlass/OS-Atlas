@@ -115,9 +115,11 @@ router.get("/", async (req: Request, res: Response) => {
               yearData[y][participation.program] = (yearData[y][participation.program] || 0) + 1;
 
               // Technology growth calculation
+              // Use dynamic year range based on available data instead of hard-coding
               if (techLower && org.technologies) {
-                const hasTech = org.technologies.some((tech) => tech.toLowerCase().includes(techLower));
-                if (hasTech && y >= 2020 && y <= 2025) {
+                const hasTech = org.technologies.some((tech: string) => tech.toLowerCase().includes(techLower));
+                if (hasTech) {
+                  // Include all years found in the data (not limited to 2020-2025)
                   techGrowthData[y] = (techGrowthData[y] || 0) + 1;
                 }
               }
@@ -156,12 +158,30 @@ router.get("/", async (req: Request, res: Response) => {
       .slice(0, 20);
 
     // 2. Technology growth
+    // Dynamically determine year range from available data
     const technologyGrowth =
       techParam && techParam.trim()
-        ? Array.from({ length: 6 }, (_, i) => 2020 + i).map((y) => ({
-            year: y,
-            count: techGrowthData[y] || 0,
-          }))
+        ? (() => {
+            // Get all years that have data, or default to recent years if none
+            const yearsWithData = Object.keys(techGrowthData).map(Number).filter(y => techGrowthData[y] > 0);
+            const allYears = Object.keys(yearData).map(Number);
+            
+            // Use years with data if available, otherwise use all years from yearData, or default range
+            const yearRange = yearsWithData.length > 0 
+              ? yearsWithData 
+              : (allYears.length > 0 
+                  ? allYears 
+                  : [2020, 2021, 2022, 2023, 2024, 2025]);
+            
+            const minYear = Math.min(...yearRange);
+            const maxYear = Math.max(...yearRange);
+            
+            // Generate array of years from min to max
+            return Array.from({ length: maxYear - minYear + 1 }, (_, i) => minYear + i).map((y) => ({
+              year: y,
+              count: techGrowthData[y] || 0,
+            }));
+          })()
         : null;
 
     // 3. Cross-program participation

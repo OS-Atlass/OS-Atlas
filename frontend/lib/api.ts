@@ -198,14 +198,16 @@ export async function fetchOrganizations(params: {
     // Use external signal if provided, otherwise create timeout controller
     let signal: AbortSignal
     let timeoutId: NodeJS.Timeout | null = null
+    const isExternalSignal = !!params.signal
 
     if (params.signal) {
       // Use external signal directly (caller is responsible for aborting)
       signal = params.signal
     } else {
       // Create timeout controller for automatic timeout
+      // Increased timeout to 30 seconds for program switches and large queries
       const timeoutController = new AbortController()
-      timeoutId = setTimeout(() => timeoutController.abort(), 10000) // 10 second timeout
+      timeoutId = setTimeout(() => timeoutController.abort(), 30000) // 30 second timeout
       signal = timeoutController.signal
     }
 
@@ -226,24 +228,45 @@ export async function fetchOrganizations(params: {
     } catch (error) {
       if (timeoutId) clearTimeout(timeoutId)
 
+      // Check if signal was aborted (user cancelled or timeout)
+      const isAborted = signal.aborted || (error instanceof Error && error.name === "AbortError")
+      
+      // If aborted by external signal (user switching programs), don't retry
+      if (isAborted && isExternalSignal) {
+        throw new Error("Request was cancelled")
+      }
+
       // If it's an abort (timeout) or network error and we have retries left
       const errorName = error instanceof Error ? error.name : String(error)
       const errorMessage =
         error instanceof Error ? error.message : String(error)
+      
+      // Only retry if not aborted and we have retries left
       if (
+        !isAborted &&
         (errorName === "AbortError" || errorMessage === "Failed to fetch") &&
         retries > 0
       ) {
         console.warn(`Fetch failed, retrying... (${retries} retries left)`)
+        // Check if signal is still valid before retrying
+        if (signal.aborted) {
+          throw new Error("Request was cancelled")
+        }
         await new Promise((resolve) => setTimeout(resolve, 1000)) // Wait 1 second before retry
+        // Pass the signal to the retry (if it's external, it should still be valid)
         return fetchWithRetry(retries - 1)
       }
 
       // Provide more specific error messages
-      if (errorName === "AbortError") {
+      if (isAborted && !isExternalSignal) {
+        // Timeout (not user cancellation)
         throw new Error(
           "Request timeout: Backend server is not responding. Please check if the server is running."
         )
+      }
+      if (isAborted && isExternalSignal) {
+        // User cancellation (switching programs)
+        throw new Error("Request was cancelled")
       }
       if (errorMessage === "Failed to fetch") {
         throw new Error(

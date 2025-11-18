@@ -74,9 +74,14 @@ function LoginFormContent({
       // Wait for AuthContext to verify the token before redirecting
       // Since user is now stored immediately, this should be quick
       if (waitForAuth) {
-        const authReady = await waitForAuth(2000) // Wait up to 2 seconds
-        if (!authReady) {
-          console.warn("Auth verification timed out, but proceeding with redirect")
+        try {
+          const authReady = await waitForAuth(2000) // Wait up to 2 seconds
+          if (!authReady) {
+            console.warn("Auth verification timed out, but proceeding with redirect")
+          }
+        } catch (err) {
+          console.error("Auth verification failed:", err)
+          // Proceed with redirect anyway - user data is already stored
         }
       } else {
         // Fallback: wait a bit if waitForAuth is not available

@@ -26,7 +26,7 @@ interface AuthContextType {
   login: () => void
   logout: () => Promise<void>
   refreshUser: () => Promise<void>
-  waitForAuth?: (timeout?: number) => Promise<boolean>
+  waitForAuth?: (timeout?: number, signal?: AbortSignal) => Promise<boolean>
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -313,9 +313,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user])
 
   // Expose a method to wait for authentication to be ready
-  const waitForAuth = useCallback(async (timeout = 5000): Promise<boolean> => {
+  // Supports cancellation via AbortSignal to prevent memory leaks if component unmounts
+  const waitForAuth = useCallback(async (timeout = 5000, signal?: AbortSignal): Promise<boolean> => {
     const startTime = Date.now()
-    while (Date.now() - startTime < timeout) {
+    while (Date.now() - startTime < timeout && !signal?.aborted) {
+      // Check for cancellation
+      if (signal?.aborted) {
+        return false
+      }
+
       const currentToken = getToken()
       const currentUserStr = localStorage.getItem("user")
       
@@ -337,8 +343,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // Invalid user data, continue waiting
         }
       }
+      
+      // Check for cancellation before waiting
+      if (signal?.aborted) {
+        return false
+      }
+      
       await new Promise(resolve => setTimeout(resolve, 100))
     }
+    
+    // Check for cancellation before final check
+    if (signal?.aborted) {
+      return false
+    }
+    
     // Final check - if we have token and user in storage, return true even if state isn't synced
     const finalToken = getToken()
     const finalUser = localStorage.getItem("user")

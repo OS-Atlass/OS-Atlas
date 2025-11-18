@@ -508,7 +508,14 @@ function OrganizationsPageContent() {
             isFetchingRef.current = false
             abortControllerRef.current = null
           })
-          .catch(() => {
+          .catch((error) => {
+            // Ignore cancellation errors (user switching programs)
+            if (error instanceof Error && error.message === "Request was cancelled") {
+              console.log("Request cancelled (program switch)")
+              return
+            }
+            // Only set error for actual failures
+            console.error("Error fetching organizations:", error)
             isFetchingRef.current = false
             abortControllerRef.current = null
           })
@@ -590,9 +597,12 @@ function OrganizationsPageContent() {
         })
       }
     } catch (err: unknown) {
-      // Don't set error if request was aborted
-      if (err instanceof Error && err.name === "AbortError") {
-        console.log("Request was aborted")
+      // Don't set error if request was aborted or cancelled (user switching programs)
+      if (
+        (err instanceof Error && err.name === "AbortError") ||
+        (err instanceof Error && err.message === "Request was cancelled")
+      ) {
+        console.log("Request was aborted/cancelled (likely program switch)")
         // Note: isFetchingRef will be cleared in finally block
         return
       }
