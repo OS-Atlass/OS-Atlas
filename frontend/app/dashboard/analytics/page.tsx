@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect, useCallback, useMemo } from "react"
+import { useState, useEffect, useCallback, useMemo, useRef } from "react"
+import { useSearchParams, useRouter } from "next/navigation"
 import Image from "next/image"
 import {
   GitPullRequest,
@@ -52,12 +53,27 @@ const COLORS = {
 
 export default function AnalyticsPage() {
   const { token } = useAuth()
-  const [selectedProgram, setSelectedProgram] = useState<Program>("GSoC")
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  
+  // Get program from URL params, default to GSoC
+  const getInitialProgram = (): Program => {
+    const programParam = searchParams.get("program")?.toLowerCase()
+    if (programParam === "gsoc") return "GSoC"
+    if (programParam === "lfx") return "LFX"
+    if (programParam === "sob") return "SoB"
+    if (programParam === "esoc") return "ESoC"
+    return "GSoC"
+  }
+  
+  const [selectedProgram, setSelectedProgram] = useState<Program>(getInitialProgram())
   const [activeMainTab, setActiveMainTab] = useState<"prs" | "issues">("prs")
   const [activePRTab, setActivePRTab] = useState<"open" | "merged" | "closed">("open")
   const [activeIssueTab, setActiveIssueTab] = useState<"open" | "closed" | "assigned">("open")
   const [programAnalytics, setProgramAnalytics] =
     useState<ProgramAnalyticsResponse | null>(null)
+  // Track the program for which we're currently loading data to prevent race conditions
+  const loadingProgramRef = useRef<Program | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
@@ -70,12 +86,18 @@ export default function AnalyticsPage() {
   const [selectedDate, setSelectedDate] = useState<string>("")
 
   const loadData = useCallback(
-    async (showRefreshing = false) => {
+    async (showRefreshing = false, programToLoad?: Program) => {
       if (!token) {
         setError("Please log in to view your analytics")
         setLoading(false)
         return
       }
+
+      // Use the provided program or fall back to selectedProgram
+      const program = programToLoad || selectedProgram
+      
+      // Set the loading program ref to track which program we're loading
+      loadingProgramRef.current = program
 
       try {
         if (showRefreshing) {
@@ -84,9 +106,19 @@ export default function AnalyticsPage() {
           setLoading(true)
         }
         setError(null)
+        
+        // Clear old data immediately when switching programs
+        if (programToLoad && programToLoad !== selectedProgram) {
+          setProgramAnalytics(null)
+        }
 
-        const programData = await fetchProgramAnalytics(token, selectedProgram)
-        setProgramAnalytics(programData)
+        const programData = await fetchProgramAnalytics(token, program)
+        
+        // Only set data if this is still the program we're loading (prevent race conditions)
+        if (loadingProgramRef.current === program) {
+          setProgramAnalytics(programData)
+          loadingProgramRef.current = null
+        }
       } catch (err) {
         let errorMessage = "Failed to load analytics"
 
@@ -129,9 +161,42 @@ export default function AnalyticsPage() {
     [token, selectedProgram]
   )
 
+  // Sync selectedProgram with URL params and load data
   useEffect(() => {
-    loadData()
-  }, [loadData])
+    const programParam = searchParams.get("program")?.toLowerCase()
+    let programFromUrl: Program = "GSoC"
+    if (programParam === "gsoc") programFromUrl = "GSoC"
+    else if (programParam === "lfx") programFromUrl = "LFX"
+    else if (programParam === "sob") programFromUrl = "SoB"
+    else if (programParam === "esoc") programFromUrl = "ESoC"
+    
+    // Only update if URL param exists and is different from current state
+    if (programParam && programFromUrl !== selectedProgram) {
+      // Clear old data immediately to prevent showing stale data
+      setProgramAnalytics(null)
+      setSelectedProgram(programFromUrl)
+      // Load new data with the new program
+      if (token) {
+        loadData(false, programFromUrl)
+      }
+    } else if (!programParam && selectedProgram !== "GSoC") {
+      // If no program param, default to GSoC
+      setProgramAnalytics(null)
+      setSelectedProgram("GSoC")
+      if (token) {
+        loadData(false, "GSoC")
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, token])
+
+  // Initial load when component mounts
+  useEffect(() => {
+    if (token && selectedProgram) {
+      loadData()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     setActiveMainTab("prs")
@@ -674,7 +739,10 @@ export default function AnalyticsPage() {
                 return (
                   <button
                     key={program}
-                    onClick={() => setSelectedProgram(program)}
+                    onClick={() => {
+                      // Navigate directly to the program URL like navbar buttons
+                      router.push(`/dashboard/analytics?program=${program}`)
+                    }}
                     className={`px-3 py-2.5 rounded-lg font-medium text-sm transition-all flex items-center justify-center ${
                       isSelected
                         ? `${colors.bg} ${colors.text} ${colors.border} shadow-lg`

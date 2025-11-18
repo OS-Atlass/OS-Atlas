@@ -875,20 +875,8 @@ function OrganizationsPageContent() {
                     <button
                       key={program}
                       onClick={() => {
-                        handleProgramToggle(program)
-                        // Update URL when program is toggled
-                        const newPrograms = isSelected
-                          ? selectedPrograms.filter((p) => p !== program)
-                          : [...selectedPrograms, program]
-
-                        if (newPrograms.length === 0) {
-                          router.replace("/dashboard/organizations")
-                        } else {
-                          // Use first program in URL (existing pattern)
-                          router.replace(
-                            `/dashboard/organizations?program=${newPrograms[0]}`
-                          )
-                        }
+                        // Navigate directly to the program URL like navbar buttons
+                        router.push(`/dashboard/organizations?program=${program}`)
                       }}
                       className={`px-4 py-2 rounded-lg font-medium text-sm transition-all border ${
                         isSelected
