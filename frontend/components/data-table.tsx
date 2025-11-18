@@ -119,7 +119,7 @@ const SortableRowContext = React.createContext<{
 } | null>(null)
 
 // Wrapper component that gets sortable props from context and passes as props to DragHandle
-function DragHandleWrapper() {
+function DragHandleWrapper({ id: _id }: { id: number }) {
   const sortableContext = React.useContext(SortableRowContext)
 
   if (!sortableContext) {
@@ -358,7 +358,7 @@ export function DataTable({
       {
         id: "drag",
         header: () => null,
-        cell: () => <DragHandleWrapper />,
+        cell: ({ row }) => <DragHandleWrapper id={row.original.id} />,
       },
       {
         id: "select",

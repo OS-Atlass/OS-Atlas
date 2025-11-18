@@ -10,6 +10,10 @@ import {
   fetchOrganizations,
 } from "@/lib/api"
 import SuggestEditButton from "@/components/SuggestEditButton"
+import { normalizeCategoryName } from "@/lib/categoryUtils"
+import { normalizeTopicName } from "@/lib/topicUtils"
+import { normalizeTechnologyName } from "@/lib/technologyUtils"
+import { getTechnologyLogo } from "@/lib/technologyLogos"
 
 // Helper function to extract GitHub URL
 function extractGitHubUrl(url: string): string | null {
@@ -546,7 +550,7 @@ export default function OrganizationDetailPage() {
               {organization.category && (
                 <div className="mb-4">
                   <span className="px-3 py-1 text-sm font-medium rounded-full bg-orange-100 text-orange-800 border border-orange-200">
-                    {organization.category}
+                    {normalizeCategoryName(organization.category)}
                   </span>
                 </div>
               )}
@@ -705,14 +709,34 @@ export default function OrganizationDetailPage() {
                     Technologies
                   </h3>
                   <div className="flex flex-wrap gap-2">
-                    {organization.technologies.map((tech, index) => (
-                      <span
-                        key={index}
-                        className="px-3 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800 border border-blue-200"
-                      >
-                        {tech}
-                      </span>
-                    ))}
+                    {organization.technologies.map((tech, index) => {
+                      const normalizedTech = normalizeTechnologyName(tech)
+                      if (!normalizedTech) return null
+                      const logoUrl = getTechnologyLogo(normalizedTech)
+                      return (
+                        <span
+                          key={index}
+                          className="px-3 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800 border border-blue-200 flex items-center gap-1.5"
+                          title={tech}
+                        >
+                          {logoUrl && (
+                            <Image
+                              src={logoUrl}
+                              alt={normalizedTech}
+                              width={16}
+                              height={16}
+                              className="w-4 h-4 object-contain"
+                              onError={(e) => {
+                                // Hide image if it fails to load
+                                e.currentTarget.style.display = "none"
+                              }}
+                              unoptimized
+                            />
+                          )}
+                          <span>{normalizedTech}</span>
+                        </span>
+                      )
+                    })}
                   </div>
                 </div>
               )}
@@ -724,14 +748,19 @@ export default function OrganizationDetailPage() {
                   Topics
                 </h3>
                 <div className="flex flex-wrap gap-2">
-                  {organization.topics.map((topic, index) => (
-                    <span
-                      key={index}
-                      className="px-3 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800 border border-green-200"
-                    >
-                      {topic}
-                    </span>
-                  ))}
+                  {organization.topics.map((topic, index) => {
+                    const normalizedTopic = normalizeTopicName(topic)
+                    if (!normalizedTopic) return null
+                    return (
+                      <span
+                        key={index}
+                        className="px-3 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800 border border-green-200"
+                        title={topic}
+                      >
+                        {normalizedTopic}
+                      </span>
+                    )
+                  })}
                 </div>
               </div>
             )}
