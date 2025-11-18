@@ -29,12 +29,17 @@ const getProgramColor = (program: string) => {
   }
 }
 
-// Function to limit category text to 3 words
-const limitCategoryWords = (text: string, maxWords: number = 3): string => {
+import { normalizeCategoryName } from "@/lib/categoryUtils"
+import { normalizeTechnologyName } from "@/lib/technologyUtils"
+import { getTechnologyLogo } from "@/lib/technologyLogos"
+
+// Function to limit category text to 2 words for display
+const limitCategoryWords = (text: string, maxWords: number = 2): string => {
   if (!text) return ""
-  const words = text.trim().split(/\s+/)
+  const normalized = normalizeCategoryName(text)
+  const words = normalized.trim().split(/\s+/)
   if (words.length <= maxWords) {
-    return text
+    return normalized
   }
   return words.slice(0, maxWords).join(" ") + "..."
 }
@@ -73,9 +78,7 @@ const OrganizationCard = memo(function OrganizationCard({
           <button
             onClick={handleCompareClick}
             className={`p-2 rounded-full hover:bg-accent transition-colors ${
-              isSelected
-                ? "text-[#8A6FA0]"
-                : "text-white/70 hover:text-white"
+              isSelected ? "text-[#8A6FA0]" : "text-white/70 hover:text-white"
             }`}
             title={isSelected ? "Remove from compare" : "Add to compare"}
             aria-label={
@@ -194,7 +197,10 @@ const OrganizationCard = memo(function OrganizationCard({
         {/* Participation Info */}
         <div className="mb-3 space-y-1.5 min-w-0">
           {organization.participation.map((participation, index) => (
-            <div key={index} className="flex items-center gap-1.5 flex-wrap min-w-0">
+            <div
+              key={index}
+              className="flex items-center gap-1.5 flex-wrap min-w-0"
+            >
               <span
                 className={`px-1.5 sm:px-2 py-0.5 text-[10px] font-semibold rounded-md border flex-shrink-0 ${getProgramColor(
                   participation.program
@@ -227,15 +233,34 @@ const OrganizationCard = memo(function OrganizationCard({
         {/* Technologies */}
         {organization.technologies && organization.technologies.length > 0 && (
           <div className="flex flex-wrap gap-1 pt-3 border-t border-[#8A6FA0]/20 mt-auto min-w-0">
-            {organization.technologies.slice(0, 5).map((tech, index) => (
-              <span
-                key={index}
-                className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-[#271E37]/60 text-white/80 border border-[#8A6FA0]/30 flex-shrink-0"
-                title={tech}
-              >
-                {limitCategoryWords(tech, 2)}
-              </span>
-            ))}
+            {organization.technologies.slice(0, 5).map((tech, index) => {
+              const normalizedTech = normalizeTechnologyName(tech)
+              if (!normalizedTech) return null
+              const logoUrl = getTechnologyLogo(normalizedTech)
+              return (
+                <span
+                  key={index}
+                  className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-[#271E37]/60 text-white/80 border border-[#8A6FA0]/30 flex-shrink-0 flex items-center gap-1"
+                  title={tech}
+                >
+                  {logoUrl && (
+                    <Image
+                      src={logoUrl}
+                      alt={normalizedTech}
+                      width={12}
+                      height={12}
+                      className="w-3 h-3 object-contain"
+                      onError={(e) => {
+                        // Hide image if it fails to load
+                        e.currentTarget.style.display = "none"
+                      }}
+                      unoptimized
+                    />
+                  )}
+                  <span>{limitCategoryWords(normalizedTech, 2)}</span>
+                </span>
+              )
+            })}
             {organization.technologies.length > 5 && (
               <span className="px-1.5 py-0.5 text-[10px] text-white/50 flex-shrink-0">
                 +{organization.technologies.length - 5}

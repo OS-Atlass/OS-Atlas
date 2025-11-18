@@ -59,49 +59,80 @@ router.get("/", async (req: Request, res: Response) => {
 
     // Single pass through organizations
     organizations.forEach((org) => {
-      const programs = new Set<string>();
-      let totalYears = 0;
+      try {
+        const programs = new Set<string>();
+        let totalYears = 0;
 
-      org.participation.forEach((participation) => {
-        programs.add(participation.program);
-        programMap[participation.program]?.add(org.slug);
+        // Safely handle participation array
+        if (org.participation && Array.isArray(org.participation)) {
+          org.participation.forEach((participation) => {
+            if (!participation || !participation.program) return;
 
-        participation.years.forEach((y) => {
-          totalYears++;
-          if (!yearData[y]) {
-            yearData[y] = { GSoC: 0, LFX: 0, SoB: 0, ESoC: 0 };
-          }
-          yearData[y][participation.program] = (yearData[y][participation.program] || 0) + 1;
-
-          // Technology growth calculation
-          if (techLower && org.technologies) {
-            const hasTech = org.technologies.some((tech) => tech.toLowerCase().includes(techLower));
-            if (hasTech && y >= 2020 && y <= 2025) {
-              techGrowthData[y] = (techGrowthData[y] || 0) + 1;
+            programs.add(participation.program);
+            // Only add to programMap if it's a valid program
+            if (programMap[participation.program]) {
+              programMap[participation.program].add(org.slug);
             }
-          }
-        });
 
-        // Popular technologies
-        if (
-          (!programParam || participation.program === programParam) &&
-          (!yearParam || participation.years.includes(yearParam))
-        ) {
-          org.technologies?.forEach((tech) => {
-            const normalizedTech = tech.trim();
-            if (normalizedTech) {
-              techCount[normalizedTech] = (techCount[normalizedTech] || 0) + 1;
+            // Safely handle years array
+            if (participation.years && Array.isArray(participation.years)) {
+              participation.years.forEach((y) => {
+                if (typeof y !== "number" || isNaN(y)) return;
+
+                totalYears++;
+                if (!yearData[y]) {
+                  yearData[y] = { GSoC: 0, LFX: 0, SoB: 0, ESoC: 0 };
+                }
+                if (yearData[y][participation.program] !== undefined) {
+                  yearData[y][participation.program] =
+                    (yearData[y][participation.program] || 0) + 1;
+                }
+
+                // Technology growth calculation
+                if (techLower && org.technologies && Array.isArray(org.technologies)) {
+                  const hasTech = org.technologies.some(
+                    (tech) =>
+                      tech && typeof tech === "string" && tech.toLowerCase().includes(techLower)
+                  );
+                  if (hasTech && y >= 2020 && y <= 2025) {
+                    techGrowthData[y] = (techGrowthData[y] || 0) + 1;
+                  }
+                }
+              });
+            }
+
+            // Popular technologies
+            if (
+              (!programParam || participation.program === programParam) &&
+              (!yearParam ||
+                (participation.years &&
+                  Array.isArray(participation.years) &&
+                  participation.years.includes(yearParam)))
+            ) {
+              if (org.technologies && Array.isArray(org.technologies)) {
+                org.technologies.forEach((tech) => {
+                  if (tech && typeof tech === "string") {
+                    const normalizedTech = tech.trim();
+                    if (normalizedTech) {
+                      techCount[normalizedTech] = (techCount[normalizedTech] || 0) + 1;
+                    }
+                  }
+                });
+              }
             }
           });
         }
-      });
 
-      orgActivity.push({
-        name: org.name,
-        slug: org.slug,
-        years: totalYears,
-        programs: Array.from(programs),
-      });
+        orgActivity.push({
+          name: org.name || "Unknown",
+          slug: org.slug || "",
+          years: totalYears,
+          programs: Array.from(programs),
+        });
+      } catch (orgError) {
+        // Log error but continue processing other organizations
+        console.error(`Error processing organization ${org.name || org.slug}:`, orgError);
+      }
     });
 
     // 1. Most popular technologies

@@ -119,7 +119,7 @@ const SortableRowContext = React.createContext<{
 } | null>(null)
 
 // Wrapper component that gets sortable props from context and passes as props to DragHandle
-function DragHandleWrapper({ id }: { id: number }) {
+function DragHandleWrapper({ id: _id }: { id: number }) {
   const sortableContext = React.useContext(SortableRowContext)
 
   if (!sortableContext) {
@@ -139,7 +139,6 @@ function DragHandleWrapper({ id }: { id: number }) {
 
   return (
     <DragHandle
-      id={id}
       listeners={sortableContext.listeners}
       attributes={sortableContext.attributes}
       setActivatorNodeRef={sortableContext.setActivatorNodeRef}
@@ -149,12 +148,10 @@ function DragHandleWrapper({ id }: { id: number }) {
 
 // Create a separate component for the drag handle
 function DragHandle({
-  id,
   listeners,
   attributes,
   setActivatorNodeRef,
 }: {
-  id: number
   listeners: ReturnType<typeof useSortable>["listeners"]
   attributes: ReturnType<typeof useSortable>["attributes"]
   setActivatorNodeRef: ReturnType<typeof useSortable>["setActivatorNodeRef"]

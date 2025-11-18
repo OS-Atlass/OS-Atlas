@@ -9,6 +9,9 @@ import Header from "@/components/Header"
 import NavigationSidebar from "@/components/NavigationSidebar"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 import Image from "next/image"
+import { normalizeCategoryName } from "@/lib/categoryUtils"
+import { normalizeTechnologyName } from "@/lib/technologyUtils"
+import { getTechnologyLogo } from "@/lib/technologyLogos"
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
@@ -341,7 +344,7 @@ function CompareContent() {
                   {organizations.map((org) => (
                     <td key={org._id} className="p-4 text-center">
                       <span className="px-3 py-1 rounded-full text-sm bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200">
-                        {org.category}
+                        {normalizeCategoryName(org.category)}
                       </span>
                     </td>
                   ))}
@@ -355,14 +358,32 @@ function CompareContent() {
                   {organizations.map((org) => (
                     <td key={org._id} className="p-4">
                       <div className="flex flex-wrap gap-1 justify-center max-h-32 overflow-y-auto">
-                        {org.technologies.slice(0, 10).map((tech, idx) => (
-                          <span
-                            key={idx}
-                            className="px-2 py-1 text-xs bg-[#8A6FA0]/20 text-white rounded border border-[#8A6FA0]/30"
-                          >
-                            {tech}
-                          </span>
-                        ))}
+                        {org.technologies.slice(0, 10).map((tech, idx) => {
+                          const normalizedTech = normalizeTechnologyName(tech)
+                          if (!normalizedTech) return null
+                          const logoUrl = getTechnologyLogo(normalizedTech)
+                          return (
+                            <span
+                              key={idx}
+                              className="px-2 py-1 text-xs bg-[#8A6FA0]/20 text-white rounded border border-[#8A6FA0]/30 flex items-center gap-1"
+                            >
+                              {logoUrl && (
+                                <Image
+                                  src={logoUrl}
+                                  alt={normalizedTech}
+                                  width={12}
+                                  height={12}
+                                  className="w-3 h-3 object-contain"
+                                  onError={(e) => {
+                                    e.currentTarget.style.display = "none"
+                                  }}
+                                  unoptimized
+                                />
+                              )}
+                              <span>{normalizedTech}</span>
+                            </span>
+                          )
+                        })}
                         {org.technologies.length > 10 && (
                           <span className="text-xs text-white/50">
                             +{org.technologies.length - 10} more

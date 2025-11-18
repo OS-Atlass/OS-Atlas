@@ -334,12 +334,10 @@ export default function AnalyticsPage() {
           </p>
         </div>
         <div className="flex items-center gap-4 w-full sm:w-auto">
-                {/* Program Selector */}
+          {/* Program Selector */}
           <select
             value={selectedProgram}
-            onChange={(e) =>
-              setSelectedProgram(e.target.value as Program)
-            }
+            onChange={(e) => setSelectedProgram(e.target.value as Program)}
             className="px-4 py-2 bg-[#271E37]/60 border border-[#8A6FA0]/30 rounded-lg text-white focus:outline-none focus:border-[#8A6FA0]/50 transition-colors flex-1 sm:flex-none"
           >
             <option value="GSoC">GSoC</option>
@@ -368,57 +366,53 @@ export default function AnalyticsPage() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-              <div className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-purple-500/20 rounded-lg">
-                    <GitPullRequest className="w-5 h-5 text-purple-400" />
-                  </div>
-                  <div>
-                    <p className="text-white/60 text-sm">Total PRs</p>
-                    <p className="text-2xl font-bold text-white">
-                      {stats.totalPRs}
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-green-500/20 rounded-lg">
-                    <CheckCircle2 className="w-5 h-5 text-green-400" />
-                  </div>
-                  <div>
-                    <p className="text-white/60 text-sm">Merged PRs</p>
-                    <p className="text-2xl font-bold text-white">
-                      {stats.mergedPRs}
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-blue-500/20 rounded-lg">
-                    <AlertCircle className="w-5 h-5 text-blue-400" />
-                  </div>
-                  <div>
-                    <p className="text-white/60 text-sm">Opened Issues</p>
-                    <p className="text-2xl font-bold text-white">
-                      {stats.totalOpenedIssues}
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-orange-500/20 rounded-lg">
-                    <TrendingUp className="w-5 h-5 text-orange-400" />
-                  </div>
-                  <div>
-                    <p className="text-white/60 text-sm">Assigned Issues</p>
-                    <p className="text-2xl font-bold text-white">
-                      {stats.totalAssignedIssues}
-                    </p>
-                  </div>
-                </div>
+        <div className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-purple-500/20 rounded-lg">
+              <GitPullRequest className="w-5 h-5 text-purple-400" />
+            </div>
+            <div>
+              <p className="text-white/60 text-sm">Total PRs</p>
+              <p className="text-2xl font-bold text-white">{stats.totalPRs}</p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-green-500/20 rounded-lg">
+              <CheckCircle2 className="w-5 h-5 text-green-400" />
+            </div>
+            <div>
+              <p className="text-white/60 text-sm">Merged PRs</p>
+              <p className="text-2xl font-bold text-white">{stats.mergedPRs}</p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-blue-500/20 rounded-lg">
+              <AlertCircle className="w-5 h-5 text-blue-400" />
+            </div>
+            <div>
+              <p className="text-white/60 text-sm">Opened Issues</p>
+              <p className="text-2xl font-bold text-white">
+                {stats.totalOpenedIssues}
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-[#271E37]/60 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-orange-500/20 rounded-lg">
+              <TrendingUp className="w-5 h-5 text-orange-400" />
+            </div>
+            <div>
+              <p className="text-white/60 text-sm">Assigned Issues</p>
+              <p className="text-2xl font-bold text-white">
+                {stats.totalAssignedIssues}
+              </p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -460,74 +454,70 @@ export default function AnalyticsPage() {
 
       {/* Content */}
       <div className="bg-[#271E37]/40 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-4 sm:p-6">
-              {programAnalytics ? (
-                <>
-                  {activeTab === "prs" && (
-                    <div className="space-y-6">
-                      <div>
-                        <h3 className="text-lg font-semibold text-white mb-4">
-                          Open PRs ({programAnalytics.pr.open.length})
-                        </h3>
-                        {renderProgramPRs(programAnalytics.pr.open, "open")}
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-semibold text-white mb-4">
-                          Merged PRs ({programAnalytics.pr.merged.length})
-                        </h3>
-                        {renderProgramPRs(programAnalytics.pr.merged, "merged")}
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-semibold text-white mb-4">
-                          Closed PRs ({programAnalytics.pr.closed.length})
-                        </h3>
-                        {renderProgramPRs(programAnalytics.pr.closed, "closed")}
-                      </div>
-                    </div>
-                  )}
-                  {activeTab === "opened" && (
-                    <div className="space-y-6">
-                      <div>
-                        <h3 className="text-lg font-semibold text-white mb-4">
-                          Open Issues ({programAnalytics.issues.open.length})
-                        </h3>
-                        {renderProgramIssues(
-                          programAnalytics.issues.open,
-                          "open"
-                        )}
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-semibold text-white mb-4">
-                          Closed Issues ({programAnalytics.issues.closed.length}
-                          )
-                        </h3>
-                        {renderProgramIssues(
-                          programAnalytics.issues.closed,
-                          "closed"
-                        )}
-                      </div>
-                    </div>
-                  )}
-                  {activeTab === "assigned" && (
-                    <div>
-                      <h3 className="text-lg font-semibold text-white mb-4">
-                        Assigned Open Issues (
-                        {programAnalytics.issues.assignedOpen.length})
-                      </h3>
-                      {renderProgramIssues(
-                        programAnalytics.issues.assignedOpen,
-                        "assignedOpen"
-                      )}
-                    </div>
-                  )}
-                </>
-              ) : (
-                <div className="text-center py-12">
-                  <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#8A6FA0]"></div>
-                  <p className="mt-4 text-white/70">
-                    Loading {selectedProgram} analytics...
-                  </p>
+        {programAnalytics ? (
+          <>
+            {activeTab === "prs" && (
+              <div className="space-y-6">
+                <div>
+                  <h3 className="text-lg font-semibold text-white mb-4">
+                    Open PRs ({programAnalytics.pr.open.length})
+                  </h3>
+                  {renderProgramPRs(programAnalytics.pr.open, "open")}
                 </div>
-              )}
+                <div>
+                  <h3 className="text-lg font-semibold text-white mb-4">
+                    Merged PRs ({programAnalytics.pr.merged.length})
+                  </h3>
+                  {renderProgramPRs(programAnalytics.pr.merged, "merged")}
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-white mb-4">
+                    Closed PRs ({programAnalytics.pr.closed.length})
+                  </h3>
+                  {renderProgramPRs(programAnalytics.pr.closed, "closed")}
+                </div>
+              </div>
+            )}
+            {activeTab === "opened" && (
+              <div className="space-y-6">
+                <div>
+                  <h3 className="text-lg font-semibold text-white mb-4">
+                    Open Issues ({programAnalytics.issues.open.length})
+                  </h3>
+                  {renderProgramIssues(programAnalytics.issues.open, "open")}
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-white mb-4">
+                    Closed Issues ({programAnalytics.issues.closed.length})
+                  </h3>
+                  {renderProgramIssues(
+                    programAnalytics.issues.closed,
+                    "closed"
+                  )}
+                </div>
+              </div>
+            )}
+            {activeTab === "assigned" && (
+              <div>
+                <h3 className="text-lg font-semibold text-white mb-4">
+                  Assigned Open Issues (
+                  {programAnalytics.issues.assignedOpen.length})
+                </h3>
+                {renderProgramIssues(
+                  programAnalytics.issues.assignedOpen,
+                  "assignedOpen"
+                )}
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="text-center py-12">
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#8A6FA0]"></div>
+            <p className="mt-4 text-white/70">
+              Loading {selectedProgram} analytics...
+            </p>
+          </div>
+        )}
       </div>
     </div>
   )

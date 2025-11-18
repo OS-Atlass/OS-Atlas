@@ -230,13 +230,13 @@ export async function fetchOrganizations(params: {
       const errorName = error instanceof Error ? error.name : String(error)
       const errorMessage =
         error instanceof Error ? error.message : String(error)
-      
+
       // If it's an AbortError from an external signal (intentional cancellation), preserve it
       if (errorName === "AbortError" && params.signal) {
         // Intentional cancellation - preserve the AbortError so caller can handle it
         throw error
       }
-      
+
       if (
         (errorName === "AbortError" || errorMessage === "Failed to fetch") &&
         retries > 0
@@ -447,13 +447,28 @@ export async function fetchStatistics(params?: {
   }
 
   const url = `${API_BASE_URL}/api/statistics${queryParams.toString() ? `?${queryParams.toString()}` : ""}`
-  const response = await fetch(url)
 
-  if (!response.ok) {
-    throw new Error("Failed to fetch statistics")
+  try {
+    const response = await fetch(url)
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}))
+      const errorMessage =
+        errorData.message ||
+        errorData.error ||
+        `HTTP ${response.status}: ${response.statusText}`
+      throw new Error(`Failed to fetch statistics: ${errorMessage}`)
+    }
+
+    return response.json()
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error
+    }
+    throw new Error(
+      "Failed to fetch statistics: Network error or invalid response"
+    )
   }
-
-  return response.json()
 }
 
 // User count API
@@ -1048,7 +1063,8 @@ export async function fetchProgramAnalytics(
 
     // Filter assigned issues
     const programAssignedIssues = assignedIssuesResponse.issues.filter(
-      (issue) => belongsToProgram(issue.repository.fullName) && issue.state === "open"
+      (issue) =>
+        belongsToProgram(issue.repository.fullName) && issue.state === "open"
     )
 
     const assignedOpenIssues: ProgramIssue[] = programAssignedIssues.map(
