@@ -9,13 +9,10 @@ import {
   Suspense,
 } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
-import Link from "next/link"
-import { Home, ChevronRight } from "lucide-react"
+import Image from "next/image"
 import { fetchOrganizations, Organization } from "@/lib/api"
 import FilterSidebar from "@/components/FilterSidebar"
 import OrganizationGrid from "@/components/OrganizationGrid"
-import Header from "@/components/Header"
-import NavigationSidebar from "@/components/NavigationSidebar"
 import ProgramSelectionModal from "@/components/ProgramSelectionModal"
 
 type ProgramName = "GSoC" | "LFX" | "SoB" | "ESoC"
@@ -110,7 +107,6 @@ function OrganizationsPageContent() {
   const router = useRouter()
   const isFetchingRef = useRef(false)
   const abortControllerRef = useRef<AbortController | null>(null)
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const hasRedirectedRef = useRef(false)
   const filtersRestoredRef = useRef(false)
 
@@ -136,8 +132,12 @@ function OrganizationsPageContent() {
   // Initialize selectedPrograms from URL params
   const getInitialPrograms = useCallback((): ProgramName[] => {
     const programParam = searchParams.get("program")
-    if (programParam && ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)) {
-      return [programParam as ProgramName]
+    if (programParam) {
+      // Only take the first program (or first from comma-separated list)
+      const program = programParam.split(",")[0]
+      if (["GSoC", "LFX", "SoB", "ESoC"].includes(program)) {
+        return [program as ProgramName]
+      }
     }
     return []
   }, [searchParams])
@@ -236,16 +236,27 @@ function OrganizationsPageContent() {
     }
   }, [searchParams, organizations])
 
-  // Initialize selectedPrograms when URL params change
+  // Initialize selectedPrograms from URL params only on initial mount
+  // Don't override user selections when they click program buttons
+  const hasInitializedFromURL = useRef(false)
   useEffect(() => {
-    const programs = getInitialPrograms()
-    setSelectedPrograms(programs)
-
-    // Save program to localStorage when selected from URL
-    if (programs.length > 0 && typeof window !== "undefined") {
-      localStorage.setItem("lastOpenedProgram", programs[0])
+    if (!hasInitializedFromURL.current) {
+      const programParam = searchParams.get("program")
+      if (programParam) {
+        // Only take the first program (or first from comma-separated list)
+        const program = programParam.split(",")[0]
+        if (["GSoC", "LFX", "SoB", "ESoC"].includes(program)) {
+          setSelectedPrograms([program as ProgramName])
+          // Save program to localStorage when selected from URL
+          if (typeof window !== "undefined") {
+            localStorage.setItem("lastOpenedProgram", program)
+          }
+        }
+      }
+      hasInitializedFromURL.current = true
     }
-  }, [getInitialPrograms])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []) // Only run on mount
 
   // Mark filters as restored after initial load
   useEffect(() => {
@@ -317,25 +328,26 @@ function OrganizationsPageContent() {
 
   const [showProgramModal, setShowProgramModal] = useState(shouldShowModal)
 
-  // Handle redirect to last opened program
+  // Handle redirect to last opened program (only on initial load, optional)
   useEffect(() => {
     const showModalParam = searchParams.get("showModal")
     const programParam = searchParams.get("program")
 
-    // If showModal=true is set, show modal and don't redirect
+    // If showModal=true is explicitly set, show modal
     if (showModalParam === "true") {
       setShowProgramModal(true)
       return
     }
 
-    // If program is already in URL, don't redirect
+    // If program is already in URL, don't redirect or show modal
     if (programParam && ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)) {
       setShowProgramModal(false)
       return
     }
 
-    // Only redirect if we haven't redirected yet and no program/showModal param exists
-    if (!hasRedirectedRef.current) {
+    // Only auto-select last program on initial load if no program is in URL
+    // This is optional - users can now select programs directly via the selector
+    if (!hasRedirectedRef.current && selectedPrograms.length === 0) {
       // Check localStorage for last opened program
       if (typeof window !== "undefined") {
         const lastProgram = localStorage.getItem("lastOpenedProgram")
@@ -343,18 +355,16 @@ function OrganizationsPageContent() {
           lastProgram &&
           ["GSoC", "LFX", "SoB", "ESoC"].includes(lastProgram)
         ) {
-          // Redirect to last opened program
+          // Auto-select the last program (but don't redirect, let user see selector)
           hasRedirectedRef.current = true
+          setSelectedPrograms([lastProgram as ProgramName])
           router.replace(`/organizations?program=${lastProgram}`)
           return
         }
       }
-
-      // No last program found, show modal
-      setShowProgramModal(true)
       hasRedirectedRef.current = true
     }
-  }, [searchParams, router])
+  }, [searchParams, router, selectedPrograms.length])
 
   useEffect(() => {
     // Update modal state when URL changes (e.g., when showModal param is removed)
@@ -766,253 +776,292 @@ function OrganizationsPageContent() {
   )
 
   return (
-    <div className="relative min-h-screen">
-      {/* Program Selection Modal */}
-      <ProgramSelectionModal
-        isOpen={showProgramModal}
-        onClose={() => setShowProgramModal(false)}
-      />
+    <>
+      {/* Program Selection Modal - Only show if no program selected and modal explicitly requested */}
+      {showProgramModal && selectedPrograms.length === 0 && (
+        <ProgramSelectionModal
+          isOpen={showProgramModal}
+          onClose={() => setShowProgramModal(false)}
+        />
+      )}
 
-      {/* Background matching landing page */}
-      <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
-
-      {/* Flowing Organic Shapes - Purple */}
-      <div className="fixed top-0 left-0 w-full h-1/2 bg-gradient-to-br from-[#533F67]/20 via-[#8A6FA0]/15 to-transparent rounded-b-[50%] blur-3xl -z-10" />
-      <div className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10" />
-
-      {/* Radial Gradients for Depth */}
-      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
-      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
-
-      <div className="relative z-0">
-        {/* Header */}
-        <Header />
-
-        {/* Navigation Sidebar */}
-        <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
-
-        {/* Hero Section */}
-        <div
-          className={`relative border-b border-[#8A6FA0]/30 transition-all duration-300 pt-16 ${
-            sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"
-          }`}
-        >
-          <div className="relative w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            {/* Breadcrumb */}
-            <nav className="flex items-center gap-2 text-sm mb-6">
-              <Link
-                href="/"
-                className="flex items-center gap-1 text-white/70 hover:text-white transition-colors"
-              >
-                <Home className="w-4 h-4" />
-                <span>Home</span>
-              </Link>
-              <ChevronRight className="w-4 h-4 text-white/50" />
-              <span className="text-white font-medium">Organizations</span>
-              {isProgramFromURL && selectedPrograms.length > 0 && (
-                <>
-                  <ChevronRight className="w-4 h-4 text-white/50" />
-                  <span className="text-white font-medium">
-                    {selectedPrograms[0]}
+      {/* Hero Section */}
+      <div className="relative border-b border-[#8A6FA0]/30">
+        <div className="relative w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          {/* Title and Description */}
+          <div className="mb-6">
+            {selectedPrograms.length > 0 ? (
+              <>
+                <h1
+                  className={`text-3xl font-bold mb-2 transition-opacity ${
+                    loading && !initialLoad ? "opacity-70" : ""
+                  }`}
+                >
+                  <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                    {selectedPrograms[0]} Organizations
+                    {loading && !initialLoad && (
+                      <span className="ml-3 inline-block">
+                        <div className="w-5 h-5 border-2 border-[#B899D6]/50 border-t-[#B899D6] rounded-full animate-spin"></div>
+                      </span>
+                    )}
                   </span>
-                  <Link
-                    href="/organizations"
-                    className="ml-2 text-xs text-[#B899D6] hover:underline"
-                  >
-                    (Show all)
-                  </Link>
-                </>
-              )}
-            </nav>
+                </h1>
+                <p
+                  className={`text-white/70 text-base transition-opacity ${
+                    loading && !initialLoad ? "opacity-60" : ""
+                  }`}
+                >
+                  Discover and explore organizations participating in{" "}
+                  {selectedPrograms[0]}
+                </p>
+              </>
+            ) : (
+              <>
+                <h1 className="text-3xl font-bold mb-2">
+                  <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                    Explore Organizations
+                  </span>
+                </h1>
+                <p className="text-white/70 text-base">
+                  Find the perfect open source organization for your mentorship
+                  journey
+                </p>
+              </>
+            )}
+          </div>
 
-            {/* Title and Description */}
-            <div className="mb-6">
-              {isProgramFromURL && selectedPrograms.length > 0 ? (
-                <>
-                  <h1
-                    className={`text-3xl font-bold mb-2 transition-opacity ${
-                      loading && !initialLoad ? "opacity-70" : ""
+          {/* Program Selector - Always Visible */}
+          <div className="mb-6">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-sm font-medium text-white/70">
+                Filter by program:
+              </span>
+              {[
+                {
+                  name: "GSoC" as ProgramName,
+                  logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Google_Summer_of_Code_sun_logo_2022.svg/1200px-Google_Summer_of_Code_sun_logo_2022.svg.png",
+                },
+                {
+                  name: "LFX" as ProgramName,
+                  logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Linux_Foundation_logo_2013.svg/1200px-Linux_Foundation_logo_2013.svg.png",
+                },
+                {
+                  name: "SoB" as ProgramName,
+                  logo: "https://assets.softr-files.com/applications/5abf9a13-d06f-44d6-b50c-187328a34a81/assets/c44fe3ae-957b-45e6-b30f-37986cc291f3.png",
+                },
+                {
+                  name: "ESoC" as ProgramName,
+                  logo: "https://www.esoc.dev/logo.png",
+                },
+              ].map(({ name: program, logo }) => {
+                const isSelected = selectedPrograms.includes(program)
+                const getProgramColor = (prog: ProgramName) => {
+                  switch (prog) {
+                    case "GSoC":
+                      return {
+                        bg: "bg-yellow-500/20 hover:bg-yellow-500/30",
+                        border: isSelected
+                          ? "border-yellow-400 border-2"
+                          : "border-yellow-400/50",
+                        text: "text-yellow-300",
+                      }
+                    case "LFX":
+                      return {
+                        bg: "bg-blue-600/20 hover:bg-blue-600/30",
+                        border: isSelected
+                          ? "border-blue-500 border-2"
+                          : "border-blue-500/50",
+                        text: "text-blue-300",
+                      }
+                    case "SoB":
+                      return {
+                        bg: "bg-orange-600/20 hover:bg-orange-600/30",
+                        border: isSelected
+                          ? "border-orange-500 border-2"
+                          : "border-orange-500/50",
+                        text: "text-orange-300",
+                      }
+                    case "ESoC":
+                      return {
+                        bg: "bg-blue-800/20 hover:bg-blue-800/30",
+                        border: isSelected
+                          ? "border-blue-700 border-2"
+                          : "border-blue-700/50",
+                        text: "text-blue-300",
+                      }
+                  }
+                }
+                const colors = getProgramColor(program)
+                return (
+                  <button
+                    key={program}
+                    onClick={() => {
+                      // Only allow one program at a time
+                      // If clicking the same program, deselect it. Otherwise, select only this program
+                      const newPrograms = isSelected
+                        ? [] // Deselect if already selected
+                        : [program] // Select only this program (deselect others)
+
+                      // Update state immediately
+                      setSelectedPrograms(newPrograms)
+
+                      // Update URL without triggering navigation (prevents state reset)
+                      if (typeof window !== "undefined") {
+                        const url = new URL(window.location.href)
+                        if (newPrograms.length === 0) {
+                          url.searchParams.delete("program")
+                        } else {
+                          url.searchParams.set("program", newPrograms[0])
+                        }
+                        window.history.replaceState({}, "", url.toString())
+                      }
+
+                      // Save to localStorage
+                      if (
+                        typeof window !== "undefined" &&
+                        newPrograms.length > 0
+                      ) {
+                        localStorage.setItem(
+                          "lastOpenedProgram",
+                          newPrograms[0]
+                        )
+                      }
+                    }}
+                    className={`px-3 py-2.5 rounded-lg font-medium text-sm transition-all flex items-center justify-center ${
+                      isSelected
+                        ? `${colors.bg} ${colors.text} ${colors.border} shadow-lg`
+                        : `${colors.bg} ${colors.text} ${colors.border}`
                     }`}
+                    title={program}
                   >
-                    <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-                      {selectedPrograms[0]} Organizations
-                      {loading && !initialLoad && (
-                        <span className="ml-3 inline-block">
-                          <div className="w-5 h-5 border-2 border-[#B899D6]/50 border-t-[#B899D6] rounded-full animate-spin"></div>
-                        </span>
-                      )}
-                    </span>
-                  </h1>
-                  <p
-                    className={`text-white/70 text-base transition-opacity ${
-                      loading && !initialLoad ? "opacity-60" : ""
-                    }`}
-                  >
-                    Discover and explore organizations participating in{" "}
-                    {selectedPrograms[0]}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <h1 className="text-3xl font-bold mb-2">
-                    <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-                      Explore Organizations
-                    </span>
-                  </h1>
-                  <p className="text-white/70 text-base">
-                    Find the perfect open source organization for your
-                    mentorship journey
-                  </p>
-                </>
+                    <Image
+                      src={logo}
+                      alt={program}
+                      width={24}
+                      height={24}
+                      className={`w-6 h-6 object-contain ${
+                        program === "LFX" ? "brightness-0 invert" : ""
+                      }`}
+                      unoptimized
+                    />
+                  </button>
+                )
+              })}
+              {selectedPrograms.length > 0 && (
+                <button
+                  onClick={() => {
+                    setSelectedPrograms([])
+                    // Update URL without triggering navigation
+                    if (typeof window !== "undefined") {
+                      const url = new URL(window.location.href)
+                      url.searchParams.delete("program")
+                      window.history.replaceState({}, "", url.toString())
+                      localStorage.removeItem("lastOpenedProgram")
+                    }
+                  }}
+                  className="px-3 py-2 text-sm text-white/70 hover:text-white border border-white/20 hover:border-white/40 rounded-lg transition-all"
+                >
+                  Clear All
+                </button>
               )}
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Main Layout */}
-        <div
-          className={`w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-all duration-300 ${
-            sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"
-          }`}
-        >
-          <div className="flex flex-col lg:flex-row gap-8 items-start relative">
-            {/* Left Sidebar - Filters */}
-            <div className="hidden lg:block lg:w-80 flex-shrink-0 lg:sticky lg:top-20 lg:self-start">
-              <FilterSidebar
-                filterOptions={filterOptions}
-                selectedPrograms={selectedPrograms}
-                selectedYears={selectedYears}
-                selectedCategories={selectedCategories}
-                selectedTechnologies={selectedTechnologies}
-                selectedTopics={selectedTopics}
-                selectedContributionTypes={selectedContributionTypes}
-                selectedDifficulties={selectedDifficulties}
-                selectedEligibility={selectedEligibility}
-                selectedCommunicationChannels={selectedCommunicationChannels}
-                minScore={minScore}
-                isProgramFromURL={isProgramFromURL}
-                {...handlers}
-              />
-            </div>
+      {/* Main Layout */}
+      <div className="w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="flex flex-col lg:flex-row gap-8 items-start relative">
+          {/* Left Sidebar - Filters */}
+          <div className="hidden lg:block lg:w-80 flex-shrink-0 lg:sticky lg:top-20 lg:self-start">
+            <FilterSidebar
+              filterOptions={filterOptions}
+              selectedPrograms={selectedPrograms}
+              selectedYears={selectedYears}
+              selectedCategories={selectedCategories}
+              selectedTechnologies={selectedTechnologies}
+              selectedTopics={selectedTopics}
+              selectedContributionTypes={selectedContributionTypes}
+              selectedDifficulties={selectedDifficulties}
+              selectedEligibility={selectedEligibility}
+              selectedCommunicationChannels={selectedCommunicationChannels}
+              minScore={minScore}
+              isProgramFromURL={isProgramFromURL}
+              {...handlers}
+            />
+          </div>
 
-            {/* Mobile Filter Button */}
-            <div className="lg:hidden">
-              <button className="w-full px-4 py-3 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl font-medium text-white hover:bg-[#271E37]/60 transition-colors shadow-lg">
-                <span className="flex items-center justify-center gap-2">
-                  <svg
-                    className="w-5 h-5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+          {/* Mobile Filter Button */}
+          <div className="lg:hidden">
+            <button className="w-full px-4 py-3 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl font-medium text-white hover:bg-[#271E37]/60 transition-colors shadow-lg">
+              <span className="flex items-center justify-center gap-2">
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                  />
+                </svg>
+                Filters
+              </span>
+            </button>
+          </div>
+
+          {/* Main Content */}
+          <div className="flex-1 min-w-0">
+            {/* Search Bar Section */}
+            <div className="mb-6">
+              <div className="flex flex-col sm:flex-row items-center gap-4">
+                {/* Search Bar */}
+                <div className="flex-1 w-full">
+                  <div className="relative">
+                    <input
+                      type="text"
+                      placeholder="Search organizations, technologies, categories..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault()
+                          loadOrganizations()
+                        }
+                      }}
+                      className="w-full px-5 py-3 pl-12 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 text-white placeholder:text-white/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:border-[#8A6FA0]/50 transition-all shadow-lg"
                     />
-                  </svg>
-                  Filters
-                </span>
-              </button>
-            </div>
-
-            {/* Main Content */}
-            <div className="flex-1 min-w-0">
-              {/* Search Bar Section */}
-              <div className="mb-6">
-                <div className="flex flex-col sm:flex-row items-center gap-4">
-                  {/* Search Bar */}
-                  <div className="flex-1 w-full">
-                    <div className="relative">
-                      <input
-                        type="text"
-                        placeholder="Search organizations, technologies, categories..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            e.preventDefault()
-                            loadOrganizations()
-                          }
-                        }}
-                        className="w-full px-5 py-3 pl-12 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 text-white placeholder:text-white/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:border-[#8A6FA0]/50 transition-all shadow-lg"
+                    <svg
+                      className="absolute left-4 top-3.5 w-5 h-5 text-white/70"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
                       />
-                      <svg
-                        className="absolute left-4 top-3.5 w-5 h-5 text-white/70"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                        />
-                      </svg>
-                    </div>
+                    </svg>
                   </div>
-
-                  {/* Compare Button - Shows when organizations are selected */}
-                  {selectedForCompare.size > 0 && (
-                    <button
-                      onClick={handleCompare}
-                      disabled={selectedForCompare.size < 2}
-                      className="px-4 py-3 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed text-white rounded-xl font-medium transition-all flex items-center gap-2 shadow-lg hover:shadow-xl disabled:hover:shadow-lg whitespace-nowrap"
-                      title={
-                        selectedForCompare.size < 2
-                          ? "Select at least 2 organizations"
-                          : `Compare ${selectedForCompare.size} organizations`
-                      }
-                    >
-                      <svg
-                        className="w-5 h-5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                        />
-                      </svg>
-                      Compare ({selectedForCompare.size})
-                    </button>
-                  )}
-
-                  {/* Results Count */}
-                  {loading && initialLoad ? (
-                    <div className="px-5 py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white/70 text-sm font-medium whitespace-nowrap">
-                      Loading...
-                    </div>
-                  ) : (
-                    <div
-                      className={`px-5 py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white text-sm font-semibold whitespace-nowrap shadow-lg transition-opacity ${
-                        loading && !initialLoad ? "opacity-50" : ""
-                      }`}
-                    >
-                      {loading && !initialLoad ? (
-                        <div className="flex items-center gap-2">
-                          <div className="w-3 h-3 border-2 border-white/50 border-t-white rounded-full animate-spin"></div>
-                          <span>
-                            {totalResults} result{totalResults !== 1 ? "s" : ""}
-                          </span>
-                        </div>
-                      ) : (
-                        `${totalResults} result${totalResults !== 1 ? "s" : ""}`
-                      )}
-                    </div>
-                  )}
                 </div>
-              </div>
 
-              {/* Error Message */}
-              {error && (
-                <div className="mb-6 p-4 bg-red-900/20 backdrop-blur-md border border-red-500/30 rounded-xl text-red-200">
-                  <div className="flex items-center gap-2">
+                {/* Compare Button - Shows when organizations are selected */}
+                {selectedForCompare.size > 0 && (
+                  <button
+                    onClick={handleCompare}
+                    disabled={selectedForCompare.size < 2}
+                    className="px-4 py-3 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed text-white rounded-xl font-medium transition-all flex items-center gap-2 shadow-lg hover:shadow-xl disabled:hover:shadow-lg whitespace-nowrap"
+                    title={
+                      selectedForCompare.size < 2
+                        ? "Select at least 2 organizations"
+                        : `Compare ${selectedForCompare.size} organizations`
+                    }
+                  >
                     <svg
                       className="w-5 h-5"
                       fill="none"
@@ -1023,51 +1072,97 @@ function OrganizationsPageContent() {
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         strokeWidth={2}
-                        d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                        d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                       />
                     </svg>
-                    <span className="font-medium">{error}</span>
-                  </div>
-                </div>
-              )}
+                    Compare ({selectedForCompare.size})
+                  </button>
+                )}
 
-              {/* Organization Grid */}
-              {loading && initialLoad ? (
-                <div className="text-center py-20">
-                  <div className="inline-flex flex-col items-center gap-4">
-                    <div className="relative">
-                      <div className="w-12 h-12 border-3 border-white/20 rounded-full"></div>
-                      <div className="absolute top-0 left-0 w-12 h-12 border-3 border-[#8A6FA0] border-t-transparent rounded-full animate-spin"></div>
-                    </div>
-                    <p className="text-white/70 font-medium">
-                      Loading organizations...
-                    </p>
+                {/* Results Count */}
+                {loading && initialLoad ? (
+                  <div className="px-5 py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white/70 text-sm font-medium whitespace-nowrap">
+                    Loading...
                   </div>
-                </div>
-              ) : loading && organizations.length === 0 ? (
-                <div className="text-center py-20">
-                  <div className="inline-flex flex-col items-center gap-4">
-                    <div className="relative">
-                      <div className="w-12 h-12 border-3 border-white/20 rounded-full"></div>
-                      <div className="absolute top-0 left-0 w-12 h-12 border-3 border-[#8A6FA0] border-t-transparent rounded-full animate-spin"></div>
-                    </div>
-                    <p className="text-white/70 font-medium">
-                      Loading {selectedPrograms[0]} organizations...
-                    </p>
+                ) : (
+                  <div
+                    className={`px-5 py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white text-sm font-semibold whitespace-nowrap shadow-lg transition-opacity ${
+                      loading && !initialLoad ? "opacity-50" : ""
+                    }`}
+                  >
+                    {loading && !initialLoad ? (
+                      <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 border-2 border-white/50 border-t-white rounded-full animate-spin"></div>
+                        <span>
+                          {totalResults} result{totalResults !== 1 ? "s" : ""}
+                        </span>
+                      </div>
+                    ) : (
+                      `${totalResults} result${totalResults !== 1 ? "s" : ""}`
+                    )}
                   </div>
-                </div>
-              ) : (
-                <OrganizationGrid
-                  organizations={organizations}
-                  onCompareToggle={handleCompareToggle}
-                  selectedForCompare={selectedForCompare}
-                />
-              )}
+                )}
+              </div>
             </div>
+
+            {/* Error Message */}
+            {error && (
+              <div className="mb-6 p-4 bg-red-900/20 backdrop-blur-md border border-red-500/30 rounded-xl text-red-200">
+                <div className="flex items-center gap-2">
+                  <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
+                  <span className="font-medium">{error}</span>
+                </div>
+              </div>
+            )}
+
+            {/* Organization Grid */}
+            {loading && initialLoad ? (
+              <div className="text-center py-20">
+                <div className="inline-flex flex-col items-center gap-4">
+                  <div className="relative">
+                    <div className="w-12 h-12 border-3 border-white/20 rounded-full"></div>
+                    <div className="absolute top-0 left-0 w-12 h-12 border-3 border-[#8A6FA0] border-t-transparent rounded-full animate-spin"></div>
+                  </div>
+                  <p className="text-white/70 font-medium">
+                    Loading organizations...
+                  </p>
+                </div>
+              </div>
+            ) : loading && organizations.length === 0 ? (
+              <div className="text-center py-20">
+                <div className="inline-flex flex-col items-center gap-4">
+                  <div className="relative">
+                    <div className="w-12 h-12 border-3 border-white/20 rounded-full"></div>
+                    <div className="absolute top-0 left-0 w-12 h-12 border-3 border-[#8A6FA0] border-t-transparent rounded-full animate-spin"></div>
+                  </div>
+                  <p className="text-white/70 font-medium">
+                    Loading {selectedPrograms[0]} organizations...
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <OrganizationGrid
+                organizations={organizations}
+                onCompareToggle={handleCompareToggle}
+                selectedForCompare={selectedForCompare}
+              />
+            )}
           </div>
         </div>
       </div>
-    </div>
+    </>
   )
 }
 

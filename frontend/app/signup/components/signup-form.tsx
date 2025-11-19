@@ -259,11 +259,8 @@ export function SignupForm({
         new CustomEvent("auth-token-stored", { detail: { isNewLogin: true } })
       )
 
-      // Clear rate limit state on successful signup
-      clearRateLimitState()
-
-      // Redirect to home page
-      router.push("/")
+      // Redirect to dashboard
+      router.push("/dashboard")
     } catch (err) {
       console.error("Signup error:", err)
 
@@ -331,6 +328,8 @@ export function SignupForm({
     setGithubLoading(true)
     setError(null)
     try {
+      // Store redirect URL before OAuth redirect (default to dashboard)
+      localStorage.setItem("auth_redirect", "/dashboard")
       await signInWithOAuth("github", true) // true indicates this is signup
       // Note: signInWithOAuth redirects, so we don't need to set loading to false
     } catch (err) {
@@ -347,6 +346,8 @@ export function SignupForm({
     setGoogleLoading(true)
     setError(null)
     try {
+      // Store redirect URL before OAuth redirect (default to dashboard)
+      localStorage.setItem("auth_redirect", "/dashboard")
       await signInWithOAuth("google", true) // true indicates this is signup
       // Note: signInWithOAuth redirects, so we don't need to set loading to false
     } catch (err) {
