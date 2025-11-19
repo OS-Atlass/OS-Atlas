@@ -50,17 +50,60 @@ type FilterOptionsType = {
   communication_channels: string[]
 }
 
-const organizationsCache = new Map<
-  string,
-  {
-    organizations: Organization[]
-    totalResults: number
-    filterOptions: FilterOptionsType | undefined
-    timestamp: number
-  }
->()
+type CacheEntry = {
+  organizations: Organization[]
+  totalResults: number
+  filterOptions: FilterOptionsType | undefined
+  timestamp: number
+}
+
+const organizationsCache = new Map<string, CacheEntry>()
 
 const CACHE_DURATION = 5 * 60 * 1000 // 5 minutes
+const LOCALSTORAGE_CACHE_KEY = "organizations_cache_v2"
+const LOCALSTORAGE_CACHE_DURATION = 30 * 60 * 1000 // 30 minutes for localStorage
+
+// Load cache from localStorage on module load
+const loadCacheFromStorage = (): void => {
+  if (typeof window === "undefined") return
+  
+  try {
+    const stored = localStorage.getItem(LOCALSTORAGE_CACHE_KEY)
+    if (stored) {
+      const parsed = JSON.parse(stored) as Record<string, CacheEntry>
+      const now = Date.now()
+      
+      // Only load entries that are still valid
+      for (const [key, entry] of Object.entries(parsed)) {
+        if (now - entry.timestamp < LOCALSTORAGE_CACHE_DURATION) {
+          organizationsCache.set(key, entry)
+        }
+      }
+    }
+  } catch (error) {
+    console.error("Failed to load cache from localStorage:", error)
+  }
+}
+
+// Save cache to localStorage
+const saveCacheToStorage = (): void => {
+  if (typeof window === "undefined") return
+  
+  try {
+    const cacheObj: Record<string, CacheEntry> = {}
+    organizationsCache.forEach((value, key) => {
+      cacheObj[key] = value
+    })
+    localStorage.setItem(LOCALSTORAGE_CACHE_KEY, JSON.stringify(cacheObj))
+  } catch (error) {
+    console.error("Failed to save cache to localStorage:", error)
+  }
+}
+
+// Initialize cache from localStorage
+if (typeof window !== "undefined") {
+  loadCacheFromStorage()
+}
 
 // LocalStorage key for saving filters
 const FILTERS_STORAGE_KEY = "organizationFilters"
@@ -247,6 +290,63 @@ function OrganizationsPageContent() {
     }
   }, [getInitialPrograms])
 
+  // Pre-fetch all programs on mount for zero loading time when switching
+  useEffect(() => {
+    const programs: ProgramName[] = ["GSoC", "LFX", "SoB", "ESoC"]
+    const preFetchPromises: Promise<void>[] = []
+
+    programs.forEach((program) => {
+      const cacheKey = JSON.stringify({ program: [program] })
+      const cached = organizationsCache.get(cacheKey)
+      const cacheAge = cached ? Date.now() - cached.timestamp : Infinity
+      
+      // Only pre-fetch if cache doesn't exist or is stale
+      if (!cached || cacheAge >= CACHE_DURATION) {
+        const promise = fetchOrganizations({
+          program: [program],
+          page: 1,
+          limit: 1000,
+        })
+          .then((response) => {
+            const cacheEntry: CacheEntry = {
+              organizations: response.organizations,
+              totalResults: response.pagination.total,
+              filterOptions: response.filters
+                ? {
+                    programs: response.filters.programs || [],
+                    years: response.filters.years || [],
+                    categories: response.filters.categories || [],
+                    technologies: response.filters.technologies || [],
+                    topics: response.filters.topics || [],
+                    contribution_types: response.filters.contribution_types || [],
+                    difficulties: response.filters.difficulties || [],
+                    eligibility: response.filters.eligibility || [],
+                    communication_channels:
+                      response.filters.communication_channels || [],
+                  }
+                : undefined,
+              timestamp: Date.now(),
+            }
+            organizationsCache.set(cacheKey, cacheEntry)
+            saveCacheToStorage() // Persist to localStorage
+          })
+          .catch((error) => {
+            // Silently fail - pre-fetch is best effort
+            console.log(`Pre-fetch failed for ${program}:`, error)
+          })
+        
+        preFetchPromises.push(promise)
+      }
+    })
+
+    // Pre-fetch all programs in parallel (non-blocking)
+    if (preFetchPromises.length > 0) {
+      Promise.all(preFetchPromises).catch(() => {
+        // Ignore errors - pre-fetch is best effort
+      })
+    }
+  }, []) // Only run once on mount
+
   // Mark filters as restored after initial load
   useEffect(() => {
     if (!filtersRestoredRef.current) {
@@ -386,15 +486,11 @@ function OrganizationsPageContent() {
       return
     }
 
-    // Check if program changed - if so, clear organizations immediately
+    // Track program changes (but don't clear data - we'll show cached data instantly)
     const programChanged =
       JSON.stringify(previousProgramsRef.current) !==
       JSON.stringify(selectedPrograms)
     const isProgramChange = programChanged && !initialLoad
-    if (isProgramChange) {
-      setOrganizations([])
-      setTotalResults(0)
-    }
     previousProgramsRef.current = [...selectedPrograms]
 
     // Prevent concurrent requests
@@ -442,11 +538,15 @@ function OrganizationsPageContent() {
       minScore === null &&
       !debouncedSearchTerm.trim()
 
-    // Only use cache if it's available and we're not switching programs
-    if (hasOnlyProgramFilter && !isProgramChange) {
+    // ALWAYS check cache first - even when switching programs (for zero loading time)
+    if (hasOnlyProgramFilter) {
       const cached = organizationsCache.get(cacheKey)
-      if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
-        // Use cached data immediately
+      const cacheAge = cached ? Date.now() - cached.timestamp : Infinity
+      const isCacheValid = cached && cacheAge < CACHE_DURATION
+      
+      // If cache exists (even if slightly stale), show it immediately for zero loading time
+      if (cached) {
+        // Use cached data immediately - ZERO loading time
         setOrganizations(cached.organizations)
         setTotalResults(cached.totalResults)
         if (cached.filterOptions) {
@@ -464,67 +564,75 @@ function OrganizationsPageContent() {
           })
         }
         setInitialLoad(false)
-        setLoading(false)
-        // Still fetch in background to update cache
-        isFetchingRef.current = true
-        fetchOrganizations({
-          program: selectedPrograms,
-          page: 1,
-          limit: 1000,
-          signal: abortController.signal,
-        })
-          .then((response) => {
-            organizationsCache.set(cacheKey, {
-              organizations: response.organizations,
-              totalResults: response.pagination.total,
-              filterOptions: response.filters
-                ? {
-                    programs: response.filters.programs || [],
-                    years: response.filters.years || [],
-                    categories: response.filters.categories || [],
-                    technologies: response.filters.technologies || [],
-                    topics: response.filters.topics || [],
-                    contribution_types:
-                      response.filters.contribution_types || [],
-                    difficulties: response.filters.difficulties || [],
-                    eligibility: response.filters.eligibility || [],
-                    communication_channels:
-                      response.filters.communication_channels || [],
-                  }
-                : undefined,
-              timestamp: Date.now(),
+        setLoading(false) // No loading state - instant display
+        
+        // Only fetch in background if cache is stale or doesn't exist
+        if (!isCacheValid) {
+          // Fetch in background to update cache (silently, no loading state)
+          isFetchingRef.current = true
+          fetchOrganizations({
+            program: selectedPrograms,
+            page: 1,
+            limit: 1000,
+            signal: abortController.signal,
+          })
+            .then((response) => {
+              const cacheEntry: CacheEntry = {
+                organizations: response.organizations,
+                totalResults: response.pagination.total,
+                filterOptions: response.filters
+                  ? {
+                      programs: response.filters.programs || [],
+                      years: response.filters.years || [],
+                      categories: response.filters.categories || [],
+                      technologies: response.filters.technologies || [],
+                      topics: response.filters.topics || [],
+                      contribution_types:
+                        response.filters.contribution_types || [],
+                      difficulties: response.filters.difficulties || [],
+                      eligibility: response.filters.eligibility || [],
+                      communication_channels:
+                        response.filters.communication_channels || [],
+                    }
+                  : undefined,
+                timestamp: Date.now(),
+              }
+              organizationsCache.set(cacheKey, cacheEntry)
+              saveCacheToStorage() // Persist to localStorage
+              
+              // Silently update UI with fresh data
+              setOrganizations(response.organizations)
+              setTotalResults(response.pagination.total)
+              if (response.filters) {
+                setFilterOptions({
+                  programs: response.filters.programs || [],
+                  years: response.filters.years || [],
+                  categories: response.filters.categories || [],
+                  technologies: response.filters.technologies || [],
+                  topics: response.filters.topics || [],
+                  contribution_types: response.filters.contribution_types || [],
+                  difficulties: response.filters.difficulties || [],
+                  eligibility: response.filters.eligibility || [],
+                  communication_channels:
+                    response.filters.communication_channels || [],
+                })
+              }
+              isFetchingRef.current = false
+              abortControllerRef.current = null
             })
-            setOrganizations(response.organizations)
-            setTotalResults(response.pagination.total)
-            if (response.filters) {
-              setFilterOptions({
-                programs: response.filters.programs || [],
-                years: response.filters.years || [],
-                categories: response.filters.categories || [],
-                technologies: response.filters.technologies || [],
-                topics: response.filters.topics || [],
-                contribution_types: response.filters.contribution_types || [],
-                difficulties: response.filters.difficulties || [],
-                eligibility: response.filters.eligibility || [],
-                communication_channels:
-                  response.filters.communication_channels || [],
-              })
-            }
-            isFetchingRef.current = false
-            abortControllerRef.current = null
-          })
-          .catch((error) => {
-            // Ignore cancellation errors (user switching programs)
-            if (error instanceof Error && error.message === "Request was cancelled") {
-              console.log("Request cancelled (program switch)")
-              return
-            }
-            // Only set error for actual failures
-            console.error("Error fetching organizations:", error)
-            isFetchingRef.current = false
-            abortControllerRef.current = null
-          })
-        return
+            .catch((error) => {
+              // Ignore cancellation errors (user switching programs)
+              if (error instanceof Error && error.message === "Request was cancelled") {
+                console.log("Request cancelled (program switch)")
+                return
+              }
+              // Only log error, don't show to user (background refresh failed)
+              console.error("Error fetching organizations in background:", error)
+              isFetchingRef.current = false
+              abortControllerRef.current = null
+            })
+        }
+        return // Exit early - data already shown from cache
       }
     }
 
@@ -581,7 +689,7 @@ function OrganizationsPageContent() {
 
       // Cache the result if it's a simple program-only query
       if (hasOnlyProgramFilter) {
-        organizationsCache.set(cacheKey, {
+        const cacheEntry: CacheEntry = {
           organizations: response.organizations,
           totalResults: response.pagination.total,
           filterOptions: response.filters
@@ -599,7 +707,9 @@ function OrganizationsPageContent() {
               }
             : undefined,
           timestamp: Date.now(),
-        })
+        }
+        organizationsCache.set(cacheKey, cacheEntry)
+        saveCacheToStorage() // Persist to localStorage
       }
     } catch (err: unknown) {
       // Don't set error if request was aborted or cancelled (user switching programs)
