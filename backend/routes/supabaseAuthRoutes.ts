@@ -11,11 +11,61 @@ const router = express.Router();
 
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
 
+// Helper function to redact sensitive data
+function redactSensitiveData(obj: any): any {
+  if (!obj || typeof obj !== "object") {
+    return obj;
+  }
+
+  const sensitiveKeys = [
+    "authorization",
+    "cookie",
+    "set-cookie",
+    "password",
+    "otp",
+    "token",
+    "secret",
+    "ssn",
+    "email",
+    "access_token",
+    "refresh_token",
+  ];
+
+  if (Array.isArray(obj)) {
+    return obj.map((item) => redactSensitiveData(item));
+  }
+
+  const redacted: any = {};
+  for (const [key, value] of Object.entries(obj)) {
+    const keyLower = key.toLowerCase();
+    if (sensitiveKeys.some((sensitive) => keyLower.includes(sensitive))) {
+      redacted[key] = "[REDACTED]";
+    } else if (typeof value === "object" && value !== null) {
+      redacted[key] = redactSensitiveData(value);
+    } else {
+      redacted[key] = value;
+    }
+  }
+  return redacted;
+}
+
 // Logging middleware for debugging
+// Only runs in non-production or when DEBUG_AUTH is set
 router.use((req, res, next) => {
+  const isDebugMode =
+    process.env.NODE_ENV !== "production" || process.env.DEBUG_AUTH === "true";
+
+  // Always log basic request info
   console.log(`📥 ${req.method} ${req.path}`);
-  console.log("   Headers:", JSON.stringify(req.headers, null, 2));
-  console.log("   Body:", JSON.stringify(req.body, null, 2));
+
+  // Only log detailed headers/body in debug mode
+  if (isDebugMode) {
+    const redactedHeaders = redactSensitiveData(req.headers);
+    const redactedBody = redactSensitiveData(req.body);
+    console.log("   Headers:", JSON.stringify(redactedHeaders, null, 2));
+    console.log("   Body:", JSON.stringify(redactedBody, null, 2));
+  }
+
   next();
 });
 
