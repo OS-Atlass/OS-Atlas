@@ -2,13 +2,13 @@
 
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { Menu, X, LogOut } from "lucide-react"
+import { Menu, X } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
 import { useAuth } from "@/contexts/AuthContext"
 
 export default function Navbar() {
-  const { user, isAuthenticated, logout, loading } = useAuth()
+  const { user, isAuthenticated, loading } = useAuth()
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
@@ -96,18 +96,17 @@ export default function Navbar() {
                     {user.username}
                   </span>
                 </div>
-                {/* Logout button */}
+                {/* Dashboard link */}
                 <motion.div
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
-                  <button
-                    onClick={logout}
-                    className="px-4 py-2 bg-gradient-to-r from-[#533F67] via-[#8A6FA0] to-[#533F67] bg-[length:200%_auto] text-white rounded-xl hover:bg-[position:100%_0] transition-all duration-500 shadow-lg hover:shadow-xl font-semibold border border-[#8A6FA0]/50 backdrop-blur-sm flex items-center gap-2"
+                  <Link
+                    href="/dashboard"
+                    className="px-4 py-2 bg-gradient-to-r from-[#533F67] via-[#8A6FA0] to-[#533F67] bg-[length:200%_auto] text-white rounded-xl hover:bg-[position:100%_0] transition-all duration-500 shadow-lg hover:shadow-xl font-semibold border border-[#8A6FA0]/50 backdrop-blur-sm"
                   >
-                    <LogOut className="w-4 h-4" />
-                    Logout
-                  </button>
+                    Dashboard
+                  </Link>
                 </motion.div>
               </div>
             ) : (
@@ -196,16 +195,13 @@ export default function Navbar() {
                     {user.username}
                   </span>
                 </div>
-                <button
-                  onClick={() => {
-                    logout()
-                    setIsMobileMenuOpen(false)
-                  }}
-                  className="block w-full text-center px-4 py-2 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] text-white rounded-lg hover:from-[#8A6FA0] hover:to-[#533F67] transition-all font-medium border border-[#8A6FA0]/50 backdrop-blur-sm flex items-center justify-center gap-2"
+                <Link
+                  href="/dashboard"
+                  className="block w-full text-center px-4 py-2 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] text-white rounded-lg hover:from-[#8A6FA0] hover:to-[#533F67] transition-all font-medium border border-[#8A6FA0]/50 backdrop-blur-sm"
+                  onClick={() => setIsMobileMenuOpen(false)}
                 >
-                  <LogOut className="w-4 h-4" />
-                  Logout
-                </button>
+                  Dashboard
+                </Link>
               </>
             ) : (
               <>

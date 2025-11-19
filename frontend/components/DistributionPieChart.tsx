@@ -32,7 +32,7 @@ export function DistributionPieChart({
 }: DistributionPieChartProps) {
   // Always render the container, show empty state when no data
   const hasData = totalCount > 0 && data.length > 0
-  
+
   return (
     <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-3 shadow-lg">
       <div className="flex items-center justify-between mb-3">
@@ -41,12 +41,17 @@ export function DistributionPieChart({
           <h3 className="text-base font-semibold text-white">{title}</h3>
         </div>
         <div className="text-right">
-          <p className="text-xl font-bold text-white">{loading ? "..." : totalCount}</p>
+          <p className="text-xl font-bold text-white">
+            {loading ? "..." : totalCount}
+          </p>
           <p className="text-xs text-white/60">{totalLabel}</p>
         </div>
       </div>
       {loading ? (
-        <div className="flex items-center justify-center" style={{ height: "240px" }}>
+        <div
+          className="flex items-center justify-center"
+          style={{ height: "240px" }}
+        >
           <div className="text-center">
             <Loader2 className="w-8 h-8 text-[#B899D6] animate-spin mx-auto mb-3" />
             <p className="text-sm text-white/60">Loading chart data...</p>
@@ -84,7 +89,12 @@ export function DistributionPieChart({
               </Pie>
               <Tooltip
                 content={({ active, payload }) => {
-                  if (active && payload && payload.length && payload[0]?.payload) {
+                  if (
+                    active &&
+                    payload &&
+                    payload.length &&
+                    payload[0]?.payload
+                  ) {
                     const { payload: data } = payload[0]
                     return (
                       <div className="bg-[#1a1528] border border-[#8a6fa0] rounded-lg p-3 shadow-xl">
@@ -141,4 +151,3 @@ export function DistributionPieChart({
     </div>
   )
 }
-
