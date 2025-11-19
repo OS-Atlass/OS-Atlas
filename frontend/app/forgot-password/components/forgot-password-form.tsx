@@ -98,31 +98,27 @@ export function ForgotPasswordForm({
         return
       }
 
+      // Mark that we're transitioning to prevent cleanup from aborting
+      // This must be set BEFORE changing loading state to prevent useEffect re-run from aborting
+      transitioningToOtpRef.current = true
+
       setError(null)
       setSuccess(null)
       setLoading(true)
 
       try {
-        const response = await forgotPassword(initialEmail.trim())
+        await forgotPassword(initialEmail.trim())
 
         // Check again if aborted before updating state
         if (abortController.signal.aborted) {
           return
         }
 
-        // In development mode, show OTP if provided
-        if (response.devMode && response.otp) {
-          setSuccess(
-            `OTP has been sent! Development mode: Your OTP is ${response.otp}. Check your email or backend console.`
-          )
-        } else {
-          setSuccess("OTP has been sent to your email. Please check your inbox.")
-        }
+        setSuccess("OTP has been sent to your email. Please check your inbox.")
 
         // Update step and loading state together
         // React will batch these updates
-        // Mark that we're transitioning to OTP to prevent cleanup from interfering
-        transitioningToOtpRef.current = true
+        // transitioningToOtpRef is already set above to prevent cleanup abort
         setLoading(false)
         setStep("otp")
       } catch (err) {
@@ -160,20 +156,14 @@ export function ForgotPasswordForm({
 
   const handleRequestOTP = async (e: React.FormEvent) => {
     e.preventDefault()
+
     setError(null)
     setSuccess(null)
     setLoading(true)
 
     try {
-      const response = await forgotPassword(email.trim())
-      // In development mode, show OTP if provided
-      if (response.devMode && response.otp) {
-        setSuccess(
-          `OTP has been sent! Development mode: Your OTP is ${response.otp}. Check your email or backend console.`
-        )
-      } else {
-        setSuccess("OTP has been sent to your email. Please check your inbox.")
-      }
+      await forgotPassword(email.trim())
+      setSuccess("OTP has been sent to your email. Please check your inbox.")
       setStep("otp")
     } catch (err) {
       const errorMessage =
@@ -206,7 +196,9 @@ export function ForgotPasswordForm({
   }
 
   // Client-side password validation function
-  const validatePassword = (password: string): { isValid: boolean; errors: string[] } => {
+  const validatePassword = (
+    password: string
+  ): { isValid: boolean; errors: string[] } => {
     const errors: string[] = []
 
     if (!password) {
@@ -298,23 +290,12 @@ export function ForgotPasswordForm({
         <CardHeader>
           <CardTitle>Reset Your Password</CardTitle>
           <CardDescription>
-            {mounted &&
-              step === "email" &&
-              !initialEmail &&
-              "Enter your email address to receive a reset OTP"}
-            {mounted &&
-              step === "email" &&
-              initialEmail &&
+            {step === "email" &&
               !loading &&
               "Enter your email address to receive a reset OTP"}
-            {mounted &&
-              step === "email" &&
-              initialEmail &&
-              loading &&
-              "Sending OTP to your email..."}
-            {mounted && step === "otp" && "Enter the OTP sent to your email"}
-            {mounted && step === "password" && "Enter your new password"}
-            {!mounted && "Enter your email address to receive a reset OTP"}
+            {step === "email" && loading && "Sending OTP to your email..."}
+            {step === "otp" && "Enter the OTP sent to your email"}
+            {step === "password" && "Enter your new password"}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -379,7 +360,7 @@ export function ForgotPasswordForm({
           )}
 
           {/* Step 2: OTP */}
-          {mounted && step === "otp" && (
+          {step === "otp" && (
             <form onSubmit={handleVerifyOTP}>
               <FieldGroup>
                 <Field>
