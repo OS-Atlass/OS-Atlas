@@ -406,12 +406,18 @@ export async function signInWithEmail(email: string, password: string) {
       throw new Error(data.error || "Login failed")
     }
 
-    // Store tokens
+    // Store tokens and user immediately
     // ⚠️ SECURITY: Tokens stored in localStorage are vulnerable to XSS.
     // Consider httpOnly cookies for production (requires backend support).
     if (data.accessToken) {
       setToken(data.accessToken)
       localStorage.setItem("authProvider", "local")
+      
+      // Store user immediately if returned from backend
+      if (data.user) {
+        localStorage.setItem("user", JSON.stringify(data.user))
+      }
+      
       // Use Supabase session from backend response, or from frontend authData
       const supabaseAccessToken =
         data.supabaseSession?.access_token || authData.session?.access_token

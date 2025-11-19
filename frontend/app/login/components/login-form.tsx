@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { signInWithEmail, signInWithOAuth } from "@/lib/supabaseAuth"
+import { useAuth } from "@/contexts/AuthContext"
 
 function LoginFormContent({
   className,
@@ -26,6 +27,7 @@ function LoginFormContent({
 }: React.ComponentProps<"div">) {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const { waitForAuth } = useAuth()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [emailLoading, setEmailLoading] = useState(false)
@@ -64,10 +66,27 @@ function LoginFormContent({
     try {
       await signInWithEmail(email.trim(), password)
 
-      // Dispatch event to notify AuthContext
+      // Dispatch event to notify AuthContext with a flag to force verification
       window.dispatchEvent(
-        new CustomEvent("auth-token-stored", { detail: { isNewLogin: true } })
+        new CustomEvent("auth-token-stored", { detail: { isNewLogin: true, forceVerify: true } })
       )
+
+      // Wait for AuthContext to verify the token before redirecting
+      // Since user is now stored immediately, this should be quick
+      if (waitForAuth) {
+        try {
+          const authReady = await waitForAuth(2000) // Wait up to 2 seconds
+          if (!authReady) {
+            console.warn("Auth verification timed out, but proceeding with redirect")
+          }
+        } catch (err) {
+          console.error("Auth verification failed:", err)
+          // Proceed with redirect anyway - user data is already stored
+        }
+      } else {
+        // Fallback: wait a bit if waitForAuth is not available
+        await new Promise(resolve => setTimeout(resolve, 300))
+      }
 
       // Redirect to the redirect URL or home page
       const redirectUrl = getRedirectUrl()
