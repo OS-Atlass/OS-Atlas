@@ -129,6 +129,7 @@ export async function fetchOrganizations(params: {
   min_score?: number
   page?: number
   limit?: number
+  signal?: AbortSignal
 }): Promise<OrganizationsResponse> {
   const queryParams = new URLSearchParams()
 
@@ -194,44 +195,78 @@ export async function fetchOrganizations(params: {
 
   // Add timeout and retry logic
   const fetchWithRetry = async (retries = 2): Promise<Response> => {
-    const controller = new AbortController()
-    const timeoutId = setTimeout(() => controller.abort(), 10000) // 10 second timeout
+    // Use external signal if provided, otherwise create timeout controller
+    let signal: AbortSignal
+    let timeoutId: NodeJS.Timeout | null = null
+    const isExternalSignal = !!params.signal
+
+    if (params.signal) {
+      // Use external signal directly (caller is responsible for aborting)
+      signal = params.signal
+    } else {
+      // Create timeout controller for automatic timeout
+      // Increased timeout to 30 seconds for program switches and large queries
+      const timeoutController = new AbortController()
+      timeoutId = setTimeout(() => timeoutController.abort(), 30000) // 30 second timeout
+      signal = timeoutController.signal
+    }
 
     try {
       const response = await fetch(
         `${API_BASE_URL}/api/organizations?${queryParams.toString()}`,
         {
           cache: "default",
-          signal: controller.signal,
+          signal,
           headers: {
             Accept: "application/json",
             "Accept-Encoding": "gzip, deflate, br",
           },
         }
       )
-      clearTimeout(timeoutId)
+      if (timeoutId) clearTimeout(timeoutId)
       return response
     } catch (error) {
-      clearTimeout(timeoutId)
+      if (timeoutId) clearTimeout(timeoutId)
+
+      // Check if signal was aborted (user cancelled or timeout)
+      const isAborted = signal.aborted || (error instanceof Error && error.name === "AbortError")
+      
+      // If aborted by external signal (user switching programs), don't retry
+      if (isAborted && isExternalSignal) {
+        throw new Error("Request was cancelled")
+      }
 
       // If it's an abort (timeout) or network error and we have retries left
       const errorName = error instanceof Error ? error.name : String(error)
       const errorMessage =
         error instanceof Error ? error.message : String(error)
+      
+      // Only retry if not aborted and we have retries left
       if (
+        !isAborted &&
         (errorName === "AbortError" || errorMessage === "Failed to fetch") &&
         retries > 0
       ) {
         console.warn(`Fetch failed, retrying... (${retries} retries left)`)
+        // Check if signal is still valid before retrying
+        if (signal.aborted) {
+          throw new Error("Request was cancelled")
+        }
         await new Promise((resolve) => setTimeout(resolve, 1000)) // Wait 1 second before retry
+        // Pass the signal to the retry (if it's external, it should still be valid)
         return fetchWithRetry(retries - 1)
       }
 
       // Provide more specific error messages
-      if (errorName === "AbortError") {
+      if (isAborted && !isExternalSignal) {
+        // Timeout (not user cancellation)
         throw new Error(
           "Request timeout: Backend server is not responding. Please check if the server is running."
         )
+      }
+      if (isAborted && isExternalSignal) {
+        // User cancellation (switching programs)
+        throw new Error("Request was cancelled")
       }
       if (errorMessage === "Failed to fetch") {
         throw new Error(
@@ -427,13 +462,28 @@ export async function fetchStatistics(params?: {
   }
 
   const url = `${API_BASE_URL}/api/statistics${queryParams.toString() ? `?${queryParams.toString()}` : ""}`
-  const response = await fetch(url)
 
-  if (!response.ok) {
-    throw new Error("Failed to fetch statistics")
+  try {
+    const response = await fetch(url)
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}))
+      const errorMessage =
+        errorData.message ||
+        errorData.error ||
+        `HTTP ${response.status}: ${response.statusText}`
+      throw new Error(`Failed to fetch statistics: ${errorMessage}`)
+    }
+
+    return response.json()
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error
+    }
+    throw new Error(
+      "Failed to fetch statistics: Network error or invalid response"
+    )
   }
-
-  return response.json()
 }
 
 // User count API
@@ -457,7 +507,8 @@ export async function fetchUserCount(): Promise<UserCountResponse> {
   } catch (error) {
     // Return a fallback count if the request fails
     // This allows the component to gracefully handle errors
-    throw error
+    console.warn("Failed to fetch user count:", error)
+    return { count: 0 }
   }
 }
 
@@ -797,6 +848,40 @@ export interface IssuesResponse {
   total: number
 }
 
+// Program-specific analytics types
+export interface ProgramPR {
+  orgName: string
+  repoName: string
+  title: string
+  url: string
+  state: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ProgramIssue {
+  orgName: string
+  repoName: string
+  title: string
+  url: string
+  state: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ProgramAnalyticsResponse {
+  pr: {
+    open: ProgramPR[]
+    merged: ProgramPR[]
+    closed: ProgramPR[]
+  }
+  issues: {
+    open: ProgramIssue[]
+    assignedOpen: ProgramIssue[]
+    closed: ProgramIssue[]
+  }
+}
+
 export async function fetchUserPRs(token: string): Promise<PRsResponse> {
   try {
     const response = await fetch(`${API_BASE_URL}/api/analytics/prs`, {
@@ -894,4 +979,180 @@ export async function fetchUserAssignedIssues(
   }
 
   return response.json()
+}
+
+// Program-specific analytics types
+export interface ProgramPR {
+  url: string
+  title: string
+  orgName: string
+  repoName: string
+  updatedAt: string
+}
+
+export interface ProgramIssue {
+  url: string
+  title: string
+  orgName: string
+  repoName: string
+  updatedAt: string
+}
+
+export interface ProgramAnalyticsResponse {
+  pr: {
+    open: ProgramPR[]
+    merged: ProgramPR[]
+    closed: ProgramPR[]
+  }
+  issues: {
+    open: ProgramIssue[]
+    closed: ProgramIssue[]
+    assignedOpen: ProgramIssue[]
+  }
+}
+
+export async function fetchProgramAnalytics(
+  token: string,
+  program: "GSoC" | "LFX" | "SoB" | "ESoC"
+): Promise<ProgramAnalyticsResponse> {
+  try {
+    // Fetch all PRs and issues
+    const [prsResponse, openedIssuesResponse, assignedIssuesResponse] =
+      await Promise.all([
+        fetchUserPRs(token),
+        fetchUserOpenedIssues(token),
+        fetchUserAssignedIssues(token),
+      ])
+
+    // Fetch organizations for the selected program to filter repositories
+    const orgsResponse = await fetchOrganizations({
+      program,
+      limit: 1000, // Get all organizations for the program
+    })
+
+    // Create a set of organization GitHub URLs/names for quick lookup
+    const programOrgSet = new Set<string>()
+    orgsResponse.organizations.forEach((org) => {
+      if (org.github_url) {
+        // Extract org name from GitHub URL (e.g., "https://github.com/orgname" -> "orgname")
+        const match = org.github_url.match(/github\.com[/:]([^/]+)/i)
+        if (match) {
+          programOrgSet.add(match[1].toLowerCase())
+        }
+      }
+    })
+
+    // Helper function to check if a repository belongs to the program
+    const belongsToProgram = (repoFullName: string): boolean => {
+      if (!repoFullName) return false
+      const [orgName] = repoFullName.split("/")
+      return programOrgSet.has(orgName.toLowerCase())
+    }
+
+    // Helper function to extract org and repo names
+    const extractNames = (repoFullName: string) => {
+      const parts = repoFullName.split("/")
+      return {
+        orgName: parts[0] || "",
+        repoName: parts[1] || "",
+      }
+    }
+
+    // Filter and categorize PRs
+    const programPRs = prsResponse.prs.filter((pr) =>
+      belongsToProgram(pr.repository.fullName)
+    )
+
+    const openPRs: ProgramPR[] = []
+    const mergedPRs: ProgramPR[] = []
+    const closedPRs: ProgramPR[] = []
+
+    programPRs.forEach((pr) => {
+      const { orgName, repoName } = extractNames(pr.repository.fullName)
+      const programPR: ProgramPR = {
+        url: pr.url,
+        title: pr.title,
+        orgName,
+        repoName,
+        state: pr.state,
+        createdAt: pr.createdAt,
+        updatedAt: pr.updatedAt,
+      }
+
+      if (pr.mergedAt) {
+        mergedPRs.push(programPR)
+      } else if (pr.state === "open") {
+        openPRs.push(programPR)
+      } else {
+        closedPRs.push(programPR)
+      }
+    })
+
+    // Filter and categorize opened issues
+    const programOpenedIssues = openedIssuesResponse.issues.filter((issue) =>
+      belongsToProgram(issue.repository.fullName)
+    )
+
+    const openIssues: ProgramIssue[] = []
+    const closedIssues: ProgramIssue[] = []
+
+    programOpenedIssues.forEach((issue) => {
+      const { orgName, repoName } = extractNames(issue.repository.fullName)
+      const programIssue: ProgramIssue = {
+        url: issue.url,
+        title: issue.title,
+        orgName,
+        repoName,
+        state: issue.state,
+        createdAt: issue.createdAt,
+        updatedAt: issue.updatedAt,
+      }
+
+      if (issue.state === "open") {
+        openIssues.push(programIssue)
+      } else {
+        closedIssues.push(programIssue)
+      }
+    })
+
+    // Filter assigned issues
+    const programAssignedIssues = assignedIssuesResponse.issues.filter(
+      (issue) =>
+        belongsToProgram(issue.repository.fullName) && issue.state === "open"
+    )
+
+    const assignedOpenIssues: ProgramIssue[] = programAssignedIssues.map(
+      (issue) => {
+        const { orgName, repoName } = extractNames(issue.repository.fullName)
+        return {
+          url: issue.url,
+          title: issue.title,
+          orgName,
+          repoName,
+          state: issue.state,
+          createdAt: issue.createdAt,
+          updatedAt: issue.updatedAt,
+        }
+      }
+    )
+
+    return {
+      pr: {
+        open: openPRs,
+        merged: mergedPRs,
+        closed: closedPRs,
+      },
+      issues: {
+        open: openIssues,
+        closed: closedIssues,
+        assignedOpen: assignedOpenIssues,
+      },
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error
+    }
+    console.error("Unexpected error in fetchProgramAnalytics:", error)
+    throw new Error("Failed to fetch program analytics: Unexpected error")
+  }
 }

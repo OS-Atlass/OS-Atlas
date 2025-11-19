@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Note: To disable Turbopack, use the --webpack flag:
+  // npm run dev -- --webpack
+  // Or configure Turbopack with: turbopack: { ... }
 }
 
 export default nextConfig

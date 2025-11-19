@@ -1,583 +1,443 @@
 "use client"
 
-import { useState } from "react"
-import Link from "next/link"
-import { Home, ExternalLink, CheckCircle2, Info } from "lucide-react"
-import Header from "@/components/Header"
-import NavigationSidebar from "@/components/NavigationSidebar"
+import { useState, useEffect, useCallback, useMemo, Suspense } from "react"
+import { useSearchParams, useRouter } from "next/navigation"
+import { ArrowRight, GitCompare, X } from "lucide-react"
+import { fetchOrganizations, Organization } from "@/lib/api"
+import OrganizationGrid from "@/components/OrganizationGrid"
+import Image from "next/image"
 
-interface ProgramComparison {
-  program: "GSoC" | "LFX" | "SoB" | "ESoC"
-  name: string
-  eligibility: string[]
-  stipend: {
-    amount: string
-    currency: string
-    notes?: string
-  }
-  programFocus: string[]
-  applicationProcess: {
-    steps: string[]
-    timeline: string
-    requirements: string[]
-  }
-  officialUrl: string
-  color: {
-    bg: string
-    text: string
-    border: string
-    solid: string
-  }
+type ProgramName = "GSoC" | "LFX" | "SoB" | "ESoC"
+
+// Debounce hook
+function useDebounce<T>(value: T, delay: number): T {
+  const [debouncedValue, setDebouncedValue] = useState<T>(value)
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value)
+    }, delay)
+
+    return () => {
+      clearTimeout(handler)
+    }
+  }, [value, delay])
+
+  return debouncedValue
 }
 
-const programData: ProgramComparison[] = [
-  {
-    program: "GSoC",
-    name: "Google Summer of Code",
-    eligibility: [
-      "University students (18+)",
-      "Open to students worldwide",
-      "Must be eligible to work in their country",
-      "Can participate multiple times",
-    ],
-    stipend: {
-      amount: "$2,400 - $6,000",
-      currency: "USD",
-      notes: "Amount varies by project size (175h or 350h) and location",
-    },
-    programFocus: [
-      "General Open Source",
-      "All programming languages",
-      "Web, Mobile, AI/ML, Systems, etc.",
-      "Diverse project types",
-    ],
-    applicationProcess: {
-      steps: [
-        "Browse accepted organizations",
-        "Discuss project ideas with mentors",
-        "Submit proposal (1-2 pages)",
-        "Mentors review and rank proposals",
-        "Google selects final contributors",
-      ],
-      timeline: "Applications open late March, close early April",
-      requirements: [
-        "Proposal describing your project",
-        "Previous coding experience",
-        "Communication with mentors",
-        "No formal application form (proposal-based)",
-      ],
-    },
-    officialUrl: "https://summerofcode.withgoogle.com/",
-    color: {
-      bg: "bg-purple-100 dark:bg-purple-900/30",
-      text: "text-purple-800 dark:text-purple-200",
-      border: "border-purple-300 dark:border-purple-700",
-      solid: "bg-purple-600",
-    },
-  },
-  {
-    program: "LFX",
-    name: "LFX Mentorship",
-    eligibility: [
-      "Open to all (students and professionals)",
-      "No age restrictions",
-      "Global participation",
-      "Can participate multiple times",
-    ],
-    stipend: {
-      amount: "$3,000 - $6,000",
-      currency: "USD",
-      notes: "Varies by project and mentorship term (Spring/Summer/Fall)",
-    },
-    programFocus: [
-      "Cloud Native Technologies",
-      "Kubernetes, CNCF projects",
-      "Linux Kernel",
-      "Open Source Infrastructure",
-    ],
-    applicationProcess: {
-      steps: [
-        "Browse available mentorships",
-        "Review project requirements",
-        "Submit application via LFX platform",
-        "Mentors review applications",
-        "Selected mentees announced",
-      ],
-      timeline:
-        "Three terms per year (Spring, Summer, Fall) - Applications open ~4 weeks before term starts",
-      requirements: [
-        "Application form on LFX platform",
-        "Resume/CV",
-        "Cover letter",
-        "Technical skills matching project",
-      ],
-    },
-    officialUrl: "https://lfx.linuxfoundation.org/tools/mentorship/",
-    color: {
-      bg: "bg-purple-100 dark:bg-purple-900/30",
-      text: "text-purple-800 dark:text-purple-200",
-      border: "border-purple-300 dark:border-purple-700",
-      solid: "bg-purple-600",
-    },
-  },
-  {
-    program: "SoB",
-    name: "Summer of Bitcoin",
-    eligibility: [
-      "University students",
-      "Open to students worldwide",
-      "Must be enrolled in a degree program",
-      "Bitcoin/cryptocurrency interest required",
-    ],
-    stipend: {
-      amount: "$3,000 - $6,000",
-      currency: "USD",
-      notes:
-        "Amount varies by project complexity and track (Developer/Designer)",
-    },
-    programFocus: [
-      "Bitcoin & Cryptocurrency",
-      "Blockchain Development",
-      "Bitcoin Core",
-      "Lightning Network",
-      "Bitcoin Infrastructure",
-    ],
-    applicationProcess: {
-      steps: [
-        "Browse available projects",
-        "Review mentor profiles",
-        "Submit application with proposal",
-        "Mentors review applications",
-        "Selected students announced",
-      ],
-      timeline: "Applications typically open January-March",
-      requirements: [
-        "Project proposal",
-        "Portfolio/GitHub profile",
-        "Bitcoin knowledge demonstration",
-        "Track selection (Developer or Designer)",
-      ],
-    },
-    officialUrl: "https://www.summerofbitcoin.org/",
-    color: {
-      bg: "bg-purple-100 dark:bg-purple-900/30",
-      text: "text-purple-800 dark:text-purple-200",
-      border: "border-purple-300 dark:border-purple-700",
-      solid: "bg-purple-600",
-    },
-  },
-  {
-    program: "ESoC",
-    name: "European Summer of Code",
-    eligibility: [
-      "Open to all (students and professionals)",
-      "No age restrictions",
-      "Global participation",
-      "Focus on European timezone-friendly collaboration",
-    ],
-    stipend: {
-      amount: "€1,000 - €5,000",
-      currency: "EUR",
-      notes:
-        "Varies by project and sponsor (e.g., prefix.dev, German Center for Open Source AI)",
-    },
-    programFocus: [
-      "AI & Machine Learning",
-      "Applied Open Source",
-      "European Open Source Projects",
-      "Scientific Computing",
-      "Data Science",
-    ],
-    applicationProcess: {
-      steps: [
-        "Browse released projects (batches)",
-        "Review project-specific requirements",
-        "Follow project-specific application steps",
-        "Submit application",
-        "Results announced within 6 weeks",
-      ],
-      timeline:
-        "Projects released in batches (March-April), Applications close mid-May",
-      requirements: [
-        "Project-specific application steps",
-        "Technical skills demonstration",
-        "Registration on ESoC platform",
-        "Varies by project and sponsor",
-      ],
-    },
-    officialUrl: "https://www.esoc.dev/",
-    color: {
-      bg: "bg-purple-100 dark:bg-purple-900/30",
-      text: "text-purple-800 dark:text-purple-200",
-      border: "border-purple-300 dark:border-purple-700",
-      solid: "bg-purple-600",
-    },
-  },
-]
+function CompareProgramsPageContent() {
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  const [organizations, setOrganizations] = useState<Organization[]>([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [totalResults, setTotalResults] = useState(0)
+  const [searchTerm, setSearchTerm] = useState("")
+  const debouncedSearchTerm = useDebounce(searchTerm, 300)
 
-export default function CompareProgramsPage() {
-  const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set())
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  // Get initial program from URL
+  const initialProgram = useMemo(() => {
+    const programParam = searchParams.get("program")
+    if (programParam && ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)) {
+      return programParam as ProgramName
+    }
+    return null
+  }, [searchParams])
 
-  const toggleRow = (rowKey: string) => {
-    setExpandedRows((prev) => {
-      const newSet = new Set(prev)
-      if (newSet.has(rowKey)) {
-        newSet.delete(rowKey)
-      } else {
-        newSet.add(rowKey)
+  const [selectedProgram, setSelectedProgram] = useState<ProgramName | null>(
+    initialProgram
+  )
+  const [selectedForCompare, setSelectedForCompare] = useState<Set<string>>(
+    new Set()
+  )
+
+  // Helper function to get valid selected IDs from current organizations
+  const getValidSelectedIds = useCallback(
+    (orgs: Organization[], selected: Set<string>) => {
+      const validIds = new Set(orgs.map((org) => org._id))
+      return new Set(Array.from(selected).filter((id) => validIds.has(id)))
+    },
+    []
+  )
+
+  // Load organizations
+  const loadOrganizations = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+
+    try {
+      const response = await fetchOrganizations({
+        search: debouncedSearchTerm.trim() || undefined,
+        program: selectedProgram ? [selectedProgram] : undefined,
+        page: 1,
+        limit: 1000,
+      })
+
+      setOrganizations(response.organizations)
+      setTotalResults(response.pagination.total)
+
+      // Prune selectedForCompare to only include IDs that exist in the new organizations
+      setSelectedForCompare((prev) => {
+        const validIds = getValidSelectedIds(response.organizations, prev)
+        return validIds
+      })
+    } catch (err: unknown) {
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to load organizations"
+      setError(errorMessage)
+      console.error("Failed to load organizations:", err)
+    } finally {
+      setLoading(false)
+    }
+  }, [debouncedSearchTerm, selectedProgram, getValidSelectedIds])
+
+  useEffect(() => {
+    loadOrganizations()
+  }, [loadOrganizations])
+
+  const handleProgramChange = (program: ProgramName | null) => {
+    setSelectedProgram(program)
+    // Update URL
+    if (program) {
+      router.replace(`/programs/compare?program=${program}`)
+    } else {
+      router.replace("/programs/compare")
+    }
+  }
+
+  const handleCompareToggle = useCallback(
+    (orgId: string, checked: boolean) => {
+      // Only allow toggling if the organization exists in the current list
+      const orgExists = organizations.some((org) => org._id === orgId)
+      if (!orgExists && checked) {
+        return
       }
+
+      setSelectedForCompare((prev) => {
+        const newSet = new Set(prev)
+        if (checked && newSet.size < 5) {
+          newSet.add(orgId)
+        } else if (!checked) {
+          newSet.delete(orgId)
+        }
+        return newSet
+      })
+    },
+    [organizations]
+  )
+
+  const handleCompare = useCallback(() => {
+    // Resolve slugs from current organizations array
+    const slugs = Array.from(selectedForCompare)
+      .map((id) => {
+        const org = organizations.find((org) => org._id === id)
+        return org?.slug
+      })
+      .filter(
+        (slug): slug is string => typeof slug === "string" && slug.trim() !== ""
+      )
+
+    // Require at least 2 valid slugs before navigating
+    if (slugs.length < 2) {
+      setError(
+        "Please select at least 2 valid organizations to compare. Some selected organizations may no longer be available."
+      )
+      // Clear error after 5 seconds
+      setTimeout(() => setError(null), 5000)
+      return
+    }
+
+    router.push(`/compare?orgs=${slugs.join(",")}`)
+  }, [selectedForCompare, organizations, router])
+
+  const handleRemoveFromCompare = (orgId: string) => {
+    setSelectedForCompare((prev) => {
+      const newSet = new Set(prev)
+      newSet.delete(orgId)
       return newSet
     })
   }
 
+  const getProgramColor = (program: ProgramName) => {
+    switch (program) {
+      case "GSoC":
+        return {
+          bg: "bg-yellow-500/20",
+          text: "text-yellow-300",
+          border: "border-yellow-500/50",
+          solid: "bg-yellow-600",
+        }
+      case "LFX":
+        return {
+          bg: "bg-blue-500/20",
+          text: "text-blue-300",
+          border: "border-blue-500/50",
+          solid: "bg-blue-600",
+        }
+      case "SoB":
+        return {
+          bg: "bg-orange-500/20",
+          text: "text-orange-300",
+          border: "border-orange-500/50",
+          solid: "bg-orange-600",
+        }
+      case "ESoC":
+        return {
+          bg: "bg-blue-700/20",
+          text: "text-blue-300",
+          border: "border-blue-700/50",
+          solid: "bg-blue-800",
+        }
+      default:
+        return {
+          bg: "bg-gray-500/20",
+          text: "text-gray-300",
+          border: "border-gray-500/50",
+          solid: "bg-gray-600",
+        }
+    }
+  }
+
   return (
-    <div className="relative min-h-screen">
-      {/* Background matching landing page */}
-      <div className="fixed inset-0 bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] -z-10" />
-
-      {/* Flowing Organic Shapes - Purple */}
-      <div className="fixed top-0 left-0 w-full h-1/2 bg-gradient-to-br from-[#533F67]/20 via-[#8A6FA0]/15 to-transparent rounded-b-[50%] blur-3xl -z-10" />
-      <div className="fixed bottom-0 right-0 w-full h-1/2 bg-gradient-to-tl from-[#8A6FA0]/20 via-[#533F67]/15 to-transparent rounded-t-[50%] blur-3xl -z-10" />
-
-      {/* Radial Gradients for Depth */}
-      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_20%_30%,rgba(138,111,160,0.15),transparent_60%)] -z-10" />
-      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_80%_70%,rgba(83,63,103,0.15),transparent_60%)] -z-10" />
-
-      <div className="relative z-0">
-        <Header />
-        <NavigationSidebar onCollapseChange={setSidebarCollapsed} />
-
-        {/* Breadcrumb Navigation */}
-        <div
-          className={`bg-[#271E37]/40 backdrop-blur-sm border-b border-[#8A6FA0]/30 py-3 px-4 pt-20 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}
-        >
-          <div className="max-w-7xl mx-auto">
-            <nav className="flex items-center gap-2 text-sm">
-              <Link
-                href="/"
-                className="flex items-center gap-1 text-white/70 hover:text-white transition-colors"
-              >
-                <Home className="w-4 h-4" />
-                <span>Home</span>
-              </Link>
-              <span className="text-white/50">/</span>
-              <Link
-                href="/organizations"
-                className="text-white/70 hover:text-white transition-colors"
-              >
-                Organizations
-              </Link>
-              <span className="text-white/50">/</span>
-              <span className="text-white font-medium">Compare Programs</span>
-            </nav>
-          </div>
+    <div className="min-h-screen bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37]">
+      <div className="relative w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
+        <div className="mb-8 relative border-b border-[#8A6FA0]/30 pb-8">
+          <h1 className="text-3xl md:text-4xl font-bold mb-3">
+            <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+              Compare Organizations
+            </span>
+          </h1>
+          <p className="text-white/70 text-base md:text-lg">
+            Select organizations to compare side by side. Choose up to 5
+            organizations.
+          </p>
         </div>
 
-        {/* Main Content */}
-        <div
-          className={`max-w-7xl mx-auto px-4 py-8 transition-all duration-300 ${sidebarCollapsed ? "lg:ml-16" : "lg:ml-56"}`}
-        >
-          {/* Header */}
-          <div className="mb-8">
-            <h1 className="text-4xl font-bold mb-3">
-              <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-                Compare Open Source Programs
-              </span>
-            </h1>
-            <p className="text-lg text-white/70">
-              Find the perfect program for you by comparing eligibility,
-              stipends, focus areas, and application processes
-            </p>
-          </div>
-
-          {/* Comparison Table */}
-          <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg shadow-lg overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr className="bg-[#533F67]/40 border-b-2 border-[#8A6FA0]/30">
-                    <th className="text-left p-4 font-semibold text-white sticky left-0 bg-[#533F67]/40 z-10 min-w-[200px]">
-                      Feature
-                    </th>
-                    {programData.map((program) => (
-                      <th
-                        key={program.program}
-                        className={`p-4 text-center min-w-[250px] bg-[#271E37]/60 border-l border-[#8A6FA0]/30`}
+        {/* Program Filter */}
+        <div className="mb-6 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-6">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <label className="text-sm font-medium text-white/70 mb-2 block">
+                Filter by Program (Optional)
+              </label>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  onClick={() => handleProgramChange(null)}
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                    selectedProgram === null
+                      ? "bg-[#8A6FA0] text-white shadow-lg"
+                      : "bg-[#533F67]/50 text-white/70 hover:bg-[#533F67]/70 border border-[#8A6FA0]/30"
+                  }`}
+                >
+                  All Programs
+                </button>
+                {(["GSoC", "LFX", "SoB", "ESoC"] as ProgramName[]).map(
+                  (program) => {
+                    const colors = getProgramColor(program)
+                    const isSelected = selectedProgram === program
+                    return (
+                      <button
+                        key={program}
+                        onClick={() => handleProgramChange(program)}
+                        className={`px-4 py-2 rounded-lg text-sm font-medium transition-all border ${
+                          isSelected
+                            ? `${colors.solid} text-white shadow-lg border-transparent`
+                            : `${colors.bg} ${colors.text} ${colors.border} hover:opacity-80`
+                        }`}
                       >
-                        <div className="flex flex-col items-center gap-2">
-                          <div
-                            className={`px-4 py-2 rounded-full font-bold text-sm ${program.color.solid} text-white`}
-                          >
-                            {program.program}
-                          </div>
-                          <div className="text-xs font-medium text-white/70">
-                            {program.name}
-                          </div>
-                        </div>
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {/* Eligibility Row */}
-                  <tr className="border-b border-[#8A6FA0]/30 hover:bg-[#271E37]/40 transition-colors">
-                    <td className="p-4 font-semibold text-white sticky left-0 bg-[#271E37]/40 z-10">
-                      <div className="flex items-center gap-2">
-                        <Info className="w-4 h-4 text-white/70" />
-                        Eligibility
-                      </div>
-                    </td>
-                    {programData.map((program) => (
-                      <td
-                        key={program.program}
-                        className="p-4 border-l border-[#8A6FA0]/30"
-                      >
-                        <ul className="space-y-2">
-                          {program.eligibility.map((item, idx) => (
-                            <li
-                              key={idx}
-                              className="flex items-start gap-2 text-sm"
-                            >
-                              <CheckCircle2 className="w-4 h-4 text-[#34A853] mt-0.5 flex-shrink-0" />
-                              <span className="text-white/90">{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </td>
-                    ))}
-                  </tr>
-
-                  {/* Stipend Amount Row */}
-                  <tr className="border-b border-[#8A6FA0]/30 hover:bg-[#271E37]/40 transition-colors">
-                    <td className="p-4 font-semibold text-white sticky left-0 bg-[#271E37]/40 z-10">
-                      <div className="flex items-center gap-2">
-                        <Info className="w-4 h-4 text-white/70" />
-                        Stipend Amount
-                      </div>
-                    </td>
-                    {programData.map((program) => (
-                      <td
-                        key={program.program}
-                        className="p-4 border-l border-[#8A6FA0]/30"
-                      >
-                        <div className="space-y-2">
-                          <div className="text-lg font-bold text-white">
-                            {program.stipend.amount}
-                          </div>
-                          <div className="text-sm text-white/70">
-                            {program.stipend.currency}
-                          </div>
-                          {program.stipend.notes && (
-                            <div className="text-xs text-white/60 italic mt-1">
-                              {program.stipend.notes}
-                            </div>
-                          )}
-                        </div>
-                      </td>
-                    ))}
-                  </tr>
-
-                  {/* Program Focus Row */}
-                  <tr className="border-b border-[#8A6FA0]/30 hover:bg-[#271E37]/40 transition-colors">
-                    <td className="p-4 font-semibold text-white sticky left-0 bg-[#271E37]/40 z-10">
-                      <div className="flex items-center gap-2">
-                        <Info className="w-4 h-4 text-white/70" />
-                        Program Focus
-                      </div>
-                    </td>
-                    {programData.map((program) => (
-                      <td
-                        key={program.program}
-                        className="p-4 border-l border-[#8A6FA0]/30"
-                      >
-                        <div className="flex flex-wrap gap-2">
-                          {program.programFocus.map((focus, idx) => (
-                            <span
-                              key={idx}
-                              className={`px-3 py-1 rounded-full text-xs font-medium bg-[#8A6FA0]/20 text-white border border-[#8A6FA0]/40`}
-                            >
-                              {focus}
-                            </span>
-                          ))}
-                        </div>
-                      </td>
-                    ))}
-                  </tr>
-
-                  {/* Application Process Row */}
-                  <tr className="border-b border-[#8A6FA0]/30">
-                    <td className="p-4 font-semibold text-white sticky left-0 bg-[#271E37]/40 z-10 align-top">
-                      <div className="flex items-center gap-2">
-                        <Info className="w-4 h-4 text-white/70" />
-                        Application Process
-                      </div>
-                    </td>
-                    {programData.map((program) => {
-                      const rowKey = `app-process-${program.program}`
-                      const isExpanded = expandedRows.has(rowKey)
-                      return (
-                        <td
-                          key={program.program}
-                          className="p-4 border-l border-[#8A6FA0]/30"
-                        >
-                          <button
-                            onClick={() => toggleRow(rowKey)}
-                            className="w-full text-left flex items-center justify-between group mb-2"
-                          >
-                            <span className="font-medium text-white group-hover:text-[#B899D6] transition-colors">
-                              View Details
-                            </span>
-                            <span className="text-white/70">
-                              {isExpanded ? "▼" : "▶"}
-                            </span>
-                          </button>
-                          {isExpanded && (
-                            <div className="mt-4 space-y-4">
-                              <div>
-                                <h4 className="font-semibold text-sm text-white mb-2">
-                                  Steps:
-                                </h4>
-                                <ol className="list-decimal list-inside space-y-1 text-sm text-white/90">
-                                  {program.applicationProcess.steps.map(
-                                    (step, idx) => (
-                                      <li key={idx}>{step}</li>
-                                    )
-                                  )}
-                                </ol>
-                              </div>
-                              <div>
-                                <h4 className="font-semibold text-sm text-white mb-1">
-                                  Timeline:
-                                </h4>
-                                <p className="text-sm text-white/70">
-                                  {program.applicationProcess.timeline}
-                                </p>
-                              </div>
-                              <div>
-                                <h4 className="font-semibold text-sm text-white mb-2">
-                                  Requirements:
-                                </h4>
-                                <ul className="space-y-1 text-sm text-white/90">
-                                  {program.applicationProcess.requirements.map(
-                                    (req, idx) => (
-                                      <li
-                                        key={idx}
-                                        className="flex items-start gap-2"
-                                      >
-                                        <span className="text-[#B899D6]">
-                                          •
-                                        </span>
-                                        <span>{req}</span>
-                                      </li>
-                                    )
-                                  )}
-                                </ul>
-                              </div>
-                              <a
-                                href={program.officialUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white ${program.color.solid} hover:opacity-90 transition-opacity`}
-                              >
-                                Visit Official Site
-                                <ExternalLink className="w-4 h-4" />
-                              </a>
-                            </div>
-                          )}
-                        </td>
-                      )
-                    })}
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* Additional Information */}
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg p-6">
-              <h3 className="text-xl font-bold text-white mb-4">
-                💡 Tips for Choosing
-              </h3>
-              <ul className="space-y-3 text-white/70">
-                <li className="flex items-start gap-2">
-                  <span className="text-[#B899D6] mt-0.5">•</span>
-                  <span className="flex-1">
-                    <strong className="text-white">GSoC</strong> is best if you
-                    want a wide variety of projects and technologies. Great for
-                    beginners exploring different domains.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-[#B899D6] mt-0.5">•</span>
-                  <span className="flex-1">
-                    <strong className="text-white">LFX</strong> is ideal for
-                    cloud native and infrastructure projects. Perfect if you
-                    want to work with Kubernetes, CNCF, or Linux kernel.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-[#B899D6] mt-0.5">•</span>
-                  <span className="flex-1">
-                    <strong className="text-white">SoB</strong> is perfect if
-                    you&apos;re passionate about Bitcoin and blockchain. Ideal
-                    for developers interested in cryptocurrency and
-                    decentralized systems.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-[#B899D6] mt-0.5">•</span>
-                  <span className="flex-1">
-                    <strong className="text-white">ESoC</strong> focuses on
-                    AI/ML and European open source projects. Best for those
-                    interested in machine learning, data science, and scientific
-                    computing.
-                  </span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg p-6">
-              <h3 className="text-xl font-bold text-white mb-3">
-                📅 Application Timeline
-              </h3>
-              <div className="space-y-3 text-sm">
-                <div>
-                  <div className="font-semibold text-white">GSoC</div>
-                  <div className="text-white/70">
-                    March - April (Applications)
-                  </div>
-                </div>
-                <div>
-                  <div className="font-semibold text-white">LFX</div>
-                  <div className="text-white/70">
-                    Three terms: Spring (Jan), Summer (Apr), Fall (Jul)
-                  </div>
-                </div>
-                <div>
-                  <div className="font-semibold text-white">SoB</div>
-                  <div className="text-white/70">
-                    January - March (Applications)
-                  </div>
-                </div>
-                <div>
-                  <div className="font-semibold text-white">ESoC</div>
-                  <div className="text-white/70">
-                    March - May (Applications)
-                  </div>
-                </div>
+                        {program}
+                      </button>
+                    )
+                  }
+                )}
               </div>
-              <Link
-                href="/timeline"
-                className="mt-4 inline-flex items-center gap-2 text-[#B899D6] hover:text-[#8A6FA0] hover:underline text-sm font-medium transition-colors"
-              >
-                View detailed timeline →
-              </Link>
             </div>
           </div>
         </div>
+
+        {/* Search Bar */}
+        <div className="mb-6">
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="Search organizations..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full px-5 py-3 pl-12 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 text-white placeholder:text-white/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:border-[#8A6FA0]/50 transition-all shadow-lg"
+            />
+            <svg
+              className="absolute left-4 top-3.5 w-5 h-5 text-white/70"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </div>
+        </div>
+
+        {/* Selected Organizations Bar */}
+        {(() => {
+          // Get valid selected organizations (only those that exist in current list)
+          const validSelectedOrgs = Array.from(selectedForCompare)
+            .map((id) => organizations.find((org) => org._id === id))
+            .filter((org): org is Organization => org !== undefined)
+
+          const validSelectedCount = validSelectedOrgs.length
+          const validSlugs = validSelectedOrgs
+            .map((org) => org.slug)
+            .filter(
+              (slug): slug is string =>
+                typeof slug === "string" && slug.trim() !== ""
+            )
+          const canCompare = validSlugs.length >= 2
+
+          if (validSelectedCount === 0) return null
+
+          return (
+            <div className="mb-6 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-4">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <GitCompare className="w-5 h-5 text-[#B899D6]" />
+                  <span className="text-white font-semibold">
+                    {validSelectedCount} organization
+                    {validSelectedCount !== 1 ? "s" : ""} selected
+                  </span>
+                </div>
+                <button
+                  onClick={handleCompare}
+                  disabled={!canCompare}
+                  className="px-6 py-2.5 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed text-white rounded-lg font-semibold transition-all flex items-center gap-2 shadow-lg hover:shadow-xl disabled:hover:shadow-lg"
+                >
+                  Compare Selected
+                  <ArrowRight className="w-5 h-5" />
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {validSelectedOrgs.map((org) => (
+                  <div
+                    key={org._id}
+                    className="flex items-center gap-2 px-3 py-1.5 bg-[#8A6FA0]/20 border border-[#8A6FA0]/40 rounded-lg"
+                  >
+                    {org.image_url && (
+                      <Image
+                        src={org.image_url}
+                        alt={org.name}
+                        width={20}
+                        height={20}
+                        className="w-5 h-5 object-contain rounded"
+                        unoptimized
+                      />
+                    )}
+                    <span className="text-white text-sm font-medium">
+                      {org.name}
+                    </span>
+                    <button
+                      onClick={() => handleRemoveFromCompare(org._id)}
+                      className="text-white/70 hover:text-white transition-colors"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+              {!canCompare && (
+                <p className="text-white/60 text-sm mt-2">
+                  Select at least 2 organizations to compare
+                  {validSelectedCount > 0 &&
+                    validSlugs.length < validSelectedCount && (
+                      <span className="block mt-1 text-white/50">
+                        ({validSelectedCount - validSlugs.length}{" "}
+                        organization(s) missing slug)
+                      </span>
+                    )}
+                </p>
+              )}
+            </div>
+          )
+        })()}
+
+        {/* Results Count */}
+        <div className="mb-6 flex items-center justify-between">
+          <div className="px-5 py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white text-sm font-semibold shadow-lg">
+            {loading ? (
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 border-2 border-white/50 border-t-white rounded-full animate-spin"></div>
+                <span>Loading...</span>
+              </div>
+            ) : (
+              `${totalResults} organization${totalResults !== 1 ? "s" : ""} found`
+            )}
+          </div>
+        </div>
+
+        {/* Error Message */}
+        {error && (
+          <div className="mb-6 p-4 bg-red-900/20 backdrop-blur-md border border-red-500/30 rounded-xl text-red-200">
+            <div className="flex items-center gap-2">
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+              <span className="font-medium">{error}</span>
+            </div>
+          </div>
+        )}
+
+        {/* Organizations Grid */}
+        {loading && organizations.length === 0 ? (
+          <div className="text-center py-20">
+            <div className="inline-flex flex-col items-center gap-4">
+              <div className="relative">
+                <div className="w-12 h-12 border-3 border-white/20 rounded-full"></div>
+                <div className="absolute top-0 left-0 w-12 h-12 border-3 border-[#8A6FA0] border-t-transparent rounded-full animate-spin"></div>
+              </div>
+              <p className="text-white/70 font-medium">
+                Loading organizations...
+              </p>
+            </div>
+          </div>
+        ) : (
+          <OrganizationGrid
+            organizations={organizations}
+            onCompareToggle={handleCompareToggle}
+            selectedForCompare={selectedForCompare}
+          />
+        )}
       </div>
     </div>
+  )
+}
+
+export default function CompareProgramsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] flex items-center justify-center">
+          <div className="text-center">
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#8A6FA0]"></div>
+            <p className="mt-4 text-white/70">Loading...</p>
+          </div>
+        </div>
+      }
+    >
+      <CompareProgramsPageContent />
+    </Suspense>
   )
 }
