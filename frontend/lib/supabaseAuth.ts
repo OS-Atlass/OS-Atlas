@@ -57,8 +57,8 @@ function getRateLimitState(): RateLimitState {
       }
       return state
     }
-  } catch (e) {
-    console.warn("Failed to read rate limit state:", e)
+  } catch {
+    // Silently handle rate limit state read errors
   }
 
   return { lastRequestTime: 0, consecutiveFailures: 0 }
@@ -69,8 +69,8 @@ function setRateLimitState(state: RateLimitState): void {
 
   try {
     localStorage.setItem(RATE_LIMIT_KEY, JSON.stringify(state))
-  } catch (e) {
-    console.warn("Failed to save rate limit state:", e)
+  } catch {
+    // Silently handle rate limit state save errors
   }
 }
 
@@ -406,12 +406,18 @@ export async function signInWithEmail(email: string, password: string) {
       throw new Error(data.error || "Login failed")
     }
 
-    // Store tokens
+    // Store tokens and user immediately
     // ⚠️ SECURITY: Tokens stored in localStorage are vulnerable to XSS.
     // Consider httpOnly cookies for production (requires backend support).
     if (data.accessToken) {
       setToken(data.accessToken)
       localStorage.setItem("authProvider", "local")
+      
+      // Store user immediately if returned from backend
+      if (data.user) {
+        localStorage.setItem("user", JSON.stringify(data.user))
+      }
+      
       // Use Supabase session from backend response, or from frontend authData
       const supabaseAccessToken =
         data.supabaseSession?.access_token || authData.session?.access_token
@@ -433,7 +439,6 @@ export async function signInWithEmail(email: string, password: string) {
     return data
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error)
-    console.error("Login error:", error)
     throw new Error(errorMessage)
   }
 }
@@ -472,7 +477,6 @@ export async function signInWithOAuth(
     }
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error)
-    console.error("OAuth error:", error)
     throw new Error(errorMessage)
   }
 }
@@ -561,12 +565,8 @@ export async function verifyToken(): Promise<AuthResponse | null> {
           }
           return data
         }
-      } catch (err) {
+      } catch {
         // Continue to try backend token verification
-        console.warn(
-          "Supabase session verification failed, trying backend token:",
-          err
-        )
       }
     }
 
@@ -574,7 +574,6 @@ export async function verifyToken(): Promise<AuthResponse | null> {
     // This would require a new endpoint, but for now, if we have a token but no Supabase session,
     // we should try to get the user from the backend using the token
     // For now, return null and let the user re-authenticate
-    console.warn("No Supabase session available for verification")
     return null
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error)
@@ -584,7 +583,6 @@ export async function verifyToken(): Promise<AuthResponse | null> {
     ) {
       throw error
     }
-    console.error("Token verification failed:", error)
     // Don't remove token on verification failure - might be temporary
     return null
   }
@@ -610,8 +608,8 @@ export async function logout(): Promise<void> {
         Authorization: `Bearer ${token}`,
       },
     })
-  } catch (error) {
-    console.error("Logout error:", error)
+  } catch {
+    // Silently handle logout errors
   } finally {
     removeToken()
     // Clear rate limit state on logout
@@ -633,30 +631,47 @@ export function getGoogleAuthUrl(): string {
 // Forgot password - request OTP
 export async function forgotPassword(email: string): Promise<{
   message: string
-  devMode?: boolean
-  otp?: string
-  note?: string
 }> {
-  const response = await fetch(
-    `${API_BASE_URL}/api/supabase-auth/forgot-password`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email: email.toLowerCase() }),
-    }
-  )
+  // Add timeout to prevent hanging
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), 30000) // 30 second timeout
 
-  const data = await response.json()
-
-  if (!response.ok) {
-    throw new Error(
-      data.error || data.message || "Failed to send password reset OTP"
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/api/supabase-auth/forgot-password`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email: email.toLowerCase() }),
+        signal: controller.signal,
+      }
     )
-  }
 
-  return data
+    clearTimeout(timeoutId)
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}))
+      throw new Error(
+        errorData.error ||
+          errorData.message ||
+          "Failed to send password reset OTP"
+      )
+    }
+
+    const data = await response.json()
+    return { message: data.message || "OTP has been sent to your email" }
+  } catch (error: unknown) {
+    clearTimeout(timeoutId)
+    const errorObj = error as { name?: string; message?: string }
+    if (errorObj.name === "AbortError") {
+      throw new Error(
+        "Request timed out. Please check your connection and try again."
+      )
+    }
+    throw error
+  }
 }
 
 // Verify OTP

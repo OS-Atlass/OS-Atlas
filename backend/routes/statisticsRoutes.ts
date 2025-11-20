@@ -5,9 +5,9 @@ import { supabaseAdmin } from "../config/supabase.js";
 
 const router = express.Router();
 
-// Simple in-memory cache (5 minute TTL)
+// Simple in-memory cache (15 minute TTL for better performance)
 const cache = new Map<string, { data: unknown; expires: number }>();
-const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+const CACHE_TTL = 15 * 60 * 1000; // 15 minutes
 
 function getCached<T>(key: string): T | null {
   const cached = cache.get(key);
@@ -34,10 +34,29 @@ router.get("/", async (req: Request, res: Response) => {
       return res.json(cached);
     }
 
-    // Get all organizations (limit fields to reduce memory usage)
-    const organizations = await Organization.find({})
-      .select("participation technologies name slug")
-      .lean();
+    // Build match filter for aggregation
+    const matchFilter: any = {};
+    if (program) {
+      matchFilter["participation.program"] = program;
+    }
+    if (year) {
+      const yearNum = parseInt(year as string);
+      matchFilter["participation.years"] = yearNum;
+    }
+
+    // Use MongoDB aggregation for much better performance
+    // This processes data at the database level instead of in memory
+    const organizations = await Organization.aggregate([
+      { $match: matchFilter },
+      {
+        $project: {
+          participation: 1,
+          technologies: 1,
+          name: 1,
+          slug: 1,
+        },
+      },
+    ]);
 
     // Pre-process data once for all calculations
     const programParam = program as string | undefined;
@@ -58,90 +77,98 @@ router.get("/", async (req: Request, res: Response) => {
     const techLower = techParam ? techParam.toLowerCase().trim() : null;
     const techGrowthData: Record<number, number> = {};
 
-    // Single pass through organizations
-    organizations.forEach((org) => {
-      try {
-        // Skip organizations without required fields
-        if (!org || !org.slug || !org.name) {
-          return;
-        }
-
-        // Skip organizations without participation data
-        if (!org.participation || !Array.isArray(org.participation)) {
-          return;
-        }
-
-        const programs = new Set<string>();
-        let totalYears = 0;
-
-        org.participation.forEach((participation) => {
-          // Skip if participation is missing required fields
-          if (!participation || !participation.program) {
-            return;
+    // Optimized single pass through organizations
+    // Process in batches to avoid blocking
+    const BATCH_SIZE = 1000;
+    for (let i = 0; i < organizations.length; i += BATCH_SIZE) {
+      const batch = organizations.slice(i, i + BATCH_SIZE);
+      
+      for (const org of batch) {
+        try {
+          // Skip organizations without required fields
+          if (!org || !org.slug || !org.name) {
+            continue;
+          }
+          
+          // Skip organizations without participation data
+          if (!org.participation || !Array.isArray(org.participation)) {
+            continue;
           }
 
-          programs.add(participation.program);
-          // Only add to programMap if it's a valid program
-          programMap[participation.program]?.add(org.slug);
+          const programs = new Set<string>();
+          let totalYears = 0;
 
-          // Safely handle years array
-          if (participation.years && Array.isArray(participation.years)) {
-            participation.years.forEach((y) => {
-              if (typeof y !== "number" || isNaN(y)) return;
+          for (const participation of org.participation) {
+            // Skip if participation is missing required fields
+            if (!participation || !participation.program) {
+              continue;
+            }
 
-              totalYears++;
-              if (!yearData[y]) {
-                yearData[y] = { GSoC: 0, LFX: 0, SoB: 0, ESoC: 0 };
-              }
-              if (yearData[y][participation.program] !== undefined) {
-                yearData[y][participation.program] = (yearData[y][participation.program] || 0) + 1;
-              }
+            programs.add(participation.program);
+            // Only add to programMap if it's a valid program
+            programMap[participation.program]?.add(org.slug);
 
-              // Technology growth calculation
-              if (techLower && org.technologies && Array.isArray(org.technologies)) {
-                const hasTech = org.technologies.some(
-                  (tech) =>
-                    tech && typeof tech === "string" && tech.toLowerCase().includes(techLower)
-                );
-                if (hasTech && y >= 2020 && y <= 2025) {
-                  techGrowthData[y] = (techGrowthData[y] || 0) + 1;
+            // Safely handle years array
+            if (participation.years && Array.isArray(participation.years)) {
+              for (const y of participation.years) {
+                if (typeof y !== "number" || isNaN(y)) continue;
+
+                totalYears++;
+                if (!yearData[y]) {
+                  yearData[y] = { GSoC: 0, LFX: 0, SoB: 0, ESoC: 0 };
                 }
-              }
-            });
-          }
+                if (yearData[y][participation.program] !== undefined) {
+                  yearData[y][participation.program] = (yearData[y][participation.program] || 0) + 1;
+                }
 
-          // Popular technologies
-          if (
-            (!programParam || participation.program === programParam) &&
-            (!yearParam ||
-              (participation.years &&
-                Array.isArray(participation.years) &&
-                participation.years.includes(yearParam)))
-          ) {
-            if (org.technologies && Array.isArray(org.technologies)) {
-              org.technologies.forEach((tech) => {
-                if (tech && typeof tech === "string") {
-                  const normalizedTech = tech.trim();
-                  if (normalizedTech) {
-                    techCount[normalizedTech] = (techCount[normalizedTech] || 0) + 1;
+                // Technology growth calculation
+                // Use dynamic year range based on available data instead of hard-coding
+                if (techLower && org.technologies && Array.isArray(org.technologies)) {
+                  const hasTech = org.technologies.some(
+                    (tech: string) =>
+                      tech && typeof tech === "string" && tech.toLowerCase().includes(techLower)
+                  );
+                  if (hasTech) {
+                    // Include all years found in the data (not limited to 2020-2025)
+                    techGrowthData[y] = (techGrowthData[y] || 0) + 1;
                   }
                 }
-              });
+              }
+            }
+
+            // Popular technologies
+            if (
+              (!programParam || participation.program === programParam) &&
+              (!yearParam ||
+                (participation.years &&
+                  Array.isArray(participation.years) &&
+                  participation.years.includes(yearParam)))
+            ) {
+              if (org.technologies && Array.isArray(org.technologies)) {
+                for (const tech of org.technologies) {
+                  if (tech && typeof tech === "string") {
+                    const normalizedTech = tech.trim();
+                    if (normalizedTech) {
+                      techCount[normalizedTech] = (techCount[normalizedTech] || 0) + 1;
+                    }
+                  }
+                }
+              }
             }
           }
-        });
 
-        orgActivity.push({
-          name: org.name,
-          slug: org.slug,
-          years: totalYears,
-          programs: Array.from(programs),
-        });
-      } catch (orgError) {
-        // Log error but continue processing other organizations
-        console.error(`Error processing organization ${org.name || org.slug}:`, orgError);
+          orgActivity.push({
+            name: org.name,
+            slug: org.slug,
+            years: totalYears,
+            programs: Array.from(programs),
+          });
+        } catch (orgError) {
+          // Log error but continue processing other organizations
+          console.error(`Error processing organization ${org.name || org.slug}:`, orgError);
+        }
       }
-    });
+    }
 
     // 1. Most popular technologies
     const popularTechnologies = Object.entries(techCount)
@@ -150,12 +177,30 @@ router.get("/", async (req: Request, res: Response) => {
       .slice(0, 20);
 
     // 2. Technology growth
+    // Dynamically determine year range from available data
     const technologyGrowth =
       techParam && techParam.trim()
-        ? Array.from({ length: 6 }, (_, i) => 2020 + i).map((y) => ({
-            year: y,
-            count: techGrowthData[y] || 0,
-          }))
+        ? (() => {
+            // Get all years that have data, or default to recent years if none
+            const yearsWithData = Object.keys(techGrowthData).map(Number).filter(y => techGrowthData[y] > 0);
+            const allYears = Object.keys(yearData).map(Number);
+            
+            // Use years with data if available, otherwise use all years from yearData, or default range
+            const yearRange = yearsWithData.length > 0 
+              ? yearsWithData 
+              : (allYears.length > 0 
+                  ? allYears 
+                  : [2020, 2021, 2022, 2023, 2024, 2025]);
+            
+            const minYear = Math.min(...yearRange);
+            const maxYear = Math.max(...yearRange);
+            
+            // Generate array of years from min to max
+            return Array.from({ length: maxYear - minYear + 1 }, (_, i) => minYear + i).map((y) => ({
+              year: y,
+              count: techGrowthData[y] || 0,
+            }));
+          })()
         : null;
 
     // 3. Cross-program participation

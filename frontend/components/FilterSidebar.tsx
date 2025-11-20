@@ -270,6 +270,7 @@ export default function FilterSidebar({
   selectedCommunicationChannels,
   minScore,
   isProgramFromURL = false,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onProgramToggle: _onProgramToggle,
   onYearToggle,
   onCategoryToggle,

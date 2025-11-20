@@ -13,7 +13,6 @@ import {
   TrendingUp,
   Activity,
   BarChart3,
-  PieChart,
   Search,
   X,
   Calendar,
@@ -21,8 +20,6 @@ import {
 import {
   BarChart,
   Bar,
-  PieChart as RechartsPieChart,
-  Pie,
   Cell,
   XAxis,
   YAxis,
@@ -68,9 +65,6 @@ export default function AnalyticsPage() {
 
   const [selectedProgram, setSelectedProgram] =
     useState<Program>(getInitialProgram())
-  const [activeTab, setActiveTab] = useState<"prs" | "opened" | "assigned">(
-    "prs"
-  )
   const [activeMainTab, setActiveMainTab] = useState<"prs" | "issues">("prs")
   const [activePRTab, setActivePRTab] = useState<"open" | "merged" | "closed">(
     "open"
@@ -252,14 +246,6 @@ export default function AnalyticsPage() {
       }
     }
 
-    // Ensure we have valid data structures
-    const prOpen = programAnalytics.pr?.open || []
-    const prMerged = programAnalytics.pr?.merged || []
-    const prClosed = programAnalytics.pr?.closed || []
-    const issuesOpen = programAnalytics.issues?.open || []
-    const issuesClosed = programAnalytics.issues?.closed || []
-    const issuesAssigned = programAnalytics.issues?.assignedOpen || []
-
     const totalPRs =
       programAnalytics.pr.open.length +
       programAnalytics.pr.merged.length +
@@ -395,7 +381,7 @@ export default function AnalyticsPage() {
     }
   }, [programAnalytics])
 
-  const matchesDateFilter = (dateString: string): boolean => {
+  const matchesDateFilter = useCallback((dateString: string): boolean => {
     if (dateFilter === "all") return true
 
     const date = new Date(dateString)
@@ -422,9 +408,9 @@ export default function AnalyticsPage() {
     }
 
     return true
-  }
+  }, [dateFilter, selectedYear, selectedMonth, selectedDate])
 
-  const filterPRs = (prs: ProgramPR[], query: string): ProgramPR[] => {
+  const filterPRs = useCallback((prs: ProgramPR[], query: string): ProgramPR[] => {
     let filtered = prs
 
     // Apply search query filter
@@ -444,9 +430,9 @@ export default function AnalyticsPage() {
     }
 
     return filtered
-  }
+  }, [dateFilter, matchesDateFilter])
 
-  const filterIssues = (
+  const filterIssues = useCallback((
     issues: ProgramIssue[],
     query: string
   ): ProgramIssue[] => {
@@ -469,7 +455,7 @@ export default function AnalyticsPage() {
     }
 
     return filtered
-  }
+  }, [dateFilter, matchesDateFilter])
 
   // Memoized filtered counts for tab labels to avoid redundant computation
   const filteredCounts = useMemo(() => {
@@ -500,10 +486,8 @@ export default function AnalyticsPage() {
   }, [
     programAnalytics,
     searchQuery,
-    dateFilter,
-    selectedYear,
-    selectedMonth,
-    selectedDate,
+    filterPRs,
+    filterIssues,
   ])
 
   const renderProgramPRs = (
