@@ -100,10 +100,14 @@ interface GitHubIssue {
 }
 
 // Helper function to make GitHub API requests with caching
-async function githubRequest(url: string, userAccessToken?: string, useCache: boolean = true): Promise<any> {
+async function githubRequest(
+  url: string,
+  userAccessToken?: string,
+  useCache: boolean = true
+): Promise<any> {
   // Create cache key (don't cache user-specific requests with tokens)
   const cacheKey = useCache && !userAccessToken ? `github:${url}` : null;
-  
+
   // Check cache first
   if (cacheKey) {
     const cached = getCachedGitHub(cacheKey);
@@ -127,12 +131,12 @@ async function githubRequest(url: string, userAccessToken?: string, useCache: bo
   try {
     const response = await axios.get(url, { headers });
     const data = response.data;
-    
+
     // Cache the response if applicable
     if (cacheKey) {
       setCachedGitHub(cacheKey, data);
     }
-    
+
     return data;
   } catch (error: any) {
     if (error.response?.status === 404) {
@@ -805,7 +809,7 @@ async function fetchProgramAnalyticsData(
   // Fetch data in parallel (limit to 1 page = 100 items max each for faster response)
   // Note: Don't cache user-specific requests
   // Convert null to undefined for TypeScript compatibility (consistent with codebase pattern)
-  const normalizedToken = userAccessToken || undefined
+  const normalizedToken = userAccessToken || undefined;
   const [allPRs, allOpenedIssues, allAssignedIssues] = await Promise.all([
     fetchLimitedPages(prsBaseUrl, "PRs", 1, normalizedToken),
     fetchLimitedPages(openedIssuesBaseUrl, "opened issues", 1, normalizedToken),

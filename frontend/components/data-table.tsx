@@ -119,10 +119,12 @@ const SortableRowContext = React.createContext<{
 } | null>(null)
 
 // Wrapper component that gets sortable props from context and passes as props to DragHandle
-function DragHandleWrapper({ 
+function DragHandleWrapper({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  id: _id 
-}: { id: number }) {
+  id: _id,
+}: {
+  id: number
+}) {
   const sortableContext = React.useContext(SortableRowContext)
 
   if (!sortableContext) {

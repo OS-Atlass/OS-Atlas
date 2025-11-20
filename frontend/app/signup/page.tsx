@@ -46,8 +46,18 @@ function SignupPageContent() {
         {error && (
           <div className="animate-in fade-in slide-in-from-top-2 rounded-xl border border-red-500/50 bg-red-500/10 px-4 py-3 text-sm text-red-100 backdrop-blur-sm shadow-lg">
             <div className="flex items-center gap-2">
-              <svg className="size-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg
+                className="size-5 shrink-0"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
               <span>{error}</span>
             </div>

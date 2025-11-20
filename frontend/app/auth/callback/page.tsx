@@ -196,7 +196,7 @@ function AuthCallbackContent() {
             const redirectUrl = validateRedirectPath(storedRedirect)
             localStorage.removeItem("auth_redirect") // Clear after use
             // Wait a bit for AuthContext to process the token before redirecting
-            await new Promise(resolve => setTimeout(resolve, 300))
+            await new Promise((resolve) => setTimeout(resolve, 300))
             router.push(redirectUrl)
             return
           } else {
@@ -236,8 +236,8 @@ function AuthCallbackContent() {
       setToken(token)
       localStorage.setItem("authProvider", provider || "github")
       window.dispatchEvent(
-        new CustomEvent("auth-token-stored", { 
-          detail: { isNewLogin: true, forceVerify: true } 
+        new CustomEvent("auth-token-stored", {
+          detail: { isNewLogin: true, forceVerify: true },
         })
       )
       // Get redirect URL from localStorage or default to dashboard

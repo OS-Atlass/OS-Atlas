@@ -52,8 +52,7 @@ function redactSensitiveData(obj: any): any {
 // Logging middleware for debugging
 // Only runs in non-production or when DEBUG_AUTH is set
 router.use((req, res, next) => {
-  const isDebugMode =
-    process.env.NODE_ENV !== "production" || process.env.DEBUG_AUTH === "true";
+  const isDebugMode = process.env.NODE_ENV !== "production" || process.env.DEBUG_AUTH === "true";
 
   // Always log basic request info
   console.log(`📥 ${req.method} ${req.path}`);

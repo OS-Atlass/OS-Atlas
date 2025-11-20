@@ -90,13 +90,6 @@ const OrganizationCard = memo(function OrganizationCard({
             <GitCompare className="h-5 w-5" />
           </button>
         )}
-        <div className="flex-shrink-0">
-          <WishlistButton
-            organizationId={organization._id}
-            organizationName={organization.name || "Unnamed Organization"}
-            variant="icon"
-          />
-        </div>
       </div>
 
       <a

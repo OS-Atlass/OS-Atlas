@@ -81,14 +81,14 @@ router.get("/", async (req: Request, res: Response) => {
     const BATCH_SIZE = 1000;
     for (let i = 0; i < organizations.length; i += BATCH_SIZE) {
       const batch = organizations.slice(i, i + BATCH_SIZE);
-      
+
       for (const org of batch) {
         try {
           // Skip organizations without required fields
           if (!org || !org.slug || !org.name) {
             continue;
           }
-          
+
           // Skip organizations without participation data
           if (!org.participation || !Array.isArray(org.participation)) {
             continue;
@@ -117,7 +117,8 @@ router.get("/", async (req: Request, res: Response) => {
                   yearData[y] = { GSoC: 0, LFX: 0, SoB: 0, ESoC: 0 };
                 }
                 if (yearData[y][participation.program] !== undefined) {
-                  yearData[y][participation.program] = (yearData[y][participation.program] || 0) + 1;
+                  yearData[y][participation.program] =
+                    (yearData[y][participation.program] || 0) + 1;
                 }
 
                 // Technology growth calculation
@@ -181,24 +182,29 @@ router.get("/", async (req: Request, res: Response) => {
       techParam && techParam.trim()
         ? (() => {
             // Get all years that have data, or default to recent years if none
-            const yearsWithData = Object.keys(techGrowthData).map(Number).filter(y => techGrowthData[y] > 0);
+            const yearsWithData = Object.keys(techGrowthData)
+              .map(Number)
+              .filter((y) => techGrowthData[y] > 0);
             const allYears = Object.keys(yearData).map(Number);
-            
+
             // Use years with data if available, otherwise use all years from yearData, or default range
-            const yearRange = yearsWithData.length > 0 
-              ? yearsWithData 
-              : (allYears.length > 0 
-                  ? allYears 
-                  : [2020, 2021, 2022, 2023, 2024, 2025]);
-            
+            const yearRange =
+              yearsWithData.length > 0
+                ? yearsWithData
+                : allYears.length > 0
+                  ? allYears
+                  : [2020, 2021, 2022, 2023, 2024, 2025];
+
             const minYear = Math.min(...yearRange);
             const maxYear = Math.max(...yearRange);
-            
+
             // Generate array of years from min to max
-            return Array.from({ length: maxYear - minYear + 1 }, (_, i) => minYear + i).map((y) => ({
-              year: y,
-              count: techGrowthData[y] || 0,
-            }));
+            return Array.from({ length: maxYear - minYear + 1 }, (_, i) => minYear + i).map(
+              (y) => ({
+                year: y,
+                count: techGrowthData[y] || 0,
+              })
+            );
           })()
         : null;
 

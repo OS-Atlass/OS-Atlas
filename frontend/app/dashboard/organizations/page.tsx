@@ -66,13 +66,13 @@ const LOCALSTORAGE_CACHE_DURATION = 30 * 60 * 1000 // 30 minutes for localStorag
 // Load cache from localStorage on module load
 const loadCacheFromStorage = (): void => {
   if (typeof window === "undefined") return
-  
+
   try {
     const stored = localStorage.getItem(LOCALSTORAGE_CACHE_KEY)
     if (stored) {
       const parsed = JSON.parse(stored) as Record<string, CacheEntry>
       const now = Date.now()
-      
+
       // Only load entries that are still valid
       for (const [key, entry] of Object.entries(parsed)) {
         if (now - entry.timestamp < LOCALSTORAGE_CACHE_DURATION) {
@@ -88,7 +88,7 @@ const loadCacheFromStorage = (): void => {
 // Save cache to localStorage
 const saveCacheToStorage = (): void => {
   if (typeof window === "undefined") return
-  
+
   try {
     const cacheObj: Record<string, CacheEntry> = {}
     organizationsCache.forEach((value, key) => {
@@ -299,7 +299,7 @@ function OrganizationsPageContent() {
       const cacheKey = JSON.stringify({ program: [program] })
       const cached = organizationsCache.get(cacheKey)
       const cacheAge = cached ? Date.now() - cached.timestamp : Infinity
-      
+
       // Only pre-fetch if cache doesn't exist or is stale
       if (!cached || cacheAge >= CACHE_DURATION) {
         const promise = fetchOrganizations({
@@ -318,7 +318,8 @@ function OrganizationsPageContent() {
                     categories: response.filters.categories || [],
                     technologies: response.filters.technologies || [],
                     topics: response.filters.topics || [],
-                    contribution_types: response.filters.contribution_types || [],
+                    contribution_types:
+                      response.filters.contribution_types || [],
                     difficulties: response.filters.difficulties || [],
                     eligibility: response.filters.eligibility || [],
                     communication_channels:
@@ -334,7 +335,7 @@ function OrganizationsPageContent() {
             // Silently fail - pre-fetch is best effort
             console.log(`Pre-fetch failed for ${program}:`, error)
           })
-        
+
         preFetchPromises.push(promise)
       }
     })
@@ -539,7 +540,7 @@ function OrganizationsPageContent() {
       const cached = organizationsCache.get(cacheKey)
       const cacheAge = cached ? Date.now() - cached.timestamp : Infinity
       const isCacheValid = cached && cacheAge < CACHE_DURATION
-      
+
       // If cache exists (even if slightly stale), show it immediately for zero loading time
       if (cached) {
         // Use cached data immediately - ZERO loading time
@@ -561,7 +562,7 @@ function OrganizationsPageContent() {
         }
         setInitialLoad(false)
         setLoading(false) // No loading state - instant display
-        
+
         // Only fetch in background if cache is stale or doesn't exist
         if (!isCacheValid) {
           // Fetch in background to update cache (silently, no loading state)
@@ -595,7 +596,7 @@ function OrganizationsPageContent() {
               }
               organizationsCache.set(cacheKey, cacheEntry)
               saveCacheToStorage() // Persist to localStorage
-              
+
               // Silently update UI with fresh data
               setOrganizations(response.organizations)
               setTotalResults(response.pagination.total)
@@ -618,12 +619,18 @@ function OrganizationsPageContent() {
             })
             .catch((error) => {
               // Ignore cancellation errors (user switching programs)
-              if (error instanceof Error && error.message === "Request was cancelled") {
+              if (
+                error instanceof Error &&
+                error.message === "Request was cancelled"
+              ) {
                 console.log("Request cancelled (program switch)")
                 return
               }
               // Only log error, don't show to user (background refresh failed)
-              console.error("Error fetching organizations in background:", error)
+              console.error(
+                "Error fetching organizations in background:",
+                error
+              )
               isFetchingRef.current = false
               abortControllerRef.current = null
             })
@@ -1011,74 +1018,11 @@ function OrganizationsPageContent() {
                   </svg>
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* Compare Button - Shows when organizations are selected */}
-          {selectedForCompare.size > 0 && (
-            <div className="mb-6">
-              {/* Program Selector Toggle */}
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="text-sm font-medium text-white/70">
-                  Filter by program:
-                </span>
-                {(["GSoC", "LFX", "SoB", "ESoC"] as ProgramName[]).map(
-                  (program) => {
-                    const isSelected = selectedPrograms.includes(program)
-                    const getProgramColor = (prog: ProgramName) => {
-                      switch (prog) {
-                        case "GSoC":
-                          return {
-                            bg: isSelected
-                              ? "bg-blue-600 hover:bg-blue-700"
-                              : "bg-blue-600/20 hover:bg-blue-600/30 border-blue-500/50",
-                            text: isSelected ? "text-white" : "text-blue-300",
-                          }
-                        case "LFX":
-                          return {
-                            bg: isSelected
-                              ? "bg-purple-600 hover:bg-purple-700"
-                              : "bg-purple-600/20 hover:bg-purple-600/30 border-purple-500/50",
-                            text: isSelected ? "text-white" : "text-purple-300",
-                          }
-                        case "SoB":
-                          return {
-                            bg: isSelected
-                              ? "bg-orange-600 hover:bg-orange-700"
-                              : "bg-orange-600/20 hover:bg-orange-600/30 border-orange-500/50",
-                            text: isSelected ? "text-white" : "text-orange-300",
-                          }
-                        case "ESoC":
-                          return {
-                            bg: isSelected
-                              ? "bg-green-600 hover:bg-green-700"
-                              : "bg-green-600/20 hover:bg-green-600/30 border-green-500/50",
-                            text: isSelected ? "text-white" : "text-green-300",
-                          }
-                      }
-                    }
-                    const colors = getProgramColor(program)
-                    return (
-                      <button
-                        key={program}
-                        onClick={() => {
-                          // Navigate directly to the program URL like navbar buttons
-                          router.push(
-                            `/dashboard/organizations?program=${program}`
-                          )
-                        }}
-                        className={`px-4 py-2 rounded-lg font-medium text-sm transition-all border ${
-                          isSelected
-                            ? `${colors.bg} ${colors.text} border-transparent shadow-lg`
-                            : `${colors.bg} ${colors.text} border`
-                        }`}
-                      >
-                        {program}
-                      </button>
-                    )
-                  }
-                )}
-                {selectedPrograms.length > 0 && (
+              {/* Actions and Results - Moved inline with search */}
+              <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0">
+                {/* Compare Button */}
+                {selectedForCompare.size > 0 && (
                   <button
                     onClick={handleCompare}
                     disabled={selectedForCompare.size < 2}
@@ -1089,9 +1033,10 @@ function OrganizationsPageContent() {
                         : `Compare ${selectedForCompare.size} organizations`
                     }
                   >
-                    <GitCompare className="w-5 h-5 sm:w-6 sm:h-6" />
+                    <GitCompare className="w-5 h-5 sm:w-6 sm:h-6 mr-2" />
+                    <span className="hidden sm:inline">Compare</span>
                     {selectedForCompare.size > 0 && (
-                      <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                      <span className="ml-2 bg-white/20 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
                         {selectedForCompare.size}
                       </span>
                     )}
@@ -1123,7 +1068,7 @@ function OrganizationsPageContent() {
                 )}
               </div>
             </div>
-          )}
+          </div>
 
           {/* Active Filter Chips - Moved to Hero */}
           <div className="mb-4">
