@@ -3,16 +3,17 @@
 import { motion } from "framer-motion"
 import { Target, Users, Zap } from "lucide-react"
 import { useEffect, useState } from "react"
-import { fetchOrganizations } from "@/lib/api"
+import { fetchOrganizations, fetchUserCount } from "@/lib/api"
 
 export default function About() {
   const [organizationsCount, setOrganizationsCount] = useState<number | null>(
     null
   )
+  const [usersCount, setUsersCount] = useState<number | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    async function loadOrganizationsCount() {
+    async function loadData() {
       try {
         // Fetch organizations data to get total count
         const orgsResponse = await fetchOrganizations({
@@ -24,6 +25,20 @@ export default function About() {
         } else {
           // Fallback if response structure is unexpected
           setOrganizationsCount(null)
+        }
+
+        // Fetch user count from Supabase
+        try {
+          const userCountResponse = await fetchUserCount()
+          if (userCountResponse?.count !== undefined) {
+            setUsersCount(userCountResponse.count)
+          }
+        } catch (userError) {
+          // Log error in development mode for debugging
+          if (process.env.NODE_ENV === "development") {
+            console.warn("Failed to load user count:", userError)
+          }
+          // Keep usersCount as null to show fallback value
         }
       } catch (error) {
         // Log error in development mode for debugging
@@ -37,7 +52,7 @@ export default function About() {
       }
     }
 
-    loadOrganizationsCount()
+    loadData()
   }, [])
 
   const formatNumber = (num: number) => {
@@ -56,9 +71,44 @@ export default function About() {
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
           >
-            <h2 className="text-4xl sm:text-5xl font-bold mb-6 bg-gradient-to-r from-white via-[#B899D6] to-[#8A6FA0] bg-clip-text text-transparent">
-              Your Gateway to Open Source Success
-            </h2>
+            {/* Badge */}
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-[#271E37]/60 backdrop-blur-md rounded-full border border-[#8A6FA0]/40 mb-6"
+            >
+              <div className="w-2 h-2 bg-[#B899D6] rounded-full animate-pulse" />
+              <span className="text-sm font-medium text-white/90">
+                Empowering Developers Worldwide
+              </span>
+            </motion.div>
+
+            {/* Main Heading */}
+            <motion.h2
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+              className="text-5xl sm:text-6xl lg:text-7xl font-extrabold mb-6 leading-tight"
+            >
+              <span className="block bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent bg-[length:200%_auto] animate-shimmer">
+                Your Gateway to
+              </span>
+              <span
+                className="block mt-2 bg-gradient-to-r from-[#8A6FA0] via-[#B899D6] to-[#8A6FA0] bg-clip-text text-transparent bg-[length:200%_auto] animate-shimmer"
+                style={{ animationDelay: "0.2s" }}
+              >
+                Open Source
+              </span>
+              <span
+                className="block mt-2 bg-gradient-to-r from-[#B899D6] via-white to-[#B899D6] bg-clip-text text-transparent bg-[length:200%_auto] animate-shimmer"
+                style={{ animationDelay: "0.4s" }}
+              >
+                Success
+              </span>
+            </motion.h2>
             <p className="text-lg text-white/90 mb-6 leading-relaxed">
               OS Atlas (Open Source Atlas) is designed to help developers like
               you navigate the world of open-source mentorship programs. We
@@ -68,13 +118,8 @@ export default function About() {
             <p className="text-lg text-white/90 mb-8 leading-relaxed">
               By connecting your GitHub account, we provide personalized
               recommendations based on your coding activity, preferred
-              technologies, and project interests. Our platform integrates
-              seamlessly with{" "}
-              <span className="font-semibold text-[#B899D6]">
-                GSoCOrganizations.dev
-              </span>{" "}
-              to bring you the most comprehensive organization database
-              available.
+              technologies, and project interests. Our platform brings you the
+              most comprehensive organization database available.
             </p>
 
             {/* Stats */}
@@ -112,7 +157,13 @@ export default function About() {
                 className="p-4 bg-[#271E37]/40 backdrop-blur-md rounded-xl border border-[#8A6FA0]/30"
               >
                 <div className="text-4xl font-extrabold bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] bg-clip-text text-transparent mb-2">
-                  1,000
+                  {loading ? (
+                    <span className="inline-block w-16 h-8 bg-[#8A6FA0]/20 rounded animate-pulse" />
+                  ) : usersCount !== null ? (
+                    formatNumber(usersCount)
+                  ) : (
+                    "1,000"
+                  )}
                 </div>
                 <div className="text-sm font-medium text-white/70">
                   Developers

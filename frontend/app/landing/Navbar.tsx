@@ -31,9 +31,9 @@ export default function Navbar() {
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+        <div className="relative flex items-center justify-between h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2 group">
+          <Link href="/" className="flex items-center space-x-2 group z-10">
             <motion.div
               whileHover={{ scale: 1.1, rotate: 5 }}
               className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg group-hover:shadow-xl transition-shadow overflow-hidden"
@@ -53,8 +53,8 @@ export default function Navbar() {
             </span>
           </Link>
 
-          {/* Desktop Menu */}
-          <div className="hidden md:flex items-center space-x-6">
+          {/* Desktop Navigation - Centered */}
+          <div className="hidden md:flex items-center space-x-6 absolute left-1/2 transform -translate-x-1/2">
             <Link
               href="/organizations"
               className="text-white/80 hover:text-[#B899D6] transition-colors font-medium relative group"
@@ -76,6 +76,10 @@ export default function Navbar() {
               Programs
               <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] group-hover:w-full transition-all duration-300" />
             </Link>
+          </div>
+
+          {/* Desktop Auth Section */}
+          <div className="hidden md:flex items-center gap-3 z-10">
             {loading ? (
               <div className="px-4 py-2 text-white/60 text-sm">Loading...</div>
             ) : isAuthenticated && user ? (
@@ -135,7 +139,7 @@ export default function Navbar() {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-2 text-white"
+            className="md:hidden p-2 text-white z-10"
           >
             {isMobileMenuOpen ? (
               <X className="w-6 h-6" />

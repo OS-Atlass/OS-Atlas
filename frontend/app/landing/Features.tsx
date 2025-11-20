@@ -2,17 +2,17 @@
 
 import { motion } from "framer-motion"
 import {
-  Calendar,
-  Building2,
-  User,
-  Bell,
-  BookOpen,
-  TrendingUp,
+  Clock,
+  Search,
+  LayoutDashboard,
+  AlertCircle,
+  GraduationCap,
+  BarChart,
 } from "lucide-react"
 
 const features = [
   {
-    icon: Calendar,
+    icon: Clock,
     title: "Program Tracker",
     description:
       "View all major open-source programs with deadlines, application periods, and important dates in one centralized dashboard.",
@@ -21,16 +21,16 @@ const features = [
     borderColor: "border-[#8A6FA0]/30 hover:border-[#B899D6]",
   },
   {
-    icon: Building2,
+    icon: Search,
     title: "Organization Explorer",
     description:
-      "Inspired by GSoCOrganizations.dev — browse hundreds of organizations, filter by technologies, topics, and program participation.",
+      "Browse hundreds of organizations, filter by technologies, topics, and program participation to find your perfect match.",
     color: "bg-gradient-to-br from-[#533F67] to-[#8A6FA0]",
     bgColor: "bg-[#271E37]/40 backdrop-blur-md",
     borderColor: "border-[#8A6FA0]/30 hover:border-[#B899D6]",
   },
   {
-    icon: User,
+    icon: LayoutDashboard,
     title: "Personal Dashboard",
     description:
       "Tailored recommendations using your GitHub data. Get matched with organizations that align with your skills and interests.",
@@ -39,7 +39,7 @@ const features = [
     borderColor: "border-[#8A6FA0]/30 hover:border-[#B899D6]",
   },
   {
-    icon: Bell,
+    icon: AlertCircle,
     title: "Reminders & Notifications",
     description:
       "Stay ahead of every application deadline with smart reminders and real-time notifications for your tracked programs.",
@@ -48,7 +48,7 @@ const features = [
     borderColor: "border-[#8A6FA0]/30 hover:border-[#B899D6]",
   },
   {
-    icon: BookOpen,
+    icon: GraduationCap,
     title: "Preparation Resources",
     description:
       "Learn from past contributors and mentors. Access guides, proposal templates, and success stories from previous participants.",
@@ -57,7 +57,7 @@ const features = [
     borderColor: "border-[#8A6FA0]/30 hover:border-[#B899D6]",
   },
   {
-    icon: TrendingUp,
+    icon: BarChart,
     title: "Progress Tracking",
     description:
       "Track your application progress, save favorite organizations, and monitor your preparation journey all in one place.",

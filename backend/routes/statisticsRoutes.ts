@@ -1,6 +1,7 @@
 import express, { Request, Response } from "express";
 import Organization from "../models/Organization.js";
 import User from "../models/User.js";
+import { supabaseAdmin } from "../config/supabase.js";
 
 const router = express.Router();
 
@@ -253,7 +254,7 @@ router.get("/", async (req: Request, res: Response) => {
   }
 });
 
-// GET user count
+// GET user count from Supabase auth
 router.get("/users/count", async (req: Request, res: Response) => {
   try {
     const cacheKey = "user_count";
@@ -262,7 +263,49 @@ router.get("/users/count", async (req: Request, res: Response) => {
       return res.json(cached);
     }
 
-    const count = await User.countDocuments();
+    let count = 0;
+
+    // Try to get count from Supabase auth users
+    if (supabaseAdmin) {
+      try {
+        // Supabase Admin API lists users with pagination
+        // We'll paginate through all users to get accurate count
+        let totalCount = 0;
+        let page = 1;
+        let hasMore = true;
+
+        while (hasMore) {
+          const { data, error } = await supabaseAdmin.auth.admin.listUsers({
+            page,
+          });
+
+          if (error) {
+            throw error;
+          }
+
+          if (data && data.users) {
+            const usersInPage = data.users.length;
+            totalCount += usersInPage;
+            // Supabase returns up to 50 users per page by default
+            // If we got less than 50, we've reached the end
+            hasMore = usersInPage === 50;
+            page++;
+          } else {
+            hasMore = false;
+          }
+        }
+
+        count = totalCount;
+      } catch (supabaseError) {
+        console.warn("Supabase auth query failed, falling back to MongoDB:", supabaseError);
+        // Fallback to MongoDB count (users synced from Supabase)
+        count = await User.countDocuments();
+      }
+    } else {
+      // If Supabase admin is not available, use MongoDB count
+      count = await User.countDocuments();
+    }
+
     const result = { count };
     setCache(cacheKey, result);
     res.json(result);
