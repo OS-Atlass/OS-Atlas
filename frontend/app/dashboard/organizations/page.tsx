@@ -487,10 +487,6 @@ function OrganizationsPageContent() {
     }
 
     // Track program changes (but don't clear data - we'll show cached data instantly)
-    const programChanged =
-      JSON.stringify(previousProgramsRef.current) !==
-      JSON.stringify(selectedPrograms)
-    const isProgramChange = programChanged && !initialLoad
     previousProgramsRef.current = [...selectedPrograms]
 
     // Prevent concurrent requests
@@ -747,7 +743,6 @@ function OrganizationsPageContent() {
     selectedEligibility,
     selectedCommunicationChannels,
     minScore,
-    initialLoad,
   ])
 
   useEffect(() => {

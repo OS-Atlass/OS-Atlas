@@ -2,21 +2,19 @@
 
 import { useState, useEffect, useMemo, useRef } from "react"
 import { useRouter } from "next/navigation"
+import Image from "next/image"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Eye, EyeOff } from "lucide-react"
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
 import {
   Field,
-  FieldDescription,
   FieldGroup,
-  FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import {
@@ -120,20 +118,6 @@ export function SignupForm({
     return basicCooldown || rateLimitBlock || false
   }, [lastSignupAttempt, blockedUntil, currentTime])
 
-  // Calculate remaining wait time
-  const remainingWaitTime = useMemo(() => {
-    // Use currentTime state instead of Date.now() to avoid impure function calls
-    const now = currentTime
-    if (blockedUntil && blockedUntil > now) {
-      return Math.ceil((blockedUntil - now) / 1000)
-    }
-    if (lastSignupAttempt > 0) {
-      // 5 seconds to match MIN_REQUEST_INTERVAL in supabaseAuth.ts
-      const remaining = COOLDOWN_INTERVAL_MS - (now - lastSignupAttempt)
-      return remaining > 0 ? Math.ceil(remaining / 1000) : 0
-    }
-    return 0
-  }, [blockedUntil, lastSignupAttempt, currentTime])
 
   // Debounce function to prevent rapid submissions
   const handleEmailSignup = async (e: React.FormEvent) => {
@@ -366,10 +350,11 @@ export function SignupForm({
         <div className="grid grid-cols-1 md:grid-cols-2">
           {/* Left Column: Image */}
           <div className="relative hidden md:block h-full min-h-[600px]">
-            <img
+            <Image
               src="/logo.png"
               alt="OS Atlas Logo"
-              className="absolute inset-0 w-full h-full object-contain p-20"
+              fill
+              className="object-contain p-20"
             />
           </div>
 

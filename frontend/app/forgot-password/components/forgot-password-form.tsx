@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
+import Image from "next/image"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
@@ -289,10 +290,11 @@ export function ForgotPasswordForm({
         <div className="grid grid-cols-1 md:grid-cols-2">
           {/* Left Column: Image */}
           <div className="relative hidden md:block h-full min-h-[600px]">
-            <img
+            <Image
               src="/logo.png"
               alt="OS Atlas Logo"
-              className="absolute inset-0 w-full h-full object-contain p-20"
+              fill
+              className="object-contain p-20"
             />
           </div>
 

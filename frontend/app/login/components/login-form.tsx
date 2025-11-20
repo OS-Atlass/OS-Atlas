@@ -2,21 +2,19 @@
 
 import { useState, Suspense } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
+import Image from "next/image"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Eye, EyeOff } from "lucide-react"
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
 import {
   Field,
-  FieldDescription,
   FieldGroup,
-  FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { signInWithEmail, signInWithOAuth } from "@/lib/supabaseAuth"
@@ -148,10 +146,11 @@ function LoginFormContent({
         <div className="grid grid-cols-1 md:grid-cols-2">
           {/* Left Column: Image */}
           <div className="relative hidden md:block h-full min-h-[600px]">
-            <img
+            <Image
               src="/logo.png"
               alt="OS Atlas Logo"
-              className="absolute inset-0 w-full h-full object-contain p-20"
+              fill
+              className="object-contain p-20"
             />
           </div>
 
@@ -312,7 +311,7 @@ function LoginFormContent({
 
               <div className="text-center mt-6">
                 <p className="text-white/50 text-sm font-normal">
-                  Don't have an account? <a href="/signup" className="text-white font-medium hover:underline">Sign up</a>
+                  Don&apos;t have an account? <a href="/signup" className="text-white font-medium hover:underline">Sign up</a>
                 </p>
               </div>
             </CardContent>

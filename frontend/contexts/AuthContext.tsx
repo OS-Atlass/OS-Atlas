@@ -190,7 +190,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })()
 
     await verifyPromise.current
-  }, [])
+  }, [user])
 
   useEffect(() => {
     checkAuth()
@@ -339,7 +339,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             // After 500ms, if we have token and user in storage, consider it ready
             return true
           }
-        } catch (e) {
+        } catch {
           // Invalid user data, continue waiting
         }
       }
