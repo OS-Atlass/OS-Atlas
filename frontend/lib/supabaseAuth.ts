@@ -412,12 +412,12 @@ export async function signInWithEmail(email: string, password: string) {
     if (data.accessToken) {
       setToken(data.accessToken)
       localStorage.setItem("authProvider", "local")
-      
+
       // Store user immediately if returned from backend
       if (data.user) {
         localStorage.setItem("user", JSON.stringify(data.user))
       }
-      
+
       // Use Supabase session from backend response, or from frontend authData
       const supabaseAccessToken =
         data.supabaseSession?.access_token || authData.session?.access_token

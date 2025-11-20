@@ -33,17 +33,21 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
     if (!loading && !checkingLocalStorage && !isAuthenticated) {
       const token = getToken()
       const user = localStorage.getItem("user")
-      
+
       // If we have token and user in localStorage, give AuthContext more time
       // Don't redirect immediately - let the component re-render and check again
       if (token && user) {
-        console.log("🔍 ProtectedRoute: Token and user found in localStorage, waiting for AuthContext to sync...")
+        console.log(
+          "🔍 ProtectedRoute: Token and user found in localStorage, waiting for AuthContext to sync..."
+        )
         // The component will re-render when AuthContext updates, so we'll check again
         return
       }
-      
+
       // No token or user, definitely redirect
-      console.log("⚠️ ProtectedRoute: No auth data found, redirecting to login...")
+      console.log(
+        "⚠️ ProtectedRoute: No auth data found, redirecting to login..."
+      )
       const currentPath = window.location.pathname
       const redirectUrl = `/login?redirect=${encodeURIComponent(currentPath)}`
       router.push(redirectUrl)

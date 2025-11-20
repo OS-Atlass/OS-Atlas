@@ -381,81 +381,89 @@ export default function AnalyticsPage() {
     }
   }, [programAnalytics])
 
-  const matchesDateFilter = useCallback((dateString: string): boolean => {
-    if (dateFilter === "all") return true
+  const matchesDateFilter = useCallback(
+    (dateString: string): boolean => {
+      if (dateFilter === "all") return true
 
-    const date = new Date(dateString)
-    if (isNaN(date.getTime())) return true // Invalid date, include it
+      const date = new Date(dateString)
+      if (isNaN(date.getTime())) return true // Invalid date, include it
 
-    if (dateFilter === "year" && selectedYear) {
-      return date.getFullYear().toString() === selectedYear
-    }
+      if (dateFilter === "year" && selectedYear) {
+        return date.getFullYear().toString() === selectedYear
+      }
 
-    if (dateFilter === "month" && selectedYear && selectedMonth) {
-      return (
-        date.getFullYear().toString() === selectedYear &&
-        (date.getMonth() + 1).toString().padStart(2, "0") === selectedMonth
-      )
-    }
+      if (dateFilter === "month" && selectedYear && selectedMonth) {
+        return (
+          date.getFullYear().toString() === selectedYear &&
+          (date.getMonth() + 1).toString().padStart(2, "0") === selectedMonth
+        )
+      }
 
-    if (dateFilter === "date" && selectedDate) {
-      const filterDate = new Date(selectedDate)
-      return (
-        date.getFullYear() === filterDate.getFullYear() &&
-        date.getMonth() === filterDate.getMonth() &&
-        date.getDate() === filterDate.getDate()
-      )
-    }
+      if (dateFilter === "date" && selectedDate) {
+        const filterDate = new Date(selectedDate)
+        return (
+          date.getFullYear() === filterDate.getFullYear() &&
+          date.getMonth() === filterDate.getMonth() &&
+          date.getDate() === filterDate.getDate()
+        )
+      }
 
-    return true
-  }, [dateFilter, selectedYear, selectedMonth, selectedDate])
+      return true
+    },
+    [dateFilter, selectedYear, selectedMonth, selectedDate]
+  )
 
-  const filterPRs = useCallback((prs: ProgramPR[], query: string): ProgramPR[] => {
-    let filtered = prs
+  const filterPRs = useCallback(
+    (prs: ProgramPR[], query: string): ProgramPR[] => {
+      let filtered = prs
 
-    // Apply search query filter
-    if (query.trim()) {
-      const lowerQuery = query.toLowerCase()
-      filtered = filtered.filter(
-        (pr) =>
-          pr.title.toLowerCase().includes(lowerQuery) ||
-          pr.orgName.toLowerCase().includes(lowerQuery) ||
-          pr.repoName.toLowerCase().includes(lowerQuery)
-      )
-    }
+      // Apply search query filter
+      if (query.trim()) {
+        const lowerQuery = query.toLowerCase()
+        filtered = filtered.filter(
+          (pr) =>
+            pr.title.toLowerCase().includes(lowerQuery) ||
+            pr.orgName.toLowerCase().includes(lowerQuery) ||
+            pr.repoName.toLowerCase().includes(lowerQuery)
+        )
+      }
 
-    // Apply date filter
-    if (dateFilter !== "all") {
-      filtered = filtered.filter((pr) => matchesDateFilter(pr.updatedAt))
-    }
+      // Apply date filter
+      if (dateFilter !== "all") {
+        filtered = filtered.filter((pr) => matchesDateFilter(pr.updatedAt))
+      }
 
-    return filtered
-  }, [dateFilter, matchesDateFilter])
+      return filtered
+    },
+    [dateFilter, matchesDateFilter]
+  )
 
-  const filterIssues = useCallback((
-    issues: ProgramIssue[],
-    query: string
-  ): ProgramIssue[] => {
-    let filtered = issues
+  const filterIssues = useCallback(
+    (issues: ProgramIssue[], query: string): ProgramIssue[] => {
+      let filtered = issues
 
-    // Apply search query filter
-    if (query.trim()) {
-      const lowerQuery = query.toLowerCase()
-      filtered = filtered.filter(
-        (issue) =>
-          issue.title.toLowerCase().includes(lowerQuery) ||
-          issue.orgName.toLowerCase().includes(lowerQuery) ||
-          issue.repoName.toLowerCase().includes(lowerQuery)
-      )
-    }
+      // Apply search query filter
+      if (query.trim()) {
+        const lowerQuery = query.toLowerCase()
+        filtered = filtered.filter(
+          (issue) =>
+            issue.title.toLowerCase().includes(lowerQuery) ||
+            issue.orgName.toLowerCase().includes(lowerQuery) ||
+            issue.repoName.toLowerCase().includes(lowerQuery)
+        )
+      }
 
-    // Apply date filter
-    if (dateFilter !== "all") {
-      filtered = filtered.filter((issue) => matchesDateFilter(issue.updatedAt))
-    }
+      // Apply date filter
+      if (dateFilter !== "all") {
+        filtered = filtered.filter((issue) =>
+          matchesDateFilter(issue.updatedAt)
+        )
+      }
 
-    return filtered
-  }, [dateFilter, matchesDateFilter])
+      return filtered
+    },
+    [dateFilter, matchesDateFilter]
+  )
 
   // Memoized filtered counts for tab labels to avoid redundant computation
   const filteredCounts = useMemo(() => {
@@ -483,12 +491,7 @@ export default function AnalyticsPage() {
         searchQuery
       ).length,
     }
-  }, [
-    programAnalytics,
-    searchQuery,
-    filterPRs,
-    filterIssues,
-  ])
+  }, [programAnalytics, searchQuery, filterPRs, filterIssues])
 
   const renderProgramPRs = (
     prs: ProgramPR[],

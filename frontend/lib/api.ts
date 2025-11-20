@@ -229,8 +229,10 @@ export async function fetchOrganizations(params: {
       if (timeoutId) clearTimeout(timeoutId)
 
       // Check if signal was aborted (user cancelled or timeout)
-      const isAborted = signal.aborted || (error instanceof Error && error.name === "AbortError")
-      
+      const isAborted =
+        signal.aborted ||
+        (error instanceof Error && error.name === "AbortError")
+
       // If aborted by external signal (user switching programs), don't retry
       if (isAborted && isExternalSignal) {
         throw new Error("Request was cancelled")
@@ -240,7 +242,7 @@ export async function fetchOrganizations(params: {
       const errorName = error instanceof Error ? error.name : String(error)
       const errorMessage =
         error instanceof Error ? error.message : String(error)
-      
+
       // Only retry if not aborted and we have retries left
       if (
         !isAborted &&
