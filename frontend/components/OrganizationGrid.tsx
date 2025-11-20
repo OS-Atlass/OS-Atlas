@@ -9,6 +9,7 @@ interface OrganizationGridProps {
   onCompareToggle?: (orgId: string, checked: boolean) => void
   selectedForCompare?: Set<string>
   sidebarCollapsed?: boolean
+  showWishlist?: boolean
 }
 
 const OrganizationGrid = memo(function OrganizationGrid({
@@ -16,6 +17,7 @@ const OrganizationGrid = memo(function OrganizationGrid({
   onCompareToggle,
   selectedForCompare,
   sidebarCollapsed = false,
+  showWishlist = true,
 }: OrganizationGridProps) {
   if (organizations.length === 0) {
     return (
@@ -43,6 +45,7 @@ const OrganizationGrid = memo(function OrganizationGrid({
           organization={org}
           onCompareToggle={onCompareToggle}
           isSelected={selectedForCompare?.has(org._id)}
+          showWishlist={showWishlist}
         />
       ))}
     </div>

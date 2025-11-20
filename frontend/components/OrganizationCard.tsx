@@ -11,6 +11,7 @@ interface OrganizationCardProps {
   organization: Organization
   onCompareToggle?: (orgId: string, checked: boolean) => void
   isSelected?: boolean
+  showWishlist?: boolean
 }
 
 // Memoize program color function
@@ -48,6 +49,7 @@ const OrganizationCard = memo(function OrganizationCard({
   organization,
   onCompareToggle,
   isSelected = false,
+  showWishlist = true,
 }: OrganizationCardProps) {
   const pathname = usePathname()
   const isDashboardRoute = pathname?.startsWith("/dashboard") ?? false
@@ -69,11 +71,13 @@ const OrganizationCard = memo(function OrganizationCard({
     <div className="group relative bg-[#271E37]/40 backdrop-blur-md rounded-xl p-4 sm:p-5 border border-[#8A6FA0]/30 shadow-lg hover:shadow-xl hover:border-[#8A6FA0]/50 transition-all duration-200 h-full flex flex-col overflow-hidden">
       {/* Top-right actions - Fixed positioning to prevent overlap */}
       <div className="absolute top-2 right-2 sm:top-3 sm:right-3 flex flex-col items-end gap-1.5 z-20">
-        <WishlistButton
-          organizationId={organization._id}
-          organizationName={organization.name || "Unnamed Organization"}
-          variant="icon"
-        />
+        {showWishlist && (
+          <WishlistButton
+            organizationId={organization._id}
+            organizationName={organization.name || "Unnamed Organization"}
+            variant="icon"
+          />
+        )}
         {onCompareToggle && (
           <button
             onClick={handleCompareClick}
@@ -90,13 +94,6 @@ const OrganizationCard = memo(function OrganizationCard({
             <GitCompare className="h-5 w-5" />
           </button>
         )}
-        <div className="flex-shrink-0">
-          <WishlistButton
-            organizationId={organization._id}
-            organizationName={organization.name || "Unnamed Organization"}
-            variant="icon"
-          />
-        </div>
       </div>
 
       <a

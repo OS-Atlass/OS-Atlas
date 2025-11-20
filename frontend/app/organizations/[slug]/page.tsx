@@ -485,40 +485,55 @@ export default function OrganizationDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 py-4">
+      <div className="bg-[#271E37]/60 backdrop-blur-md border-b border-[#8A6FA0]/30 sticky top-0 z-10">
+        <div className="max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
             <Link
-              href="/dashboard/organizations"
-              className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
+              href="/organizations"
+              className="text-sm text-white/70 hover:text-white transition-colors flex items-center gap-2"
             >
-              ← Back to Organizations
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15 19l-7-7 7-7"
+                />
+              </svg>
+              Back to Organizations
             </Link>
-            <h1 className="text-xl font-semibold text-gray-900">
-              {organization.name}
+            <h1 className="text-xl font-semibold">
+              <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                {organization.name}
+              </span>
             </h1>
             <div className="w-24"></div> {/* Spacer for centering */}
           </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-6">
+      <div className="w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column - Organization Info */}
           <div className="lg:col-span-2 space-y-6">
             {/* Organization Header */}
-            <div className="bg-white rounded-lg p-6 border border-gray-200">
+            <div className="bg-[#271E37]/40 backdrop-blur-md rounded-xl p-6 border border-[#8A6FA0]/30 shadow-lg">
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-start gap-4 flex-1">
                   {organization.image_url ? (
-                    <div className="flex-shrink-0 w-20 h-20 relative">
+                    <div className="flex-shrink-0 w-20 h-20 relative rounded-lg overflow-hidden bg-[#271E37]/60">
                       <Image
                         src={organization.image_url}
                         alt={`${organization.name} logo`}
                         fill
-                        className="object-contain rounded"
+                        className="object-contain"
                         style={{
                           backgroundColor:
                             organization.image_background_color ||
@@ -530,15 +545,17 @@ export default function OrganizationDetailPage() {
                       />
                     </div>
                   ) : (
-                    <div className="flex-shrink-0 w-20 h-20 bg-gray-200 rounded flex items-center justify-center text-gray-500 text-xl font-semibold">
+                    <div className="flex-shrink-0 w-20 h-20 bg-gradient-to-br from-[#533F67]/30 to-[#8A6FA0]/30 rounded-lg flex items-center justify-center text-white text-xl font-semibold border border-[#8A6FA0]/30">
                       {organization.name.substring(0, 2).toUpperCase()}
                     </div>
                   )}
                   <div className="flex-1">
-                    <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                      {organization.name}
+                    <h2 className="text-2xl font-bold mb-2">
+                      <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                        {organization.name}
+                      </span>
                     </h2>
-                    <p className="text-gray-700">{organization.description}</p>
+                    <p className="text-white/70">{organization.description}</p>
                   </div>
                 </div>
                 <div className="flex-shrink-0">
@@ -549,7 +566,7 @@ export default function OrganizationDetailPage() {
               {/* Category */}
               {organization.category && (
                 <div className="mb-4">
-                  <span className="px-3 py-1 text-sm font-medium rounded-full bg-orange-100 text-orange-800 border border-orange-200">
+                  <span className="px-3 py-1 text-sm font-medium rounded-full bg-[#8A6FA0]/20 text-[#B899D6] border border-[#8A6FA0]/30">
                     {normalizeCategoryName(organization.category)}
                   </span>
                 </div>
@@ -561,7 +578,7 @@ export default function OrganizationDetailPage() {
                   href={organization.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors font-medium"
+                  className="px-4 py-2 bg-teal-600 text-white rounded-xl hover:bg-teal-700 transition-colors font-medium shadow-lg hover:shadow-xl"
                 >
                   Visit Site
                 </a>
@@ -570,7 +587,7 @@ export default function OrganizationDetailPage() {
                     href={githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-900 transition-colors font-medium flex items-center gap-2"
+                    className="px-4 py-2 bg-[#271E37]/60 hover:bg-[#271E37]/80 text-white rounded-xl transition-colors font-medium flex items-center gap-2 border border-[#8A6FA0]/30 shadow-lg hover:shadow-xl"
                   >
                     <svg
                       className="w-5 h-5"
@@ -591,7 +608,7 @@ export default function OrganizationDetailPage() {
                     href={organization.twitter_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-gray-600 hover:text-blue-500 transition-colors"
+                    className="text-white/70 hover:text-white transition-colors p-2 hover:bg-[#8A6FA0]/20 rounded-lg"
                     title="Twitter"
                   >
                     <svg
@@ -606,7 +623,7 @@ export default function OrganizationDetailPage() {
                 {organization.contact_email && (
                   <a
                     href={`mailto:${organization.contact_email}`}
-                    className="text-gray-600 hover:text-red-500 transition-colors"
+                    className="text-white/70 hover:text-white transition-colors p-2 hover:bg-[#8A6FA0]/20 rounded-lg"
                     title="Email"
                   >
                     <svg
@@ -629,7 +646,7 @@ export default function OrganizationDetailPage() {
                     href={organization.blog_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-gray-600 hover:text-orange-500 transition-colors"
+                    className="text-white/70 hover:text-white transition-colors p-2 hover:bg-[#8A6FA0]/20 rounded-lg"
                     title="Blog"
                   >
                     <svg
@@ -652,7 +669,7 @@ export default function OrganizationDetailPage() {
                     href={organization.ideas_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs px-3 py-1 bg-orange-50 text-orange-700 rounded-full border border-orange-200 hover:bg-orange-100 transition-colors"
+                    className="text-xs px-3 py-1 bg-[#8A6FA0]/20 text-[#B899D6] rounded-full border border-[#8A6FA0]/30 hover:bg-[#8A6FA0]/30 transition-colors"
                   >
                     View Ideas List
                   </a>
@@ -662,7 +679,7 @@ export default function OrganizationDetailPage() {
                     href={organization.guide_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs px-3 py-1 bg-blue-50 text-blue-700 rounded-full border border-blue-200 hover:bg-blue-100 transition-colors"
+                    className="text-xs px-3 py-1 bg-[#8A6FA0]/20 text-[#B899D6] rounded-full border border-[#8A6FA0]/30 hover:bg-[#8A6FA0]/30 transition-colors"
                   >
                     Contribution Guidelines
                   </a>
