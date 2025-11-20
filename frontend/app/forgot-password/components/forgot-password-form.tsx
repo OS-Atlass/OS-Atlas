@@ -291,10 +291,12 @@ export function ForgotPasswordForm({
           {/* Left Column: Image */}
           <div className="relative hidden md:block h-full min-h-[600px]">
             <Image
-              src="/logo.png"
-              alt="OS Atlas Logo"
               fill
               className="object-contain p-20"
+              alt="OS Atlas Logo"
+              src="/logo.png"
+              sizes="(max-width: 640px) 100vw, 50vw"
+              preload
             />
           </div>
 
