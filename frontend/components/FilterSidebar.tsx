@@ -178,85 +178,6 @@ function FilterSection<T extends string | number>({
   )
 }
 
-function BeginnerScoreSection({
-  minScore,
-  onMinScoreChange,
-}: {
-  minScore: number | null
-  onMinScoreChange: (score: number | null) => void
-}) {
-  const [isExpanded, setIsExpanded] = useState(false)
-
-  return (
-    <div className="space-y-3">
-      <button
-        onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full flex items-center justify-between p-3 rounded-lg bg-[#271E37]/30 hover:bg-[#271E37]/50 border border-[#8A6FA0]/20 hover:border-[#8A6FA0]/40 transition-all group"
-      >
-        <div className="flex items-center gap-3">
-          <Star className="w-4 h-4 text-[#B899D6]" />
-          <span className="font-semibold text-white text-sm">
-            Minimum Beginner Score
-          </span>
-          {minScore !== null && (
-            <Badge
-              variant="secondary"
-              className="bg-[#8A6FA0]/30 text-[#B899D6] border-[#8A6FA0]/50 text-xs"
-            >
-              {minScore}+
-            </Badge>
-          )}
-        </div>
-        <ChevronDown
-          className={`w-4 h-4 text-white/60 transition-transform ${
-            isExpanded ? "rotate-180" : ""
-          }`}
-        />
-      </button>
-
-      {isExpanded && (
-        <div className="pl-2 space-y-4">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between text-xs text-white/60 px-2">
-              <span>1 (Any)</span>
-              <span>5 (Best)</span>
-            </div>
-            <input
-              type="range"
-              min="1"
-              max="5"
-              value={minScore || 1}
-              onChange={(e) => onMinScoreChange(parseInt(e.target.value))}
-              className="w-full h-2 bg-[#271E37]/60 rounded-lg appearance-none cursor-pointer accent-[#8A6FA0]"
-              style={{
-                background: `linear-gradient(to right, #8A6FA0 0%, #8A6FA0 ${
-                  ((minScore || 1) - 1) * 25
-                }%, #271E37 0%, #271E37 100%)`,
-              }}
-            />
-            <div className="text-center px-2">
-              <span className="text-sm font-semibold text-white">
-                {minScore ? `${minScore}+ ⭐` : "Any"}
-              </span>
-            </div>
-            {minScore && (
-              <Button
-                onClick={() => onMinScoreChange(null)}
-                variant="ghost"
-                size="sm"
-                className="w-full text-xs text-[#B899D6] hover:text-white hover:bg-[#271E37]/40"
-              >
-                <X className="w-3 h-3 mr-1" />
-                Clear score filter
-              </Button>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
-  )
-}
-
 export default function FilterSidebar({
   filterOptions,
   selectedPrograms,
@@ -287,26 +208,13 @@ export default function FilterSidebar({
   const [categorySearch, setCategorySearch] = useState("")
   const [technologySearch, setTechnologySearch] = useState("")
   const [topicSearch, setTopicSearch] = useState("")
-  const [contributionTypeSearch, setContributionTypeSearch] = useState("")
-  const [communicationChannelSearch, setCommunicationChannelSearch] =
-    useState("")
-
-  const allContributionTypes = filterOptions.contribution_types || []
-  const allDifficulties = filterOptions.difficulties || []
-  const allEligibility = filterOptions.eligibility || []
-  const allCommunicationChannels = filterOptions.communication_channels || []
 
   const hasActiveFilters =
     (!isProgramFromURL && selectedPrograms.length > 0) ||
     selectedYears.length > 0 ||
     selectedCategories.length > 0 ||
     selectedTechnologies.length > 0 ||
-    selectedTopics.length > 0 ||
-    selectedContributionTypes.length > 0 ||
-    selectedDifficulties.length > 0 ||
-    selectedEligibility.length > 0 ||
-    selectedCommunicationChannels.length > 0 ||
-    minScore !== null
+    selectedTopics.length > 0
 
   const activeFilterCount = useMemo(() => {
     let count = 0
@@ -315,11 +223,6 @@ export default function FilterSidebar({
     if (selectedCategories.length > 0) count++
     if (selectedTechnologies.length > 0) count++
     if (selectedTopics.length > 0) count++
-    if (selectedContributionTypes.length > 0) count++
-    if (selectedDifficulties.length > 0) count++
-    if (selectedEligibility.length > 0) count++
-    if (selectedCommunicationChannels.length > 0) count++
-    if (minScore !== null) count++
     return count
   }, [
     isProgramFromURL,
@@ -328,11 +231,6 @@ export default function FilterSidebar({
     selectedCategories,
     selectedTechnologies,
     selectedTopics,
-    selectedContributionTypes,
-    selectedDifficulties,
-    selectedEligibility,
-    selectedCommunicationChannels,
-    minScore,
   ])
 
   return (
@@ -416,68 +314,6 @@ export default function FilterSidebar({
           searchValue={topicSearch}
           onSearchChange={setTopicSearch}
           emptyMessage="No topics available"
-        />
-
-        {/* Contribution Types */}
-        {allContributionTypes.length > 0 && (
-          <FilterSection
-            title="Contribution Type"
-            icon={<GitBranch className="w-4 h-4" />}
-            items={allContributionTypes}
-            selectedItems={selectedContributionTypes}
-            onToggle={onContributionTypeToggle}
-            searchValue={contributionTypeSearch}
-            onSearchChange={setContributionTypeSearch}
-            emptyMessage="No contribution types available"
-          />
-        )}
-
-        {/* Difficulty */}
-        {allDifficulties.length > 0 && (
-          <FilterSection
-            title="Difficulty Level"
-            icon={<Gauge className="w-4 h-4" />}
-            items={allDifficulties}
-            selectedItems={selectedDifficulties}
-            onToggle={onDifficultyToggle}
-            searchValue=""
-            onSearchChange={() => {}}
-            emptyMessage="No difficulty levels available"
-          />
-        )}
-
-        {/* Eligibility */}
-        {allEligibility.length > 0 && (
-          <FilterSection
-            title="Eligibility"
-            icon={<Users className="w-4 h-4" />}
-            items={allEligibility}
-            selectedItems={selectedEligibility}
-            onToggle={onEligibilityToggle}
-            searchValue=""
-            onSearchChange={() => {}}
-            emptyMessage="No eligibility options available"
-          />
-        )}
-
-        {/* Communication Channels */}
-        {allCommunicationChannels.length > 0 && (
-          <FilterSection
-            title="Communication Channels"
-            icon={<MessageSquare className="w-4 h-4" />}
-            items={allCommunicationChannels}
-            selectedItems={selectedCommunicationChannels}
-            onToggle={onCommunicationChannelToggle}
-            searchValue={communicationChannelSearch}
-            onSearchChange={setCommunicationChannelSearch}
-            emptyMessage="No communication channels available"
-          />
-        )}
-
-        {/* Beginner Score */}
-        <BeginnerScoreSection
-          minScore={minScore}
-          onMinScoreChange={onMinScoreChange}
         />
       </div>
     </div>

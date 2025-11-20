@@ -1094,7 +1094,6 @@ function OrganizationsPageContent() {
 
           {/* Main Content */}
           <div className="flex-1 min-w-0">
-
             {/* Error Message */}
             {error && (
               <div className="mb-6 p-4 bg-red-900/20 backdrop-blur-md border border-red-500/30 rounded-xl text-red-200">

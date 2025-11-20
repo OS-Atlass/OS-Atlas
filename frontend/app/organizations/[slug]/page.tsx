@@ -1,9 +1,18 @@
 "use client"
 
-import { useEffect, useState, useMemo } from "react"
+import React, { useEffect, useState, useMemo } from "react"
 import { useParams } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
+import {
+  Bar,
+  BarChart,
+  Area,
+  AreaChart,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+} from "recharts"
 import {
   fetchOrganizationBySlug,
   Organization,
@@ -14,6 +23,11 @@ import { normalizeCategoryName } from "@/lib/categoryUtils"
 import { normalizeTopicName } from "@/lib/topicUtils"
 import { normalizeTechnologyName } from "@/lib/technologyUtils"
 import { getTechnologyLogo } from "@/lib/technologyLogos"
+import {
+  ChartConfig,
+  ChartContainer,
+  ChartTooltip,
+} from "@/components/ui/chart"
 
 // Helper function to extract GitHub URL
 function extractGitHubUrl(url: string): string | null {
@@ -34,44 +48,89 @@ function extractGitHubUrl(url: string): string | null {
 function getProgramColor(program: string) {
   switch (program) {
     case "GSoC":
-      return "bg-blue-100 text-blue-800 border-blue-200"
+      return "bg-blue-500/20 text-blue-300 border-blue-500/50"
     case "LFX":
-      return "bg-purple-100 text-purple-800 border-purple-200"
+      return "bg-purple-500/20 text-purple-300 border-purple-500/50"
     case "SoB":
-      return "bg-orange-100 text-orange-800 border-orange-200"
+      return "bg-orange-500/20 text-orange-300 border-orange-500/50"
     case "ESoC":
-      return "bg-green-100 text-green-800 border-green-200"
+      return "bg-green-500/20 text-green-300 border-green-500/50"
     default:
-      return "bg-gray-100 text-gray-800 border-gray-200"
+      return "bg-[#8A6FA0]/20 text-white/70 border-[#8A6FA0]/30"
   }
 }
 
-// Bar Chart Component
+// Modern Advanced Chart Component
 function ProjectsChart({ organization }: { organization: Organization }) {
-  // Collect all projects per year
-  const projectsByYear = useMemo(() => {
-    const yearData: Record<number, number> = {}
+  const [chartType, setChartType] = React.useState<"bar" | "area">("bar")
+
+  // Collect all projects per year with program breakdown
+  const chartData = useMemo(() => {
+    const yearDataMap: Record<
+      number,
+      {
+        year: number
+        total: number
+        GSoC?: number
+        LFX?: number
+        SoB?: number
+        ESoC?: number
+      }
+    > = {}
 
     organization.participation.forEach((participation) => {
       if (participation.yearData) {
         Object.entries(participation.yearData).forEach(([year, data]) => {
           const yearNum = parseInt(year)
-          yearData[yearNum] = (yearData[yearNum] || 0) + data.num_projects
+          if (!yearDataMap[yearNum]) {
+            yearDataMap[yearNum] = { year: yearNum, total: 0 }
+          }
+          yearDataMap[yearNum].total += data.num_projects
+          yearDataMap[yearNum][
+            participation.program as "GSoC" | "LFX" | "SoB" | "ESoC"
+          ] = data.num_projects
         })
       }
     })
 
-    return yearData
+    return Object.values(yearDataMap)
+      .sort((a, b) => a.year - b.year)
+      .map((item) => ({
+        year: item.year.toString(),
+        total: item.total,
+        ...(item.GSoC && { GSoC: item.GSoC }),
+        ...(item.LFX && { LFX: item.LFX }),
+        ...(item.SoB && { SoB: item.SoB }),
+        ...(item.ESoC && { ESoC: item.ESoC }),
+      }))
   }, [organization])
 
-  const years = Object.keys(projectsByYear)
-    .map(Number)
-    .sort((a, b) => b - a)
-  const maxProjects = Math.max(...Object.values(projectsByYear), 1)
+  const chartConfig = {
+    total: {
+      label: "Total Projects",
+      color: "#14b8a6", // teal-600
+    },
+    GSoC: {
+      label: "GSoC",
+      color: "#3b82f6", // blue-500
+    },
+    LFX: {
+      label: "LFX",
+      color: "#a855f7", // purple-500
+    },
+    SoB: {
+      label: "SoB",
+      color: "#f97316", // orange-500
+    },
+    ESoC: {
+      label: "ESoC",
+      color: "#22c55e", // green-500
+    },
+  } satisfies ChartConfig
 
-  if (years.length === 0) {
+  if (chartData.length === 0) {
     return (
-      <div className="text-center py-8 text-gray-500">
+      <div className="text-center py-8 text-white/50">
         <p>No project data available yet.</p>
       </div>
     )
@@ -79,34 +138,196 @@ function ProjectsChart({ organization }: { organization: Organization }) {
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-gray-900">
-        Number of completed projects
-      </h3>
-      <div className="flex items-end gap-2 h-64">
-        {years.map((year) => {
-          const count = projectsByYear[year]
-          const height = (count / maxProjects) * 100
-          return (
-            <div key={year} className="flex-1 flex flex-col items-center gap-2">
-              <div
-                className="relative w-full flex items-end justify-center"
-                style={{ height: "200px" }}
-              >
-                <div
-                  className="w-full bg-orange-500 rounded-t transition-all hover:bg-orange-600"
-                  style={{
-                    height: `${height}%`,
-                    minHeight: count > 0 ? "4px" : "0",
-                  }}
-                  title={`${count} project${count !== 1 ? "s" : ""} in ${year}`}
-                />
-              </div>
-              <span className="text-xs text-gray-600 font-medium">{year}</span>
-              <span className="text-xs text-gray-500">{count}</span>
-            </div>
-          )
-        })}
+      <div className="flex items-center justify-between">
+        <h3 className="text-lg font-semibold text-white">
+          Completed Projects Over Time
+        </h3>
+        <div className="flex gap-2">
+          <button
+            onClick={() => setChartType("bar")}
+            className={`px-2 py-1 text-xs rounded transition-colors ${
+              chartType === "bar"
+                ? "bg-teal-600 text-white"
+                : "bg-[#271E37]/60 text-white/70 hover:text-white hover:bg-[#8A6FA0]/20"
+            }`}
+          >
+            Bar
+          </button>
+          <button
+            onClick={() => setChartType("area")}
+            className={`px-2 py-1 text-xs rounded transition-colors ${
+              chartType === "area"
+                ? "bg-teal-600 text-white"
+                : "bg-[#271E37]/60 text-white/70 hover:text-white hover:bg-[#8A6FA0]/20"
+            }`}
+          >
+            Area
+          </button>
+        </div>
       </div>
+      <ChartContainer
+        config={chartConfig}
+        className="h-[280px] w-full [&_.recharts-bar-rectangle]:transition-all [&_.recharts-bar-rectangle]:duration-200 [&_.recharts-bar-rectangle:hover]:opacity-80 [&_.recharts-bar-rectangle:hover]:brightness-110"
+      >
+        {chartType === "bar" ? (
+          <BarChart data={chartData} barCategoryGap="20%">
+            <defs>
+              <linearGradient id="fillTotal" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#14b8a6" stopOpacity={1} />
+                <stop offset="95%" stopColor="#14b8a6" stopOpacity={0.3} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid
+              strokeDasharray="3 3"
+              stroke="rgba(138, 111, 160, 0.2)"
+              vertical={false}
+            />
+            <XAxis
+              dataKey="year"
+              tickLine={false}
+              axisLine={false}
+              tick={{ fill: "rgba(255, 255, 255, 0.7)", fontSize: 12 }}
+              tickMargin={8}
+            />
+            <YAxis
+              tickLine={false}
+              axisLine={false}
+              tick={{ fill: "rgba(255, 255, 255, 0.7)", fontSize: 12 }}
+              tickMargin={8}
+            />
+            <ChartTooltip
+              content={({ active, payload, label }) => {
+                if (!active || !payload?.length) return null
+                return (
+                  <div className="rounded-lg border border-[#8A6FA0]/30 bg-[#271E37]/95 backdrop-blur-md p-3 shadow-lg">
+                    <p className="text-sm font-semibold text-white mb-2">
+                      {label}
+                    </p>
+                    {payload.map((entry, index) => (
+                      <div
+                        key={index}
+                        className="flex items-center gap-2 text-xs"
+                        style={{ color: entry.color }}
+                      >
+                        <div
+                          className="w-2 h-2 rounded-full"
+                          style={{ backgroundColor: entry.color }}
+                        />
+                        <span className="text-white/70">
+                          {entry.name === "total"
+                            ? "Total"
+                            : entry.name === "GSoC"
+                              ? "GSoC"
+                              : entry.name === "LFX"
+                                ? "LFX"
+                                : entry.name === "SoB"
+                                  ? "SoB"
+                                  : "ESoC"}
+                          :
+                        </span>
+                        <span className="font-semibold text-white">
+                          {entry.value}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )
+              }}
+              cursor={{
+                fill: "rgba(20, 184, 166, 0.15)",
+                stroke: "#14b8a6",
+                strokeWidth: 2,
+                radius: 8,
+              }}
+            />
+            <Bar
+              dataKey="total"
+              fill="url(#fillTotal)"
+              radius={[8, 8, 0, 0]}
+              stroke="#14b8a6"
+              strokeWidth={2}
+              maxBarSize={50}
+              style={{
+                cursor: "pointer",
+              }}
+            />
+          </BarChart>
+        ) : (
+          <AreaChart data={chartData}>
+            <defs>
+              <linearGradient id="fillAreaTotal" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#14b8a6" stopOpacity={0.8} />
+                <stop offset="95%" stopColor="#14b8a6" stopOpacity={0.1} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid
+              strokeDasharray="3 3"
+              stroke="rgba(138, 111, 160, 0.2)"
+              vertical={false}
+            />
+            <XAxis
+              dataKey="year"
+              tickLine={false}
+              axisLine={false}
+              tick={{ fill: "rgba(255, 255, 255, 0.7)", fontSize: 12 }}
+              tickMargin={8}
+            />
+            <YAxis
+              tickLine={false}
+              axisLine={false}
+              tick={{ fill: "rgba(255, 255, 255, 0.7)", fontSize: 12 }}
+              tickMargin={8}
+            />
+            <ChartTooltip
+              content={({ active, payload, label }) => {
+                if (!active || !payload?.length) return null
+                return (
+                  <div className="rounded-lg border border-[#8A6FA0]/30 bg-[#271E37]/95 backdrop-blur-md p-3 shadow-lg">
+                    <p className="text-sm font-semibold text-white mb-2">
+                      {label}
+                    </p>
+                    {payload.map((entry, index) => (
+                      <div
+                        key={index}
+                        className="flex items-center gap-2 text-xs"
+                        style={{ color: entry.color }}
+                      >
+                        <div
+                          className="w-2 h-2 rounded-full"
+                          style={{ backgroundColor: entry.color }}
+                        />
+                        <span className="text-white/70">
+                          {entry.name === "total"
+                            ? "Total"
+                            : entry.name === "GSoC"
+                              ? "GSoC"
+                              : entry.name === "LFX"
+                                ? "LFX"
+                                : entry.name === "SoB"
+                                  ? "SoB"
+                                  : "ESoC"}
+                          :
+                        </span>
+                        <span className="font-semibold text-white">
+                          {entry.value}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )
+              }}
+              cursor={{ stroke: "rgba(138, 111, 160, 0.3)", strokeWidth: 1 }}
+            />
+            <Area
+              type="monotone"
+              dataKey="total"
+              stroke="#14b8a6"
+              strokeWidth={2}
+              fill="url(#fillAreaTotal)"
+            />
+          </AreaChart>
+        )}
+      </ChartContainer>
     </div>
   )
 }
@@ -138,14 +359,14 @@ function ProjectCard({
   organization: Organization
 }) {
   const programColors = {
-    GSoC: "bg-blue-100 text-blue-800 border-blue-200",
-    LFX: "bg-purple-100 text-purple-800 border-purple-200",
-    SoB: "bg-orange-100 text-orange-800 border-orange-200",
-    ESoC: "bg-green-100 text-green-800 border-green-200",
+    GSoC: "bg-blue-500/20 text-blue-300 border-blue-500/50",
+    LFX: "bg-purple-500/20 text-purple-300 border-purple-500/50",
+    SoB: "bg-orange-500/20 text-orange-300 border-orange-500/50",
+    ESoC: "bg-green-500/20 text-green-300 border-green-500/50",
   }
 
   return (
-    <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow">
+    <div className="bg-[#271E37]/60 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-4 hover:shadow-lg hover:border-[#8A6FA0]/50 transition-all">
       {/* Program Badge */}
       <div className="flex items-center justify-between mb-2">
         <span
@@ -155,13 +376,9 @@ function ProjectCard({
         </span>
       </div>
 
-      <h4 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">
-        {project.title}
-      </h4>
+      <h4 className="font-semibold text-white mb-2">{project.title}</h4>
       {project.student_name && (
-        <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-          By {project.student_name}
-        </p>
+        <p className="text-sm text-white/70 mb-2">By {project.student_name}</p>
       )}
 
       {/* Program-Specific Details */}
@@ -171,22 +388,22 @@ function ProjectCard({
           <div className="flex flex-wrap gap-2">
             {organization.project_scope?.sizes &&
               organization.project_scope.sizes.length > 0 && (
-                <span className="text-xs px-2 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded border border-blue-200 dark:border-blue-700">
+                <span className="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 rounded border border-blue-500/50">
                   📏 {organization.project_scope.sizes.join(", ")}
                 </span>
               )}
             {organization.project_scope?.difficulty && (
-              <span className="text-xs px-2 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded border border-blue-200 dark:border-blue-700">
+              <span className="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 rounded border border-blue-500/50">
                 ⚡ {organization.project_scope.difficulty}
               </span>
             )}
             {project.project_size && (
-              <span className="text-xs px-2 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded border border-blue-200 dark:border-blue-700">
+              <span className="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 rounded border border-blue-500/50">
                 ⏱️ {project.project_size}
               </span>
             )}
             {project.difficulty && (
-              <span className="text-xs px-2 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded border border-blue-200 dark:border-blue-700">
+              <span className="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 rounded border border-blue-500/50">
                 📊 {project.difficulty}
               </span>
             )}
@@ -197,17 +414,17 @@ function ProjectCard({
         {program === "SoB" && (
           <div className="flex flex-wrap gap-2">
             {project.track && (
-              <span className="text-xs px-2 py-1 bg-orange-50 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded border border-orange-200 dark:border-orange-700">
+              <span className="text-xs px-2 py-1 bg-orange-500/20 text-orange-300 rounded border border-orange-500/50">
                 🎯 Track: {project.track}
               </span>
             )}
             {project.mentor_name && (
-              <span className="text-xs px-2 py-1 bg-orange-50 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded border border-orange-200 dark:border-orange-700">
+              <span className="text-xs px-2 py-1 bg-orange-500/20 text-orange-300 rounded border border-orange-500/50">
                 👤 Mentor: {project.mentor_name}
               </span>
             )}
             {organization.mentor_profile && (
-              <div className="text-xs text-gray-600 dark:text-gray-400">
+              <div className="text-xs text-white/60">
                 {organization.mentor_profile.timezone && (
                   <span>🌍 {organization.mentor_profile.timezone}</span>
                 )}
@@ -226,12 +443,12 @@ function ProjectCard({
         {program === "ESoC" && (
           <div className="flex flex-wrap gap-2">
             {project.sponsor && (
-              <span className="text-xs px-2 py-1 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded border border-green-200 dark:border-green-700">
+              <span className="text-xs px-2 py-1 bg-green-500/20 text-green-300 rounded border border-green-500/50">
                 💰 Sponsor: {project.sponsor}
               </span>
             )}
             {project.hub && (
-              <span className="text-xs px-2 py-1 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded border border-green-200 dark:border-green-700">
+              <span className="text-xs px-2 py-1 bg-green-500/20 text-green-300 rounded border border-green-500/50">
                 🏢 Hub: {project.hub}
               </span>
             )}
@@ -243,13 +460,13 @@ function ProjectCard({
           <div className="space-y-1">
             {project.skills && project.skills.length > 0 && (
               <div className="flex flex-wrap gap-1">
-                <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                <span className="text-xs font-medium text-white/70">
                   Skills:
                 </span>
                 {project.skills.map((skill, idx) => (
                   <span
                     key={idx}
-                    className="text-xs px-2 py-1 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded border border-purple-200 dark:border-purple-700"
+                    className="text-xs px-2 py-1 bg-purple-500/20 text-purple-300 rounded border border-purple-500/50"
                   >
                     {skill}
                   </span>
@@ -257,12 +474,12 @@ function ProjectCard({
               </div>
             )}
             {project.mentor_name && (
-              <div className="text-xs text-gray-600 dark:text-gray-400">
+              <div className="text-xs text-white/60">
                 👤 Mentor: {project.mentor_name}
               </div>
             )}
             {organization.mentor_profile && (
-              <div className="text-xs text-gray-600 dark:text-gray-400">
+              <div className="text-xs text-white/60">
                 {organization.mentor_profile.timezone && (
                   <span>🌍 {organization.mentor_profile.timezone}</span>
                 )}
@@ -279,7 +496,7 @@ function ProjectCard({
       </div>
 
       {(project.short_description || project.description) && (
-        <p className="text-sm text-gray-700 dark:text-gray-300 mb-3 line-clamp-3">
+        <p className="text-sm text-white/70 mb-3 line-clamp-3">
           {project.short_description || project.description}
         </p>
       )}
@@ -290,7 +507,7 @@ function ProjectCard({
             href={project.code_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 rounded-full hover:bg-blue-200 dark:hover:bg-blue-800 transition-colors"
+            className="text-xs px-3 py-1 bg-[#8A6FA0]/20 text-[#B899D6] rounded-full hover:bg-[#8A6FA0]/30 transition-colors border border-[#8A6FA0]/30"
           >
             View Code
           </a>
@@ -300,13 +517,13 @@ function ProjectCard({
             href={project.project_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 rounded-full hover:bg-green-200 dark:hover:bg-green-800 transition-colors"
+            className="text-xs px-3 py-1 bg-teal-600/20 text-teal-300 rounded-full hover:bg-teal-600/30 transition-colors border border-teal-600/50"
           >
             Project Details
           </a>
         )}
         {project.proposal_id && (
-          <span className="text-xs px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full">
+          <span className="text-xs px-3 py-1 bg-[#271E37]/60 text-white/70 rounded-full border border-[#8A6FA0]/30">
             Proposal #{project.proposal_id}
           </span>
         )}
@@ -441,11 +658,13 @@ export default function OrganizationDetailPage() {
       organization.url,
       organization.blog_url,
       organization.ideas_url,
+      organization.guide_url,
     ].filter(Boolean)
 
     for (const url of allUrls) {
       if (url && url.includes("github.com")) {
-        return extractGitHubUrl(url)
+        const extracted = extractGitHubUrl(url)
+        if (extracted) return extracted
       }
     }
 
@@ -454,10 +673,13 @@ export default function OrganizationDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600"></div>
-          <p className="mt-4 text-gray-600">Loading organization...</p>
+          <div className="relative">
+            <div className="w-12 h-12 border-3 border-white/20 rounded-full"></div>
+            <div className="absolute top-0 left-0 w-12 h-12 border-3 border-[#8A6FA0] border-t-transparent rounded-full animate-spin"></div>
+          </div>
+          <p className="mt-4 text-white/70">Loading organization...</p>
         </div>
       </div>
     )
@@ -465,17 +687,19 @@ export default function OrganizationDetailPage() {
 
   if (error || !organization) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">
-            Organization Not Found
+          <h1 className="text-2xl font-bold mb-4">
+            <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+              Organization Not Found
+            </span>
           </h1>
-          <p className="text-gray-600 mb-6">
+          <p className="text-white/70 mb-6">
             {error || "The organization you're looking for doesn't exist."}
           </p>
           <Link
-            href="/dashboard/organizations"
-            className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+            href="/organizations"
+            className="px-3 py-1.5 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors text-sm font-medium shadow-lg"
           >
             Back to Organizations
           </Link>
@@ -486,39 +710,6 @@ export default function OrganizationDetailPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <div className="bg-[#271E37]/60 backdrop-blur-md border-b border-[#8A6FA0]/30 sticky top-0 z-10">
-        <div className="max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <Link
-              href="/organizations"
-              className="text-sm text-white/70 hover:text-white transition-colors flex items-center gap-2"
-            >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 19l-7-7 7-7"
-                />
-              </svg>
-              Back to Organizations
-            </Link>
-            <h1 className="text-xl font-semibold">
-              <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-                {organization.name}
-              </span>
-            </h1>
-            <div className="w-24"></div> {/* Spacer for centering */}
-          </div>
-        </div>
-      </div>
-
       <div className="w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column - Organization Info */}
@@ -578,16 +769,16 @@ export default function OrganizationDetailPage() {
                   href={organization.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2 bg-teal-600 text-white rounded-xl hover:bg-teal-700 transition-colors font-medium shadow-lg hover:shadow-xl"
+                  className="px-3 py-1.5 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors text-sm font-medium shadow-lg hover:shadow-xl"
                 >
                   Visit Site
                 </a>
-                {githubUrl && (
+                {githubUrl ? (
                   <a
                     href={githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-4 py-2 bg-[#271E37]/60 hover:bg-[#271E37]/80 text-white rounded-xl transition-colors font-medium flex items-center gap-2 border border-[#8A6FA0]/30 shadow-lg hover:shadow-xl"
+                    className="px-3 py-1.5 bg-[#271E37]/60 hover:bg-[#271E37]/80 text-white rounded-lg transition-colors text-sm font-medium flex items-center gap-2 border border-[#8A6FA0]/30 shadow-lg hover:shadow-xl"
                   >
                     <svg
                       className="w-5 h-5"
@@ -598,6 +789,20 @@ export default function OrganizationDetailPage() {
                     </svg>
                     GitHub
                   </a>
+                ) : (
+                  <div
+                    className="px-3 py-1.5 bg-[#271E37]/40 text-white/50 rounded-lg text-sm font-medium flex items-center gap-2 border border-[#8A6FA0]/20 cursor-not-allowed"
+                    title="GitHub link not available"
+                  >
+                    <svg
+                      className="w-5 h-5"
+                      fill="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+                    </svg>
+                    GitHub (N/A)
+                  </div>
                 )}
               </div>
 
@@ -689,14 +894,14 @@ export default function OrganizationDetailPage() {
 
             {/* Years Filter */}
             {allYears.length > 0 && (
-              <div className="bg-white rounded-lg p-4 border border-gray-200">
+              <div className="bg-[#271E37]/40 backdrop-blur-md rounded-xl p-4 border border-[#8A6FA0]/30 shadow-lg">
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => setSelectedYear(null)}
                     className={`px-3 py-1 text-sm rounded-full border transition-colors ${
                       selectedYear === null
-                        ? "bg-orange-600 text-white border-orange-600"
-                        : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                        ? "bg-teal-600 text-white border-teal-600 shadow-lg"
+                        : "bg-[#271E37]/60 text-white/70 border-[#8A6FA0]/30 hover:bg-[#8A6FA0]/20 hover:text-white"
                     }`}
                   >
                     All Years
@@ -707,8 +912,8 @@ export default function OrganizationDetailPage() {
                       onClick={() => setSelectedYear(year)}
                       className={`px-3 py-1 text-sm rounded-full border transition-colors ${
                         selectedYear === year
-                          ? "bg-orange-600 text-white border-orange-600"
-                          : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                          ? "bg-teal-600 text-white border-teal-600 shadow-lg"
+                          : "bg-[#271E37]/60 text-white/70 border-[#8A6FA0]/30 hover:bg-[#8A6FA0]/20 hover:text-white"
                       }`}
                     >
                       {year}
@@ -721,8 +926,8 @@ export default function OrganizationDetailPage() {
             {/* Technologies */}
             {organization.technologies &&
               organization.technologies.length > 0 && (
-                <div className="bg-white rounded-lg p-4 border border-gray-200">
-                  <h3 className="text-sm font-semibold text-gray-700 mb-3">
+                <div className="bg-[#271E37]/40 backdrop-blur-md rounded-xl p-4 border border-[#8A6FA0]/30 shadow-lg">
+                  <h3 className="text-sm font-semibold text-white mb-3">
                     Technologies
                   </h3>
                   <div className="flex flex-wrap gap-2">
@@ -733,7 +938,7 @@ export default function OrganizationDetailPage() {
                       return (
                         <span
                           key={index}
-                          className="px-3 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800 border border-blue-200 flex items-center gap-1.5"
+                          className="px-3 py-1 text-xs font-medium rounded-full bg-[#8A6FA0]/20 text-[#B899D6] border border-[#8A6FA0]/30 flex items-center gap-1.5"
                           title={tech}
                         >
                           {logoUrl && (
@@ -760,8 +965,8 @@ export default function OrganizationDetailPage() {
 
             {/* Topics */}
             {organization.topics && organization.topics.length > 0 && (
-              <div className="bg-white rounded-lg p-4 border border-gray-200">
-                <h3 className="text-sm font-semibold text-gray-700 mb-3">
+              <div className="bg-[#271E37]/40 backdrop-blur-md rounded-xl p-4 border border-[#8A6FA0]/30 shadow-lg">
+                <h3 className="text-sm font-semibold text-white mb-3">
                   Topics
                 </h3>
                 <div className="flex flex-wrap gap-2">
@@ -771,7 +976,7 @@ export default function OrganizationDetailPage() {
                     return (
                       <span
                         key={index}
-                        className="px-3 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800 border border-green-200"
+                        className="px-3 py-1 text-xs font-medium rounded-full bg-[#8A6FA0]/20 text-[#B899D6] border border-[#8A6FA0]/30"
                         title={topic}
                       >
                         {normalizedTopic}
@@ -783,9 +988,11 @@ export default function OrganizationDetailPage() {
             )}
 
             {/* Past Projects */}
-            <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-4">
-                Past Projects
+            <div className="bg-[#271E37]/40 backdrop-blur-md rounded-xl p-6 border border-[#8A6FA0]/30 shadow-lg">
+              <h3 className="text-xl font-semibold mb-4">
+                <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                  Past Projects
+                </span>
               </h3>
               {displayedProjects.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -799,7 +1006,7 @@ export default function OrganizationDetailPage() {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8 text-gray-500">
+                <div className="text-center py-8 text-white/50">
                   <p>No projects available for the selected year.</p>
                 </div>
               )}
@@ -808,12 +1015,12 @@ export default function OrganizationDetailPage() {
 
           {/* Right Column - Chart */}
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-lg p-6 border border-gray-200 sticky top-20">
+            <div className="bg-[#271E37]/40 backdrop-blur-md rounded-xl p-6 border border-[#8A6FA0]/30 shadow-lg sticky top-20">
               <ProjectsChart organization={organization} />
 
               {/* Participation Programs */}
-              <div className="mt-6 pt-6 border-t border-gray-200">
-                <h3 className="text-sm font-semibold text-gray-700 mb-3">
+              <div className="mt-6 pt-6 border-t border-[#8A6FA0]/30">
+                <h3 className="text-sm font-semibold text-white mb-3">
                   Programs
                 </h3>
                 <div className="space-y-2">
@@ -826,7 +1033,7 @@ export default function OrganizationDetailPage() {
                       >
                         {participation.program}
                       </span>
-                      <span className="text-xs text-gray-600">
+                      <span className="text-xs text-white/70">
                         {participation.years.length} year
                         {participation.years.length !== 1 ? "s" : ""}
                       </span>
@@ -837,25 +1044,25 @@ export default function OrganizationDetailPage() {
 
               {/* Discover More */}
               {relatedOrgs.length > 0 && (
-                <div className="mt-6 pt-6 border-t border-gray-200">
-                  <h3 className="text-sm font-semibold text-gray-700 mb-3">
+                <div className="mt-6 pt-6 border-t border-[#8A6FA0]/30">
+                  <h3 className="text-sm font-semibold text-white mb-3">
                     Discover More
                   </h3>
                   <div className="space-y-2">
                     {relatedOrgs.map((org) => (
                       <Link
                         key={org._id}
-                        href={`/dashboard/organizations/${org.slug}`}
-                        className="block p-2 rounded hover:bg-gray-50 transition-colors"
+                        href={`/organizations/${org.slug}`}
+                        className="block p-2 rounded-lg hover:bg-[#8A6FA0]/20 transition-colors"
                       >
                         <div className="flex items-center gap-2">
                           {org.image_url ? (
-                            <div className="flex-shrink-0 w-8 h-8 relative">
+                            <div className="flex-shrink-0 w-8 h-8 relative rounded-lg overflow-hidden bg-[#271E37]/60">
                               <Image
                                 src={org.image_url}
                                 alt={org.name}
                                 fill
-                                className="object-contain rounded"
+                                className="object-contain"
                                 style={{
                                   backgroundColor:
                                     org.image_background_color || "transparent",
@@ -866,11 +1073,11 @@ export default function OrganizationDetailPage() {
                               />
                             </div>
                           ) : (
-                            <div className="flex-shrink-0 w-8 h-8 bg-gray-200 rounded flex items-center justify-center text-gray-500 text-xs font-semibold">
+                            <div className="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-[#533F67]/30 to-[#8A6FA0]/30 rounded-lg flex items-center justify-center text-white text-xs font-semibold border border-[#8A6FA0]/30">
                               {org.name.substring(0, 2).toUpperCase()}
                             </div>
                           )}
-                          <span className="text-sm text-gray-700 hover:text-orange-600 transition-colors truncate">
+                          <span className="text-sm text-white/70 hover:text-white transition-colors truncate">
                             {org.name}
                           </span>
                         </div>
