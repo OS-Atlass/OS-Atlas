@@ -1016,7 +1016,7 @@ function OrganizationsPageContent() {
       />
 
       {/* Hero Section */}
-      <div className="relative border-b border-[#8A6FA0]/30">
+      <div className="relative">
         <div className="relative w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Title and Description */}
           <div className="mb-6">
@@ -1060,93 +1060,7 @@ function OrganizationsPageContent() {
             )}
           </div>
 
-          {/* Search Bar Section - Moved to Hero */}
-          <div className="mb-4">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
-              {/* Search Bar */}
-              <div className="flex-1 w-full min-w-0">
-                <div className="relative">
-                  <input
-                    type="text"
-                    placeholder="Search organizations, technologies, categories..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault()
-                        loadOrganizations()
-                      }
-                    }}
-                    className="w-full px-4 sm:px-5 py-2.5 sm:py-3 pl-10 sm:pl-12 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 text-white placeholder:text-white/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:border-[#8A6FA0]/50 transition-all shadow-lg text-sm sm:text-base"
-                  />
-                  <svg
-                    className="absolute left-3 sm:left-4 top-2.5 sm:top-3.5 w-4 h-4 sm:w-5 sm:h-5 text-white/70"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                    />
-                  </svg>
-                </div>
-              </div>
-
-              {/* Actions and Results - Moved inline with search */}
-              <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0">
-                {/* Compare Button */}
-                {selectedForCompare.size > 0 && (
-                  <button
-                    onClick={handleCompare}
-                    disabled={selectedForCompare.size < 2}
-                    className="relative px-3 sm:px-4 py-2.5 sm:py-3 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed text-white rounded-xl font-medium transition-all flex items-center justify-center shadow-lg hover:shadow-xl disabled:hover:shadow-lg"
-                    title={
-                      selectedForCompare.size < 2
-                        ? "Select at least 2 organizations"
-                        : `Compare ${selectedForCompare.size} organizations`
-                    }
-                  >
-                    <GitCompare className="w-5 h-5 sm:w-6 sm:h-6 mr-2" />
-                    <span className="hidden sm:inline">Compare</span>
-                    {selectedForCompare.size > 0 && (
-                      <span className="ml-2 bg-white/20 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
-                        {selectedForCompare.size}
-                      </span>
-                    )}
-                  </button>
-                )}
-
-                {/* Results Count */}
-                {loading && initialLoad ? (
-                  <div className="px-4 sm:px-5 py-2.5 sm:py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white/70 text-xs sm:text-sm font-medium whitespace-nowrap flex-shrink-0">
-                    Loading...
-                  </div>
-                ) : (
-                  <div
-                    className={`px-4 sm:px-5 py-2.5 sm:py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white text-xs sm:text-sm font-semibold whitespace-nowrap shadow-lg transition-opacity flex-shrink-0 ${
-                      loading && !initialLoad ? "opacity-50" : ""
-                    }`}
-                  >
-                    {loading && !initialLoad ? (
-                      <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 border-2 border-white/50 border-t-white rounded-full animate-spin flex-shrink-0"></div>
-                        <span>
-                          {totalResults} result{totalResults !== 1 ? "s" : ""}
-                        </span>
-                      </div>
-                    ) : (
-                      `${totalResults} result${totalResults !== 1 ? "s" : ""}`
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Active Filter Chips - Moved to Hero */}
+          {/* Active Filter Chips */}
           <div className="mb-4">
             <ActiveFilterChips
               selectedPrograms={selectedPrograms}
@@ -1192,6 +1106,94 @@ function OrganizationsPageContent() {
               onMinScoreChange={handleMinScoreChange}
               onClearAll={handleClearAll}
             />
+          </div>
+        </div>
+      </div>
+
+      {/* Sticky Search Bar - Fixed at top when scrolling */}
+      <div className="sticky top-0 z-50 w-full">
+        <div className="w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
+            {/* Search Bar */}
+            <div className="flex-1 w-full min-w-0">
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="Search organizations, technologies, categories..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault()
+                      loadOrganizations()
+                    }
+                  }}
+                  className="w-full px-4 sm:px-5 py-2.5 sm:py-3 pl-10 sm:pl-12 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 text-white placeholder:text-white/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:border-[#8A6FA0]/50 transition-all shadow-lg text-sm sm:text-base"
+                />
+                <svg
+                  className="absolute left-3 sm:left-4 top-2.5 sm:top-3.5 w-4 h-4 sm:w-5 sm:h-5 text-white/70"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            {/* Actions and Results */}
+            <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0">
+              {/* Compare Button */}
+              {selectedForCompare.size > 0 && (
+                <button
+                  onClick={handleCompare}
+                  disabled={selectedForCompare.size < 2}
+                  className="relative px-3 sm:px-4 py-2.5 sm:py-3 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed text-white rounded-xl font-medium transition-all flex items-center justify-center shadow-lg hover:shadow-xl disabled:hover:shadow-lg"
+                  title={
+                    selectedForCompare.size < 2
+                      ? "Select at least 2 organizations"
+                      : `Compare ${selectedForCompare.size} organizations`
+                  }
+                >
+                  <GitCompare className="w-5 h-5 sm:w-6 sm:h-6 mr-2" />
+                  <span className="hidden sm:inline">Compare</span>
+                  {selectedForCompare.size > 0 && (
+                    <span className="ml-2 bg-white/20 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                      {selectedForCompare.size}
+                    </span>
+                  )}
+                </button>
+              )}
+
+              {/* Results Count */}
+              {loading && initialLoad ? (
+                <div className="px-4 sm:px-5 py-2.5 sm:py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white/70 text-xs sm:text-sm font-medium whitespace-nowrap flex-shrink-0">
+                  Loading...
+                </div>
+              ) : (
+                <div
+                  className={`px-4 sm:px-5 py-2.5 sm:py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white text-xs sm:text-sm font-semibold whitespace-nowrap shadow-lg transition-opacity flex-shrink-0 ${
+                    loading && !initialLoad ? "opacity-50" : ""
+                  }`}
+                >
+                  {loading && !initialLoad ? (
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 border-2 border-white/50 border-t-white rounded-full animate-spin flex-shrink-0"></div>
+                      <span>
+                        {totalResults} result{totalResults !== 1 ? "s" : ""}
+                      </span>
+                    </div>
+                  ) : (
+                    `${totalResults} result${totalResults !== 1 ? "s" : ""}`
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
