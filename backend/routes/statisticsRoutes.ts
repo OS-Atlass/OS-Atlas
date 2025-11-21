@@ -9,6 +9,9 @@ const router = express.Router();
 const cache = new Map<string, { data: unknown; expires: number }>();
 const CACHE_TTL = 15 * 60 * 1000; // 15 minutes
 
+// Configurable pagination size for user count queries
+const USER_COUNT_PER_PAGE = parseInt(process.env.USER_COUNT_PER_PAGE || "100", 10);
+
 function getCached<T>(key: string): T | null {
   const cached = cache.get(key);
   if (cached && cached.expires > Date.now()) {
@@ -321,13 +324,17 @@ router.get("/users/count", async (req: Request, res: Response) => {
       try {
         // Supabase Admin API lists users with pagination
         // We'll paginate through all users to get accurate count
+        const perPage = USER_COUNT_PER_PAGE; // Explicit perPage parameter (configurable via env)
         let totalCount = 0;
         let page = 1;
         let hasMore = true;
+        let totalPages: number | null = null;
+        let responseTotalCount: number | null = null;
 
         while (hasMore) {
           const { data, error } = await supabaseAdmin.auth.admin.listUsers({
             page,
+            perPage,
           });
 
           if (error) {
@@ -337,16 +344,46 @@ router.get("/users/count", async (req: Request, res: Response) => {
           if (data && data.users) {
             const usersInPage = data.users.length;
             totalCount += usersInPage;
-            // Supabase returns up to 50 users per page by default
-            // If we got less than 50, we've reached the end
-            hasMore = usersInPage === 50;
+
+            // Try to get total count from response metadata (first page)
+            // Check data object for pagination info (count, total, etc.)
+            // Supabase may include pagination metadata in the data object
+            const paginationCount = (data as any).count ?? (data as any).total ?? null;
+
+            if (
+              paginationCount !== null &&
+              paginationCount !== undefined &&
+              responseTotalCount === null
+            ) {
+              responseTotalCount = Number(paginationCount);
+              totalPages = Math.ceil(responseTotalCount / perPage);
+              // Use the total count from API response
+              count = responseTotalCount;
+              // Continue looping through all pages to verify, or break early if desired
+              hasMore = page < totalPages;
+            } else if (responseTotalCount !== null && totalPages !== null) {
+              // We already have the total count, just verify we're on the right page
+              hasMore = page < totalPages;
+            } else {
+              // Fallback: check if we got fewer users than requested
+              // This indicates we've reached the last page
+              hasMore = usersInPage >= perPage;
+            }
+
+            // Note: Supabase JS client doesn't expose raw HTTP headers directly
+            // If headers (x-total-count or Link) were available, we would check them here
+            // For now, we rely on pagination metadata in the data object and fallback logic
+
             page++;
           } else {
             hasMore = false;
           }
         }
 
-        count = totalCount;
+        // If we didn't get a total count from the API, use accumulated count
+        if (responseTotalCount === null) {
+          count = totalCount;
+        }
       } catch (supabaseError) {
         console.warn("Supabase auth query failed, falling back to MongoDB:", supabaseError);
         // Fallback to MongoDB count (users synced from Supabase)

@@ -34,59 +34,6 @@ const getProgramLogo = (program: string): string => {
   }
 }
 
-// Program colors - Purple theme with glassmorphism (all programs use purple theme)
-const getProgramColor = (program: string) => {
-  // All programs use the same purple theme glassmorphism for consistency
-  const purpleGlass = "bg-[#8A6FA0]/30 backdrop-blur-md"
-  const purpleBorder = "border-[#8A6FA0]/50"
-  const purpleText = "text-white"
-  // All programs use purple for active phase bars
-  const purpleSolid = "bg-[#8A6FA0]"
-
-  switch (program) {
-    case "GSoC":
-      return {
-        bg: purpleGlass,
-        text: purpleText,
-        border: purpleBorder,
-        solid: purpleSolid,
-        glass: `${purpleGlass} ${purpleBorder}`,
-      }
-    case "LFX":
-      return {
-        bg: purpleGlass,
-        text: purpleText,
-        border: purpleBorder,
-        solid: purpleSolid,
-        glass: `${purpleGlass} ${purpleBorder}`,
-      }
-    case "SoB":
-      return {
-        bg: purpleGlass,
-        text: purpleText,
-        border: purpleBorder,
-        solid: purpleSolid,
-        glass: `${purpleGlass} ${purpleBorder}`,
-      }
-    case "ESoC":
-      return {
-        bg: purpleGlass,
-        text: purpleText,
-        border: purpleBorder,
-        solid: purpleSolid,
-        glass: `${purpleGlass} ${purpleBorder}`,
-      }
-    default:
-      return {
-        bg: purpleGlass,
-        text: purpleText,
-        border: purpleBorder,
-        solid: purpleSolid,
-        glass: `${purpleGlass} ${purpleBorder}`,
-      }
-  }
-}
-
 // Calculate days between dates (preserving direction)
 function daysBetween(date1: Date, date2: Date): number {
   const oneDay = 24 * 60 * 60 * 1000
@@ -121,14 +68,7 @@ const GanttChart = memo(function GanttChart({
   timelines: ProgramTimeline[]
 }) {
   const currentYear = new Date().getFullYear()
-  const [selectedYear, setSelectedYear] = useState<number>(currentYear)
-
-  // Get all unique years from timelines
-  const years = useMemo(() => {
-    const yearSet = new Set<number>()
-    timelines.forEach((timeline) => yearSet.add(timeline.year))
-    return Array.from(yearSet).sort((a, b) => b - a)
-  }, [timelines])
+  const [selectedYear] = useState<number>(currentYear)
 
   // Filter timelines by selected year
   const filteredTimelines = useMemo(() => {
@@ -152,11 +92,11 @@ const GanttChart = memo(function GanttChart({
     const phaseStart = new Date(phase.start_date)
     phaseStart.setHours(0, 0, 0, 0)
     const phaseEnd = new Date(phase.end_date)
-    phaseEnd.setHours(23, 59, 59, 999)
+    phaseEnd.setHours(0, 0, 0, 0) // Normalize to midnight so same-day phases return 0 days
 
     // Calculate days from range start (which is aligned to month boundary)
     const daysFromStart = daysBetween(dateRange.start, phaseStart)
-    // Phase duration includes both start and end day
+    // Phase duration includes both start and end day (inclusive semantics)
     const phaseDuration = daysBetween(phaseStart, phaseEnd) + 1
 
     const leftPercent = (daysFromStart / dateRange.totalDays) * 100
@@ -292,7 +232,6 @@ const GanttChart = memo(function GanttChart({
       ) : (
         <div className="space-y-8">
           {filteredTimelines.map((timeline) => {
-            const colors = getProgramColor(timeline.program)
             const isActive = timeline.is_active || isTimelineActive(timeline)
             return (
               <div

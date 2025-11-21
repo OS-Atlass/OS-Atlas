@@ -6,11 +6,6 @@ import {
   Tag,
   Code,
   BookOpen,
-  GitBranch,
-  Gauge,
-  Users,
-  MessageSquare,
-  Star,
   X,
   ChevronDown,
   Search,
@@ -185,11 +180,16 @@ export default function FilterSidebar({
   selectedCategories,
   selectedTechnologies,
   selectedTopics,
-  selectedContributionTypes,
-  selectedDifficulties,
-  selectedEligibility,
-  selectedCommunicationChannels,
-  minScore,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  selectedContributionTypes: _selectedContributionTypes,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  selectedDifficulties: _selectedDifficulties,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  selectedEligibility: _selectedEligibility,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  selectedCommunicationChannels: _selectedCommunicationChannels,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  minScore: _minScore,
   isProgramFromURL = false,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onProgramToggle: _onProgramToggle,
@@ -197,11 +197,16 @@ export default function FilterSidebar({
   onCategoryToggle,
   onTechnologyToggle,
   onTopicToggle,
-  onContributionTypeToggle,
-  onDifficultyToggle,
-  onEligibilityToggle,
-  onCommunicationChannelToggle,
-  onMinScoreChange,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  onContributionTypeToggle: _onContributionTypeToggle,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  onDifficultyToggle: _onDifficultyToggle,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  onEligibilityToggle: _onEligibilityToggle,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  onCommunicationChannelToggle: _onCommunicationChannelToggle,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  onMinScoreChange: _onMinScoreChange,
   onClearAll,
 }: FilterSidebarProps) {
   const [yearSearch, setYearSearch] = useState("")
