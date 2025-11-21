@@ -99,20 +99,28 @@ export default function Features() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: index * 0.1 }}
-                className={`group p-8 ${feature.bgColor} rounded-2xl border-2 ${feature.borderColor} hover:shadow-2xl transition-all duration-300 relative overflow-hidden`}
+                whileHover={{ scale: 1.02, y: -5 }}
+                className={`group p-8 ${feature.bgColor} rounded-2xl border-2 ${feature.borderColor} hover:shadow-2xl hover:shadow-[#8A6FA0]/20 transition-all duration-300 relative overflow-hidden`}
               >
-                {/* Shine effect on hover */}
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
+                {/* Enhanced shine effect on hover */}
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 ease-in-out" />
 
-                <div
-                  className={`w-14 h-14 ${feature.color} rounded-xl flex items-center justify-center mb-5 shadow-lg group-hover:scale-110 transition-transform duration-300 border border-[#8A6FA0]/50`}
+                {/* Glow effect on hover */}
+                <div className="absolute inset-0 bg-gradient-to-br from-[#8A6FA0]/0 via-[#8A6FA0]/0 to-[#8A6FA0]/0 group-hover:from-[#8A6FA0]/10 group-hover:via-[#B899D6]/5 group-hover:to-[#8A6FA0]/10 transition-all duration-300 rounded-2xl" />
+
+                <motion.div
+                  className={`w-14 h-14 ${feature.color} rounded-xl flex items-center justify-center mb-5 shadow-lg border border-[#8A6FA0]/50 relative`}
+                  whileHover={{ scale: 1.1, rotate: 5 }}
+                  transition={{ duration: 0.3 }}
                 >
                   <Icon className="w-7 h-7 text-white" />
-                </div>
-                <h3 className="text-xl font-bold text-white mb-3 group-hover:text-[#B899D6] transition-colors">
+                  {/* Icon glow on hover */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-[#B899D6]/0 to-[#8A6FA0]/0 group-hover:from-[#B899D6]/30 group-hover:to-[#8A6FA0]/30 rounded-xl transition-all duration-300 blur-sm" />
+                </motion.div>
+                <h3 className="text-xl font-bold text-white mb-3 group-hover:text-[#B899D6] transition-colors duration-300">
                   {feature.title}
                 </h3>
-                <p className="text-white/70 leading-relaxed">
+                <p className="text-white/70 leading-relaxed group-hover:text-white/80 transition-colors duration-300">
                   {feature.description}
                 </p>
               </motion.div>

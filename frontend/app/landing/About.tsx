@@ -80,6 +80,18 @@ export default function About() {
             transition={{ duration: 0.8 }}
             className="space-y-8 h-full flex flex-col"
           >
+            {/* Badge */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, delay: 0.1 }}
+              className="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 text-white rounded-full text-sm font-semibold w-fit shadow-lg"
+            >
+              <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+              <span>Discover Your Perfect Open Source Opportunity</span>
+            </motion.div>
+
             {/* Main Heading - Redesigned */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
