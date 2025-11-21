@@ -107,6 +107,7 @@ if (typeof window !== "undefined") {
 
 // LocalStorage key for saving filters
 const FILTERS_STORAGE_KEY = "organizationFilters"
+const COMPARE_SELECTION_KEY = "compareSelection"
 
 // Type for saved filters
 type SavedFilters = {
@@ -233,10 +234,54 @@ function OrganizationsPageContent() {
     savedFilters?.minScore ?? null
   )
 
-  // Compare feature states
+  // Compare feature states - initialize from localStorage
+  const getInitialCompareSelection = (): Set<string> => {
+    if (typeof window === "undefined") return new Set()
+    try {
+      const saved = localStorage.getItem(COMPARE_SELECTION_KEY)
+      if (saved) {
+        const ids = JSON.parse(saved) as string[]
+        return new Set(ids)
+      }
+    } catch (error) {
+      console.error(
+        "Failed to load compare selection from localStorage:",
+        error
+      )
+    }
+    return new Set()
+  }
+
   const [selectedForCompare, setSelectedForCompare] = useState<Set<string>>(
-    new Set()
+    () => getInitialCompareSelection()
   )
+
+  // Save compare selection to localStorage whenever it changes
+  useEffect(() => {
+    if (typeof window !== "undefined" && selectedForCompare.size > 0) {
+      try {
+        localStorage.setItem(
+          COMPARE_SELECTION_KEY,
+          JSON.stringify(Array.from(selectedForCompare))
+        )
+      } catch (error) {
+        console.error(
+          "Failed to save compare selection to localStorage:",
+          error
+        )
+      }
+    } else if (typeof window !== "undefined" && selectedForCompare.size === 0) {
+      // Clear localStorage when selection is empty
+      try {
+        localStorage.removeItem(COMPARE_SELECTION_KEY)
+      } catch (error) {
+        console.error(
+          "Failed to clear compare selection from localStorage:",
+          error
+        )
+      }
+    }
+  }, [selectedForCompare])
 
   const handleCompareToggle = useCallback((orgId: string, checked: boolean) => {
     setSelectedForCompare((prev) => {
@@ -260,9 +305,15 @@ function OrganizationsPageContent() {
   }, [selectedForCompare, organizations, router])
 
   // Restore selected organizations from URL param when coming back from compare page
+  // This runs after organizations are loaded to ensure we can match slugs to IDs
+  const hasRestoredFromURL = useRef(false)
   useEffect(() => {
     const compareParam = searchParams.get("compare")
-    if (compareParam && organizations.length > 0) {
+    if (
+      compareParam &&
+      organizations.length > 0 &&
+      !hasRestoredFromURL.current
+    ) {
       const slugs = compareParam.split(",").filter(Boolean)
       // Convert slugs to IDs
       const ids = slugs
@@ -271,6 +322,7 @@ function OrganizationsPageContent() {
 
       if (ids.length > 0) {
         setSelectedForCompare(new Set(ids))
+        hasRestoredFromURL.current = true
         // Remove the compare param from URL without reloading
         const newUrl = new URL(window.location.href)
         newUrl.searchParams.delete("compare")
@@ -278,6 +330,30 @@ function OrganizationsPageContent() {
       }
     }
   }, [searchParams, organizations])
+
+  // Also restore from localStorage on mount (in case URL param is missing)
+  // Only restore if we haven't restored from URL and organizations are loaded
+  const hasRestoredFromLocalStorage = useRef(false)
+  useEffect(() => {
+    if (
+      organizations.length > 0 &&
+      !hasRestoredFromURL.current &&
+      !hasRestoredFromLocalStorage.current &&
+      selectedForCompare.size === 0
+    ) {
+      const saved = getInitialCompareSelection()
+      if (saved.size > 0) {
+        // Verify that saved IDs still exist in current organizations
+        const validIds = Array.from(saved).filter((id) =>
+          organizations.some((org) => org._id === id)
+        )
+        if (validIds.length > 0) {
+          setSelectedForCompare(new Set(validIds))
+          hasRestoredFromLocalStorage.current = true
+        }
+      }
+    }
+  }, [organizations, selectedForCompare.size])
 
   // Initialize selectedPrograms when URL params change
   useEffect(() => {
