@@ -239,7 +239,7 @@ export default function FilterSidebar({
   ])
 
   return (
-    <div className="bg-[#271E37]/40 backdrop-blur-md rounded-2xl border border-[#8A6FA0]/30 p-6 shadow-lg max-h-[calc(100vh-5rem)] overflow-hidden flex flex-col w-full">
+    <div className="bg-[#271E37]/40 backdrop-blur-md rounded-2xl border border-[#8A6FA0]/30 p-6 shadow-lg flex flex-col w-full">
       {/* Header */}
       <div className="mb-6 flex-shrink-0">
         <div className="flex items-center justify-between mb-2">
