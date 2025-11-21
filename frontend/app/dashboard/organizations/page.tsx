@@ -82,6 +82,8 @@ const organizationsCache = new Map<string, CacheEntry>()
 const CACHE_DURATION = 5 * 60 * 1000 // 5 minutes
 const LOCALSTORAGE_CACHE_KEY = "organizations_cache_v2"
 const LOCALSTORAGE_CACHE_DURATION = 30 * 60 * 1000 // 30 minutes for localStorage
+const MAX_CACHE_ENTRIES = 5 // Limit number of cache entries to prevent quota exceeded
+const MAX_ORGS_PER_CACHE_ENTRY = 500 // Limit organizations per cache entry to reduce size
 
 // Load cache from localStorage on module load
 const loadCacheFromStorage = (): void => {
@@ -102,21 +104,96 @@ const loadCacheFromStorage = (): void => {
     }
   } catch (error) {
     console.error("Failed to load cache from localStorage:", error)
+    // Clear corrupted cache
+    try {
+      localStorage.removeItem(LOCALSTORAGE_CACHE_KEY)
+    } catch {
+      // Ignore errors when clearing
+    }
   }
 }
 
-// Save cache to localStorage
+// Save cache to localStorage with size management
 const saveCacheToStorage = (): void => {
   if (typeof window === "undefined") return
 
   try {
+    // Limit cache entries to most recent ones
+    const entries = Array.from(organizationsCache.entries())
+      .sort((a, b) => b[1].timestamp - a[1].timestamp) // Sort by timestamp, newest first
+      .slice(0, MAX_CACHE_ENTRIES) // Keep only the most recent entries
+
     const cacheObj: Record<string, CacheEntry> = {}
-    organizationsCache.forEach((value, key) => {
-      cacheObj[key] = value
+    entries.forEach(([key, entry]) => {
+      // Limit organizations per entry to reduce size
+      const limitedEntry: CacheEntry = {
+        ...entry,
+        organizations: entry.organizations.slice(0, MAX_ORGS_PER_CACHE_ENTRY),
+      }
+      cacheObj[key] = limitedEntry
     })
-    localStorage.setItem(LOCALSTORAGE_CACHE_KEY, JSON.stringify(cacheObj))
+
+    const cacheString = JSON.stringify(cacheObj)
+
+    // Check estimated size (rough estimate: 1 char ≈ 1 byte)
+    const estimatedSize = new Blob([cacheString]).size
+    const maxSize = 4 * 1024 * 1024 // 4MB limit (conservative, most browsers allow 5-10MB)
+
+    if (estimatedSize > maxSize) {
+      // If still too large, reduce to top 3 entries
+      const reducedEntries = entries.slice(0, 3)
+      const reducedCacheObj: Record<string, CacheEntry> = {}
+      reducedEntries.forEach(([key, entry]) => {
+        reducedCacheObj[key] = {
+          ...entry,
+          organizations: entry.organizations.slice(0, MAX_ORGS_PER_CACHE_ENTRY),
+        }
+      })
+      localStorage.setItem(
+        LOCALSTORAGE_CACHE_KEY,
+        JSON.stringify(reducedCacheObj)
+      )
+      return
+    }
+
+    localStorage.setItem(LOCALSTORAGE_CACHE_KEY, cacheString)
   } catch (error) {
-    console.error("Failed to save cache to localStorage:", error)
+    // Handle quota exceeded error specifically
+    if (
+      error instanceof DOMException &&
+      (error.name === "QuotaExceededError" ||
+        error.name === "NS_ERROR_DOM_QUOTA_REACHED")
+    ) {
+      console.warn("localStorage quota exceeded, clearing old cache entries")
+
+      // Try to save with fewer entries
+      try {
+        const entries = Array.from(organizationsCache.entries())
+          .sort((a, b) => b[1].timestamp - a[1].timestamp)
+          .slice(0, 2) // Keep only top 2 entries
+
+        const cacheObj: Record<string, CacheEntry> = {}
+        entries.forEach(([key, entry]) => {
+          cacheObj[key] = {
+            ...entry,
+            organizations: entry.organizations.slice(0, 200), // Further reduce
+          }
+        })
+        localStorage.setItem(LOCALSTORAGE_CACHE_KEY, JSON.stringify(cacheObj))
+      } catch (retryError) {
+        // If still failing, clear the cache entirely
+        console.warn(
+          "Failed to save cache even with reduced size, clearing cache"
+        )
+        try {
+          localStorage.removeItem(LOCALSTORAGE_CACHE_KEY)
+        } catch {
+          // Ignore errors when clearing
+        }
+      }
+    } else {
+      console.error("Failed to save cache to localStorage:", error)
+    }
   }
 }
 
@@ -666,8 +743,9 @@ function OrganizationsPageContent() {
     })
 
     // Check cache first (only if no search term and no additional filters)
+    // Support both single and multiple program selections
     const hasOnlyProgramFilter =
-      selectedPrograms.length === 1 &&
+      selectedPrograms.length > 0 &&
       selectedYears.length === 0 &&
       selectedCategories.length === 0 &&
       selectedTechnologies.length === 0 &&
@@ -680,6 +758,7 @@ function OrganizationsPageContent() {
       !debouncedSearchTerm.trim()
 
     // ALWAYS check cache first - even when switching programs (for zero loading time)
+    // Now supports multiple program selections
     if (hasOnlyProgramFilter) {
       const cached = organizationsCache.get(cacheKey)
       const cacheAge = cached ? Date.now() - cached.timestamp : Infinity
@@ -911,11 +990,14 @@ function OrganizationsPageContent() {
   }, [loadOrganizations])
 
   const handleProgramToggle = useCallback((program: ProgramName) => {
-    setSelectedPrograms((prev) =>
-      prev.includes(program)
-        ? prev.filter((p) => p !== program)
-        : [...prev, program]
-    )
+    setSelectedPrograms((prev) => {
+      // If clicking the same program, deselect it
+      if (prev.includes(program)) {
+        return []
+      }
+      // Otherwise, select only this program (single selection)
+      return [program]
+    })
   }, [])
 
   const handleYearToggle = useCallback((year: number) => {
@@ -1096,9 +1178,7 @@ function OrganizationsPageContent() {
                   }`}
                 >
                   <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-                    {selectedPrograms.length === 1
-                      ? `${selectedPrograms[0]} Organizations`
-                      : `${selectedPrograms.join(", ")} Organizations`}
+                    {selectedPrograms[0]} Organizations
                     {loading && !initialLoad && (
                       <span className="ml-3 inline-block">
                         <div className="w-5 h-5 border-2 border-[#B899D6]/50 border-t-[#B899D6] rounded-full animate-spin"></div>
@@ -1111,18 +1191,8 @@ function OrganizationsPageContent() {
                     loading && !initialLoad ? "opacity-60" : ""
                   }`}
                 >
-                  {selectedPrograms.length === 1 ? (
-                    <>
-                      Discover and explore organizations participating in{" "}
-                      {selectedPrograms[0]}
-                    </>
-                  ) : (
-                    <>
-                      Discover and explore organizations participating in{" "}
-                      {selectedPrograms.slice(0, -1).join(", ")} and{" "}
-                      {selectedPrograms[selectedPrograms.length - 1]}
-                    </>
-                  )}
+                  Discover and explore organizations participating in{" "}
+                  {selectedPrograms[0]}
                 </p>
               </>
             ) : (
@@ -1197,29 +1267,17 @@ function OrganizationsPageContent() {
             <div className="flex items-center gap-2">
               <Filter className="w-5 h-5 text-[#B899D6]" />
               <h3 className="text-lg font-semibold text-white">
-                Filter by Program
+                Select Program
               </h3>
-              {selectedPrograms.length > 0 && (
-                <Badge
-                  variant="secondary"
-                  className="bg-[#8A6FA0]/30 text-[#B899D6] border-[#8A6FA0]/50"
-                >
-                  {selectedPrograms.length} selected
-                </Badge>
-              )}
             </div>
             {selectedPrograms.length > 0 && (
               <button
-                onClick={() => {
-                  selectedPrograms.forEach((program) =>
-                    handleProgramToggle(program)
-                  )
-                }}
+                onClick={() => setSelectedPrograms([])}
                 className="flex items-center gap-2 px-3 py-1.5 text-sm text-[#B899D6] hover:text-white hover:bg-[#8A6FA0]/20 rounded-lg transition-colors"
-                title="Clear all programs"
+                title="Clear selection"
               >
                 <X className="w-4 h-4" />
-                Clear All
+                Clear
               </button>
             )}
           </div>
@@ -1230,17 +1288,24 @@ function OrganizationsPageContent() {
                 return (
                   <label
                     key={program}
+                    onClick={() => handleProgramToggle(program)}
                     className={`flex items-center gap-2 px-4 py-2 rounded-lg cursor-pointer transition-all border ${
                       isSelected
                         ? "bg-[#8A6FA0]/20 border-[#8A6FA0]/40 text-white"
                         : "bg-[#271E37]/30 border-[#8A6FA0]/20 hover:border-[#8A6FA0]/40 hover:bg-[#271E37]/50 text-white/70"
                     }`}
                   >
-                    <Checkbox
-                      checked={isSelected}
-                      onCheckedChange={() => handleProgramToggle(program)}
-                      className="border-[#8A6FA0]/50 data-[state=checked]:bg-[#8A6FA0] data-[state=checked]:border-[#8A6FA0] flex-shrink-0"
-                    />
+                    <div
+                      className={`w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
+                        isSelected
+                          ? "border-[#8A6FA0] bg-[#8A6FA0]"
+                          : "border-[#8A6FA0]/50 bg-transparent"
+                      }`}
+                    >
+                      {isSelected && (
+                        <div className="w-2 h-2 rounded-full bg-white" />
+                      )}
+                    </div>
                     <div className="flex-shrink-0 w-5 h-5 relative">
                       <Image
                         src={getProgramLogo(program)}
