@@ -22,6 +22,8 @@ const emailAlertRoutes = (await import("./routes/emailAlertRoutes.js")).default;
 const showcaseRoutes = (await import("./routes/showcaseRoutes.js")).default;
 const communitySuggestionRoutes = (await import("./routes/communitySuggestionRoutes.js")).default;
 const analyticsRoutes = (await import("./routes/analyticsRoutes.js")).default;
+const adminRoutes = (await import("./routes/adminRoutes.js")).default;
+const adminAuthRoutes = (await import("./routes/adminAuthRoutes.js")).default;
 
 const app: Express = express();
 
@@ -102,6 +104,8 @@ app.use("/api/email-alerts", emailAlertRoutes);
 app.use("/api/showcase", showcaseRoutes);
 app.use("/api/community-suggestions", communitySuggestionRoutes);
 app.use("/api/analytics", analyticsRoutes);
+app.use("/api/admin-auth", adminAuthRoutes);
+app.use("/api/admin", adminRoutes);
 
 const PORT = process.env.PORT || 4000;
 

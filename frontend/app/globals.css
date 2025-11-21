@@ -145,6 +145,12 @@
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: #271e37;
   --sidebar-ring: #8a6fa0;
+
+  /* Neon Accents */
+  --neon-purple: #b026ff;
+  --neon-pink: #ff26b9;
+  --neon-blue: #26efff;
+  --neon-green: #26ff8c;
 }
 
 @layer base {

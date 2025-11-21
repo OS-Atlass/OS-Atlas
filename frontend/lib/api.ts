@@ -273,7 +273,7 @@ export async function fetchOrganizations(params: {
       if (errorMessage === "Failed to fetch") {
         throw new Error(
           "Network error: Unable to connect to backend server. Please check if the server is running at " +
-            API_BASE_URL
+          API_BASE_URL
         )
       }
       throw error instanceof Error ? error : new Error(String(error))
@@ -546,9 +546,9 @@ export async function createEmailAlert(
   token: string,
   alert: {
     alertType:
-      | "program_announcement"
-      | "new_mentorship"
-      | "application_reminder"
+    | "program_announcement"
+    | "new_mentorship"
+    | "application_reminder"
     program?: "GSoC" | "LFX" | "SoB" | "ESoC"
     technology?: string
     year?: number
@@ -701,8 +701,8 @@ export async function submitShowcaseProject(
 
     throw new Error(
       errorData.error ||
-        errorData.message ||
-        "Failed to submit showcase project"
+      errorData.message ||
+      "Failed to submit showcase project"
     )
   }
 
@@ -714,11 +714,11 @@ export interface CommunitySuggestion {
   organization: string
   organizationName: string
   suggestionType:
-    | "add_technology"
-    | "add_mentor_link"
-    | "add_community_chat"
-    | "update_description"
-    | "add_other"
+  | "add_technology"
+  | "add_mentor_link"
+  | "add_community_chat"
+  | "update_description"
+  | "add_other"
   field?: string
   currentValue?: string
   suggestedValue: string
@@ -753,11 +753,11 @@ export async function submitCommunitySuggestion(
     organization: string
     organizationName: string
     suggestionType:
-      | "add_technology"
-      | "add_mentor_link"
-      | "add_community_chat"
-      | "update_description"
-      | "add_other"
+    | "add_technology"
+    | "add_mentor_link"
+    | "add_community_chat"
+    | "update_description"
+    | "add_other"
     field?: string
     currentValue?: string
     suggestedValue: string
@@ -1156,4 +1156,238 @@ export async function fetchProgramAnalytics(
     console.error("Unexpected error in fetchProgramAnalytics:", error)
     throw new Error("Failed to fetch program analytics: Unexpected error")
   }
+}
+
+// ==================== Admin API Functions ====================
+
+export interface AdminStats {
+  overview: {
+    totalUsers: number
+    totalSessions: number
+    totalOrganizations: number
+    totalWishlists: number
+    totalEmailAlerts: number
+    recentUsers: number
+    recentSessions: number
+  }
+  sessions: {
+    total: number
+    active: number
+    completed: number
+    cancelled: number
+  }
+  users: {
+    total: number
+    byProvider: Record<string, number>
+  }
+}
+
+export interface AdminUser {
+  _id: string
+  username: string
+  email: string
+  avatar: string
+  provider: "github" | "google" | "local"
+  isEmailVerified?: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface AdminUsersResponse {
+  users: AdminUser[]
+  pagination: {
+    page: number
+    limit: number
+    total: number
+    pages: number
+  }
+}
+
+export interface AdminUserDetail {
+  user: AdminUser
+  stats: {
+    sessionsCount: number
+    wishlistCount: number
+    emailAlertsCount: number
+  }
+  recentSessions: any[]
+  wishlist?: any
+  emailAlerts: any[]
+}
+
+/**
+ * Fetch admin dashboard statistics
+ */
+export const fetchAdminStats = async (token: string): Promise<AdminStats> => {
+  const response = await fetch(`${API_BASE_URL}/api/admin/stats`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response.json()
+    throw new Error(error.message || error.error || "Failed to fetch admin stats")
+  }
+
+  return response.json()
+}
+
+/**
+ * Fetch all users with pagination
+ */
+export const fetchAdminUsers = async (
+  token: string,
+  page: number = 1,
+  limit: number = 50,
+  search?: string,
+  provider?: string
+): Promise<AdminUsersResponse> => {
+  const params = new URLSearchParams({
+    page: page.toString(),
+    limit: limit.toString(),
+  })
+  if (search) params.append("search", search)
+  if (provider) params.append("provider", provider)
+
+  const response = await fetch(`${API_BASE_URL}/api/admin/users?${params}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response.json()
+    throw new Error(error.message || "Failed to fetch users")
+  }
+
+  return response.json()
+}
+
+/**
+ * Fetch a specific user by ID with details
+ */
+export const fetchAdminUserDetail = async (
+  token: string,
+  userId: string
+): Promise<AdminUserDetail> => {
+  const response = await fetch(`${API_BASE_URL}/api/admin/users/${userId}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response.json()
+    throw new Error(error.message || "Failed to fetch user details")
+  }
+
+  return response.json()
+}
+
+/**
+ * Update a user
+ */
+export const updateAdminUser = async (
+  token: string,
+  userId: string,
+  data: { username?: string; email?: string; isEmailVerified?: boolean }
+): Promise<{ message: string; user: AdminUser }> => {
+  const response = await fetch(`${API_BASE_URL}/api/admin/users/${userId}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(data),
+  })
+
+  if (!response.ok) {
+    const error = await response.json()
+    throw new Error(error.message || "Failed to update user")
+  }
+
+  return response.json()
+}
+
+/**
+ * Delete a user
+ */
+export const deleteAdminUser = async (
+  token: string,
+  userId: string,
+  hardDelete: boolean = false
+): Promise<{ message: string }> => {
+  const params = hardDelete ? "?hardDelete=true" : ""
+  const response = await fetch(`${API_BASE_URL}/api/admin/users/${userId}${params}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response.json()
+    throw new Error(error.message || "Failed to delete user")
+  }
+
+  return response.json()
+}
+
+/**
+ * Fetch all sessions with pagination
+ */
+export const fetchAdminSessions = async (
+  token: string,
+  page: number = 1,
+  limit: number = 50,
+  status?: string
+): Promise<{ sessions: any[]; pagination: { page: number; limit: number; total: number; pages: number } }> => {
+  const params = new URLSearchParams({
+    page: page.toString(),
+    limit: limit.toString(),
+  })
+  if (status) params.append("status", status)
+
+  const response = await fetch(`${API_BASE_URL}/api/admin/sessions?${params}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response.json()
+    throw new Error(error.message || "Failed to fetch sessions")
+  }
+
+  return response.json()
+}
+
+/**
+ * Fetch all organizations with pagination
+ */
+export const fetchAdminOrganizations = async (
+  token: string,
+  page: number = 1,
+  limit: number = 50,
+  search?: string
+): Promise<{ organizations: Organization[]; pagination: { page: number; limit: number; total: number; pages: number } }> => {
+  const params = new URLSearchParams({
+    page: page.toString(),
+    limit: limit.toString(),
+  })
+  if (search) params.append("search", search)
+
+  const response = await fetch(`${API_BASE_URL}/api/admin/organizations?${params}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response.json()
+    throw new Error(error.message || "Failed to fetch organizations")
+  }
+
+  return response.json()
 }
