@@ -170,25 +170,17 @@
   animation: gradient 3s ease infinite;
 }
 
-@keyframes pulse-slow {
-  0%,
+@keyframes shimmer {
+  0% {
+    background-position: -200% center;
+  }
   100% {
-    opacity: 0.2;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.3;
-    transform: scale(1.05);
+    background-position: 200% center;
   }
 }
 
-.animate-pulse-slow {
-  animation: pulse-slow 4s ease-in-out infinite;
-}
-
-.animate-pulse-slow-delayed {
-  animation: pulse-slow 4s ease-in-out infinite;
-  animation-delay: 1s;
+.animate-shimmer {
+  animation: shimmer 3s ease-in-out infinite;
 }
 
 /* Custom Scrollbar Styling */

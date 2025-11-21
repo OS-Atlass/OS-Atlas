@@ -1,12 +1,16 @@
 import express, { Request, Response } from "express";
 import Organization from "../models/Organization.js";
 import User from "../models/User.js";
+import { supabaseAdmin } from "../config/supabase.js";
 
 const router = express.Router();
 
 // Simple in-memory cache (15 minute TTL for better performance)
 const cache = new Map<string, { data: unknown; expires: number }>();
 const CACHE_TTL = 15 * 60 * 1000; // 15 minutes
+
+// Configurable pagination size for user count queries
+const USER_COUNT_PER_PAGE = parseInt(process.env.USER_COUNT_PER_PAGE || "100", 10);
 
 function getCached<T>(key: string): T | null {
   const cached = cache.get(key);
@@ -304,7 +308,7 @@ router.get("/", async (req: Request, res: Response) => {
   }
 });
 
-// GET user count
+// GET user count from Supabase auth
 router.get("/users/count", async (req: Request, res: Response) => {
   try {
     const cacheKey = "user_count";
@@ -313,7 +317,83 @@ router.get("/users/count", async (req: Request, res: Response) => {
       return res.json(cached);
     }
 
-    const count = await User.countDocuments();
+    let count = 0;
+
+    // Try to get count from Supabase auth users
+    if (supabaseAdmin) {
+      try {
+        // Supabase Admin API lists users with pagination
+        // We'll paginate through all users to get accurate count
+        const perPage = USER_COUNT_PER_PAGE; // Explicit perPage parameter (configurable via env)
+        let totalCount = 0;
+        let page = 1;
+        let hasMore = true;
+        let totalPages: number | null = null;
+        let responseTotalCount: number | null = null;
+
+        while (hasMore) {
+          const { data, error } = await supabaseAdmin.auth.admin.listUsers({
+            page,
+            perPage,
+          });
+
+          if (error) {
+            throw error;
+          }
+
+          if (data && data.users) {
+            const usersInPage = data.users.length;
+            totalCount += usersInPage;
+
+            // Try to get total count from response metadata (first page)
+            // Check data object for pagination info (count, total, etc.)
+            // Supabase may include pagination metadata in the data object
+            const paginationCount = (data as any).count ?? (data as any).total ?? null;
+
+            if (
+              paginationCount !== null &&
+              paginationCount !== undefined &&
+              responseTotalCount === null
+            ) {
+              responseTotalCount = Number(paginationCount);
+              totalPages = Math.ceil(responseTotalCount / perPage);
+              // Use the total count from API response
+              count = responseTotalCount;
+              // Continue looping through all pages to verify, or break early if desired
+              hasMore = page < totalPages;
+            } else if (responseTotalCount !== null && totalPages !== null) {
+              // We already have the total count, just verify we're on the right page
+              hasMore = page < totalPages;
+            } else {
+              // Fallback: check if we got fewer users than requested
+              // This indicates we've reached the last page
+              hasMore = usersInPage >= perPage;
+            }
+
+            // Note: Supabase JS client doesn't expose raw HTTP headers directly
+            // If headers (x-total-count or Link) were available, we would check them here
+            // For now, we rely on pagination metadata in the data object and fallback logic
+
+            page++;
+          } else {
+            hasMore = false;
+          }
+        }
+
+        // If we didn't get a total count from the API, use accumulated count
+        if (responseTotalCount === null) {
+          count = totalCount;
+        }
+      } catch (supabaseError) {
+        console.warn("Supabase auth query failed, falling back to MongoDB:", supabaseError);
+        // Fallback to MongoDB count (users synced from Supabase)
+        count = await User.countDocuments();
+      }
+    } else {
+      // If Supabase admin is not available, use MongoDB count
+      count = await User.countDocuments();
+    }
+
     const result = { count };
     setCache(cacheKey, result);
     res.json(result);

@@ -505,12 +505,11 @@ export async function fetchUserCount(): Promise<UserCountResponse> {
       throw new Error("Failed to fetch user count")
     }
 
-    return response.json()
+    const data = await response.json()
+    return data
   } catch (error) {
-    // Return a fallback count if the request fails
-    // This allows the component to gracefully handle errors
     console.warn("Failed to fetch user count:", error)
-    return { count: 0 }
+    throw error
   }
 }
 
