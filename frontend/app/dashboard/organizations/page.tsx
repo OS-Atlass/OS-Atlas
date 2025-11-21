@@ -12,8 +12,6 @@ import { useSearchParams, useRouter } from "next/navigation"
 import { GitCompare, X, Filter } from "lucide-react"
 import Image from "next/image"
 import { fetchOrganizations, Organization } from "@/lib/api"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Badge } from "@/components/ui/badge"
 import FilterSidebar from "@/components/FilterSidebar"
 import MobileFilterDrawer from "@/components/MobileFilterDrawer"
 import ActiveFilterChips from "@/components/ActiveFilterChips"
@@ -180,7 +178,7 @@ const saveCacheToStorage = (): void => {
           }
         })
         localStorage.setItem(LOCALSTORAGE_CACHE_KEY, JSON.stringify(cacheObj))
-      } catch (retryError) {
+      } catch {
         // If still failing, clear the cache entirely
         console.warn(
           "Failed to save cache even with reduced size, clearing cache"
@@ -1281,15 +1279,29 @@ function OrganizationsPageContent() {
               </button>
             )}
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div
+            className="flex flex-wrap gap-3"
+            role="radiogroup"
+            aria-label="Select program"
+          >
             {(["GSoC", "LFX", "SoB", "ESoC"] as ProgramName[]).map(
               (program) => {
                 const isSelected = selectedPrograms.includes(program)
                 return (
-                  <label
+                  <button
                     key={program}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    aria-label={`Select ${program} program`}
                     onClick={() => handleProgramToggle(program)}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg cursor-pointer transition-all border ${
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault()
+                        handleProgramToggle(program)
+                      }
+                    }}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg cursor-pointer transition-all border focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:ring-offset-2 focus:ring-offset-[#271E37] ${
                       isSelected
                         ? "bg-[#8A6FA0]/20 border-[#8A6FA0]/40 text-white"
                         : "bg-[#271E37]/30 border-[#8A6FA0]/20 hover:border-[#8A6FA0]/40 hover:bg-[#271E37]/50 text-white/70"
@@ -1301,6 +1313,7 @@ function OrganizationsPageContent() {
                           ? "border-[#8A6FA0] bg-[#8A6FA0]"
                           : "border-[#8A6FA0]/50 bg-transparent"
                       }`}
+                      aria-hidden="true"
                     >
                       {isSelected && (
                         <div className="w-2 h-2 rounded-full bg-white" />
@@ -1309,17 +1322,16 @@ function OrganizationsPageContent() {
                     <div className="flex-shrink-0 w-5 h-5 relative">
                       <Image
                         src={getProgramLogo(program)}
-                        alt={program}
+                        alt=""
                         width={20}
                         height={20}
                         className={`w-5 h-5 object-contain ${
                           program === "LFX" ? "brightness-0 invert" : ""
                         }`}
-                        unoptimized
                       />
                     </div>
                     <span className="text-sm font-medium">{program}</span>
-                  </label>
+                  </button>
                 )
               }
             )}
