@@ -1,9 +1,38 @@
 "use client"
 
 import { useState, useEffect, useMemo, Suspense, memo } from "react"
-import { useSearchParams } from "next/navigation"
-import { Calendar, ExternalLink } from "lucide-react"
+import { useSearchParams, useRouter, usePathname } from "next/navigation"
+import Image from "next/image"
+import {
+  Calendar,
+  ExternalLink,
+  Clock,
+  CheckCircle2,
+  Circle,
+  ChevronDown,
+} from "lucide-react"
 import { fetchTimelines, ProgramTimeline, Phase } from "@/lib/api"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+
+// Program logos mapping
+const getProgramLogo = (program: string): string => {
+  switch (program) {
+    case "GSoC":
+      return "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Google_Summer_of_Code_sun_logo_2022.svg/1200px-Google_Summer_of_Code_sun_logo_2022.svg.png"
+    case "LFX":
+      return "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Linux_Foundation_logo_2013.svg/1200px-Linux_Foundation_logo_2013.svg.png"
+    case "SoB":
+      return "https://assets.softr-files.com/applications/5abf9a13-d06f-44d6-b50c-187328a34a81/assets/c44fe3ae-957b-45e6-b30f-37986cc291f3.png"
+    case "ESoC":
+      return "https://www.esoc.dev/logo.png"
+    default:
+      return ""
+  }
+}
 
 // Program colors - Purple theme with glassmorphism (all programs use purple theme)
 const getProgramColor = (program: string) => {
@@ -106,65 +135,36 @@ const GanttChart = memo(function GanttChart({
     return timelines.filter((t) => t.year === selectedYear)
   }, [timelines, selectedYear])
 
-  // Calculate date range for the chart
+  // Calculate date range for the chart - always show full year (January to December)
   const dateRange = useMemo(() => {
-    if (filteredTimelines.length === 0) {
-      const start = new Date(selectedYear, 0, 1)
-      const end = new Date(selectedYear, 11, 31)
-      return { start, end, totalDays: 365 }
-    }
+    // Always use full year for selected year (January 1 to December 31)
+    const start = new Date(selectedYear, 0, 1)
+    start.setHours(0, 0, 0, 0)
+    const end = new Date(selectedYear, 11, 31)
+    end.setHours(23, 59, 59, 999)
 
-    let earliest = new Date(
-      filteredTimelines[0].phases[0]?.start_date || `${selectedYear}-01-01`
-    )
-    let latest = new Date(
-      filteredTimelines[0].phases[0]?.end_date || `${selectedYear}-12-31`
-    )
+    const totalDays = daysBetween(start, end)
+    return { start, end, totalDays }
+  }, [selectedYear])
 
-    filteredTimelines.forEach((timeline) => {
-      timeline.phases.forEach((phase) => {
-        const start = new Date(phase.start_date)
-        const end = new Date(phase.end_date)
-        if (start < earliest) earliest = start
-        if (end > latest) latest = end
-      })
-    })
-
-    // Always ensure we include the current date (November) in the range
-    const today = new Date()
-    const currentYear = today.getFullYear()
-    const currentMonth = today.getMonth()
-
-    // If viewing current year, ensure range extends to at least end of current month
-    if (selectedYear === currentYear) {
-      const endOfCurrentMonth = new Date(currentYear, currentMonth + 1, 0) // Last day of current month
-      if (endOfCurrentMonth > latest) {
-        latest = endOfCurrentMonth
-      }
-    }
-
-    // Add minimal padding (reduced from 7 days to 3 days)
-    earliest.setDate(earliest.getDate() - 3)
-    latest.setDate(latest.getDate() + 3)
-
-    const totalDays = daysBetween(earliest, latest)
-    return { start: earliest, end: latest, totalDays }
-  }, [filteredTimelines, selectedYear])
-
-  // Calculate position and width for a phase
+  // Calculate position and width for a phase - with precise date alignment
   const getPhaseStyle = (phase: Phase) => {
     const phaseStart = new Date(phase.start_date)
+    phaseStart.setHours(0, 0, 0, 0)
     const phaseEnd = new Date(phase.end_date)
+    phaseEnd.setHours(23, 59, 59, 999)
 
+    // Calculate days from range start (which is aligned to month boundary)
     const daysFromStart = daysBetween(dateRange.start, phaseStart)
-    const phaseDuration = daysBetween(phaseStart, phaseEnd)
+    // Phase duration includes both start and end day
+    const phaseDuration = daysBetween(phaseStart, phaseEnd) + 1
 
     const leftPercent = (daysFromStart / dateRange.totalDays) * 100
     const widthPercent = (phaseDuration / dateRange.totalDays) * 100
 
     return {
-      left: `${Math.max(0, leftPercent)}%`,
-      width: `${Math.min(100, widthPercent)}%`,
+      left: `${Math.max(0, Math.min(100, leftPercent))}%`,
+      width: `${Math.max(0.5, Math.min(100, widthPercent))}%`, // Minimum 0.5% width for visibility
     }
   }
 
@@ -177,25 +177,66 @@ const GanttChart = memo(function GanttChart({
     })
   }
 
-  // Generate month markers - more frequent for better visibility
+  // Generate month markers with block dimensions - perfectly aligned with dateRange boundaries
   const monthMarkers = useMemo(() => {
-    const markers: Array<{ month: string; position: number; year?: number }> =
-      []
-    const current = new Date(dateRange.start)
-    const end = new Date(dateRange.end)
+    const markers: Array<{
+      month: string
+      position: number
+      width: number
+      showLabel: boolean
+      startDate: Date
+      endDate: Date
+    }> = []
 
-    // Set to first day of month for cleaner markers
-    current.setDate(1)
-    end.setDate(1)
+    // dateRange.start is already aligned to first day of month
+    // dateRange.end is aligned to last day of month
+    const startDate = new Date(dateRange.start)
+    startDate.setHours(0, 0, 0, 0)
 
-    while (current <= end) {
+    // Calculate end month (first day of month after end date)
+    const endDate = new Date(dateRange.end)
+    endDate.setHours(23, 59, 59, 999)
+    const endMonth = new Date(endDate.getFullYear(), endDate.getMonth() + 1, 1)
+    endMonth.setHours(0, 0, 0, 0)
+
+    let current = new Date(startDate)
+
+    while (current < endMonth) {
+      // Calculate month block start position
       const daysFromStart = daysBetween(dateRange.start, current)
-      const position = (daysFromStart / dateRange.totalDays) * 100
+      const position = Math.max(
+        0,
+        Math.min(100, (daysFromStart / dateRange.totalDays) * 100)
+      )
+
+      // Calculate month block end (first day of next month)
+      const nextMonth = new Date(
+        current.getFullYear(),
+        current.getMonth() + 1,
+        1
+      )
+      nextMonth.setHours(0, 0, 0, 0)
+
+      // Calculate month block width
+      const monthEndDays = daysBetween(dateRange.start, nextMonth)
+      const monthEndPosition = Math.min(
+        100,
+        (monthEndDays / dateRange.totalDays) * 100
+      )
+      const width = Math.max(0, monthEndPosition - position)
+
+      // Get last day of current month for block end
+      const monthLastDay = new Date(
+        current.getFullYear(),
+        current.getMonth() + 1,
+        0
+      )
+      monthLastDay.setHours(23, 59, 59, 999)
 
       const monthName = current.toLocaleDateString("en-US", { month: "short" })
       const year = current.getFullYear()
 
-      // Add year if it's January or if it's a new year
+      // Add year if it's January or if it's the first marker
       const displayMonth =
         markers.length === 0 || current.getMonth() === 0
           ? `${monthName} ${year}`
@@ -203,125 +244,228 @@ const GanttChart = memo(function GanttChart({
 
       markers.push({
         month: displayMonth,
-        position: Math.max(0, Math.min(100, position)),
+        position: position,
+        width: width,
+        showLabel: true,
+        startDate: new Date(current),
+        endDate: monthLastDay,
       })
 
-      current.setMonth(current.getMonth() + 1)
+      // Move to first day of next month
+      current = new Date(nextMonth)
     }
+
+    // Smart label visibility - show all labels for full year, only hide if blocks are very narrow
+    markers.forEach((marker, idx) => {
+      // Always show label if block width is sufficient (at least 7% for a month)
+      // For full year view, all months should be ~8.33% wide, so all labels should show
+      if (marker.width >= 7) {
+        marker.showLabel = true
+      } else if (idx === 0 || idx === markers.length - 1) {
+        // Always show first and last labels even if narrow
+        marker.showLabel = true
+      } else {
+        // For very narrow blocks (less than 7%), check spacing from previous
+        const prevMarker = markers[idx - 1]
+        const spacing =
+          marker.position - (prevMarker.position + prevMarker.width)
+
+        // Hide label only if very close to previous marker's end
+        marker.showLabel = spacing >= 1 // At least 1% spacing needed
+      }
+    })
 
     return markers
   }, [dateRange])
 
   return (
-    <div className="space-y-6">
-      {/* Year Selector */}
-      <div className="flex flex-wrap gap-2">
-        {years.map((year) => (
-          <button
-            key={year}
-            onClick={() => setSelectedYear(year)}
-            className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-              selectedYear === year
-                ? "bg-[#8A6FA0] text-white shadow-md"
-                : "bg-[#271E37]/60 text-white/70 hover:bg-[#533F67]/60 border border-[#8A6FA0]/30"
-            }`}
-          >
-            {year}
-          </button>
-        ))}
-      </div>
-
+    <div className="space-y-8">
       {filteredTimelines.length === 0 ? (
-        <div className="text-center py-12 bg-[#271E37]/40 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg">
-          <p className="text-white/70">
-            No timeline data available for {selectedYear}
-          </p>
+        <div className="text-center py-16 bg-gradient-to-br from-[#271E37]/60 to-[#1A1528]/60 backdrop-blur-md rounded-2xl border border-[#8A6FA0]/30 shadow-xl">
+          <div className="flex flex-col items-center gap-3">
+            <Calendar className="w-12 h-12 text-[#8A6FA0]/50" />
+            <p className="text-white/70 text-lg font-medium">
+              No timeline data available for {selectedYear}
+            </p>
+          </div>
         </div>
       ) : (
-        <div className="bg-[#271E37]/40 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-6">
-          {/* Timeline bars */}
-          <div className="space-y-10">
-            {filteredTimelines.map((timeline) => {
-              const colors = getProgramColor(timeline.program)
-              return (
-                <div
-                  key={`${timeline.program}-${timeline.year}`}
-                  className="space-y-6 pb-8 border-b-2 border-[#8A6FA0]/30 last:border-b-0"
-                >
-                  {/* Program Header */}
-                  <div className="flex items-center gap-4 flex-wrap">
-                    <div
-                      className={`px-5 py-2.5 rounded-full text-base font-bold ${colors.glass} ${colors.text} ${colors.border} border-2 shadow-lg hover:shadow-xl transition-all duration-300`}
-                    >
-                      {timeline.program} {timeline.year}
+        <div className="space-y-8">
+          {filteredTimelines.map((timeline) => {
+            const colors = getProgramColor(timeline.program)
+            const isActive = timeline.is_active || isTimelineActive(timeline)
+            return (
+              <div
+                key={`${timeline.program}-${timeline.year}`}
+                className="bg-gradient-to-br from-[#271E37]/80 via-[#1A1528]/80 to-[#271E37]/80 backdrop-blur-md rounded-2xl border border-[#8A6FA0]/30 shadow-2xl overflow-hidden transition-all duration-300 hover:shadow-[#8A6FA0]/20 hover:border-[#8A6FA0]/50"
+              >
+                {/* Program Header - Redesigned */}
+                <div className="bg-gradient-to-r from-[#8A6FA0]/20 via-[#8A6FA0]/10 to-[#8A6FA0]/20 backdrop-blur-sm border-b border-[#8A6FA0]/30 p-6">
+                  <div className="flex items-center justify-between flex-wrap gap-4">
+                    <div className="flex items-center gap-4 flex-wrap">
+                      <div className="relative">
+                        <div
+                          className={`px-6 py-3 rounded-md text-lg font-bold bg-[#8A6FA0] text-white border-2 border-[#B899D6]/30 flex items-center gap-3`}
+                        >
+                          {getProgramLogo(timeline.program) && (
+                            <div className="relative w-8 h-8 flex-shrink-0 flex items-center justify-center">
+                              <Image
+                                src={getProgramLogo(timeline.program)}
+                                alt={`${timeline.program} logo`}
+                                width={32}
+                                height={32}
+                                className="object-contain"
+                                unoptimized
+                                onError={(e) => {
+                                  // Hide on error
+                                  e.currentTarget.style.display = "none"
+                                }}
+                              />
+                            </div>
+                          )}
+                          <span>
+                            {timeline.program} {timeline.year}
+                          </span>
+                        </div>
+                        {isActive && (
+                          <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full animate-pulse"></div>
+                        )}
+                      </div>
+                      {isActive && (
+                        <div className="flex items-center gap-2 px-4 py-2 bg-green-500/20 text-green-400 text-sm rounded-md font-semibold border border-green-500/30">
+                          <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                          Active Now
+                        </div>
+                      )}
                     </div>
-                    {(timeline.is_active || isTimelineActive(timeline)) && (
-                      <span className="px-4 py-1.5 bg-[#8A6FA0]/30 backdrop-blur-md text-white text-sm rounded-full font-semibold shadow-lg border border-[#8A6FA0]/50 hover:bg-[#8A6FA0]/40 transition-all duration-300">
-                        ● Active
-                      </span>
-                    )}
                     {timeline.application_url && (
                       <a
                         href={timeline.application_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-4 py-1.5 text-sm text-white hover:text-white bg-[#8A6FA0]/30 backdrop-blur-md hover:bg-[#8A6FA0]/40 rounded-lg transition-all duration-300 flex items-center gap-2 border border-[#8A6FA0]/50 font-medium shadow-lg hover:shadow-xl"
+                        className="group px-5 py-2.5 bg-[#8A6FA0] hover:bg-[#B899D6] text-white text-sm rounded-md transition-all duration-300 flex items-center gap-2 font-semibold border border-[#B899D6]/30"
                       >
-                        Apply <ExternalLink className="w-4 h-4" />
+                        Apply Now
+                        <ExternalLink className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                       </a>
                     )}
                   </div>
+                </div>
 
-                  {/* Gantt Chart with Swimlanes - Matching Reference Design */}
-                  <div className="relative bg-[#1A1528]/80 backdrop-blur-sm rounded-lg border-2 border-[#8A6FA0]/40 shadow-xl overflow-hidden">
-                    {/* Timeline Header */}
-                    <div className="relative bg-[#271E37]/60 border-b-2 border-[#8A6FA0]/40">
-                      <div className="flex overflow-x-auto">
+                {/* Gantt Chart with Swimlanes - Redesigned */}
+                <div className="p-6">
+                  <div className="relative bg-gradient-to-br from-[#1A1528]/90 to-[#271E37]/90 backdrop-blur-sm rounded-xl border-2 border-[#8A6FA0]/40 shadow-2xl overflow-hidden">
+                    {/* Timeline Header - Redesigned */}
+                    <div className="relative bg-gradient-to-r from-[#271E37]/80 via-[#1A1528]/80 to-[#271E37]/80 border-b-2 border-[#8A6FA0]/40">
+                      <div className="flex overflow-x-auto scrollbar-thin scrollbar-thumb-[#8A6FA0]/50 scrollbar-track-[#1A1528]/50">
                         {/* Empty space for swimlane labels */}
-                        <div className="w-56 flex-shrink-0 border-r-2 border-[#8A6FA0]/40 bg-[#271E37]/60 sticky left-0 z-20"></div>
+                        <div className="w-64 flex-shrink-0 border-r-2 border-[#8A6FA0]/40 bg-gradient-to-r from-[#271E37]/90 to-[#1A1528]/90 sticky left-0 z-20"></div>
                         {/* Month markers - Scrollable */}
                         <div
-                          className="flex-1 relative h-12 bg-[#1A1528]/60"
+                          className="flex-1 relative h-14 bg-gradient-to-b from-[#1A1528]/60 to-[#271E37]/60"
                           style={{ minWidth: `${dateRange.totalDays * 2}px` }}
                         >
-                          {monthMarkers.map((marker, idx) => (
-                            <div
-                              key={idx}
-                              className="absolute top-0 bottom-0 border-l-2 border-[#8A6FA0]/30"
-                              style={{
-                                left: `${marker.position}%`,
-                                minWidth: "60px",
-                              }}
-                            >
-                              <div className="absolute top-1.5 left-1 text-[10px] font-bold text-white/80 whitespace-nowrap px-1">
-                                {marker.month}
-                              </div>
-                            </div>
-                          ))}
-                          {/* Today marker - Red triangle pointing down */}
+                          {/* Month blocks - alternating background for clarity */}
                           {(() => {
+                            // Calculate today position for overlap detection
                             const today = new Date()
-                            // Normalize to start of day
-                            const todayNormalized = new Date(
-                              today.getFullYear(),
-                              today.getMonth(),
-                              today.getDate()
-                            )
+                            today.setHours(0, 0, 0, 0)
                             const rangeStart = new Date(dateRange.start)
                             rangeStart.setHours(0, 0, 0, 0)
                             const rangeEnd = new Date(dateRange.end)
                             rangeEnd.setHours(23, 59, 59, 999)
 
-                            // Always show today marker if it's in the year range
-                            const isInRange =
-                              todayNormalized >= rangeStart &&
-                              todayNormalized <= rangeEnd
+                            const isTodayInRange =
+                              today >= rangeStart && today <= rangeEnd
 
-                            if (isInRange) {
-                              // Calculate position more accurately
+                            let todayPosition = -1
+                            if (isTodayInRange) {
                               const daysFromStart = daysBetween(
                                 rangeStart,
-                                todayNormalized
+                                today
+                              )
+                              todayPosition = Math.max(
+                                0,
+                                Math.min(
+                                  100,
+                                  (daysFromStart / dateRange.totalDays) * 100
+                                )
+                              )
+                            }
+
+                            return monthMarkers.map((marker, idx) => {
+                              const isEven = idx % 2 === 0
+                              // Check if today marker is in this month block
+                              const todayInThisBlock =
+                                isTodayInRange &&
+                                todayPosition >= marker.position &&
+                                todayPosition <= marker.position + marker.width
+
+                              return (
+                                <div
+                                  key={`block-${idx}`}
+                                  className="absolute top-0 bottom-0"
+                                  style={{
+                                    left: `${marker.position}%`,
+                                    width: `${marker.width}%`,
+                                  }}
+                                >
+                                  {/* Month block background */}
+                                  <div
+                                    className={`absolute top-0 bottom-0 w-full ${
+                                      isEven
+                                        ? "bg-[#1A1528]/30"
+                                        : "bg-[#271E37]/20"
+                                    } border-r border-[#8A6FA0]/30`}
+                                  />
+
+                                  {/* Month label - centered within the block, hidden if today marker overlaps */}
+                                  {marker.showLabel && !todayInThisBlock && (
+                                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-xs font-semibold text-white whitespace-nowrap px-3 py-1 bg-[#271E37]/95 rounded-sm border border-[#8A6FA0]/50 shadow-sm z-10">
+                                      {marker.month}
+                                    </div>
+                                  )}
+                                </div>
+                              )
+                            })
+                          })()}
+
+                          {/* Month boundary lines */}
+                          {monthMarkers.map((marker, idx) => {
+                            return (
+                              <div
+                                key={`marker-${idx}`}
+                                className="absolute top-0 bottom-0 z-5"
+                                style={{
+                                  left: `${marker.position}%`,
+                                }}
+                              >
+                                {/* Month boundary line - always visible */}
+                                <div
+                                  className="absolute top-0 bottom-0 w-0.5 bg-[#8A6FA0]/50"
+                                  style={{
+                                    left: "0",
+                                  }}
+                                />
+                              </div>
+                            )
+                          })}
+                          {/* Today marker - Enhanced */}
+                          {(() => {
+                            const today = new Date()
+                            today.setHours(0, 0, 0, 0)
+                            const rangeStart = new Date(dateRange.start)
+                            rangeStart.setHours(0, 0, 0, 0)
+                            const rangeEnd = new Date(dateRange.end)
+                            rangeEnd.setHours(23, 59, 59, 999)
+
+                            const isInRange =
+                              today >= rangeStart && today <= rangeEnd
+
+                            if (isInRange) {
+                              const daysFromStart = daysBetween(
+                                rangeStart,
+                                today
                               )
                               const todayPosition = Math.max(
                                 0,
@@ -333,15 +477,15 @@ const GanttChart = memo(function GanttChart({
 
                               return (
                                 <div
-                                  className="absolute top-0 bottom-0 w-0.5 bg-red-600 z-30"
+                                  className="absolute top-0 bottom-0 w-1 bg-gradient-to-b from-red-500 to-red-600 z-40 shadow-lg shadow-red-500/50"
                                   style={{ left: `${todayPosition}%` }}
                                 >
                                   {/* Red triangle pointing down */}
-                                  <div className="absolute -top-1.5 left-1/2 transform -translate-x-1/2">
-                                    <div className="w-0 h-0 border-l-[4px] border-r-[4px] border-t-[6px] border-transparent border-t-red-600"></div>
+                                  <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 z-40">
+                                    <div className="w-0 h-0 border-l-[6px] border-r-[6px] border-t-[8px] border-transparent border-t-red-500 drop-shadow-lg"></div>
                                   </div>
-                                  {/* "Today" label */}
-                                  <div className="absolute top-4 left-1/2 transform -translate-x-1/2 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded whitespace-nowrap shadow-md">
+                                  {/* "Today" label - positioned above month label */}
+                                  <div className="absolute -top-0.5 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-red-500 to-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded whitespace-nowrap shadow-lg border border-red-400/50 z-40">
                                     Today
                                   </div>
                                 </div>
@@ -353,8 +497,8 @@ const GanttChart = memo(function GanttChart({
                       </div>
                     </div>
 
-                    {/* Swimlanes - Each phase is a swimlane */}
-                    <div className="divide-y divide-[#8A6FA0]/30 overflow-x-auto">
+                    {/* Swimlanes - Redesigned */}
+                    <div className="divide-y divide-[#8A6FA0]/20 overflow-x-auto scrollbar-thin scrollbar-thumb-[#8A6FA0]/50 scrollbar-track-[#1A1528]/50">
                       {timeline.phases.map((phase, phaseIdx) => {
                         const status = getPhaseStatus(phase)
                         const style = getPhaseStyle(phase)
@@ -363,119 +507,204 @@ const GanttChart = memo(function GanttChart({
                         const widthPercent = parseFloat(
                           style.width.replace("%", "")
                         )
-                        const minWidth = Math.max(widthPercent, 1.5) // Minimum width
+                        // Ensure minimum width for visibility, but use calculated width for accuracy
+                        const displayWidth = Math.max(widthPercent, 0.5) // Minimum 0.5% width
 
                         // Determine bar color based on phase type and status
                         let barColor = ""
+                        let barGradient = ""
                         if (isActive) {
-                          // Use program color for active phases
-                          barColor = colors.solid
+                          barColor = "bg-[#8A6FA0]"
+                          barGradient = ""
                         } else if (isPast) {
-                          // Past phases - darker purple
-                          barColor = "bg-[#533F67]"
+                          barColor = "bg-[#533F67] opacity-70"
+                          barGradient = ""
                         } else {
-                          // Upcoming phases - lighter purple
-                          barColor = "bg-[#271E37]"
+                          barColor = "bg-[#271E37] opacity-80"
+                          barGradient = ""
                         }
 
                         return (
                           <div
                             key={phaseIdx}
-                            className="relative h-12 flex items-center hover:bg-[#271E37]/40 transition-colors bg-[#1A1528]/40"
+                            className="relative h-16 flex items-center hover:bg-[#271E37]/30 transition-all duration-200 bg-gradient-to-r from-[#1A1528]/60 to-[#271E37]/40"
                           >
-                            {/* Swimlane Label with Colored Box (like reference) */}
-                            <div className="w-56 flex-shrink-0 border-r-2 border-[#8A6FA0]/40 bg-[#271E37]/40 px-2 py-1.5 h-full flex items-center sticky left-0 z-10">
-                              <div
-                                className={`w-2.5 h-8 rounded mr-2 flex-shrink-0 ${
-                                  isActive ? "bg-[#8A6FA0]" : "bg-[#533F67]"
-                                }`}
-                              ></div>
-                              <div className="flex-1 min-w-0">
-                                <div className="font-semibold text-[10px] text-white leading-tight">
-                                  {phase.name}
-                                </div>
-                                <div className="text-[9px] text-white/70 mt-0.5">
-                                  {formatDate(new Date(phase.start_date))} -{" "}
-                                  {formatDate(new Date(phase.end_date))}
+                            {/* Swimlane Label - Redesigned */}
+                            <div className="w-64 flex-shrink-0 border-r-2 border-[#8A6FA0]/40 bg-gradient-to-r from-[#271E37]/80 to-[#1A1528]/80 px-4 py-2 h-full flex items-center sticky left-0 z-10">
+                              <div className="flex items-center gap-3 w-full">
+                                <div
+                                  className={`w-3 h-10 rounded-full flex-shrink-0 ${
+                                    isActive
+                                      ? "bg-[#8A6FA0]"
+                                      : isPast
+                                        ? "bg-[#533F67]"
+                                        : "bg-[#271E37]"
+                                  }`}
+                                ></div>
+                                <div className="flex-1 min-w-0">
+                                  <div className="font-bold text-xs text-white leading-tight flex items-center gap-2">
+                                    {phase.name}
+                                    {isActive && (
+                                      <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                                    )}
+                                  </div>
+                                  <div className="text-[10px] text-white/60 mt-1 flex items-center gap-1">
+                                    <Clock className="w-3 h-3" />
+                                    {formatDate(
+                                      new Date(phase.start_date)
+                                    )} - {formatDate(new Date(phase.end_date))}
+                                  </div>
                                 </div>
                               </div>
                             </div>
 
-                            {/* Timeline Bar Area */}
+                            {/* Timeline Bar Area - Redesigned */}
                             <div
-                              className="flex-1 relative h-full bg-[#1A1528]/40"
+                              className="flex-1 relative h-full bg-gradient-to-b from-[#1A1528]/40 to-[#271E37]/20"
                               style={{
                                 minWidth: `${dateRange.totalDays * 2}px`,
                               }}
                             >
-                              {/* Background grid lines */}
+                              {/* Month blocks in swimlanes - matching header */}
+                              {monthMarkers.map((marker, idx) => {
+                                const isEven = idx % 2 === 0
+
+                                return (
+                                  <div
+                                    key={`swimlane-block-${idx}`}
+                                    className="absolute top-0 bottom-0"
+                                    style={{
+                                      left: `${marker.position}%`,
+                                      width: `${marker.width}%`,
+                                    }}
+                                  >
+                                    <div
+                                      className={`absolute top-0 bottom-0 w-full ${
+                                        isEven
+                                          ? "bg-[#1A1528]/20"
+                                          : "bg-[#271E37]/10"
+                                      } border-r border-[#8A6FA0]/20`}
+                                    />
+                                  </div>
+                                )
+                              })}
+
+                              {/* Background grid lines - aligned with month boundaries */}
                               {monthMarkers.map((marker, idx) => (
                                 <div
-                                  key={idx}
-                                  className="absolute top-0 bottom-0 border-l border-[#8A6FA0]/20"
-                                  style={{ left: `${marker.position}%` }}
-                                />
+                                  key={`grid-${idx}`}
+                                  className="absolute top-0 bottom-0 z-5"
+                                  style={{
+                                    left: `${marker.position}%`,
+                                  }}
+                                >
+                                  <div className="absolute top-0 bottom-0 w-0.5 bg-[#8A6FA0]/25" />
+                                </div>
                               ))}
 
-                              {/* Phase Bar - Very compact with tiny text to show full name */}
-                              <div
-                                className={`absolute top-1.5 bottom-1.5 rounded flex items-center justify-center px-0.5 text-[8px] font-medium text-white transition-all cursor-pointer hover:shadow-lg ${
-                                  isActive
-                                    ? `${colors.solid} shadow-md z-10`
-                                    : isPast
-                                      ? `${barColor} opacity-80`
-                                      : `${barColor}`
-                                }`}
-                                style={{
-                                  left: style.left,
-                                  width: `${minWidth}%`,
-                                  minWidth: "40px",
-                                }}
-                                title={`${phase.name}: ${formatDate(new Date(phase.start_date))} - ${formatDate(new Date(phase.end_date))}${phase.description ? `\n${phase.description}` : ""}`}
-                              >
-                                <span className="whitespace-nowrap overflow-hidden text-ellipsis block w-full text-center leading-[1.1]">
-                                  {phase.name}
-                                </span>
-                              </div>
+                              {/* Phase Bar - Enhanced with Tooltip */}
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <div
+                                    className={`absolute top-2 bottom-2 rounded-md flex items-center justify-center px-2 text-[9px] font-semibold text-white transition-all duration-300 cursor-pointer border-2 ${
+                                      isActive
+                                        ? `${barColor} ${barGradient} border-[#B899D6]/50 z-10`
+                                        : isPast
+                                          ? `${barColor} ${barGradient} border-[#6B4F7F]/30`
+                                          : `${barColor} ${barGradient} border-[#3A2A4A]/30`
+                                    }`}
+                                    style={{
+                                      left: style.left,
+                                      width: `${displayWidth}%`,
+                                      minWidth:
+                                        displayWidth < 1 ? "30px" : "auto", // Only set minWidth for very small bars
+                                    }}
+                                  >
+                                    <span className="whitespace-nowrap overflow-hidden text-ellipsis block w-full text-center leading-tight drop-shadow-md">
+                                      {phase.name}
+                                    </span>
+                                  </div>
+                                </TooltipTrigger>
+                                <TooltipContent
+                                  className="max-w-xs bg-[#271E37] border border-[#8A6FA0]/50 text-white p-3 z-50"
+                                  side="top"
+                                >
+                                  <div className="space-y-2">
+                                    <div className="font-bold text-sm">
+                                      {phase.name}
+                                    </div>
+                                    <div className="text-xs text-white/80">
+                                      {formatDate(new Date(phase.start_date))} -{" "}
+                                      {formatDate(new Date(phase.end_date))}
+                                    </div>
+                                    {phase.description && (
+                                      <div className="text-xs text-white/70 leading-relaxed pt-1 border-t border-[#8A6FA0]/30">
+                                        {phase.description}
+                                      </div>
+                                    )}
+                                  </div>
+                                </TooltipContent>
+                              </Tooltip>
                             </div>
                           </div>
                         )
                       })}
                     </div>
                   </div>
+                </div>
 
-                  {/* Phase details - Collapsible */}
-                  <details className="mt-6">
-                    <summary className="cursor-pointer text-sm font-semibold text-white/70 hover:text-white transition-colors mb-4 py-2 px-3 rounded-md hover:bg-[#271E37]/60 border border-[#8A6FA0]/30 inline-block">
-                      ▼ View detailed phase information (
-                      {timeline.phases.length} phases)
+                {/* Phase details - Redesigned */}
+                <div className="px-6 pb-6">
+                  <details className="group">
+                    <summary className="cursor-pointer text-sm font-semibold text-white/80 hover:text-white transition-all duration-300 mb-4 py-3 px-4 rounded-md hover:bg-[#271E37]/60 border border-[#8A6FA0]/30 hover:border-[#8A6FA0]/50 inline-flex items-center gap-2">
+                      <ChevronDown className="w-4 h-4 group-open:rotate-180 transition-transform duration-300" />
+                      <span>
+                        View detailed phase information (
+                        {timeline.phases.length} phases)
+                      </span>
                     </summary>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
                       {timeline.phases.map((phase, phaseIdx) => {
                         const status = getPhaseStatus(phase)
+                        const isActive = status === "active"
+                        const isPast = status === "past"
                         return (
                           <div
                             key={phaseIdx}
-                            className={`p-4 rounded-lg border-2 transition-all hover:shadow-md ${
-                              status === "active"
-                                ? `${colors.border} ${colors.bg} border-2 shadow-md`
-                                : "border-[#8A6FA0]/30 bg-[#271E37]/40 hover:border-[#8A6FA0]/50"
+                            className={`p-5 rounded-md border-2 transition-all duration-300 ${
+                              isActive
+                                ? "bg-[#8A6FA0]/20 border-[#8A6FA0]/50"
+                                : isPast
+                                  ? "bg-[#271E37]/60 border-[#533F67]/40 hover:border-[#533F67]/60"
+                                  : "bg-[#271E37]/60 border-[#8A6FA0]/30 hover:border-[#8A6FA0]/50"
                             }`}
                           >
-                            <div className="font-bold text-white text-sm mb-2 flex items-center gap-2">
-                              {phase.name}
-                              {status === "active" && (
-                                <span className="px-2 py-0.5 bg-[#8A6FA0]/30 backdrop-blur-sm text-white text-xs rounded-full font-semibold border border-[#8A6FA0]/40">
+                            <div className="flex items-start justify-between mb-3">
+                              <div className="font-bold text-white text-sm flex-1">
+                                {phase.name}
+                              </div>
+                              {isActive && (
+                                <div className="flex items-center gap-1.5 px-2.5 py-1 bg-green-500/20 text-green-400 text-xs rounded-md font-semibold border border-green-500/30">
+                                  <div className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></div>
                                   Active
-                                </span>
+                                </div>
+                              )}
+                              {isPast && (
+                                <CheckCircle2 className="w-4 h-4 text-[#533F67] flex-shrink-0" />
+                              )}
+                              {status === "upcoming" && (
+                                <Circle className="w-4 h-4 text-[#8A6FA0] flex-shrink-0" />
                               )}
                             </div>
-                            <div className="text-white/70 text-xs mb-3 font-medium">
-                              📅 {formatDate(new Date(phase.start_date))} -{" "}
-                              {formatDate(new Date(phase.end_date))}
+                            <div className="flex items-center gap-2 text-white/70 text-xs mb-3 font-medium bg-[#1A1528]/40 px-3 py-2 rounded-md border border-[#8A6FA0]/20">
+                              <Calendar className="w-3.5 h-3.5 text-[#B899D6]" />
+                              <span>
+                                {formatDate(new Date(phase.start_date))} -{" "}
+                                {formatDate(new Date(phase.end_date))}
+                              </span>
                             </div>
                             {phase.description && (
-                              <div className="text-white/70 text-xs leading-relaxed">
+                              <div className="text-white/60 hover:text-white/80 text-xs leading-relaxed bg-[#1A1528]/40 hover:bg-[#1A1528]/60 p-3 rounded-md border border-[#8A6FA0]/10 hover:border-[#8A6FA0]/30 transition-all duration-300 cursor-default">
                                 {phase.description}
                               </div>
                             )}
@@ -485,9 +714,9 @@ const GanttChart = memo(function GanttChart({
                     </div>
                   </details>
                 </div>
-              )
-            })}
-          </div>
+              </div>
+            )
+          })}
         </div>
       )}
     </div>
@@ -496,9 +725,28 @@ const GanttChart = memo(function GanttChart({
 
 function TimelinePageContent() {
   const searchParams = useSearchParams()
+  const router = useRouter()
+  const pathname = usePathname()
   const [timelines, setTimelines] = useState<ProgramTimeline[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+
+  // Get selected program from URL params
+  const selectedProgram = searchParams.get("program") || null
+
+  // Available programs (predefined list)
+  const availablePrograms = ["GSoC", "LFX", "SoB", "ESoC"]
+
+  // Function to update URL params
+  const updateProgramFilter = (program: string | null) => {
+    const params = new URLSearchParams(searchParams.toString())
+    if (program) {
+      params.set("program", program)
+    } else {
+      params.delete("program")
+    }
+    router.push(`${pathname}?${params.toString()}`)
+  }
 
   useEffect(() => {
     const loadTimelines = async () => {
@@ -542,22 +790,65 @@ function TimelinePageContent() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2 flex items-center gap-2">
-          <Calendar className="w-8 h-8 text-[#B899D6]" />
-          <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-            Program Timeline
-          </span>
-        </h1>
-        <p className="text-white/70">
-          View application periods, proposal deadlines, and coding phases for
-          all mentorship programs
-        </p>
+      <div className="mb-8 bg-gradient-to-r from-[#271E37]/40 via-[#1A1528]/40 to-[#271E37]/40 backdrop-blur-md rounded-2xl p-6 border border-[#8A6FA0]/30 shadow-xl">
+        <div className="flex items-center gap-4 mb-3">
+          <div className="p-3 bg-gradient-to-br from-[#8A6FA0]/30 to-[#B899D6]/20 rounded-xl border border-[#8A6FA0]/40 shadow-lg">
+            <Calendar className="w-8 h-8 text-[#B899D6]" />
+          </div>
+          <div>
+            <h1 className="text-4xl font-bold mb-1">
+              <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                Program Timeline
+              </span>
+            </h1>
+            <p className="text-white/70 text-sm">
+              View application periods, proposal deadlines, and coding phases
+              for all mentorship programs
+            </p>
+          </div>
+        </div>
       </div>
 
       {error && (
         <div className="mb-6 p-4 bg-red-900/20 backdrop-blur-sm border border-red-800/50 rounded-lg text-red-200">
           {error}
+        </div>
+      )}
+
+      {/* Program Selector - Redesigned */}
+      {!loading && (
+        <div className="mb-6 bg-gradient-to-r from-[#271E37]/60 via-[#1A1528]/60 to-[#271E37]/60 backdrop-blur-md rounded-xl p-4 border border-[#8A6FA0]/30 shadow-xl">
+          <div className="flex flex-wrap gap-3 items-center">
+            <div className="flex items-center gap-2">
+              <div className="w-1 h-6 bg-gradient-to-b from-[#8A6FA0] to-[#B899D6] rounded-full"></div>
+              <span className="text-white/80 text-sm font-semibold">
+                Filter by Program:
+              </span>
+            </div>
+            <button
+              onClick={() => updateProgramFilter(null)}
+              className={`px-5 py-2.5 rounded-md font-semibold transition-all duration-300 ${
+                !selectedProgram
+                  ? "bg-[#8A6FA0] text-white"
+                  : "bg-[#1A1528]/80 text-white/70 hover:bg-[#271E37]/80 hover:text-white border border-[#8A6FA0]/20 hover:border-[#8A6FA0]/40"
+              }`}
+            >
+              All Programs
+            </button>
+            {availablePrograms.map((program) => (
+              <button
+                key={program}
+                onClick={() => updateProgramFilter(program)}
+                className={`px-5 py-2.5 rounded-md font-semibold transition-all duration-300 ${
+                  selectedProgram === program
+                    ? "bg-[#8A6FA0] text-white"
+                    : "bg-[#1A1528]/80 text-white/70 hover:bg-[#271E37]/80 hover:text-white border border-[#8A6FA0]/20 hover:border-[#8A6FA0]/40"
+                }`}
+              >
+                {program}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 

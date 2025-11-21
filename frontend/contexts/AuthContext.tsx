@@ -51,7 +51,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const parsedUser = JSON.parse(cachedUser)
         setUser(parsedUser)
-        console.log("✅ AuthContext: Loaded cached user immediately:", parsedUser.username)
+        console.log(
+          "✅ AuthContext: Loaded cached user immediately:",
+          parsedUser.username
+        )
         // Note: Don't set loading to false here - let checkAuth handle it
         // This ensures verification still happens in the background
       } catch (e) {
@@ -60,137 +63,142 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const checkAuth = useCallback(async (force = false) => {
-    const token = getToken()
+  const checkAuth = useCallback(
+    async (force = false) => {
+      const token = getToken()
 
-    // If no token, clear user and return
-    if (!token) {
-      console.log("❌ AuthContext: No token found")
-      setUser(null)
-      setLoading(false)
-      return
-    }
-
-    // Get cached user once at the start (used multiple times in this function)
-    const cachedUser = localStorage.getItem("user")
-
-    // If we have a cached user, set it immediately (optimistic update)
-    // This ensures UI shows user data while verification happens in background
-    if (cachedUser && !user) {
-      try {
-        const parsedUser = JSON.parse(cachedUser)
-        setUser(parsedUser)
-        console.log("✅ AuthContext: Set user from cache before verification")
-      } catch (e) {
-        console.error("Failed to parse cached user:", e)
+      // If no token, clear user and return
+      if (!token) {
+        console.log("❌ AuthContext: No token found")
+        setUser(null)
+        setLoading(false)
+        return
       }
-    }
 
-    // Throttle: Don't verify if we just verified recently (unless forced)
-    const now = Date.now()
-    if (!force && now - lastVerifyTime.current < VERIFY_THROTTLE_MS) {
-      console.log("⏸️ AuthContext: Skipping verification (throttled)")
-      // But still load cached user if available
-      if (cachedUser) {
+      // Get cached user once at the start (used multiple times in this function)
+      const cachedUser = localStorage.getItem("user")
+
+      // If we have a cached user, set it immediately (optimistic update)
+      // This ensures UI shows user data while verification happens in background
+      if (cachedUser && !user) {
+        try {
+          const parsedUser = JSON.parse(cachedUser)
+          setUser(parsedUser)
+          console.log("✅ AuthContext: Set user from cache before verification")
+        } catch (e) {
+          console.error("Failed to parse cached user:", e)
+        }
+      }
+
+      // Throttle: Don't verify if we just verified recently (unless forced)
+      const now = Date.now()
+      if (!force && now - lastVerifyTime.current < VERIFY_THROTTLE_MS) {
+        console.log("⏸️ AuthContext: Skipping verification (throttled)")
+        // But still load cached user if available
+        if (cachedUser) {
+          try {
+            const parsedUser = JSON.parse(cachedUser)
+            setUser(parsedUser)
+          } catch {
+            // Ignore parse errors
+          }
+        }
+        setLoading(false)
+        return
+      }
+
+      // If we have a cached user and token, and we've verified before, skip verification unless forced
+      // BUT: Always verify if we don't have a user set yet (first login scenario)
+      if (!force && hasVerifiedOnce.current && token && cachedUser && user) {
+        console.log("⏸️ AuthContext: Using cached user, skipping verification")
         try {
           const parsedUser = JSON.parse(cachedUser)
           setUser(parsedUser)
         } catch {
-          // Ignore parse errors
+          // If parsing fails, continue with verification
         }
-      }
-      setLoading(false)
-      return
-    }
-
-    // If we have a cached user and token, and we've verified before, skip verification unless forced
-    // BUT: Always verify if we don't have a user set yet (first login scenario)
-    if (!force && hasVerifiedOnce.current && token && cachedUser && user) {
-      console.log("⏸️ AuthContext: Using cached user, skipping verification")
-      try {
-        const parsedUser = JSON.parse(cachedUser)
-        setUser(parsedUser)
-      } catch {
-        // If parsing fails, continue with verification
-      }
-      setLoading(false)
-      return
-    }
-
-    // Debounce: If a verification is already in progress, wait for it
-    if (verifyPromise.current) {
-      console.log("⏸️ AuthContext: Waiting for existing verification...")
-      await verifyPromise.current
-      setLoading(false)
-      return
-    }
-
-    // Create verification promise
-    verifyPromise.current = (async () => {
-      try {
-        console.log("🔍 AuthContext: Checking authentication...")
-
-        // Get token again (in case it changed)
-        const currentToken = getToken()
-        if (!currentToken) {
-          console.log("❌ AuthContext: No token found")
-          setUser(null)
-          setLoading(false)
-          return
-        }
-
-        lastVerifyTime.current = Date.now()
-        console.log("✅ AuthContext: Token found, verifying...")
-        const response = await verifyToken()
-
-        if (response && response.valid) {
-          console.log(
-            "✅ AuthContext: Token valid, user:",
-            response.user.username
-          )
-          setUser(response.user)
-          // Store user for persistence
-          localStorage.setItem("user", JSON.stringify(response.user))
-          hasVerifiedOnce.current = true
-        } else {
-          console.log("❌ AuthContext: Token invalid")
-          setUser(null)
-          removeToken()
-          hasVerifiedOnce.current = false
-        }
-      } catch (error) {
-        // Handle 429 (rate limit) gracefully - don't clear token, use cached user
-        const errorMessage =
-          error instanceof Error ? error.message : String(error)
-        if (
-          errorMessage.includes("429") ||
-          errorMessage.includes("Too Many Requests")
-        ) {
-          console.warn("⚠️ AuthContext: Rate limited, using cached user data")
-          // Try to load cached user if not already set
-          const cachedUser = localStorage.getItem("user")
-          if (cachedUser) {
-            try {
-              const parsedUser = JSON.parse(cachedUser)
-              setUser(parsedUser)
-              console.log("✅ AuthContext: Using cached user due to rate limit")
-            } catch (e) {
-              console.error("Failed to parse cached user:", e)
-            }
-          }
-        } else {
-          console.error("❌ AuthContext: Auth check failed:", error)
-          setUser(null)
-          removeToken()
-        }
-      } finally {
         setLoading(false)
-        verifyPromise.current = null
+        return
       }
-    })()
 
-    await verifyPromise.current
-  }, [user])
+      // Debounce: If a verification is already in progress, wait for it
+      if (verifyPromise.current) {
+        console.log("⏸️ AuthContext: Waiting for existing verification...")
+        await verifyPromise.current
+        setLoading(false)
+        return
+      }
+
+      // Create verification promise
+      verifyPromise.current = (async () => {
+        try {
+          console.log("🔍 AuthContext: Checking authentication...")
+
+          // Get token again (in case it changed)
+          const currentToken = getToken()
+          if (!currentToken) {
+            console.log("❌ AuthContext: No token found")
+            setUser(null)
+            setLoading(false)
+            return
+          }
+
+          lastVerifyTime.current = Date.now()
+          console.log("✅ AuthContext: Token found, verifying...")
+          const response = await verifyToken()
+
+          if (response && response.valid) {
+            console.log(
+              "✅ AuthContext: Token valid, user:",
+              response.user.username
+            )
+            setUser(response.user)
+            // Store user for persistence
+            localStorage.setItem("user", JSON.stringify(response.user))
+            hasVerifiedOnce.current = true
+          } else {
+            console.log("❌ AuthContext: Token invalid")
+            setUser(null)
+            removeToken()
+            hasVerifiedOnce.current = false
+          }
+        } catch (error) {
+          // Handle 429 (rate limit) gracefully - don't clear token, use cached user
+          const errorMessage =
+            error instanceof Error ? error.message : String(error)
+          if (
+            errorMessage.includes("429") ||
+            errorMessage.includes("Too Many Requests")
+          ) {
+            console.warn("⚠️ AuthContext: Rate limited, using cached user data")
+            // Try to load cached user if not already set
+            const cachedUser = localStorage.getItem("user")
+            if (cachedUser) {
+              try {
+                const parsedUser = JSON.parse(cachedUser)
+                setUser(parsedUser)
+                console.log(
+                  "✅ AuthContext: Using cached user due to rate limit"
+                )
+              } catch (e) {
+                console.error("Failed to parse cached user:", e)
+              }
+            }
+          } else {
+            console.error("❌ AuthContext: Auth check failed:", error)
+            setUser(null)
+            removeToken()
+          }
+        } finally {
+          setLoading(false)
+          verifyPromise.current = null
+        }
+      })()
+
+      await verifyPromise.current
+    },
+    [user]
+  )
 
   useEffect(() => {
     checkAuth()
@@ -314,54 +322,57 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Expose a method to wait for authentication to be ready
   // Supports cancellation via AbortSignal to prevent memory leaks if component unmounts
-  const waitForAuth = useCallback(async (timeout = 5000, signal?: AbortSignal): Promise<boolean> => {
-    const startTime = Date.now()
-    while (Date.now() - startTime < timeout && !signal?.aborted) {
-      // Check for cancellation
+  const waitForAuth = useCallback(
+    async (timeout = 5000, signal?: AbortSignal): Promise<boolean> => {
+      const startTime = Date.now()
+      while (Date.now() - startTime < timeout && !signal?.aborted) {
+        // Check for cancellation
+        if (signal?.aborted) {
+          return false
+        }
+
+        const currentToken = getToken()
+        const currentUserStr = localStorage.getItem("user")
+
+        // Check if we have both token and user in localStorage
+        if (currentToken && currentUserStr) {
+          try {
+            const currentUser = JSON.parse(currentUserStr)
+            // Also check if AuthContext state has been updated
+            if (user && user._id === currentUser._id) {
+              return true
+            }
+            // If we have token and user in storage, but AuthContext hasn't updated yet,
+            // wait a bit more for the state to sync
+            if (Date.now() - startTime > 500) {
+              // After 500ms, if we have token and user in storage, consider it ready
+              return true
+            }
+          } catch {
+            // Invalid user data, continue waiting
+          }
+        }
+
+        // Check for cancellation before waiting
+        if (signal?.aborted) {
+          return false
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, 100))
+      }
+
+      // Check for cancellation before final check
       if (signal?.aborted) {
         return false
       }
 
-      const currentToken = getToken()
-      const currentUserStr = localStorage.getItem("user")
-      
-      // Check if we have both token and user in localStorage
-      if (currentToken && currentUserStr) {
-        try {
-          const currentUser = JSON.parse(currentUserStr)
-          // Also check if AuthContext state has been updated
-          if (user && user._id === currentUser._id) {
-            return true
-          }
-          // If we have token and user in storage, but AuthContext hasn't updated yet,
-          // wait a bit more for the state to sync
-          if (Date.now() - startTime > 500) {
-            // After 500ms, if we have token and user in storage, consider it ready
-            return true
-          }
-        } catch {
-          // Invalid user data, continue waiting
-        }
-      }
-      
-      // Check for cancellation before waiting
-      if (signal?.aborted) {
-        return false
-      }
-      
-      await new Promise(resolve => setTimeout(resolve, 100))
-    }
-    
-    // Check for cancellation before final check
-    if (signal?.aborted) {
-      return false
-    }
-    
-    // Final check - if we have token and user in storage, return true even if state isn't synced
-    const finalToken = getToken()
-    const finalUser = localStorage.getItem("user")
-    return !!(finalToken && finalUser)
-  }, [user])
+      // Final check - if we have token and user in storage, return true even if state isn't synced
+      const finalToken = getToken()
+      const finalUser = localStorage.getItem("user")
+      return !!(finalToken && finalUser)
+    },
+    [user]
+  )
 
   const value: AuthContextType = {
     user,

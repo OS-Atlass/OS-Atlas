@@ -70,7 +70,7 @@ export default function Navbar() {
               <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] group-hover:w-full transition-all duration-300" />
             </Link>
             <Link
-              href="/programs/compare"
+              href="/programs"
               className="text-white/80 hover:text-[#B899D6] transition-colors font-medium relative group"
             >
               Programs

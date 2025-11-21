@@ -66,13 +66,13 @@ const LOCALSTORAGE_CACHE_DURATION = 30 * 60 * 1000 // 30 minutes for localStorag
 // Load cache from localStorage on module load
 const loadCacheFromStorage = (): void => {
   if (typeof window === "undefined") return
-  
+
   try {
     const stored = localStorage.getItem(LOCALSTORAGE_CACHE_KEY)
     if (stored) {
       const parsed = JSON.parse(stored) as Record<string, CacheEntry>
       const now = Date.now()
-      
+
       // Only load entries that are still valid
       for (const [key, entry] of Object.entries(parsed)) {
         if (now - entry.timestamp < LOCALSTORAGE_CACHE_DURATION) {
@@ -88,7 +88,7 @@ const loadCacheFromStorage = (): void => {
 // Save cache to localStorage
 const saveCacheToStorage = (): void => {
   if (typeof window === "undefined") return
-  
+
   try {
     const cacheObj: Record<string, CacheEntry> = {}
     organizationsCache.forEach((value, key) => {
@@ -299,7 +299,7 @@ function OrganizationsPageContent() {
       const cacheKey = JSON.stringify({ program: [program] })
       const cached = organizationsCache.get(cacheKey)
       const cacheAge = cached ? Date.now() - cached.timestamp : Infinity
-      
+
       // Only pre-fetch if cache doesn't exist or is stale
       if (!cached || cacheAge >= CACHE_DURATION) {
         const promise = fetchOrganizations({
@@ -318,7 +318,8 @@ function OrganizationsPageContent() {
                     categories: response.filters.categories || [],
                     technologies: response.filters.technologies || [],
                     topics: response.filters.topics || [],
-                    contribution_types: response.filters.contribution_types || [],
+                    contribution_types:
+                      response.filters.contribution_types || [],
                     difficulties: response.filters.difficulties || [],
                     eligibility: response.filters.eligibility || [],
                     communication_channels:
@@ -334,7 +335,7 @@ function OrganizationsPageContent() {
             // Silently fail - pre-fetch is best effort
             console.log(`Pre-fetch failed for ${program}:`, error)
           })
-        
+
         preFetchPromises.push(promise)
       }
     })
@@ -539,7 +540,7 @@ function OrganizationsPageContent() {
       const cached = organizationsCache.get(cacheKey)
       const cacheAge = cached ? Date.now() - cached.timestamp : Infinity
       const isCacheValid = cached && cacheAge < CACHE_DURATION
-      
+
       // If cache exists (even if slightly stale), show it immediately for zero loading time
       if (cached) {
         // Use cached data immediately - ZERO loading time
@@ -561,7 +562,7 @@ function OrganizationsPageContent() {
         }
         setInitialLoad(false)
         setLoading(false) // No loading state - instant display
-        
+
         // Only fetch in background if cache is stale or doesn't exist
         if (!isCacheValid) {
           // Fetch in background to update cache (silently, no loading state)
@@ -595,7 +596,7 @@ function OrganizationsPageContent() {
               }
               organizationsCache.set(cacheKey, cacheEntry)
               saveCacheToStorage() // Persist to localStorage
-              
+
               // Silently update UI with fresh data
               setOrganizations(response.organizations)
               setTotalResults(response.pagination.total)
@@ -618,12 +619,18 @@ function OrganizationsPageContent() {
             })
             .catch((error) => {
               // Ignore cancellation errors (user switching programs)
-              if (error instanceof Error && error.message === "Request was cancelled") {
+              if (
+                error instanceof Error &&
+                error.message === "Request was cancelled"
+              ) {
                 console.log("Request cancelled (program switch)")
                 return
               }
               // Only log error, don't show to user (background refresh failed)
-              console.error("Error fetching organizations in background:", error)
+              console.error(
+                "Error fetching organizations in background:",
+                error
+              )
               isFetchingRef.current = false
               abortControllerRef.current = null
             })
