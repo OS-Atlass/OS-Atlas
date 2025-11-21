@@ -3,7 +3,7 @@
 import Image from "next/image"
 import { memo } from "react"
 import { usePathname, useRouter } from "next/navigation"
-import { GitCompare, Heart } from "lucide-react"
+import { GitCompare } from "lucide-react"
 import { Organization } from "@/lib/api"
 import WishlistButton from "./WishlistButton"
 import { useAuth } from "@/contexts/AuthContext"
@@ -75,18 +75,6 @@ const OrganizationCard = memo(function OrganizationCard({
     onCompareToggle?.(organization._id, !isSelected)
   }
 
-  const handleFavoriteClick = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    e.preventDefault()
-    if (!isAuthenticated) {
-      // Redirect to login page
-      router.push("/login")
-    } else {
-      // TODO: Add favorite functionality for authenticated users
-      console.log("Favorite clicked for organization:", organization._id)
-    }
-  }
-
   return (
     <div className="group relative bg-[#271E37]/40 backdrop-blur-md rounded-xl p-4 sm:p-5 border border-[#8A6FA0]/30 shadow-lg hover:shadow-xl hover:border-[#8A6FA0]/50 transition-all duration-200 h-full flex flex-col overflow-hidden">
       {/* Top-right actions - Fixed positioning to prevent overlap */}
@@ -122,17 +110,6 @@ const OrganizationCard = memo(function OrganizationCard({
             <GitCompare className="h-5 w-5" />
           </button>
         )}
-        {/* Favorite Button */}
-        <button
-          onClick={handleFavoriteClick}
-          className="p-2 rounded-full hover:bg-accent transition-colors text-white/70 hover:text-[#8A6FA0]"
-          title={
-            isAuthenticated ? "Add to favorites" : "Login to add favorites"
-          }
-          aria-label={`Favorite ${organization.name || "organization"}`}
-        >
-          <Heart className="h-5 w-5" />
-        </button>
       </div>
 
       <a

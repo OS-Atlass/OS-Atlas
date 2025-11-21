@@ -9,16 +9,36 @@ import {
   Suspense,
 } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
-import { GitCompare } from "lucide-react"
+import { GitCompare, X, Filter } from "lucide-react"
+import Image from "next/image"
 import { fetchOrganizations, Organization } from "@/lib/api"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Badge } from "@/components/ui/badge"
 import FilterSidebar from "@/components/FilterSidebar"
 import MobileFilterDrawer from "@/components/MobileFilterDrawer"
 import ActiveFilterChips from "@/components/ActiveFilterChips"
 import OrganizationGrid from "@/components/OrganizationGrid"
 import ProgramSelectionModal from "@/components/ProgramSelectionModal"
+import CompareOrganizations from "@/components/CompareOrganizations"
 import { useSidebar } from "@/components/ui/sidebar"
 
 type ProgramName = "GSoC" | "LFX" | "SoB" | "ESoC"
+
+// Program logo URLs
+const getProgramLogo = (program: ProgramName): string => {
+  switch (program) {
+    case "GSoC":
+      return "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Google_Summer_of_Code_sun_logo_2022.svg/1200px-Google_Summer_of_Code_sun_logo_2022.svg.png"
+    case "LFX":
+      return "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Linux_Foundation_logo_2013.svg/1200px-Linux_Foundation_logo_2013.svg.png"
+    case "SoB":
+      return "https://assets.softr-files.com/applications/5abf9a13-d06f-44d6-b50c-187328a34a81/assets/c44fe3ae-957b-45e6-b30f-37986cc291f3.png"
+    case "ESoC":
+      return "https://www.esoc.dev/logo.png"
+    default:
+      return ""
+  }
+}
 
 // Debounce hook
 function useDebounce<T>(value: T, delay: number): T {
@@ -355,16 +375,51 @@ function OrganizationsPageContent() {
     }
   }, [organizations, selectedForCompare.size])
 
-  // Initialize selectedPrograms when URL params change
+  // Initialize selectedPrograms from URL params only on initial mount
+  // Don't reset when user manually selects programs
+  const hasInitializedFromURL = useRef(false)
   useEffect(() => {
-    const programs = getInitialPrograms()
-    setSelectedPrograms(programs)
+    // Only initialize from URL once on mount, not on every change
+    if (!hasInitializedFromURL.current) {
+      const programs = getInitialPrograms()
+      if (programs.length > 0) {
+        setSelectedPrograms(programs)
+        hasInitializedFromURL.current = true
 
-    // Save program to localStorage when selected from URL
-    if (programs.length > 0 && typeof window !== "undefined") {
-      localStorage.setItem("lastOpenedProgram", programs[0])
+        // Save program to localStorage when selected from URL
+        if (typeof window !== "undefined") {
+          localStorage.setItem("lastOpenedProgram", programs[0])
+        }
+      } else {
+        hasInitializedFromURL.current = true
+      }
     }
-  }, [getInitialPrograms])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []) // Only run once on mount
+
+  // Update URL when selectedPrograms changes (but not on initial mount)
+  const isInitialMount = useRef(true)
+  useEffect(() => {
+    // Skip URL update on initial mount
+    if (isInitialMount.current) {
+      isInitialMount.current = false
+      return
+    }
+
+    // Update URL to reflect the first selected program (or remove if none)
+    // This maintains URL sync but allows multiple selections in state
+    if (typeof window !== "undefined") {
+      const newUrl = new URL(window.location.href)
+      if (selectedPrograms.length > 0) {
+        newUrl.searchParams.set("program", selectedPrograms[0])
+        // Update the last opened program
+        localStorage.setItem("lastOpenedProgram", selectedPrograms[0])
+      } else {
+        newUrl.searchParams.delete("program")
+      }
+      window.history.replaceState({}, "", newUrl.toString())
+    }
+  }, [selectedPrograms])
 
   // Pre-fetch all programs on mount for zero loading time when switching
   useEffect(() => {
@@ -472,6 +527,19 @@ function OrganizationsPageContent() {
       ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)
     )
   }, [searchParams])
+
+  // Scroll detection for search bar width adjustment
+  const [isScrolled, setIsScrolled] = useState(false)
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollPosition = window.scrollY || window.pageYOffset
+      setIsScrolled(scrollPosition > 100) // Adjust threshold as needed
+    }
+
+    window.addEventListener("scroll", handleScroll)
+    return () => window.removeEventListener("scroll", handleScroll)
+  }, [])
 
   // Check if we should show modal or redirect to last program
   const shouldShowModal = useMemo(() => {
@@ -1020,7 +1088,7 @@ function OrganizationsPageContent() {
         <div className="relative w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Title and Description */}
           <div className="mb-6">
-            {isProgramFromURL && selectedPrograms.length > 0 ? (
+            {selectedPrograms.length > 0 ? (
               <>
                 <h1
                   className={`text-3xl font-bold mb-2 transition-opacity ${
@@ -1028,7 +1096,9 @@ function OrganizationsPageContent() {
                   }`}
                 >
                   <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-                    {selectedPrograms[0]} Organizations
+                    {selectedPrograms.length === 1
+                      ? `${selectedPrograms[0]} Organizations`
+                      : `${selectedPrograms.join(", ")} Organizations`}
                     {loading && !initialLoad && (
                       <span className="ml-3 inline-block">
                         <div className="w-5 h-5 border-2 border-[#B899D6]/50 border-t-[#B899D6] rounded-full animate-spin"></div>
@@ -1041,8 +1111,18 @@ function OrganizationsPageContent() {
                     loading && !initialLoad ? "opacity-60" : ""
                   }`}
                 >
-                  Discover and explore organizations participating in{" "}
-                  {selectedPrograms[0]}
+                  {selectedPrograms.length === 1 ? (
+                    <>
+                      Discover and explore organizations participating in{" "}
+                      {selectedPrograms[0]}
+                    </>
+                  ) : (
+                    <>
+                      Discover and explore organizations participating in{" "}
+                      {selectedPrograms.slice(0, -1).join(", ")} and{" "}
+                      {selectedPrograms[selectedPrograms.length - 1]}
+                    </>
+                  )}
                 </p>
               </>
             ) : (
@@ -1110,12 +1190,96 @@ function OrganizationsPageContent() {
         </div>
       </div>
 
+      {/* Filter by Program Section - Above search bar */}
+      <div className="w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 pb-4">
+        <div className="bg-[#271E37]/40 backdrop-blur-md rounded-xl border border-[#8A6FA0]/30 p-4 shadow-lg">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Filter className="w-5 h-5 text-[#B899D6]" />
+              <h3 className="text-lg font-semibold text-white">
+                Filter by Program
+              </h3>
+              {selectedPrograms.length > 0 && (
+                <Badge
+                  variant="secondary"
+                  className="bg-[#8A6FA0]/30 text-[#B899D6] border-[#8A6FA0]/50"
+                >
+                  {selectedPrograms.length} selected
+                </Badge>
+              )}
+            </div>
+            {selectedPrograms.length > 0 && (
+              <button
+                onClick={() => {
+                  selectedPrograms.forEach((program) =>
+                    handleProgramToggle(program)
+                  )
+                }}
+                className="flex items-center gap-2 px-3 py-1.5 text-sm text-[#B899D6] hover:text-white hover:bg-[#8A6FA0]/20 rounded-lg transition-colors"
+                title="Clear all programs"
+              >
+                <X className="w-4 h-4" />
+                Clear All
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-3">
+            {(["GSoC", "LFX", "SoB", "ESoC"] as ProgramName[]).map(
+              (program) => {
+                const isSelected = selectedPrograms.includes(program)
+                return (
+                  <label
+                    key={program}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg cursor-pointer transition-all border ${
+                      isSelected
+                        ? "bg-[#8A6FA0]/20 border-[#8A6FA0]/40 text-white"
+                        : "bg-[#271E37]/30 border-[#8A6FA0]/20 hover:border-[#8A6FA0]/40 hover:bg-[#271E37]/50 text-white/70"
+                    }`}
+                  >
+                    <Checkbox
+                      checked={isSelected}
+                      onCheckedChange={() => handleProgramToggle(program)}
+                      className="border-[#8A6FA0]/50 data-[state=checked]:bg-[#8A6FA0] data-[state=checked]:border-[#8A6FA0] flex-shrink-0"
+                    />
+                    <div className="flex-shrink-0 w-5 h-5 relative">
+                      <Image
+                        src={getProgramLogo(program)}
+                        alt={program}
+                        width={20}
+                        height={20}
+                        className={`w-5 h-5 object-contain ${
+                          program === "LFX" ? "brightness-0 invert" : ""
+                        }`}
+                        unoptimized
+                      />
+                    </div>
+                    <span className="text-sm font-medium">{program}</span>
+                  </label>
+                )
+              }
+            )}
+          </div>
+        </div>
+      </div>
+
       {/* Sticky Search Bar - Fixed at top when scrolling */}
       <div className="sticky top-0 z-50 w-full">
         <div className="w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
-            {/* Search Bar */}
-            <div className="flex-1 w-full min-w-0">
+          <div
+            className={`transition-all duration-300 ${
+              isScrolled
+                ? "flex flex-col lg:flex-row gap-6 lg:gap-8 items-start"
+                : "flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4"
+            }`}
+          >
+            {/* Search Bar - Matches sidebar width when scrolled on large screens */}
+            <div
+              className={`transition-all duration-300 ${
+                isScrolled
+                  ? "w-full lg:w-72 xl:w-80 flex-shrink-0"
+                  : "flex-1 w-full min-w-0"
+              }`}
+            >
               <div className="relative">
                 <input
                   type="text"
@@ -1146,54 +1310,56 @@ function OrganizationsPageContent() {
               </div>
             </div>
 
-            {/* Actions and Results */}
-            <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0">
-              {/* Compare Button */}
-              {selectedForCompare.size > 0 && (
-                <button
-                  onClick={handleCompare}
-                  disabled={selectedForCompare.size < 2}
-                  className="relative px-3 sm:px-4 py-2.5 sm:py-3 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed text-white rounded-xl font-medium transition-all flex items-center justify-center shadow-lg hover:shadow-xl disabled:hover:shadow-lg"
-                  title={
-                    selectedForCompare.size < 2
-                      ? "Select at least 2 organizations"
-                      : `Compare ${selectedForCompare.size} organizations`
-                  }
-                >
-                  <GitCompare className="w-5 h-5 sm:w-6 sm:h-6 mr-2" />
-                  <span className="hidden sm:inline">Compare</span>
-                  {selectedForCompare.size > 0 && (
-                    <span className="ml-2 bg-white/20 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
-                      {selectedForCompare.size}
-                    </span>
-                  )}
-                </button>
-              )}
-
-              {/* Results Count */}
-              {loading && initialLoad ? (
-                <div className="px-4 sm:px-5 py-2.5 sm:py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white/70 text-xs sm:text-sm font-medium whitespace-nowrap flex-shrink-0">
-                  Loading...
-                </div>
-              ) : (
-                <div
-                  className={`px-4 sm:px-5 py-2.5 sm:py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white text-xs sm:text-sm font-semibold whitespace-nowrap shadow-lg transition-opacity flex-shrink-0 ${
-                    loading && !initialLoad ? "opacity-50" : ""
-                  }`}
-                >
-                  {loading && !initialLoad ? (
-                    <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 border-2 border-white/50 border-t-white rounded-full animate-spin flex-shrink-0"></div>
-                      <span>
-                        {totalResults} result{totalResults !== 1 ? "s" : ""}
+            {/* Actions and Results - Hide when scrolled on large screens */}
+            {!isScrolled && (
+              <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0">
+                {/* Compare Button */}
+                {selectedForCompare.size > 0 && (
+                  <button
+                    onClick={handleCompare}
+                    disabled={selectedForCompare.size < 2}
+                    className="relative px-3 sm:px-4 py-2.5 sm:py-3 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed text-white rounded-xl font-medium transition-all flex items-center justify-center shadow-lg hover:shadow-xl disabled:hover:shadow-lg"
+                    title={
+                      selectedForCompare.size < 2
+                        ? "Select at least 2 organizations"
+                        : `Compare ${selectedForCompare.size} organizations`
+                    }
+                  >
+                    <GitCompare className="w-5 h-5 sm:w-6 sm:h-6 mr-2" />
+                    <span className="hidden sm:inline">Compare</span>
+                    {selectedForCompare.size > 0 && (
+                      <span className="ml-2 bg-white/20 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                        {selectedForCompare.size}
                       </span>
-                    </div>
-                  ) : (
-                    `${totalResults} result${totalResults !== 1 ? "s" : ""}`
-                  )}
-                </div>
-              )}
-            </div>
+                    )}
+                  </button>
+                )}
+
+                {/* Results Count */}
+                {loading && initialLoad ? (
+                  <div className="px-4 sm:px-5 py-2.5 sm:py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white/70 text-xs sm:text-sm font-medium whitespace-nowrap flex-shrink-0">
+                    Loading...
+                  </div>
+                ) : (
+                  <div
+                    className={`px-4 sm:px-5 py-2.5 sm:py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white text-xs sm:text-sm font-semibold whitespace-nowrap shadow-lg transition-opacity flex-shrink-0 ${
+                      loading && !initialLoad ? "opacity-50" : ""
+                    }`}
+                  >
+                    {loading && !initialLoad ? (
+                      <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 border-2 border-white/50 border-t-white rounded-full animate-spin flex-shrink-0"></div>
+                        <span>
+                          {totalResults} result{totalResults !== 1 ? "s" : ""}
+                        </span>
+                      </div>
+                    ) : (
+                      `${totalResults} result${totalResults !== 1 ? "s" : ""}`
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -1202,22 +1368,30 @@ function OrganizationsPageContent() {
       <div className="w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start relative">
           {/* Left Sidebar - Filters */}
-          <div className="hidden lg:block lg:w-72 xl:w-80 flex-shrink-0 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-5rem)]">
-            <FilterSidebar
-              filterOptions={filterOptions}
-              selectedPrograms={selectedPrograms}
-              selectedYears={selectedYears}
-              selectedCategories={selectedCategories}
-              selectedTechnologies={selectedTechnologies}
-              selectedTopics={selectedTopics}
-              selectedContributionTypes={selectedContributionTypes}
-              selectedDifficulties={selectedDifficulties}
-              selectedEligibility={selectedEligibility}
-              selectedCommunicationChannels={selectedCommunicationChannels}
-              minScore={minScore}
-              isProgramFromURL={isProgramFromURL}
-              {...handlers}
-            />
+          <div className="hidden lg:block lg:w-72 xl:w-80 flex-shrink-0 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-5rem)] overflow-y-auto pr-2 scrollbar-hide">
+            <div className="space-y-6">
+              <FilterSidebar
+                filterOptions={filterOptions}
+                selectedPrograms={selectedPrograms}
+                selectedYears={selectedYears}
+                selectedCategories={selectedCategories}
+                selectedTechnologies={selectedTechnologies}
+                selectedTopics={selectedTopics}
+                selectedContributionTypes={selectedContributionTypes}
+                selectedDifficulties={selectedDifficulties}
+                selectedEligibility={selectedEligibility}
+                selectedCommunicationChannels={selectedCommunicationChannels}
+                minScore={minScore}
+                isProgramFromURL={isProgramFromURL}
+                {...handlers}
+              />
+              <CompareOrganizations
+                organizations={organizations}
+                selectedForCompare={selectedForCompare}
+                onRemove={(orgId) => handleCompareToggle(orgId, false)}
+                onCompare={handleCompare}
+              />
+            </div>
           </div>
 
           {/* Main Content */}
