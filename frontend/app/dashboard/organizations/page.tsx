@@ -107,6 +107,7 @@ if (typeof window !== "undefined") {
 
 // LocalStorage key for saving filters
 const FILTERS_STORAGE_KEY = "organizationFilters"
+const COMPARE_SELECTION_KEY = "compareSelection"
 
 // Type for saved filters
 type SavedFilters = {
@@ -233,10 +234,54 @@ function OrganizationsPageContent() {
     savedFilters?.minScore ?? null
   )
 
-  // Compare feature states
+  // Compare feature states - initialize from localStorage
+  const getInitialCompareSelection = (): Set<string> => {
+    if (typeof window === "undefined") return new Set()
+    try {
+      const saved = localStorage.getItem(COMPARE_SELECTION_KEY)
+      if (saved) {
+        const ids = JSON.parse(saved) as string[]
+        return new Set(ids)
+      }
+    } catch (error) {
+      console.error(
+        "Failed to load compare selection from localStorage:",
+        error
+      )
+    }
+    return new Set()
+  }
+
   const [selectedForCompare, setSelectedForCompare] = useState<Set<string>>(
-    new Set()
+    () => getInitialCompareSelection()
   )
+
+  // Save compare selection to localStorage whenever it changes
+  useEffect(() => {
+    if (typeof window !== "undefined" && selectedForCompare.size > 0) {
+      try {
+        localStorage.setItem(
+          COMPARE_SELECTION_KEY,
+          JSON.stringify(Array.from(selectedForCompare))
+        )
+      } catch (error) {
+        console.error(
+          "Failed to save compare selection to localStorage:",
+          error
+        )
+      }
+    } else if (typeof window !== "undefined" && selectedForCompare.size === 0) {
+      // Clear localStorage when selection is empty
+      try {
+        localStorage.removeItem(COMPARE_SELECTION_KEY)
+      } catch (error) {
+        console.error(
+          "Failed to clear compare selection from localStorage:",
+          error
+        )
+      }
+    }
+  }, [selectedForCompare])
 
   const handleCompareToggle = useCallback((orgId: string, checked: boolean) => {
     setSelectedForCompare((prev) => {
@@ -260,9 +305,15 @@ function OrganizationsPageContent() {
   }, [selectedForCompare, organizations, router])
 
   // Restore selected organizations from URL param when coming back from compare page
+  // This runs after organizations are loaded to ensure we can match slugs to IDs
+  const hasRestoredFromURL = useRef(false)
   useEffect(() => {
     const compareParam = searchParams.get("compare")
-    if (compareParam && organizations.length > 0) {
+    if (
+      compareParam &&
+      organizations.length > 0 &&
+      !hasRestoredFromURL.current
+    ) {
       const slugs = compareParam.split(",").filter(Boolean)
       // Convert slugs to IDs
       const ids = slugs
@@ -271,6 +322,7 @@ function OrganizationsPageContent() {
 
       if (ids.length > 0) {
         setSelectedForCompare(new Set(ids))
+        hasRestoredFromURL.current = true
         // Remove the compare param from URL without reloading
         const newUrl = new URL(window.location.href)
         newUrl.searchParams.delete("compare")
@@ -278,6 +330,30 @@ function OrganizationsPageContent() {
       }
     }
   }, [searchParams, organizations])
+
+  // Also restore from localStorage on mount (in case URL param is missing)
+  // Only restore if we haven't restored from URL and organizations are loaded
+  const hasRestoredFromLocalStorage = useRef(false)
+  useEffect(() => {
+    if (
+      organizations.length > 0 &&
+      !hasRestoredFromURL.current &&
+      !hasRestoredFromLocalStorage.current &&
+      selectedForCompare.size === 0
+    ) {
+      const saved = getInitialCompareSelection()
+      if (saved.size > 0) {
+        // Verify that saved IDs still exist in current organizations
+        const validIds = Array.from(saved).filter((id) =>
+          organizations.some((org) => org._id === id)
+        )
+        if (validIds.length > 0) {
+          setSelectedForCompare(new Set(validIds))
+          hasRestoredFromLocalStorage.current = true
+        }
+      }
+    }
+  }, [organizations, selectedForCompare.size])
 
   // Initialize selectedPrograms when URL params change
   useEffect(() => {
@@ -940,7 +1016,7 @@ function OrganizationsPageContent() {
       />
 
       {/* Hero Section */}
-      <div className="relative border-b border-[#8A6FA0]/30">
+      <div className="relative">
         <div className="relative w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Title and Description */}
           <div className="mb-6">
@@ -984,155 +1060,7 @@ function OrganizationsPageContent() {
             )}
           </div>
 
-          {/* Search Bar Section - Moved to Hero */}
-          <div className="mb-4">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
-              {/* Search Bar */}
-              <div className="flex-1 w-full min-w-0">
-                <div className="relative">
-                  <input
-                    type="text"
-                    placeholder="Search organizations, technologies, categories..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault()
-                        loadOrganizations()
-                      }
-                    }}
-                    className="w-full px-4 sm:px-5 py-2.5 sm:py-3 pl-10 sm:pl-12 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 text-white placeholder:text-white/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:border-[#8A6FA0]/50 transition-all shadow-lg text-sm sm:text-base"
-                  />
-                  <svg
-                    className="absolute left-3 sm:left-4 top-2.5 sm:top-3.5 w-4 h-4 sm:w-5 sm:h-5 text-white/70"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                    />
-                  </svg>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Compare Button - Shows when organizations are selected */}
-          {selectedForCompare.size > 0 && (
-            <div className="mb-6">
-              {/* Program Selector Toggle */}
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="text-sm font-medium text-white/70">
-                  Filter by program:
-                </span>
-                {(["GSoC", "LFX", "SoB", "ESoC"] as ProgramName[]).map(
-                  (program) => {
-                    const isSelected = selectedPrograms.includes(program)
-                    const getProgramColor = (prog: ProgramName) => {
-                      switch (prog) {
-                        case "GSoC":
-                          return {
-                            bg: isSelected
-                              ? "bg-blue-600 hover:bg-blue-700"
-                              : "bg-blue-600/20 hover:bg-blue-600/30 border-blue-500/50",
-                            text: isSelected ? "text-white" : "text-blue-300",
-                          }
-                        case "LFX":
-                          return {
-                            bg: isSelected
-                              ? "bg-purple-600 hover:bg-purple-700"
-                              : "bg-purple-600/20 hover:bg-purple-600/30 border-purple-500/50",
-                            text: isSelected ? "text-white" : "text-purple-300",
-                          }
-                        case "SoB":
-                          return {
-                            bg: isSelected
-                              ? "bg-orange-600 hover:bg-orange-700"
-                              : "bg-orange-600/20 hover:bg-orange-600/30 border-orange-500/50",
-                            text: isSelected ? "text-white" : "text-orange-300",
-                          }
-                        case "ESoC":
-                          return {
-                            bg: isSelected
-                              ? "bg-green-600 hover:bg-green-700"
-                              : "bg-green-600/20 hover:bg-green-600/30 border-green-500/50",
-                            text: isSelected ? "text-white" : "text-green-300",
-                          }
-                      }
-                    }
-                    const colors = getProgramColor(program)
-                    return (
-                      <button
-                        key={program}
-                        onClick={() => {
-                          // Navigate directly to the program URL like navbar buttons
-                          router.push(
-                            `/dashboard/organizations?program=${program}`
-                          )
-                        }}
-                        className={`px-4 py-2 rounded-lg font-medium text-sm transition-all border ${
-                          isSelected
-                            ? `${colors.bg} ${colors.text} border-transparent shadow-lg`
-                            : `${colors.bg} ${colors.text} border`
-                        }`}
-                      >
-                        {program}
-                      </button>
-                    )
-                  }
-                )}
-                {selectedPrograms.length > 0 && (
-                  <button
-                    onClick={handleCompare}
-                    disabled={selectedForCompare.size < 2}
-                    className="relative px-3 sm:px-4 py-2.5 sm:py-3 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed text-white rounded-xl font-medium transition-all flex items-center justify-center shadow-lg hover:shadow-xl disabled:hover:shadow-lg"
-                    title={
-                      selectedForCompare.size < 2
-                        ? "Select at least 2 organizations"
-                        : `Compare ${selectedForCompare.size} organizations`
-                    }
-                  >
-                    <GitCompare className="w-5 h-5 sm:w-6 sm:h-6" />
-                    {selectedForCompare.size > 0 && (
-                      <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
-                        {selectedForCompare.size}
-                      </span>
-                    )}
-                  </button>
-                )}
-
-                {/* Results Count */}
-                {loading && initialLoad ? (
-                  <div className="px-4 sm:px-5 py-2.5 sm:py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white/70 text-xs sm:text-sm font-medium whitespace-nowrap flex-shrink-0">
-                    Loading...
-                  </div>
-                ) : (
-                  <div
-                    className={`px-4 sm:px-5 py-2.5 sm:py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white text-xs sm:text-sm font-semibold whitespace-nowrap shadow-lg transition-opacity flex-shrink-0 ${
-                      loading && !initialLoad ? "opacity-50" : ""
-                    }`}
-                  >
-                    {loading && !initialLoad ? (
-                      <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 border-2 border-white/50 border-t-white rounded-full animate-spin flex-shrink-0"></div>
-                        <span>
-                          {totalResults} result{totalResults !== 1 ? "s" : ""}
-                        </span>
-                      </div>
-                    ) : (
-                      `${totalResults} result${totalResults !== 1 ? "s" : ""}`
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Active Filter Chips - Moved to Hero */}
+          {/* Active Filter Chips */}
           <div className="mb-4">
             <ActiveFilterChips
               selectedPrograms={selectedPrograms}
@@ -1178,6 +1106,94 @@ function OrganizationsPageContent() {
               onMinScoreChange={handleMinScoreChange}
               onClearAll={handleClearAll}
             />
+          </div>
+        </div>
+      </div>
+
+      {/* Sticky Search Bar - Fixed at top when scrolling */}
+      <div className="sticky top-0 z-50 w-full">
+        <div className="w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
+            {/* Search Bar */}
+            <div className="flex-1 w-full min-w-0">
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="Search organizations, technologies, categories..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault()
+                      loadOrganizations()
+                    }
+                  }}
+                  className="w-full px-4 sm:px-5 py-2.5 sm:py-3 pl-10 sm:pl-12 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 text-white placeholder:text-white/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:border-[#8A6FA0]/50 transition-all shadow-lg text-sm sm:text-base"
+                />
+                <svg
+                  className="absolute left-3 sm:left-4 top-2.5 sm:top-3.5 w-4 h-4 sm:w-5 sm:h-5 text-white/70"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            {/* Actions and Results */}
+            <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0">
+              {/* Compare Button */}
+              {selectedForCompare.size > 0 && (
+                <button
+                  onClick={handleCompare}
+                  disabled={selectedForCompare.size < 2}
+                  className="relative px-3 sm:px-4 py-2.5 sm:py-3 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed text-white rounded-xl font-medium transition-all flex items-center justify-center shadow-lg hover:shadow-xl disabled:hover:shadow-lg"
+                  title={
+                    selectedForCompare.size < 2
+                      ? "Select at least 2 organizations"
+                      : `Compare ${selectedForCompare.size} organizations`
+                  }
+                >
+                  <GitCompare className="w-5 h-5 sm:w-6 sm:h-6 mr-2" />
+                  <span className="hidden sm:inline">Compare</span>
+                  {selectedForCompare.size > 0 && (
+                    <span className="ml-2 bg-white/20 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                      {selectedForCompare.size}
+                    </span>
+                  )}
+                </button>
+              )}
+
+              {/* Results Count */}
+              {loading && initialLoad ? (
+                <div className="px-4 sm:px-5 py-2.5 sm:py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white/70 text-xs sm:text-sm font-medium whitespace-nowrap flex-shrink-0">
+                  Loading...
+                </div>
+              ) : (
+                <div
+                  className={`px-4 sm:px-5 py-2.5 sm:py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white text-xs sm:text-sm font-semibold whitespace-nowrap shadow-lg transition-opacity flex-shrink-0 ${
+                    loading && !initialLoad ? "opacity-50" : ""
+                  }`}
+                >
+                  {loading && !initialLoad ? (
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 border-2 border-white/50 border-t-white rounded-full animate-spin flex-shrink-0"></div>
+                      <span>
+                        {totalResults} result{totalResults !== 1 ? "s" : ""}
+                      </span>
+                    </div>
+                  ) : (
+                    `${totalResults} result${totalResults !== 1 ? "s" : ""}`
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>

@@ -12,12 +12,11 @@ const createTransporter = async () => {
   if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
     // Trim and remove any extra whitespace from password
     const smtpPass = String(process.env.SMTP_PASS).trim();
-    
+
     // For Gmail App Passwords, remove spaces (they're often formatted with spaces for readability)
-    const cleanedPass = process.env.SMTP_HOST === "smtp.gmail.com" 
-      ? smtpPass.replace(/\s+/g, "") 
-      : smtpPass;
-    
+    const cleanedPass =
+      process.env.SMTP_HOST === "smtp.gmail.com" ? smtpPass.replace(/\s+/g, "") : smtpPass;
+
     const transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,
       port: parseInt(process.env.SMTP_PORT || "587"),
@@ -46,7 +45,9 @@ const createTransporter = async () => {
       // Log password length (not the actual password) to help debug
       console.log("   🔑 App Password length:", cleanedPass.length, "characters (should be 16)");
       if (smtpPass !== cleanedPass) {
-        console.log("   ⚠️  Removed spaces from App Password (Gmail App Passwords should not have spaces)");
+        console.log(
+          "   ⚠️  Removed spaces from App Password (Gmail App Passwords should not have spaces)"
+        );
       }
     }
 
@@ -65,7 +66,10 @@ const createTransporter = async () => {
           }
         } else if (error.message.includes("ECONNREFUSED") || error.message.includes("ETIMEDOUT")) {
           console.error("      💡 Check your SMTP_HOST and SMTP_PORT settings");
-          console.error("      💡 Ensure your firewall allows outbound connections on port", process.env.SMTP_PORT || "587");
+          console.error(
+            "      💡 Ensure your firewall allows outbound connections on port",
+            process.env.SMTP_PORT || "587"
+          );
         }
       }
       // Don't throw here - let sendEmail handle it
@@ -183,13 +187,18 @@ export const sendEmail = async (options: EmailOptions): Promise<boolean> => {
     if (error instanceof Error) {
       console.error("   Error message: ", error.message);
       console.error("   Error code: ", (error as any).code);
-      
+
       // Provide helpful error messages
-      if (error.message.includes("Invalid login") || error.message.includes("authentication failed")) {
+      if (
+        error.message.includes("Invalid login") ||
+        error.message.includes("authentication failed")
+      ) {
         console.error("   💡 Authentication failed. Check your SMTP credentials:");
         console.error("      - Verify SMTP_USER and SMTP_PASS are correct");
         if (process.env.SMTP_HOST === "smtp.gmail.com") {
-          console.error("      - For Gmail, you MUST use an App Password, not your regular password");
+          console.error(
+            "      - For Gmail, you MUST use an App Password, not your regular password"
+          );
           console.error("      - Get App Password: https://myaccount.google.com/apppasswords");
           console.error("      - Make sure 2-Step Verification is enabled on your Google account");
         }

@@ -4,11 +4,22 @@ import { useState, useEffect, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { Organization } from "@/lib/api"
-import { ThemeSwitcher } from "@/components/theme-switcher"
+
 import Image from "next/image"
 import { normalizeCategoryName } from "@/lib/categoryUtils"
 import { normalizeTechnologyName } from "@/lib/technologyUtils"
 import { getTechnologyLogo } from "@/lib/technologyLogos"
+import {
+  X,
+  FileText,
+  Calendar,
+  Tag,
+  Code,
+  Github,
+  Globe,
+  Layers,
+  ExternalLink,
+} from "lucide-react"
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
@@ -82,10 +93,10 @@ function CompareContent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center">
         <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600"></div>
-          <p className="mt-4 text-muted-foreground">Loading comparison...</p>
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500"></div>
+          <p className="mt-4 text-gray-400">Loading comparison...</p>
         </div>
       </div>
     )
@@ -93,29 +104,20 @@ function CompareContent() {
 
   if (error || organizations.length === 0) {
     return (
-      <div className="min-h-screen bg-background">
-        <div className="bg-green-600 dark:bg-green-700 text-white py-3 px-4">
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-            <Link
-              href={getBackUrl()}
-              className="text-white hover:text-green-100"
-            >
-              ← Back to Organizations
-            </Link>
-            <ThemeSwitcher />
+      <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center p-4">
+        <div className="max-w-md w-full bg-black/20 backdrop-blur-xl border border-white/10 rounded-2xl p-8 text-center">
+          <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <X className="w-8 h-8 text-red-500" />
           </div>
-        </div>
-        <div className="max-w-7xl mx-auto px-4 py-16 text-center">
-          <div className="text-6xl mb-4">❌</div>
-          <h2 className="text-2xl font-bold text-foreground mb-2">
+          <h2 className="text-xl font-bold text-white mb-2">
             {error || "No organizations found"}
           </h2>
-          <p className="text-muted-foreground mb-6">
+          <p className="text-gray-400 mb-6">
             Please select at least 2 organizations to compare
           </p>
           <Link
             href="/dashboard/organizations"
-            className="inline-block px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-medium transition-colors"
+            className="inline-flex items-center justify-center px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-medium transition-colors"
           >
             Browse Organizations
           </Link>
@@ -127,116 +129,130 @@ function CompareContent() {
   const getProgramColor = (program: string) => {
     switch (program) {
       case "GSoC":
-        return "bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200"
+        return "bg-blue-500/10 text-blue-400 border-blue-500/20"
       case "LFX":
-        return "bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-200"
+        return "bg-purple-500/10 text-purple-400 border-purple-500/20"
       case "SoB":
-        return "bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200"
+        return "bg-orange-500/10 text-orange-400 border-orange-500/20"
       case "ESoC":
-        return "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200"
+        return "bg-green-500/10 text-green-400 border-green-500/20"
       default:
-        return "bg-muted text-muted-foreground"
+        return "bg-white/5 text-gray-400 border-white/10"
     }
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Top Banner */}
-      <div className="bg-green-600 dark:bg-green-700 text-white py-3 px-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <Link
-              href={getBackUrl()}
-              className="text-white hover:text-green-100"
-            >
-              ← Back to Organizations
-            </Link>
-            <span className="text-sm opacity-80">|</span>
-            <p className="text-sm">
-              Comparing {organizations.length} organizations
-            </p>
-          </div>
-          <ThemeSwitcher />
+    <div className="p-6 lg:p-8 max-w-[1800px] mx-auto space-y-8">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-3xl font-bold text-white flex items-center gap-3">
+            <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+              Organization Comparison
+            </span>
+            <span className="text-sm font-medium text-gray-400 bg-white/5 px-3 py-1 rounded-full border border-white/10">
+              {organizations.length} selected
+            </span>
+          </h1>
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold text-foreground mb-8">
-          🔄 Organization Comparison
-        </h1>
-
-        {/* Comparison Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse">
+      {/* Comparison Table */}
+      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-black/20 backdrop-blur-2xl shadow-2xl shadow-black/50">
+        <div className="overflow-x-auto custom-scrollbar">
+          <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="border-b-2 border-border">
-                <th className="text-left p-4 bg-muted font-semibold text-foreground sticky left-0 z-10">
-                  Feature
+              <tr className="border-b border-white/10">
+                <th className="text-left p-4 bg-black/40 font-semibold text-gray-300 sticky left-0 z-20 min-w-[200px] backdrop-blur-xl border-r border-white/10">
+                  <div className="flex items-center gap-2 text-purple-400">
+                    <Layers className="w-4 h-4" />
+                    <span>Feature</span>
+                  </div>
                 </th>
                 {organizations.map((org) => (
                   <th
                     key={org._id}
-                    className="p-4 bg-muted text-center min-w-[250px]"
+                    className="p-4 text-center min-w-[260px] border-r border-white/5 last:border-r-0 relative group"
                   >
-                    <div className="flex flex-col items-center gap-2">
-                      {org.image_url ? (
-                        <div className="w-16 h-16 relative">
-                          <Image
-                            src={org.image_url}
-                            alt={org.name}
-                            fill
-                            className="object-contain"
-                          />
+                    <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    <div className="relative flex flex-col items-center gap-4">
+                      <div className="relative">
+                        <div className="absolute -inset-4 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                        <div className="w-16 h-16 relative bg-white rounded-xl p-2 border border-white/10 shadow-xl shadow-black/30 group-hover:scale-105 transition-transform duration-300">
+                          {org.image_url ? (
+                            <Image
+                              src={org.image_url}
+                              alt={org.name}
+                              fill
+                              className="object-contain p-1"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-xl font-bold text-gray-500">
+                              {org.name.substring(0, 2).toUpperCase()}
+                            </div>
+                          )}
                         </div>
-                      ) : (
-                        <div className="w-16 h-16 bg-accent rounded flex items-center justify-center text-xl font-bold">
-                          {org.name.substring(0, 2).toUpperCase()}
-                        </div>
-                      )}
-                      <div className="font-semibold text-foreground">
-                        {org.name}
                       </div>
-                      <a
-                        href={`/dashboard/organizations/${org.slug}`}
-                        className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
-                      >
-                        View Details
-                      </a>
+                      <div className="space-y-1">
+                        <div className="font-bold text-lg text-white leading-tight px-2">
+                          {org.name}
+                        </div>
+                        <Link
+                          href={`/dashboard/organizations/${org.slug}`}
+                          className="inline-flex items-center gap-1 text-[10px] font-medium text-purple-400 hover:text-purple-300 transition-colors px-2 py-0.5 rounded-full bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/20"
+                        >
+                          View Details
+                          <ExternalLink className="w-3 h-3" />
+                        </Link>
+                      </div>
                     </div>
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-white/5">
               {/* Description */}
-              <tr className="border-b border-border hover:bg-accent/50">
-                <td className="p-4 font-semibold text-foreground sticky left-0 bg-background">
-                  Description
+              <tr className="group hover:bg-white/[0.02] transition-colors">
+                <td className="p-4 font-medium text-gray-300 sticky left-0 bg-black/40 backdrop-blur-xl border-r border-white/10 z-10 group-hover:bg-black/50 transition-colors">
+                  <div className="flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400">
+                      <FileText className="w-4 h-4" />
+                    </div>
+                    Description
+                  </div>
                 </td>
                 {organizations.map((org) => (
                   <td
                     key={org._id}
-                    className="p-4 text-sm text-muted-foreground"
+                    className="p-4 text-gray-400 leading-relaxed border-r border-white/5 last:border-r-0 min-w-[260px] align-top"
                   >
-                    {org.description.substring(0, 150)}
-                    {org.description.length > 150 && "..."}
+                    <div className="line-clamp-4 text-sm">
+                      {org.description}
+                    </div>
                   </td>
                 ))}
               </tr>
 
               {/* Programs */}
-              <tr className="border-b border-border hover:bg-accent/50">
-                <td className="p-4 font-semibold text-foreground sticky left-0 bg-background">
-                  Programs
+              <tr className="group hover:bg-white/[0.02] transition-colors">
+                <td className="p-4 font-medium text-gray-300 sticky left-0 bg-black/40 backdrop-blur-xl border-r border-white/10 z-10 group-hover:bg-black/50 transition-colors">
+                  <div className="flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg bg-green-500/10 text-green-400">
+                      <Layers className="w-4 h-4" />
+                    </div>
+                    Programs
+                  </div>
                 </td>
                 {organizations.map((org) => (
-                  <td key={org._id} className="p-4">
+                  <td
+                    key={org._id}
+                    className="p-4 border-r border-white/5 last:border-r-0 align-middle"
+                  >
                     <div className="flex flex-wrap gap-2 justify-center">
                       {org.participation.map((p, idx) => (
                         <span
                           key={idx}
-                          className={`px-3 py-1 rounded-full text-sm font-medium ${getProgramColor(
+                          className={`px-3 py-1 rounded-full text-xs font-medium border shadow-lg shadow-black/10 ${getProgramColor(
                             p.program
                           )}`}
                         >
@@ -249,13 +265,21 @@ function CompareContent() {
               </tr>
 
               {/* Years Active */}
-              <tr className="border-b border-border hover:bg-accent/50">
-                <td className="p-4 font-semibold text-foreground sticky left-0 bg-background">
-                  Years Active
+              <tr className="group hover:bg-white/[0.02] transition-colors">
+                <td className="p-4 font-medium text-gray-300 sticky left-0 bg-black/40 backdrop-blur-xl border-r border-white/10 z-10 group-hover:bg-black/50 transition-colors">
+                  <div className="flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg bg-orange-500/10 text-orange-400">
+                      <Calendar className="w-4 h-4" />
+                    </div>
+                    Years Active
+                  </div>
                 </td>
                 {organizations.map((org) => (
-                  <td key={org._id} className="p-4 text-center">
-                    <div className="flex flex-wrap gap-1 justify-center">
+                  <td
+                    key={org._id}
+                    className="p-4 text-center border-r border-white/5 last:border-r-0 align-middle"
+                  >
+                    <div className="flex flex-wrap gap-1.5 justify-center">
                       {org.participation
                         .flatMap((p) => p.years)
                         .sort((a, b) => b - a)
@@ -263,7 +287,7 @@ function CompareContent() {
                         .map((year, idx) => (
                           <span
                             key={idx}
-                            className="px-2 py-1 text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 rounded"
+                            className="px-2 py-0.5 text-[10px] font-medium bg-white/5 text-gray-300 rounded border border-white/10 hover:bg-white/10 transition-colors"
                           >
                             {year}
                           </span>
@@ -274,13 +298,21 @@ function CompareContent() {
               </tr>
 
               {/* Category */}
-              <tr className="border-b border-border hover:bg-accent/50">
-                <td className="p-4 font-semibold text-foreground sticky left-0 bg-background">
-                  Category
+              <tr className="group hover:bg-white/[0.02] transition-colors">
+                <td className="p-4 font-medium text-gray-300 sticky left-0 bg-black/40 backdrop-blur-xl border-r border-white/10 z-10 group-hover:bg-black/50 transition-colors">
+                  <div className="flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg bg-purple-500/10 text-purple-400">
+                      <Tag className="w-4 h-4" />
+                    </div>
+                    Category
+                  </div>
                 </td>
                 {organizations.map((org) => (
-                  <td key={org._id} className="p-4 text-center">
-                    <span className="px-3 py-1 rounded-full text-sm bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200">
+                  <td
+                    key={org._id}
+                    className="p-4 text-center border-r border-white/5 last:border-r-0 align-middle"
+                  >
+                    <span className="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-purple-500/10 text-purple-300 border border-purple-500/20">
                       {normalizeCategoryName(org.category)}
                     </span>
                   </td>
@@ -288,13 +320,21 @@ function CompareContent() {
               </tr>
 
               {/* Technologies */}
-              <tr className="border-b border-border hover:bg-accent/50">
-                <td className="p-4 font-semibold text-foreground sticky left-0 bg-background">
-                  Technologies
+              <tr className="group hover:bg-white/[0.02] transition-colors">
+                <td className="p-4 font-medium text-gray-300 sticky left-0 bg-black/40 backdrop-blur-xl border-r border-white/10 z-10 group-hover:bg-black/50 transition-colors">
+                  <div className="flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg bg-pink-500/10 text-pink-400">
+                      <Code className="w-4 h-4" />
+                    </div>
+                    Technologies
+                  </div>
                 </td>
                 {organizations.map((org) => (
-                  <td key={org._id} className="p-4">
-                    <div className="flex flex-wrap gap-1 justify-center max-h-32 overflow-y-auto">
+                  <td
+                    key={org._id}
+                    className="p-4 border-r border-white/5 last:border-r-0 align-middle"
+                  >
+                    <div className="flex flex-wrap gap-1.5 justify-center max-h-32 overflow-y-auto custom-scrollbar p-1">
                       {org.technologies.slice(0, 10).map((tech, idx) => {
                         const normalizedTech = normalizeTechnologyName(tech)
                         if (!normalizedTech) return null
@@ -302,7 +342,7 @@ function CompareContent() {
                         return (
                           <span
                             key={idx}
-                            className="px-2 py-1 text-xs bg-muted text-foreground rounded border border-border flex items-center gap-1"
+                            className="px-2 py-1 text-[10px] font-medium bg-[#1A1528] text-gray-300 rounded border border-white/10 flex items-center gap-1.5 hover:bg-white/10 hover:border-white/20 transition-all hover:scale-105"
                           >
                             {logoUrl && (
                               <Image
@@ -322,7 +362,7 @@ function CompareContent() {
                         )
                       })}
                       {org.technologies.length > 10 && (
-                        <span className="text-xs text-muted-foreground">
+                        <span className="text-[10px] font-medium text-gray-500 px-2 py-1 flex items-center">
                           +{org.technologies.length - 10} more
                         </span>
                       )}
@@ -333,25 +373,32 @@ function CompareContent() {
 
               {/* GitHub */}
               {organizations.some((org) => org.github_url) && (
-                <tr className="border-b border-border hover:bg-accent/50">
-                  <td className="p-4 font-semibold text-foreground sticky left-0 bg-background">
-                    GitHub
+                <tr className="group hover:bg-white/[0.02] transition-colors">
+                  <td className="p-4 font-medium text-gray-300 sticky left-0 bg-black/40 backdrop-blur-xl border-r border-white/10 z-10 group-hover:bg-black/50 transition-colors">
+                    <div className="flex items-center gap-2">
+                      <div className="p-1.5 rounded-lg bg-gray-500/10 text-gray-400">
+                        <Github className="w-4 h-4" />
+                      </div>
+                      GitHub
+                    </div>
                   </td>
                   {organizations.map((org) => (
-                    <td key={org._id} className="p-4 text-center">
+                    <td
+                      key={org._id}
+                      className="p-4 text-center border-r border-white/5 last:border-r-0 align-middle"
+                    >
                       {org.github_url ? (
                         <a
                           href={org.github_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-blue-600 dark:text-blue-400 hover:underline text-sm"
+                          className="inline-flex items-center gap-1.5 text-gray-400 hover:text-white transition-colors text-xs font-medium group/link"
                         >
-                          View Repository →
+                          <Github className="w-3.5 h-3.5 group-hover/link:scale-110 transition-transform" />
+                          View Repository
                         </a>
                       ) : (
-                        <span className="text-muted-foreground text-sm">
-                          N/A
-                        </span>
+                        <span className="text-gray-600 text-xs">N/A</span>
                       )}
                     </td>
                   ))}
@@ -359,19 +406,28 @@ function CompareContent() {
               )}
 
               {/* Website */}
-              <tr className="border-b border-border hover:bg-accent/50">
-                <td className="p-4 font-semibold text-foreground sticky left-0 bg-background">
-                  Website
+              <tr className="group hover:bg-white/[0.02] transition-colors">
+                <td className="p-4 font-medium text-gray-300 sticky left-0 bg-black/40 backdrop-blur-xl border-r border-white/10 z-10 group-hover:bg-black/50 transition-colors">
+                  <div className="flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg bg-cyan-500/10 text-cyan-400">
+                      <Globe className="w-4 h-4" />
+                    </div>
+                    Website
+                  </div>
                 </td>
                 {organizations.map((org) => (
-                  <td key={org._id} className="p-4 text-center">
+                  <td
+                    key={org._id}
+                    className="p-4 text-center border-r border-white/5 last:border-r-0 align-middle"
+                  >
                     <a
                       href={org.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-600 dark:text-blue-400 hover:underline text-sm"
+                      className="inline-flex items-center gap-1.5 text-cyan-400 hover:text-cyan-300 transition-colors text-xs font-medium group/link"
                     >
-                      Visit Site →
+                      <Globe className="w-3.5 h-3.5 group-hover/link:scale-110 transition-transform" />
+                      Visit Site
                     </a>
                   </td>
                 ))}
@@ -379,29 +435,36 @@ function CompareContent() {
             </tbody>
           </table>
         </div>
+      </div>
 
-        {/* Action Buttons */}
-        <div className="mt-8 flex justify-center gap-4">
-          <Link
-            href={getBackUrl()}
-            className="px-6 py-3 bg-gray-200 dark:bg-gray-800 text-foreground rounded-lg font-medium hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
-          >
-            Compare More
-          </Link>
-        </div>
+      {/* Action Buttons */}
+      <div className="flex justify-center pb-12">
+        <Link
+          href={getBackUrl()}
+          className="group relative px-8 py-4 bg-[#8A6FA0] hover:bg-[#8A6FA0]/90 text-white rounded-xl font-bold shadow-lg shadow-purple-500/20 transition-all hover:scale-105 active:scale-95 overflow-hidden"
+        >
+          <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+          <span className="relative flex items-center gap-2">
+            Compare More Organizations
+            <ArrowLeft className="w-4 h-4 rotate-180" />
+          </span>
+        </Link>
       </div>
     </div>
   )
 }
 
+// Need to re-import ArrowLeft for the button
+import { ArrowLeft } from "lucide-react"
+
 export default function ComparePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center">
           <div className="text-center">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600"></div>
-            <p className="mt-4 text-muted-foreground">Loading...</p>
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500"></div>
+            <p className="mt-4 text-gray-400">Loading...</p>
           </div>
         </div>
       }
