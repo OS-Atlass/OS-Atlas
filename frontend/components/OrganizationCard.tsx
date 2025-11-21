@@ -2,10 +2,11 @@
 
 import Image from "next/image"
 import { memo } from "react"
-import { usePathname } from "next/navigation"
-import { GitCompare } from "lucide-react"
+import { usePathname, useRouter } from "next/navigation"
+import { GitCompare, Heart } from "lucide-react"
 import { Organization } from "@/lib/api"
 import WishlistButton from "./WishlistButton"
+import { useAuth } from "@/contexts/AuthContext"
 
 interface OrganizationCardProps {
   organization: Organization
@@ -52,6 +53,8 @@ const OrganizationCard = memo(function OrganizationCard({
   showWishlist = true,
 }: OrganizationCardProps) {
   const pathname = usePathname()
+  const router = useRouter()
+  const { isAuthenticated } = useAuth()
   const isDashboardRoute = pathname?.startsWith("/dashboard") ?? false
 
   const getOrganizationHref = (slug: string) => {
@@ -64,7 +67,24 @@ const OrganizationCard = memo(function OrganizationCard({
   const handleCompareClick = (e: React.MouseEvent) => {
     e.stopPropagation()
     e.preventDefault()
+    if (!isAuthenticated) {
+      // Redirect to login page
+      router.push("/login")
+      return
+    }
     onCompareToggle?.(organization._id, !isSelected)
+  }
+
+  const handleFavoriteClick = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    e.preventDefault()
+    if (!isAuthenticated) {
+      // Redirect to login page
+      router.push("/login")
+    } else {
+      // TODO: Add favorite functionality for authenticated users
+      console.log("Favorite clicked for organization:", organization._id)
+    }
   }
 
   return (
@@ -84,16 +104,35 @@ const OrganizationCard = memo(function OrganizationCard({
             className={`p-2 rounded-full hover:bg-accent transition-colors ${
               isSelected ? "text-[#8A6FA0]" : "text-white/70 hover:text-white"
             }`}
-            title={isSelected ? "Remove from compare" : "Add to compare"}
+            title={
+              isSelected
+                ? "Remove from compare"
+                : isAuthenticated
+                  ? "Add to compare"
+                  : "Login to compare"
+            }
             aria-label={
               isSelected
                 ? `Remove ${organization.name || "organization"} from compare`
-                : `Add ${organization.name || "organization"} to compare`
+                : isAuthenticated
+                  ? `Add ${organization.name || "organization"} to compare`
+                  : `Login to compare ${organization.name || "organization"}`
             }
           >
             <GitCompare className="h-5 w-5" />
           </button>
         )}
+        {/* Favorite Button */}
+        <button
+          onClick={handleFavoriteClick}
+          className="p-2 rounded-full hover:bg-accent transition-colors text-white/70 hover:text-[#8A6FA0]"
+          title={
+            isAuthenticated ? "Add to favorites" : "Login to add favorites"
+          }
+          aria-label={`Favorite ${organization.name || "organization"}`}
+        >
+          <Heart className="h-5 w-5" />
+        </button>
       </div>
 
       <a

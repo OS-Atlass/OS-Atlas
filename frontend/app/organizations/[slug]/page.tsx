@@ -1,9 +1,10 @@
 "use client"
 
 import React, { useEffect, useState, useMemo } from "react"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
+import { ArrowLeft } from "lucide-react"
 import {
   Bar,
   BarChart,
@@ -19,6 +20,7 @@ import {
   fetchOrganizations,
 } from "@/lib/api"
 import SuggestEditButton from "@/components/SuggestEditButton"
+import WishlistButton from "@/components/WishlistButton"
 import { normalizeCategoryName } from "@/lib/categoryUtils"
 import { normalizeTopicName } from "@/lib/topicUtils"
 import { normalizeTechnologyName } from "@/lib/technologyUtils"
@@ -534,6 +536,7 @@ function ProjectCard({
 
 export default function OrganizationDetailPage() {
   const params = useParams()
+  const router = useRouter()
   const slug = params.slug as string
 
   const [organization, setOrganization] = useState<Organization | null>(null)
@@ -541,6 +544,10 @@ export default function OrganizationDetailPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [selectedYear, setSelectedYear] = useState<number | null>(null)
+
+  const handleBack = () => {
+    router.push("/organizations")
+  }
 
   useEffect(() => {
     async function loadOrganization() {
@@ -711,6 +718,16 @@ export default function OrganizationDetailPage() {
   return (
     <div className="min-h-screen bg-background">
       <div className="w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Back Button */}
+        <div className="mb-6">
+          <button
+            onClick={handleBack}
+            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white/70 hover:text-white bg-[#271E37]/40 hover:bg-[#271E37]/60 rounded-lg border border-[#8A6FA0]/30 hover:border-[#8A6FA0]/50 transition-all duration-200"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to Organizations</span>
+          </button>
+        </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column - Organization Info */}
           <div className="lg:col-span-2 space-y-6">
@@ -749,7 +766,13 @@ export default function OrganizationDetailPage() {
                     <p className="text-white/70">{organization.description}</p>
                   </div>
                 </div>
-                <div className="flex-shrink-0">
+                <div className="flex-shrink-0 flex items-center gap-2">
+                  <WishlistButton
+                    organizationId={organization._id}
+                    organizationName={organization.name}
+                    variant="icon"
+                    className="text-white/70 hover:text-[#8A6FA0]"
+                  />
                   <SuggestEditButton organization={organization} />
                 </div>
               </div>

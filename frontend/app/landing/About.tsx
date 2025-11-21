@@ -1,7 +1,7 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { Target, Users, Zap } from "lucide-react"
+import { Target, Users, Zap, Search, BarChart3, GitBranch } from "lucide-react"
 import { useEffect, useState } from "react"
 import { fetchOrganizations, fetchUserCount } from "@/lib/api"
 
@@ -30,8 +30,15 @@ export default function About() {
         // Fetch user count from Supabase
         try {
           const userCountResponse = await fetchUserCount()
-          if (userCountResponse?.count !== undefined) {
+          // Set count if it's a valid number (including 0, which means no users)
+          if (
+            userCountResponse?.count !== undefined &&
+            typeof userCountResponse.count === "number"
+          ) {
             setUsersCount(userCountResponse.count)
+          } else {
+            // If count is invalid, keep it as null to show fallback
+            setUsersCount(null)
           }
         } catch (userError) {
           // Log error in development mode for debugging
@@ -39,6 +46,7 @@ export default function About() {
             console.warn("Failed to load user count:", userError)
           }
           // Keep usersCount as null to show fallback value
+          setUsersCount(null)
         }
       } catch (error) {
         // Log error in development mode for debugging
@@ -61,163 +69,238 @@ export default function About() {
   }
 
   return (
-    <section className="relative py-24">
+    <section className="relative py-20">
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid md:grid-cols-2 gap-12 items-center">
+        <div className="grid md:grid-cols-2 gap-12 items-stretch">
           {/* Left Content */}
           <motion.div
             initial={{ opacity: 0, x: -50 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
+            className="space-y-8 h-full flex flex-col"
           >
-            {/* Badge */}
+            {/* Main Heading - Redesigned */}
             <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-[#271E37]/60 backdrop-blur-md rounded-full border border-[#8A6FA0]/40 mb-6"
-            >
-              <div className="w-2 h-2 bg-[#B899D6] rounded-full animate-pulse" />
-              <span className="text-sm font-medium text-white/90">
-                Empowering Developers Worldwide
-              </span>
-            </motion.div>
-
-            {/* Main Heading */}
-            <motion.h2
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, delay: 0.3 }}
-              className="text-5xl sm:text-6xl lg:text-7xl font-extrabold mb-6 leading-tight"
+              className="space-y-3"
             >
-              <span className="block bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent bg-[length:200%_auto] animate-shimmer">
-                Your Gateway to
-              </span>
-              <span
-                className="block mt-2 bg-gradient-to-r from-[#8A6FA0] via-[#B899D6] to-[#8A6FA0] bg-clip-text text-transparent bg-[length:200%_auto] animate-shimmer"
-                style={{ animationDelay: "0.2s" }}
-              >
-                Open Source
-              </span>
-              <span
-                className="block mt-2 bg-gradient-to-r from-[#B899D6] via-white to-[#B899D6] bg-clip-text text-transparent bg-[length:200%_auto] animate-shimmer"
-                style={{ animationDelay: "0.4s" }}
-              >
-                Success
-              </span>
-            </motion.h2>
-            <p className="text-lg text-white/90 mb-6 leading-relaxed">
-              OS Atlas (Open Source Atlas) is designed to help developers like
-              you navigate the world of open-source mentorship programs. We
-              aggregate data from major programs including Google Summer of
-              Code, LFX Mentorship, Summer of Bitcoin, ESoC, and more.
-            </p>
-            <p className="text-lg text-white/90 mb-8 leading-relaxed">
-              By connecting your GitHub account, we provide personalized
-              recommendations based on your coding activity, preferred
-              technologies, and project interests. Our platform brings you the
-              most comprehensive organization database available.
-            </p>
+              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight">
+                <span className="block text-white">Your Gateway to</span>
+                <span className="block bg-gradient-to-r from-[#8A6FA0] via-[#B899D6] to-[#8A6FA0] bg-clip-text text-transparent">
+                  Open Source
+                </span>
+                <span className="block bg-gradient-to-r from-[#B899D6] via-white to-[#B899D6] bg-clip-text text-transparent">
+                  Success
+                </span>
+              </h2>
+            </motion.div>
 
-            {/* Stats */}
-            <div className="grid grid-cols-3 gap-6">
+            {/* Description */}
+            <div className="space-y-4">
+              <p className="text-base text-white/80 leading-relaxed">
+                OS Atlas (Open Source Atlas) is designed to help developers like
+                you navigate the world of open-source mentorship programs. We
+                aggregate data from major programs including Google Summer of
+                Code, LFX Mentorship, Summer of Bitcoin, ESoC, and more.
+              </p>
+              <p className="text-base text-white/80 leading-relaxed">
+                By connecting your GitHub account, we provide personalized
+                recommendations based on your coding activity, preferred
+                technologies, and project interests. Our platform brings you the
+                most comprehensive organization database available.
+              </p>
+            </div>
+
+            {/* Stats - Redesigned */}
+            <div className="grid grid-cols-3 gap-4 pt-4">
               <motion.div
-                whileHover={{ scale: 1.05 }}
-                className="p-4 bg-[#271E37]/40 backdrop-blur-md rounded-xl border border-[#8A6FA0]/30"
+                whileHover={{ scale: 1.05, y: -2 }}
+                className="p-5 bg-gradient-to-br from-[#271E37]/60 to-[#1A1528]/60 backdrop-blur-md rounded-xl border border-[#8A6FA0]/30 shadow-lg hover:border-[#8A6FA0]/50 transition-all"
               >
-                <div className="text-4xl font-extrabold bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] bg-clip-text text-transparent mb-2">
+                <div className="text-3xl font-extrabold bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] bg-clip-text text-transparent mb-2">
                   {loading ? (
-                    <span className="inline-block w-16 h-8 bg-[#8A6FA0]/20 rounded animate-pulse" />
+                    <span className="inline-block w-14 h-7 bg-[#8A6FA0]/20 rounded animate-pulse" />
                   ) : organizationsCount !== null ? (
                     formatNumber(organizationsCount)
                   ) : (
                     "1,000"
                   )}
                 </div>
-                <div className="text-sm font-medium text-white/70">
+                <div className="text-xs font-medium text-white/60">
                   Organizations
                 </div>
               </motion.div>
               <motion.div
-                whileHover={{ scale: 1.05 }}
-                className="p-4 bg-[#271E37]/40 backdrop-blur-md rounded-xl border border-[#8A6FA0]/30"
+                whileHover={{ scale: 1.05, y: -2 }}
+                className="p-5 bg-gradient-to-br from-[#271E37]/60 to-[#1A1528]/60 backdrop-blur-md rounded-xl border border-[#8A6FA0]/30 shadow-lg hover:border-[#8A6FA0]/50 transition-all"
               >
-                <div className="text-4xl font-extrabold bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] bg-clip-text text-transparent mb-2">
+                <div className="text-3xl font-extrabold bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] bg-clip-text text-transparent mb-2">
                   4
                 </div>
-                <div className="text-sm font-medium text-white/70">
+                <div className="text-xs font-medium text-white/60">
                   Programs
                 </div>
               </motion.div>
               <motion.div
-                whileHover={{ scale: 1.05 }}
-                className="p-4 bg-[#271E37]/40 backdrop-blur-md rounded-xl border border-[#8A6FA0]/30"
+                whileHover={{ scale: 1.05, y: -2 }}
+                className="p-5 bg-gradient-to-br from-[#271E37]/60 to-[#1A1528]/60 backdrop-blur-md rounded-xl border border-[#8A6FA0]/30 shadow-lg hover:border-[#8A6FA0]/50 transition-all"
               >
-                <div className="text-4xl font-extrabold bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] bg-clip-text text-transparent mb-2">
+                <div className="text-3xl font-extrabold bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] bg-clip-text text-transparent mb-2">
                   {loading ? (
-                    <span className="inline-block w-16 h-8 bg-[#8A6FA0]/20 rounded animate-pulse" />
+                    <span className="inline-block w-14 h-7 bg-[#8A6FA0]/20 rounded animate-pulse" />
                   ) : usersCount !== null ? (
                     formatNumber(usersCount)
                   ) : (
                     "1,000"
                   )}
                 </div>
-                <div className="text-sm font-medium text-white/70">
+                <div className="text-xs font-medium text-white/60">
                   Developers
                 </div>
               </motion.div>
             </div>
           </motion.div>
 
-          {/* Right Icons */}
+          {/* Right Bento Grid - Feature Cards */}
           <motion.div
             initial={{ opacity: 0, x: 50 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
-            className="grid grid-cols-2 gap-6"
+            className="grid grid-cols-2 gap-4 h-full"
           >
+            {/* Card 1: Clear Mission */}
             <motion.div
-              whileHover={{ scale: 1.03, y: -5 }}
-              className="p-6 bg-[#271E37]/40 backdrop-blur-md rounded-2xl border-2 border-[#8A6FA0]/30 hover:border-[#B899D6] transition-all shadow-md hover:shadow-xl"
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              whileHover={{ scale: 1.02, y: -3 }}
+              className="p-6 bg-gradient-to-br from-[#271E37]/60 to-[#1A1528]/60 backdrop-blur-md rounded-2xl border border-[#8A6FA0]/30 hover:border-[#B899D6]/50 transition-all shadow-lg hover:shadow-xl"
             >
               <div className="w-12 h-12 bg-gradient-to-br from-[#533F67] to-[#8A6FA0] rounded-xl flex items-center justify-center mb-4 shadow-lg border border-[#8A6FA0]/50">
                 <Target className="w-6 h-6 text-white" />
               </div>
-              <h3 className="font-bold text-white mb-2">Clear Mission</h3>
-              <p className="text-sm text-white/70">
+              <h3 className="font-bold text-white text-base mb-2">
+                Clear Mission
+              </h3>
+              <p className="text-sm text-white/70 leading-relaxed">
                 Help developers find their perfect open-source opportunity
               </p>
             </motion.div>
+
+            {/* Card 2: Community Driven */}
             <motion.div
-              whileHover={{ scale: 1.03, y: -5 }}
-              className="p-6 bg-[#271E37]/40 backdrop-blur-md rounded-2xl border-2 border-[#8A6FA0]/30 hover:border-[#B899D6] transition-all shadow-md hover:shadow-xl"
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              whileHover={{ scale: 1.02, y: -3 }}
+              className="p-6 bg-gradient-to-br from-[#271E37]/60 to-[#1A1528]/60 backdrop-blur-md rounded-2xl border border-[#8A6FA0]/30 hover:border-[#B899D6]/50 transition-all shadow-lg hover:shadow-xl"
             >
               <div className="w-12 h-12 bg-gradient-to-br from-[#533F67] to-[#8A6FA0] rounded-xl flex items-center justify-center mb-4 shadow-lg border border-[#8A6FA0]/50">
                 <Users className="w-6 h-6 text-white" />
               </div>
-              <h3 className="font-bold text-white mb-2">Community Driven</h3>
-              <p className="text-sm text-white/70">
+              <h3 className="font-bold text-white text-base mb-2">
+                Community Driven
+              </h3>
+              <p className="text-sm text-white/70 leading-relaxed">
                 Built by developers, for developers
               </p>
             </motion.div>
+
+            {/* Card 3: Smart Personalization - Spans 2 columns */}
             <motion.div
-              whileHover={{ scale: 1.03, y: -5 }}
-              className="p-6 bg-[#271E37]/40 backdrop-blur-md rounded-2xl border-2 border-[#8A6FA0]/30 hover:border-[#B899D6] transition-all shadow-md hover:shadow-xl col-span-2"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+              whileHover={{ scale: 1.01, y: -3 }}
+              className="col-span-2 p-6 bg-gradient-to-br from-[#271E37]/60 to-[#1A1528]/60 backdrop-blur-md rounded-2xl border border-[#8A6FA0]/30 hover:border-[#B899D6]/50 transition-all shadow-lg hover:shadow-xl"
+            >
+              <div className="flex items-start gap-4">
+                <div className="w-14 h-14 bg-gradient-to-br from-[#533F67] to-[#8A6FA0] rounded-xl flex items-center justify-center shadow-lg border border-[#8A6FA0]/50 flex-shrink-0">
+                  <Zap className="w-7 h-7 text-white" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-bold text-white text-lg mb-2">
+                    Smart Personalization
+                  </h3>
+                  <p className="text-sm text-white/70 leading-relaxed">
+                    AI-powered recommendations based on your GitHub activity and
+                    preferences
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Card 4: Advanced Search */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.4 }}
+              whileHover={{ scale: 1.02, y: -3 }}
+              className="p-6 bg-gradient-to-br from-[#271E37]/60 to-[#1A1528]/60 backdrop-blur-md rounded-2xl border border-[#8A6FA0]/30 hover:border-[#B899D6]/50 transition-all shadow-lg hover:shadow-xl"
             >
               <div className="w-12 h-12 bg-gradient-to-br from-[#533F67] to-[#8A6FA0] rounded-xl flex items-center justify-center mb-4 shadow-lg border border-[#8A6FA0]/50">
-                <Zap className="w-6 h-6 text-white" />
+                <Search className="w-6 h-6 text-white" />
               </div>
-              <h3 className="font-bold text-white mb-2">
-                Smart Personalization
+              <h3 className="font-bold text-white text-base mb-2">
+                Advanced Search
               </h3>
-              <p className="text-sm text-white/70">
-                AI-powered recommendations based on your GitHub activity and
-                preferences
+              <p className="text-sm text-white/70 leading-relaxed">
+                Filter organizations by technologies, categories, and more
               </p>
+            </motion.div>
+
+            {/* Card 5: Real-time Analytics */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.5 }}
+              whileHover={{ scale: 1.02, y: -3 }}
+              className="p-6 bg-gradient-to-br from-[#271E37]/60 to-[#1A1528]/60 backdrop-blur-md rounded-2xl border border-[#8A6FA0]/30 hover:border-[#B899D6]/50 transition-all shadow-lg hover:shadow-xl"
+            >
+              <div className="w-12 h-12 bg-gradient-to-br from-[#533F67] to-[#8A6FA0] rounded-xl flex items-center justify-center mb-4 shadow-lg border border-[#8A6FA0]/50">
+                <BarChart3 className="w-6 h-6 text-white" />
+              </div>
+              <h3 className="font-bold text-white text-base mb-2">
+                Real-time Analytics
+              </h3>
+              <p className="text-sm text-white/70 leading-relaxed">
+                Track program trends and organization insights
+              </p>
+            </motion.div>
+
+            {/* Card 6: GitHub Integration - Spans 2 columns */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.6 }}
+              whileHover={{ scale: 1.01, y: -3 }}
+              className="col-span-2 p-6 bg-gradient-to-br from-[#271E37]/60 to-[#1A1528]/60 backdrop-blur-md rounded-2xl border border-[#8A6FA0]/30 hover:border-[#B899D6]/50 transition-all shadow-lg hover:shadow-xl"
+            >
+              <div className="flex items-start gap-4">
+                <div className="w-14 h-14 bg-gradient-to-br from-[#533F67] to-[#8A6FA0] rounded-xl flex items-center justify-center shadow-lg border border-[#8A6FA0]/50 flex-shrink-0">
+                  <GitBranch className="w-7 h-7 text-white" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-bold text-white text-lg mb-2">
+                    GitHub Integration
+                  </h3>
+                  <p className="text-sm text-white/70 leading-relaxed">
+                    Connect your GitHub account for personalized project
+                    recommendations based on your coding history
+                  </p>
+                </div>
+              </div>
             </motion.div>
           </motion.div>
         </div>
