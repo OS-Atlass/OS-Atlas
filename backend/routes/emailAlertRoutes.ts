@@ -120,15 +120,18 @@ router.post("/", authMiddleware, async (req: Request, res: Response) => {
     // Clear cache for this user
     clearUserCache(userId);
 
-    // Log activity
-    await Activity.create({
+    // Send response immediately
+    res.status(201).json({ alert });
+
+    // Log activity (fire-and-forget)
+    Activity.create({
       user: userId,
       action: "alert_created",
       details: `Created alert for ${alertType}`,
       ipAddress: req.ip,
+    }).catch((error) => {
+      console.error("Failed to log activity for alert creation:", error);
     });
-
-    res.status(201).json({ alert });
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     console.error("Error creating email alert:", error);
@@ -156,15 +159,15 @@ router.delete("/:id", authMiddleware, async (req: Request, res: Response) => {
     // Clear cache for this user
     clearUserCache(userId);
 
-    res.json({ message: "Alert deactivated successfully" });
-
-    // Log activity
+    // Log activity (before sending response so errors propagate to try/catch)
     await Activity.create({
       user: userId,
       action: "alert_deleted",
       details: `Deactivated alert ${req.params.id}`,
       ipAddress: req.ip,
     });
+
+    res.json({ message: "Alert deactivated successfully" });
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     console.error("Error deactivating alert:", error);

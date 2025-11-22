@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import Admin from "../models/Admin.js";
+import { ADMIN_JWT_SECRET } from "../config/jwt.js";
 
 export interface AdminRequest extends Request {
   admin?: {
@@ -11,10 +12,6 @@ export interface AdminRequest extends Request {
     [key: string]: any;
   };
 }
-
-// JWT secret for admin tokens (should match adminAuthRoutes)
-const ADMIN_JWT_SECRET =
-  process.env.ADMIN_JWT_SECRET || process.env.JWT_SECRET || "admin-secret-key-change-in-production";
 
 /**
  * Admin Middleware

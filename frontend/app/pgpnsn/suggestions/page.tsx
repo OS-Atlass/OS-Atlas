@@ -7,6 +7,7 @@ import {
   fetchAdminSuggestions,
   updateSuggestionStatus,
   fetchAdminShowcaseProjects,
+  AuthError,
 } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -93,6 +94,30 @@ export default function AdminSuggestionsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adminToken])
 
+  // Helper function to check if error is an auth error
+  const isAuthError = (err: unknown): boolean => {
+    interface ErrorWithStatus extends Error {
+      status?: number
+      statusCode?: number
+    }
+    const errorWithStatus = err as ErrorWithStatus
+    const errorMessage = err instanceof Error ? err.message : "Unknown error"
+    return (
+      err instanceof AuthError ||
+      (err instanceof Error &&
+        typeof errorWithStatus.status === "number" &&
+        (errorWithStatus.status === 401 || errorWithStatus.status === 403)) ||
+      (err instanceof Error &&
+        typeof errorWithStatus.statusCode === "number" &&
+        (errorWithStatus.statusCode === 401 ||
+          errorWithStatus.statusCode === 403)) ||
+      errorMessage.toLowerCase().includes("access denied") ||
+      errorMessage.toLowerCase().includes("unauthorized") ||
+      errorMessage.includes("401") ||
+      errorMessage.includes("403")
+    )
+  }
+
   const loadSuggestions = async () => {
     if (!adminToken) return
     try {
@@ -100,18 +125,59 @@ export default function AdminSuggestionsPage() {
       // Fetch all suggestions (pending, approved, rejected) to filter client-side
       const [pendingData, approvedData, rejectedData, showcaseData] =
         await Promise.all([
-          fetchAdminSuggestions(adminToken, "pending").catch(() => ({
-            suggestions: [],
-          })),
-          fetchAdminSuggestions(adminToken, "approved").catch(() => ({
-            suggestions: [],
-          })),
-          fetchAdminSuggestions(adminToken, "rejected").catch(() => ({
-            suggestions: [],
-          })),
-          fetchAdminShowcaseProjects(adminToken).catch(() => ({
-            projects: [],
-          })),
+          fetchAdminSuggestions(adminToken, "pending").catch((err) => {
+            // Handle auth errors
+            const errorMessage =
+              err instanceof Error ? err.message : "Failed to fetch suggestions"
+
+            if (isAuthError(err)) {
+              localStorage.removeItem("admin_token")
+              localStorage.removeItem("admin_user")
+              router.push("/pgpnsn/login")
+              throw err // Re-throw to stop execution
+            }
+            console.warn("Error fetching pending suggestions:", errorMessage)
+            return { suggestions: [] }
+          }),
+          fetchAdminSuggestions(adminToken, "approved").catch((err) => {
+            const errorMessage =
+              err instanceof Error ? err.message : "Failed to fetch suggestions"
+
+            if (isAuthError(err)) {
+              localStorage.removeItem("admin_token")
+              localStorage.removeItem("admin_user")
+              router.push("/pgpnsn/login")
+              throw err
+            }
+            console.warn("Error fetching approved suggestions:", errorMessage)
+            return { suggestions: [] }
+          }),
+          fetchAdminSuggestions(adminToken, "rejected").catch((err) => {
+            const errorMessage =
+              err instanceof Error ? err.message : "Failed to fetch suggestions"
+
+            if (isAuthError(err)) {
+              localStorage.removeItem("admin_token")
+              localStorage.removeItem("admin_user")
+              router.push("/pgpnsn/login")
+              throw err
+            }
+            console.warn("Error fetching rejected suggestions:", errorMessage)
+            return { suggestions: [] }
+          }),
+          fetchAdminShowcaseProjects(adminToken).catch((err) => {
+            const errorMessage =
+              err instanceof Error ? err.message : "Failed to fetch projects"
+
+            if (isAuthError(err)) {
+              localStorage.removeItem("admin_token")
+              localStorage.removeItem("admin_user")
+              router.push("/pgpnsn/login")
+              throw err
+            }
+            console.warn("Error fetching showcase projects:", errorMessage)
+            return { projects: [] }
+          }),
         ])
       // Combine all suggestions and transform to Suggestion format
       const allSuggestions: Suggestion[] = [
@@ -136,8 +202,17 @@ export default function AdminSuggestionsPage() {
           p.status === "pending" && (p.revisionCount || 0) === 0
       )
       setPendingShowcaseCount(pendingProjects.length)
-    } catch (err) {
-      console.error("Error loading suggestions:", err)
+    } catch (err: unknown) {
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to load suggestions"
+
+      if (isAuthError(err)) {
+        localStorage.removeItem("admin_token")
+        localStorage.removeItem("admin_user")
+        router.push("/pgpnsn/login")
+        return // Return early if auth error
+      }
+      console.warn("Error loading suggestions:", errorMessage)
     } finally {
       setLoading(false)
     }
@@ -165,6 +240,13 @@ export default function AdminSuggestionsPage() {
     } catch (err: unknown) {
       const errorMessage =
         err instanceof Error ? err.message : "Failed to update suggestion"
+
+      if (isAuthError(err)) {
+        localStorage.removeItem("admin_token")
+        localStorage.removeItem("admin_user")
+        router.push("/pgpnsn/login")
+        return
+      }
       alert(errorMessage)
     }
   }
@@ -227,7 +309,12 @@ export default function AdminSuggestionsPage() {
                   </p>
                 </div>
 
-                <button className="p-2.5 rounded-xl bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 text-white/60 hover:text-white hover:bg-white/10 transition-all">
+                <button
+                  type="button"
+                  onClick={() => router.push("/pgpnsn/settings")}
+                  aria-label="Open settings"
+                  className="p-2.5 rounded-xl bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 text-white/60 hover:text-white hover:bg-white/10 transition-all"
+                >
                   <Settings className="w-5 h-5" />
                 </button>
               </div>

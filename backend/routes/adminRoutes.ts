@@ -341,10 +341,10 @@ router.get("/users/:id", async (req: Request, res: Response) => {
       : [];
 
     // Get user's wishlist
-    const wishlist = await Wishlist.findOne({ userId: new mongoose.Types.ObjectId(id) });
+    const wishlist = await Wishlist.findOne({ user_id: new mongoose.Types.ObjectId(id) });
 
     // Get user's email alerts
-    const emailAlerts = await EmailAlert.find({ userId: new mongoose.Types.ObjectId(id) });
+    const emailAlerts = await EmailAlert.find({ user: new mongoose.Types.ObjectId(id) });
 
     // Get sessions count
     const sessionsCount = Session

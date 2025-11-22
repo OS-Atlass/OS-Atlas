@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { fetchAdminOrganizations } from "@/lib/api"
+import { fetchAdminOrganizations, Organization } from "@/lib/api"
 import { useAdminInactivity } from "@/hooks/useAdminInactivity"
 import {
   Card,
@@ -24,17 +24,6 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Search, ChevronLeft, ChevronRight } from "lucide-react"
 import Image from "next/image"
-
-interface Organization {
-  _id: string
-  name: string
-  description?: string
-  image_url?: string
-  category?: string
-  participation?: Array<{ program: string }>
-  technologies?: string[]
-  url?: string
-}
 
 export default function AdminOrganizationsPage() {
   const router = useRouter()
@@ -184,37 +173,33 @@ export default function AdminOrganizationsPage() {
                             <div className="text-white font-medium">
                               {org.name}
                             </div>
-                            {org.description && (
-                              <div className="text-sm text-gray-400 line-clamp-1">
-                                {org.description}
-                              </div>
-                            )}
+                            <div className="text-sm text-gray-400 line-clamp-1">
+                              {org.description}
+                            </div>
                           </div>
                         </div>
                       </TableCell>
                       <TableCell>
                         <Badge className="bg-purple-500/20 text-purple-300">
-                          {org.category || "N/A"}
+                          {org.category}
                         </Badge>
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-wrap gap-1">
-                          {org.participation?.map(
-                            (p: { program: string }, idx: number) => (
-                              <Badge
-                                key={idx}
-                                className="bg-blue-500/20 text-blue-300 text-xs"
-                              >
-                                {p.program}
-                              </Badge>
-                            )
-                          )}
+                          {org.participation.map((p, idx: number) => (
+                            <Badge
+                              key={idx}
+                              className="bg-blue-500/20 text-blue-300 text-xs"
+                            >
+                              {p.program}
+                            </Badge>
+                          ))}
                         </div>
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-wrap gap-1 max-w-xs">
                           {org.technologies
-                            ?.slice(0, 3)
+                            .slice(0, 3)
                             .map((tech: string, idx: number) => (
                               <Badge
                                 key={idx}
@@ -223,26 +208,22 @@ export default function AdminOrganizationsPage() {
                                 {tech}
                               </Badge>
                             ))}
-                          {org.technologies && org.technologies.length > 3 && (
+                          {(org.technologies?.length ?? 0) > 3 && (
                             <Badge className="bg-gray-500/20 text-gray-300 text-xs">
-                              +{org.technologies.length - 3}
+                              +{(org.technologies?.length ?? 0) - 3}
                             </Badge>
                           )}
                         </div>
                       </TableCell>
                       <TableCell>
-                        {org.url ? (
-                          <a
-                            href={org.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-purple-400 hover:text-purple-300 text-sm"
-                          >
-                            Visit
-                          </a>
-                        ) : (
-                          <span className="text-gray-500 text-sm">N/A</span>
-                        )}
+                        <a
+                          href={org.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-purple-400 hover:text-purple-300 text-sm"
+                        >
+                          Visit
+                        </a>
                       </TableCell>
                     </TableRow>
                   ))}

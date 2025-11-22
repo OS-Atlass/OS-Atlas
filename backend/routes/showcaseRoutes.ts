@@ -310,6 +310,7 @@ router.put("/:id", authMiddleware, async (req: Request, res: Response) => {
       projectUrl,
       codeUrl,
       tags,
+      status,
     } = req.body;
 
     const project = await ShowcaseProject.findOne({
@@ -329,6 +330,15 @@ router.put("/:id", authMiddleware, async (req: Request, res: Response) => {
       return res.status(400).json({ error: "Cannot update project in current status" });
     }
 
+    // Validate status if provided - users can only set status to "pending" to request review
+    if (status !== undefined && status !== "pending") {
+      return res.status(400).json({
+        error: "Invalid status",
+        message:
+          "Users can only set status to 'pending' to request review. Other status values are not allowed.",
+      });
+    }
+
     // Update fields
     if (projectName) project.projectName = projectName;
     if (studentName) project.studentName = studentName;
@@ -343,21 +353,19 @@ router.put("/:id", authMiddleware, async (req: Request, res: Response) => {
     if (proposalUrl !== undefined) project.proposalUrl = proposalUrl;
     if (projectUrl !== undefined) project.projectUrl = projectUrl;
     if (codeUrl !== undefined) project.codeUrl = codeUrl;
-    if (tags) project.tags = tags;
+    // Allow clearing tags by checking for undefined instead of truthy
+    if (tags !== undefined) project.tags = tags;
 
-    // Reset status to pending if it was changes_requested or draft
-    if (req.body.status === "pending") {
+    // Status handling: Users can set status to "pending" to request review
+    // If status is not provided, the current status is preserved
+    if (status === "pending") {
       // Increment revision count if this is a resubmission (was previously changes_requested)
       if (project.status === "changes_requested") {
         project.revisionCount = (project.revisionCount || 0) + 1;
       }
       project.status = "pending";
-    } else if (project.status === "changes_requested") {
-      // If just editing without explicit submit, maybe keep as changes_requested?
-      // User said "basis on this he made changes and again request review".
-      // So we'll rely on the frontend sending status="pending" when clicking "Request Review".
-      // If just saving draft changes, we might not change status.
     }
+    // If status is undefined, the project status remains unchanged (allows saving draft edits)
 
     await project.save();
 

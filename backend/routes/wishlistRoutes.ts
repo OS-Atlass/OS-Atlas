@@ -217,15 +217,17 @@ router.post("/remove", authMiddleware, async (req: AuthRequest, res: Response) =
       clearUserCache(userId.toString());
     }
 
-    res.json({ message: "Removed from wishlist", wishlist });
-
-    // Log activity
-    await Activity.create({
+    // Log activity (fire-and-forget, before sending response)
+    Activity.create({
       user: userId,
       action: "wishlist_remove",
       details: `Removed organization ${organization_id} from wishlist`,
       ipAddress: req.ip,
+    }).catch((error) => {
+      console.error("Failed to log activity for wishlist removal:", error);
     });
+
+    res.json({ message: "Removed from wishlist", wishlist });
   } catch (error: any) {
     console.error("Error removing from wishlist:", error);
     res.status(500).json({ error: "Failed to remove from wishlist", message: error.message });

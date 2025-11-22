@@ -5,6 +5,22 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   "http://localhost:4000"
 
+/**
+ * Custom error class for authentication/authorization errors
+ * Includes status code for structured error handling
+ */
+export class AuthError extends Error {
+  status: number
+  statusCode: number
+
+  constructor(message: string, status: number) {
+    super(message)
+    this.name = "AuthError"
+    this.status = status
+    this.statusCode = status
+  }
+}
+
 export interface Organization {
   _id: string
   name: string
@@ -848,7 +864,14 @@ export async function fetchAdminShowcaseProjects(
   })
 
   if (!response.ok) {
-    throw new Error("Failed to fetch pending projects")
+    const error = await response.json().catch(() => ({}))
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthError(
+        error.message || "Authentication failed",
+        response.status
+      )
+    }
+    throw new Error(error.message || "Failed to fetch pending projects")
   }
 
   return response.json()
@@ -1326,7 +1349,13 @@ export const fetchAdminStats = async (token: string): Promise<AdminStats> => {
   })
 
   if (!response.ok) {
-    const error = await response.json()
+    const error = await response.json().catch(() => ({}))
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthError(
+        error.message || error.error || "Authentication failed",
+        response.status
+      )
+    }
     throw new Error(
       error.message || error.error || "Failed to fetch admin stats"
     )
@@ -1359,7 +1388,13 @@ export const fetchAdminUsers = async (
   })
 
   if (!response.ok) {
-    const error = await response.json()
+    const error = await response.json().catch(() => ({}))
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthError(
+        error.message || "Authentication failed",
+        response.status
+      )
+    }
     throw new Error(error.message || "Failed to fetch users")
   }
 
@@ -1380,7 +1415,13 @@ export const fetchAdminUserDetail = async (
   })
 
   if (!response.ok) {
-    const error = await response.json()
+    const error = await response.json().catch(() => ({}))
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthError(
+        error.message || "Authentication failed",
+        response.status
+      )
+    }
     throw new Error(error.message || "Failed to fetch user details")
   }
 
@@ -1464,7 +1505,13 @@ export const fetchAdminSessions = async (
   })
 
   if (!response.ok) {
-    const error = await response.json()
+    const error = await response.json().catch(() => ({}))
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthError(
+        error.message || "Authentication failed",
+        response.status
+      )
+    }
     throw new Error(error.message || "Failed to fetch sessions")
   }
 
@@ -1499,7 +1546,13 @@ export const fetchAdminOrganizations = async (
   )
 
   if (!response.ok) {
-    const error = await response.json()
+    const error = await response.json().catch(() => ({}))
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthError(
+        error.message || "Authentication failed",
+        response.status
+      )
+    }
     throw new Error(error.message || "Failed to fetch organizations")
   }
 
@@ -1523,7 +1576,13 @@ export const fetchAdminSuggestions = async (
   )
 
   if (!response.ok) {
-    const error = await response.json()
+    const error = await response.json().catch(() => ({}))
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthError(
+        error.message || "Authentication failed",
+        response.status
+      )
+    }
     throw new Error(error.message || "Failed to fetch suggestions")
   }
 

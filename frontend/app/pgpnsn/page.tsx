@@ -6,6 +6,7 @@ import {
   fetchAdminStats,
   fetchAdminSuggestions,
   fetchAdminShowcaseProjects,
+  AuthError,
 } from "@/lib/api"
 import { useAdminInactivity } from "@/hooks/useAdminInactivity"
 import { Button } from "@/components/ui/button"
@@ -37,7 +38,7 @@ interface AdminStats {
     totalOrganizations?: number
   }
   charts?: {
-    userGrowth?: Array<{ value: number }>
+    userGrowth?: Array<{ date: string; users: number; activeTime: number }>
     sessionActivity?: Array<{ value: number }>
   }
   sessions?: {
@@ -79,12 +80,11 @@ export default function AdminDashboard() {
         const [statsData, suggestionsData, showcaseData] = await Promise.all([
           fetchAdminStats(adminToken),
           fetchAdminSuggestions(adminToken, "pending"),
-          fetchAdminShowcaseProjects(adminToken).catch(() => ({
-            projects: [],
-          })),
+          fetchAdminShowcaseProjects(adminToken).catch((error) => {
+            console.error("Error fetching admin showcase projects:", error)
+            return { projects: [] }
+          }),
         ])
-        console.log("Suggestions Data:", suggestionsData)
-        console.log("Pending Count:", suggestionsData.suggestions.length)
         setStats(statsData)
         setPendingCount(suggestionsData.suggestions.length)
         // Count only pending projects (new submissions + updated submissions)
@@ -97,11 +97,25 @@ export default function AdminDashboard() {
         const errorMessage =
           err instanceof Error ? err.message : "Failed to load admin dashboard"
         setError(errorMessage)
-        if (
-          errorMessage.includes("Access denied") ||
-          errorMessage.includes("403") ||
-          errorMessage.includes("401")
-        ) {
+
+        // Check for authentication/authorization errors using structured error handling
+        interface ErrorWithStatus extends Error {
+          status?: number
+          statusCode?: number
+        }
+        const errorWithStatus = err as ErrorWithStatus
+        const isAuthError =
+          err instanceof AuthError ||
+          (err instanceof Error &&
+            typeof errorWithStatus.status === "number" &&
+            (errorWithStatus.status === 401 ||
+              errorWithStatus.status === 403)) ||
+          (err instanceof Error &&
+            typeof errorWithStatus.statusCode === "number" &&
+            (errorWithStatus.statusCode === 401 ||
+              errorWithStatus.statusCode === 403))
+
+        if (isAuthError) {
           // Clear invalid token and redirect to login
           localStorage.removeItem("admin_token")
           localStorage.removeItem("admin_user")
@@ -169,7 +183,12 @@ export default function AdminDashboard() {
                   </p>
                 </div>
 
-                <button className="p-2.5 rounded-xl bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 text-white/60 hover:text-white hover:bg-white/10 transition-all">
+                <button
+                  type="button"
+                  onClick={() => router.push("/pgpnsn/settings")}
+                  aria-label="Open settings"
+                  className="p-2.5 rounded-xl bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 text-white/60 hover:text-white hover:bg-white/10 transition-all"
+                >
                   <Settings className="w-5 h-5" />
                 </button>
               </div>
@@ -223,14 +242,12 @@ export default function AdminDashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
               <UserGrowthChart
                 data={
-                  stats?.charts?.userGrowth?.map((item, index) => {
-                    const userGrowth = stats.charts?.userGrowth || []
+                  stats?.charts?.userGrowth?.map((item) => {
+                    // Backend already provides date, users, and activeTime
                     return {
-                      date: new Date(
-                        Date.now() -
-                          (userGrowth.length - index - 1) * 24 * 60 * 60 * 1000
-                      ).toISOString(),
-                      value: item.value,
+                      date: item.date || "",
+                      users: item.users || 0,
+                      activeTime: item.activeTime || 0,
                     }
                   }) || []
                 }

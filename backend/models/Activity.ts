@@ -14,8 +14,8 @@ const activitySchema = new mongoose.Schema({
       "login",
       "logout",
       "suggestion_created",
-      "alert_added",
       "admin_login",
+      "admin_created",
       "suggestion_approved",
       "suggestion_rejected",
       "wishlist_add",
@@ -39,6 +39,19 @@ const activitySchema = new mongoose.Schema({
     default: Date.now,
   },
 });
+
+// Indexes for common query patterns
+// Compound index for user activity timelines (user + date range queries)
+activitySchema.index({ user: 1, createdAt: -1 });
+
+// Compound index for filtering by activity type with date sorting
+activitySchema.index({ action: 1, createdAt: -1 });
+
+// Single-field index for retrieving recent activities
+activitySchema.index({ createdAt: -1 });
+
+// TTL index to automatically purge old records after 90 days (7776000 seconds)
+activitySchema.index({ createdAt: 1 }, { expireAfterSeconds: 7776000 });
 
 const Activity = mongoose.model("Activity", activitySchema);
 

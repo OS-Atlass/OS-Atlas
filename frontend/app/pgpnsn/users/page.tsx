@@ -218,7 +218,12 @@ export default function AdminUsersPage() {
                   </p>
                 </div>
 
-                <button className="p-2.5 rounded-xl bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 text-white/60 hover:text-white hover:bg-white/10 transition-all">
+                <button
+                  type="button"
+                  onClick={() => router.push("/pgpnsn/settings")}
+                  aria-label="Open settings"
+                  className="p-2.5 rounded-xl bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 text-white/60 hover:text-white hover:bg-white/10 transition-all"
+                >
                   <Settings className="w-5 h-5" />
                 </button>
               </div>

@@ -28,6 +28,12 @@ export default function ShowcasePage() {
   const [projects, setProjects] = useState<ShowcaseProject[]>([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
+
+  // Helper to clear editing state from window object
+  const clearEditingState = () => {
+    window.editingProjectId = null
+    window.isEditOnly = false
+  }
   const [formData, setFormData] = useState({
     projectName: "",
     studentName: "",
@@ -157,8 +163,7 @@ export default function ShowcasePage() {
         }
 
         // Clear editing state
-        window.editingProjectId = null
-        window.isEditOnly = false
+        clearEditingState()
       } else {
         console.log("Submitting new project")
         const response = await submitShowcaseProject(finalToken, projectData)
@@ -206,7 +211,12 @@ export default function ShowcasePage() {
         </div>
         {isAuthenticated && user ? (
           <button
-            onClick={() => setShowForm(!showForm)}
+            onClick={() => {
+              if (showForm) {
+                clearEditingState()
+              }
+              setShowForm(!showForm)
+            }}
             className="px-4 py-2 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl flex items-center gap-2 font-medium"
           >
             <Plus className="w-4 h-4" />
@@ -228,7 +238,10 @@ export default function ShowcasePage() {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold">Submit Your Project</h2>
             <button
-              onClick={() => setShowForm(false)}
+              onClick={() => {
+                clearEditingState()
+                setShowForm(false)
+              }}
               className="text-muted-foreground hover:text-foreground"
             >
               <span className="text-2xl">×</span>
@@ -432,7 +445,10 @@ export default function ShowcasePage() {
               </button>
               <button
                 type="button"
-                onClick={() => setShowForm(false)}
+                onClick={() => {
+                  clearEditingState()
+                  setShowForm(false)
+                }}
                 className="px-4 py-2 border border-border rounded-lg hover:bg-muted"
               >
                 Cancel
@@ -632,6 +648,7 @@ export default function ShowcasePage() {
                         tags: project.tags?.join(", ") || "",
                       })
                       window.editingProjectId = project._id
+                      window.isEditOnly = false // Draft edits should auto-submit for review
                       setShowForm(true)
                     }}
                     className="flex-1 py-2 bg-white/5 hover:bg-white/10 text-white rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 border border-white/10"

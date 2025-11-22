@@ -112,6 +112,15 @@ router.patch("/:id/status", adminMiddleware, async (req: Request, res: Response)
   try {
     // Admin ID from adminMiddleware
     const adminId = (req as any).admin?.id;
+
+    // Defensive check: verify adminId is present
+    if (!adminId) {
+      return res.status(500).json({
+        error: "Internal server error",
+        message: "Admin ID is missing from request context",
+      });
+    }
+
     const { status, reviewNotes, suggestedValue, additionalInfo, links } = req.body;
 
     if (!["approved", "rejected"].includes(status)) {
@@ -141,6 +150,10 @@ router.patch("/:id/status", adminMiddleware, async (req: Request, res: Response)
       // Apply changes based on suggestion type
       switch (suggestion.suggestionType) {
         case "add_technology":
+          // Guard: initialize technologies array if undefined (for older docs)
+          if (!organization.technologies) {
+            organization.technologies = [];
+          }
           if (!organization.technologies.includes(finalValue)) {
             organization.technologies.push(finalValue);
           }

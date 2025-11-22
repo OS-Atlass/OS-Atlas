@@ -83,13 +83,9 @@ export default function AdminSessionsPage() {
         (session) => ({
           ...session,
           mentorId:
-            typeof session.mentorId === "string"
-              ? undefined
-              : session.mentorId,
+            typeof session.mentorId === "string" ? undefined : session.mentorId,
           menteeId:
-            typeof session.menteeId === "string"
-              ? undefined
-              : session.menteeId,
+            typeof session.menteeId === "string" ? undefined : session.menteeId,
         })
       )
       setSessions(transformedSessions)

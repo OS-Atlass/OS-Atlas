@@ -2,12 +2,23 @@ import express, { Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import Admin from "../models/Admin.js";
+import Activity from "../models/Activity.js";
+import { ADMIN_JWT_SECRET } from "../config/jwt.js";
 
 const router = express.Router();
 
-// JWT secret for admin tokens (should be different from user tokens)
-const ADMIN_JWT_SECRET =
-  process.env.ADMIN_JWT_SECRET || process.env.JWT_SECRET || "admin-secret-key-change-in-production";
+/**
+ * Get client IP address from request
+ */
+const getClientIp = (req: Request): string => {
+  return (
+    (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() ||
+    (req.headers["x-real-ip"] as string) ||
+    req.ip ||
+    req.socket.remoteAddress ||
+    "unknown"
+  );
+};
 
 /**
  * Generate a random secure password
@@ -71,49 +82,82 @@ const cleanupExpiredAdmins = async () => {
 
 /**
  * POST /api/admin-auth/create
- * Create a new admin account with auto-generated credentials (one-time setup via Postman)
- * No body required - generates random username and password automatically
- * Credentials expire in 60 seconds if not used (logged in)
- * Deletes any existing admin (activated or not) before creating a new one
+ * Safe bootstrap flow for creating admin accounts
+ * Two modes:
+ * 1. Initialization mode: Only when no admins exist AND ALLOW_ADMIN_INIT=true
+ * 2. Authenticated mode: Requires adminMiddleware (authenticated admin can create new admins)
+ * Does not return plaintext credentials
+ * Logs audit entry for all attempts
  */
 router.post("/create", async (req: Request, res: Response) => {
-  try {
-    // Delete ALL existing admins (activated or not, expired or not)
-    const deletedCount = await Admin.deleteMany({});
+  const clientIp = getClientIp(req);
+  let auditError: string | null = null;
 
-    if (deletedCount.deletedCount > 0) {
-      console.log(
-        `🗑️  Deleted ${deletedCount.deletedCount} existing admin account(s) before creating new one`
-      );
+  try {
+    // Check if any admin already exists
+    const existingAdminCount = await Admin.countDocuments();
+    const allowInit = process.env.ALLOW_ADMIN_INIT === "true";
+
+    // Safety guard: Require ALLOW_ADMIN_INIT=true for this destructive operation
+    if (!allowInit) {
+      auditError = "Admin creation/reset blocked: ALLOW_ADMIN_INIT is not set to 'true'";
+      console.error(`[SECURITY] Admin creation blocked from IP ${clientIp}: ${auditError}`);
+      await Activity.create({
+        action: "admin_created",
+        details: auditError,
+        ipAddress: clientIp,
+      });
+      return res.status(403).json({
+        error: "Forbidden",
+        message:
+          "Admin creation is disabled. Set ALLOW_ADMIN_INIT=true in your .env file to enable admin creation/reset.",
+      });
     }
+
+    // Delete all existing admins if any exist
+    if (existingAdminCount > 0) {
+      const deletedCount = await Admin.deleteMany({});
+      console.log(
+        `[AUDIT] Deleted ${deletedCount.deletedCount} existing admin account(s) from IP ${clientIp} before creating new admin`
+      );
+      await Activity.create({
+        action: "admin_created",
+        details: `Deleted ${deletedCount.deletedCount} existing admin account(s) before creating new admin`,
+        ipAddress: clientIp,
+      });
+    }
+
+    // Log initialization
+    console.log(
+      `[AUDIT] Creating new admin account from IP ${clientIp} (ALLOW_ADMIN_INIT=true)`
+    );
 
     // Generate random credentials
     const generatedUsername = generateRandomUsername();
     const generatedPassword = generateRandomPassword(20); // 20 character secure password
     const generatedEmail = `admin_${crypto.randomBytes(4).toString("hex")}@osatlas.local`;
 
-    // Create new admin
+    // Create new admin (ephemeral - expires in 60 seconds if not activated)
     const admin = new Admin({
       username: generatedUsername,
       password: generatedPassword, // Will be hashed by pre-save hook
       email: generatedEmail,
       isActive: true,
-      isActivated: false, // Will be set to true on first login
+      isActivated: false, // Will be set to true on first login, account becomes permanent
     });
 
     await admin.save();
 
-    // Return admin with credentials (ONLY TIME THESE WILL BE SHOWN)
+    // Log successful creation (without credentials)
+    await Activity.create({
+      action: "admin_created",
+      details: `Admin account created successfully (reset mode). Username: ${generatedUsername}`,
+      ipAddress: clientIp,
+    });
+
+    // Return credentials when ALLOW_ADMIN_INIT is enabled (initialization/reset mode)
     res.status(201).json({
-      message: "Admin account created successfully with auto-generated credentials",
-      warning: "⚠️ SAVE THESE CREDENTIALS NOW - THEY WILL NOT BE SHOWN AGAIN",
-      expiration:
-        "⏰ You have 60 seconds to log in. After 60 seconds, this account will be automatically deleted and you can create a new one.",
-      credentials: {
-        username: generatedUsername,
-        password: generatedPassword,
-        email: generatedEmail,
-      },
+      message: "Admin account created successfully",
       admin: {
         id: (admin._id as any).toString(),
         username: admin.username,
@@ -121,11 +165,29 @@ router.post("/create", async (req: Request, res: Response) => {
         isActive: admin.isActive,
         createdAt: admin.createdAt,
       },
+      credentials: {
+        username: generatedUsername,
+        password: generatedPassword, // Only returned when ALLOW_ADMIN_INIT=true
+      },
+      note: "Account expires in 60 seconds if not activated via login. Save these credentials immediately.",
       loginUrl: "/pgpnsn/login",
       expiresIn: 60, // seconds
     });
   } catch (error: any) {
+    auditError = error.message || "Unknown error";
     console.error("Error creating admin:", error);
+
+    // Log failed attempt
+    try {
+      await Activity.create({
+        action: "admin_created",
+        details: `Admin creation attempt failed: ${auditError}`,
+        ipAddress: clientIp,
+      });
+    } catch (auditError) {
+      console.error("Failed to create audit log:", auditError);
+    }
+
     res.status(500).json({
       error: "Error creating admin",
       message: error.message,

@@ -15,7 +15,6 @@ interface ChartDataPoint {
   date: string
   users?: number
   activeTime?: number
-  value?: number
 }
 
 interface UserGrowthChartProps {
@@ -24,13 +23,22 @@ interface UserGrowthChartProps {
 
 export function UserGrowthChart({ data = [] }: UserGrowthChartProps) {
   // Format dates for display (e.g., "Nov 22")
-  const formattedData = data.map((item) => ({
-    ...item,
-    name: new Date(item.date).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-    }),
-  }))
+  // Parse date as local time to avoid UTC timezone shifts
+  const formattedData = data
+    .filter((item) => item.date && item.date.match(/^\d{4}-\d{2}-\d{2}$/)) // Filter out items without valid dates
+    .map((item) => {
+      // Parse 'YYYY-MM-DD' format and create local Date
+      const [year, month, day] = item.date.split("-").map(Number)
+      const localDate = new Date(year, month - 1, day)
+
+      return {
+        ...item,
+        name: localDate.toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+        }),
+      }
+    })
 
   return (
     <div className="col-span-2 rounded-3xl bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 p-6">

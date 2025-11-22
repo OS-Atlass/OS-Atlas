@@ -3,7 +3,7 @@
 import { useRouter, usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { LogOut } from "lucide-react"
-import { useState, memo } from "react"
+import { useState, useEffect, memo } from "react"
 
 interface AdminUser {
   username: string
@@ -22,20 +22,23 @@ export const AdminSidebar = memo(function AdminSidebar({
   const router = useRouter()
   const pathname = usePathname()
 
-  // Initialize admin user from localStorage
-  const [adminUser] = useState<AdminUser | null>(() => {
-    if (typeof window === "undefined") return null
+  // Initialize admin user from localStorage (client-side only to avoid hydration mismatch)
+  const [adminUser, setAdminUser] = useState<AdminUser | null>(null)
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    // Only run on client side
+    setMounted(true)
     const userStr = localStorage.getItem("admin_user")
     if (userStr) {
       try {
-        return JSON.parse(userStr)
+        setAdminUser(JSON.parse(userStr))
       } catch (e) {
         console.error("Error parsing admin user:", e)
-        return null
+        setAdminUser(null)
       }
     }
-    return null
-  })
+  }, [])
 
   const isActive = (path: string) => pathname === path
 
@@ -162,8 +165,8 @@ export const AdminSidebar = memo(function AdminSidebar({
         </div>
       </nav>
 
-      {/* User Section */}
-      {adminUser && (
+      {/* User Section - Only render after mount to avoid hydration mismatch */}
+      {mounted && adminUser && (
         <div className="p-4 border-t border-white/10">
           <div className="flex items-center gap-3 p-3 rounded-lg bg-white/5">
             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#b026ff] to-[#26efff] flex items-center justify-center text-white font-semibold">
