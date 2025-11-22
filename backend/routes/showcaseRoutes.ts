@@ -321,7 +321,11 @@ router.put("/:id", authMiddleware, async (req: Request, res: Response) => {
       return res.status(404).json({ error: "Project not found" });
     }
 
-    if (project.status !== "changes_requested" && project.status !== "pending" && project.status !== "draft") {
+    if (
+      project.status !== "changes_requested" &&
+      project.status !== "pending" &&
+      project.status !== "draft"
+    ) {
       return res.status(400).json({ error: "Cannot update project in current status" });
     }
 

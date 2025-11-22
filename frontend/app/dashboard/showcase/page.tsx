@@ -14,6 +14,14 @@ import { useRouter } from "next/navigation"
 
 const SHOWCASE_REDIRECT = "/dashboard/showcase"
 
+// Type for window object extension
+declare global {
+  interface Window {
+    editingProjectId?: string | null
+    isEditOnly?: boolean
+  }
+}
+
 export default function ShowcasePage() {
   const { user, token, isAuthenticated } = useAuth()
   const router = useRouter()
@@ -125,18 +133,22 @@ export default function ShowcasePage() {
           .filter(Boolean),
       }
       // Check if we are editing
-      const editingProjectId = (window as any).editingProjectId
+      const editingProjectId = window.editingProjectId
 
       if (editingProjectId) {
         console.log("Updating project:", editingProjectId)
-        const isEditOnly = (window as any).isEditOnly
+        const isEditOnly = window.isEditOnly
 
         // Add status: "pending" to request review again, unless it's edit-only
         const updateData = isEditOnly
           ? projectData
           : { ...projectData, status: "pending" as const }
 
-        const response = await updateShowcaseProject(finalToken, editingProjectId, updateData)
+        const response = await updateShowcaseProject(
+          finalToken,
+          editingProjectId,
+          updateData
+        )
 
         if (isEditOnly) {
           alert(response.message || "Project updated successfully!")
@@ -145,14 +157,14 @@ export default function ShowcasePage() {
         }
 
         // Clear editing state
-        ; (window as any).editingProjectId = null
-          ; (window as any).isEditOnly = false
+        window.editingProjectId = null
+        window.isEditOnly = false
       } else {
         console.log("Submitting new project")
         const response = await submitShowcaseProject(finalToken, projectData)
         alert(
           response.message ||
-          "Project submitted successfully! It will be reviewed by moderators."
+            "Project submitted successfully! It will be reviewed by moderators."
         )
       }
 
@@ -538,8 +550,12 @@ export default function ShowcasePage() {
 
               {project.status === "changes_requested" && (
                 <div className="mt-4 p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
-                  <p className="text-xs font-semibold text-yellow-400 mb-1">Review Feedback:</p>
-                  <p className="text-sm text-white/80 mb-3">{project.reviewNotes || "No feedback provided"}</p>
+                  <p className="text-xs font-semibold text-yellow-400 mb-1">
+                    Review Feedback:
+                  </p>
+                  <p className="text-sm text-white/80 mb-3">
+                    {project.reviewNotes || "No feedback provided"}
+                  </p>
                   <div className="flex gap-2">
                     <button
                       onClick={() => {
@@ -557,8 +573,8 @@ export default function ShowcasePage() {
                           codeUrl: project.codeUrl || "",
                           tags: project.tags?.join(", ") || "",
                         })
-                          ; (window as any).editingProjectId = project._id
-                          ; (window as any).isEditOnly = true // Flag to not auto-submit
+                        window.editingProjectId = project._id
+                        window.isEditOnly = true // Flag to not auto-submit
                         setShowForm(true)
                       }}
                       className="flex-1 py-2 bg-white/5 hover:bg-white/10 text-white rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 border border-white/10"
@@ -568,15 +584,23 @@ export default function ShowcasePage() {
                     </button>
                     <button
                       onClick={async () => {
-                        if (confirm("Are you sure you want to request review for this project?")) {
+                        if (
+                          confirm(
+                            "Are you sure you want to request review for this project?"
+                          )
+                        ) {
                           try {
-                            let finalToken = token
+                            const finalToken = token
                             if (!finalToken) return
 
-                            await updateShowcaseProject(finalToken, project._id, { status: "pending" } as any)
+                            await updateShowcaseProject(
+                              finalToken,
+                              project._id,
+                              { status: "pending" as const }
+                            )
                             alert("Project submitted for review!")
                             loadProjects()
-                          } catch (err) {
+                          } catch {
                             alert("Failed to submit for review")
                           }
                         }
@@ -607,7 +631,7 @@ export default function ShowcasePage() {
                         codeUrl: project.codeUrl || "",
                         tags: project.tags?.join(", ") || "",
                       })
-                        ; (window as any).editingProjectId = project._id
+                      window.editingProjectId = project._id
                       setShowForm(true)
                     }}
                     className="flex-1 py-2 bg-white/5 hover:bg-white/10 text-white rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 border border-white/10"
@@ -617,16 +641,22 @@ export default function ShowcasePage() {
                   </button>
                   <button
                     onClick={async () => {
-                      if (confirm("Are you sure you want to submit this project for review?")) {
+                      if (
+                        confirm(
+                          "Are you sure you want to submit this project for review?"
+                        )
+                      ) {
                         try {
                           // Get token logic here (duplicated for now, should be refactored)
-                          let finalToken = token
+                          const finalToken = token
                           if (!finalToken) return
 
-                          await updateShowcaseProject(finalToken, project._id, { status: "pending" } as any)
+                          await updateShowcaseProject(finalToken, project._id, {
+                            status: "pending" as const,
+                          })
                           alert("Project submitted for review!")
                           loadProjects()
-                        } catch (err) {
+                        } catch {
                           alert("Failed to submit for review")
                         }
                       }
