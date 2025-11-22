@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, useRef } from "react"
+import { useEffect, useState, useRef, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { useAdminInactivity } from "@/hooks/useAdminInactivity"
 import {
@@ -66,6 +66,7 @@ export default function AdminUsersPage() {
   } | null>(null)
   const [editDialogOpen, setEditDialogOpen] = useState(false)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [deleteConfirmation, setDeleteConfirmation] = useState("")
   const [editForm, setEditForm] = useState({
     username: "",
     email: "",
@@ -92,14 +93,7 @@ export default function AdminUsersPage() {
     setAdminToken(token)
   }, [router])
 
-  useEffect(() => {
-    if (!adminToken) return
-    loadUsers()
-    loadPendingCounts()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [adminToken, page, search, provider])
-
-  const loadPendingCounts = async () => {
+  const loadPendingCounts = useCallback(async () => {
     if (!adminToken) return
     try {
       const [suggestionsData, showcaseData] = await Promise.all([
@@ -117,9 +111,9 @@ export default function AdminUsersPage() {
     } catch (err) {
       console.error("Error loading pending counts:", err)
     }
-  }
+  }, [adminToken])
 
-  const loadUsers = async () => {
+  const loadUsers = useCallback(async () => {
     if (!adminToken) return
     try {
       setLoading(true)
@@ -159,7 +153,13 @@ export default function AdminUsersPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [adminToken, page, search, provider, router])
+
+  useEffect(() => {
+    if (!adminToken) return
+    loadUsers()
+    loadPendingCounts()
+  }, [adminToken, page, search, provider, loadUsers, loadPendingCounts])
 
   // Helper to open edit dialog with immediate data seeding
   const handleOpenEditDialog = (user: AdminUser) => {
@@ -243,6 +243,12 @@ export default function AdminUsersPage() {
   const handleDeleteUser = async (hardDelete: boolean = false) => {
     if (!selectedUser || !adminToken) return
     
+    // Require confirmation for hard delete
+    if (hardDelete && deleteConfirmation !== selectedUser.username) {
+      alert("Please type the username to confirm hard delete")
+      return
+    }
+    
     // Increment request token to prevent race conditions
     deleteUserTokenRef.current += 1
     const currentToken = deleteUserTokenRef.current
@@ -254,6 +260,7 @@ export default function AdminUsersPage() {
       // Only update state if this is still the latest request
       if (currentToken === deleteUserTokenRef.current) {
         setDeleteDialogOpen(false)
+        setDeleteConfirmation("") // Reset confirmation
         loadUsers()
         alert("User deleted successfully")
       }
@@ -611,7 +618,15 @@ export default function AdminUsersPage() {
             </Dialog>
 
             {/* Delete User Dialog */}
-            <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+            <Dialog
+              open={deleteDialogOpen}
+              onOpenChange={(open) => {
+                setDeleteDialogOpen(open)
+                if (!open) {
+                  setDeleteConfirmation("") // Reset confirmation when closing
+                }
+              }}
+            >
               <DialogContent className="bg-[#1A1528]/90 backdrop-blur-xl border-white/10 text-white">
                 <DialogHeader>
                   <DialogTitle>Delete User</DialogTitle>
@@ -623,6 +638,21 @@ export default function AdminUsersPage() {
                     ? This action cannot be undone.
                   </DialogDescription>
                 </DialogHeader>
+                <div className="py-4">
+                  <label className="text-sm text-white/60 mb-2 block">
+                    Type{" "}
+                    <code className="text-white font-mono bg-white/10 px-2 py-1 rounded">
+                      {selectedUser?.username}
+                    </code>{" "}
+                    to confirm hard delete:
+                  </label>
+                  <Input
+                    value={deleteConfirmation}
+                    onChange={(e) => setDeleteConfirmation(e.target.value)}
+                    className="bg-white/5 border-white/10 text-white focus:border-[#b026ff]/50"
+                    placeholder="Enter username"
+                  />
+                </div>
                 <div className="flex gap-2 justify-end pt-4">
                   <Button
                     variant="outline"
@@ -639,7 +669,8 @@ export default function AdminUsersPage() {
                   </Button>
                   <Button
                     onClick={() => handleDeleteUser(true)}
-                    className="bg-rose-600 hover:bg-rose-700 text-white"
+                    disabled={deleteConfirmation !== selectedUser?.username}
+                    className="bg-rose-600 hover:bg-rose-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Hard Delete
                   </Button>
