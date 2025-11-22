@@ -200,7 +200,11 @@ export default function AdminDashboard() {
                 title="Total Users"
                 value={stats?.overview?.totalUsers?.toLocaleString() || "0"}
                 change={stats?.overview?.recentUsers || 0}
-                data={stats?.charts?.userGrowth || mockTrendData}
+                data={
+                  stats?.charts?.userGrowth?.map((item) => ({
+                    value: item.users || 0,
+                  })) || mockTrendData
+                }
                 color="#b026ff"
                 action={
                   <Button
