@@ -73,4 +73,3 @@ adminSchema.methods.comparePassword = async function (candidatePassword: string)
 };
 
 export default mongoose.model<IAdmin>("Admin", adminSchema);
-

@@ -5,7 +5,7 @@ dotenv.config();
 
 const API_BASE_URL = "http://localhost:4000";
 
-// You need a valid token here. Since I can't easily get one without logging in, 
+// You need a valid token here. Since I can't easily get one without logging in,
 // I'll try to login first if possible, or ask the user to provide one.
 // For now, let's assume I can login with a test user or I'll create a temporary one.
 // Actually, I can just use the `check_stats.ts` to see if ANY data is there.

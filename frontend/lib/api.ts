@@ -273,7 +273,7 @@ export async function fetchOrganizations(params: {
       if (errorMessage === "Failed to fetch") {
         throw new Error(
           "Network error: Unable to connect to backend server. Please check if the server is running at " +
-          API_BASE_URL
+            API_BASE_URL
         )
       }
       throw error instanceof Error ? error : new Error(String(error))
@@ -546,9 +546,9 @@ export async function createEmailAlert(
   token: string,
   alert: {
     alertType:
-    | "program_announcement"
-    | "new_mentorship"
-    | "application_reminder"
+      | "program_announcement"
+      | "new_mentorship"
+      | "application_reminder"
     program?: "GSoC" | "LFX" | "SoB" | "ESoC"
     technology?: string
     year?: number
@@ -701,8 +701,8 @@ export async function submitShowcaseProject(
 
     throw new Error(
       errorData.error ||
-      errorData.message ||
-      "Failed to submit showcase project"
+        errorData.message ||
+        "Failed to submit showcase project"
     )
   }
 
@@ -714,11 +714,11 @@ export interface CommunitySuggestion {
   organization: string
   organizationName: string
   suggestionType:
-  | "add_technology"
-  | "add_mentor_link"
-  | "add_community_chat"
-  | "update_description"
-  | "add_other"
+    | "add_technology"
+    | "add_mentor_link"
+    | "add_community_chat"
+    | "update_description"
+    | "add_other"
   field?: string
   currentValue?: string
   suggestedValue: string
@@ -753,11 +753,11 @@ export async function submitCommunitySuggestion(
     organization: string
     organizationName: string
     suggestionType:
-    | "add_technology"
-    | "add_mentor_link"
-    | "add_community_chat"
-    | "update_description"
-    | "add_other"
+      | "add_technology"
+      | "add_mentor_link"
+      | "add_community_chat"
+      | "update_description"
+      | "add_other"
     field?: string
     currentValue?: string
     suggestedValue: string
@@ -1203,6 +1203,36 @@ export interface AdminUsersResponse {
   }
 }
 
+interface SessionData {
+  _id: string
+  mentorId?: string | { username?: string; email?: string }
+  menteeId?: string | { username?: string; email?: string }
+  startTime: string
+  endTime: string
+  durationMinutes: number
+  topic?: string
+  status: string
+  meetingLink?: string
+}
+
+interface WishlistData {
+  _id: string
+  organizations: string[]
+  createdAt: string
+  updatedAt: string
+}
+
+interface EmailAlertData {
+  _id: string
+  alertType: string
+  program?: string
+  technology?: string
+  year?: number
+  reminderDaysBefore?: number
+  email?: string
+  createdAt: string
+}
+
 export interface AdminUserDetail {
   user: AdminUser
   stats: {
@@ -1210,9 +1240,9 @@ export interface AdminUserDetail {
     wishlistCount: number
     emailAlertsCount: number
   }
-  recentSessions: any[]
-  wishlist?: any
-  emailAlerts: any[]
+  recentSessions: SessionData[]
+  wishlist?: WishlistData
+  emailAlerts: EmailAlertData[]
 }
 
 /**
@@ -1227,7 +1257,9 @@ export const fetchAdminStats = async (token: string): Promise<AdminStats> => {
 
   if (!response.ok) {
     const error = await response.json()
-    throw new Error(error.message || error.error || "Failed to fetch admin stats")
+    throw new Error(
+      error.message || error.error || "Failed to fetch admin stats"
+    )
   }
 
   return response.json()
@@ -1319,12 +1351,15 @@ export const deleteAdminUser = async (
   hardDelete: boolean = false
 ): Promise<{ message: string }> => {
   const params = hardDelete ? "?hardDelete=true" : ""
-  const response = await fetch(`${API_BASE_URL}/api/admin/users/${userId}${params}`, {
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
+  const response = await fetch(
+    `${API_BASE_URL}/api/admin/users/${userId}${params}`,
+    {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  )
 
   if (!response.ok) {
     const error = await response.json()
@@ -1342,7 +1377,10 @@ export const fetchAdminSessions = async (
   page: number = 1,
   limit: number = 50,
   status?: string
-): Promise<{ sessions: any[]; pagination: { page: number; limit: number; total: number; pages: number } }> => {
+): Promise<{
+  sessions: SessionData[]
+  pagination: { page: number; limit: number; total: number; pages: number }
+}> => {
   const params = new URLSearchParams({
     page: page.toString(),
     limit: limit.toString(),
@@ -1371,18 +1409,24 @@ export const fetchAdminOrganizations = async (
   page: number = 1,
   limit: number = 50,
   search?: string
-): Promise<{ organizations: Organization[]; pagination: { page: number; limit: number; total: number; pages: number } }> => {
+): Promise<{
+  organizations: Organization[]
+  pagination: { page: number; limit: number; total: number; pages: number }
+}> => {
   const params = new URLSearchParams({
     page: page.toString(),
     limit: limit.toString(),
   })
   if (search) params.append("search", search)
 
-  const response = await fetch(`${API_BASE_URL}/api/admin/organizations?${params}`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
+  const response = await fetch(
+    `${API_BASE_URL}/api/admin/organizations?${params}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  )
 
   if (!response.ok) {
     const error = await response.json()

@@ -1,17 +1,17 @@
-"use client";
+"use client"
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { fetchAdminSessions } from "@/lib/api";
-import { useAdminInactivity } from "@/hooks/useAdminInactivity";
+import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
+import { fetchAdminSessions } from "@/lib/api"
+import { useAdminInactivity } from "@/hooks/useAdminInactivity"
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+} from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
 import {
   Table,
   TableBody,
@@ -19,56 +19,85 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, ChevronRight, Calendar, Clock } from "lucide-react";
+} from "@/components/ui/table"
+import { Badge } from "@/components/ui/badge"
+import { ChevronLeft, ChevronRight, Calendar, Clock } from "lucide-react"
+
+interface Session {
+  _id: string
+  mentorId?: {
+    username?: string
+    email?: string
+  }
+  menteeId?: {
+    username?: string
+    email?: string
+  }
+  startTime: string
+  endTime: string
+  durationMinutes: number
+  topic?: string
+  status: string
+}
 
 export default function AdminSessionsPage() {
-  const router = useRouter();
-  const [sessions, setSessions] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [status, setStatus] = useState<string>("");
-  const [adminToken, setAdminToken] = useState<string | null>(null);
+  const router = useRouter()
+  const [sessions, setSessions] = useState<Session[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [page, setPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [status, setStatus] = useState<string>("")
+  const [adminToken, setAdminToken] = useState<string | null>(null)
 
   // Monitor inactivity - logout after 10 seconds of no activity
-  useAdminInactivity();
+  useAdminInactivity()
 
   useEffect(() => {
-    const token = localStorage.getItem("admin_token");
+    const token = localStorage.getItem("admin_token")
     if (!token) {
-      router.push("/pgpnsn/login");
-      return;
+      router.push("/pgpnsn/login")
+      return
     }
-    setAdminToken(token);
-  }, [router]);
+    setAdminToken(token)
+  }, [router])
 
   useEffect(() => {
-    if (!adminToken) return;
-    loadSessions();
-  }, [adminToken, page, status]);
+    if (!adminToken) return
+    loadSessions()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [adminToken, page, status])
 
   const loadSessions = async () => {
-    if (!adminToken) return;
+    if (!adminToken) return
     try {
-      setLoading(true);
-      const data = await fetchAdminSessions(adminToken, page, 50, status || undefined);
-      setSessions(data.sessions || []);
-      setTotalPages(data.pagination?.pages || 1);
-    } catch (err: any) {
-      console.error("Error loading sessions:", err);
-      setError(err.message || "Failed to load sessions");
-      if (err.message?.includes("Access denied") || err.message?.includes("403") || err.message?.includes("401")) {
-        localStorage.removeItem("admin_token");
-        localStorage.removeItem("admin_user");
-        router.push("/pgpnsn/login");
+      setLoading(true)
+      const data = await fetchAdminSessions(
+        adminToken,
+        page,
+        50,
+        status || undefined
+      )
+      setSessions(data.sessions || [])
+      setTotalPages(data.pagination?.pages || 1)
+    } catch (err: unknown) {
+      console.error("Error loading sessions:", err)
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to load sessions"
+      setError(errorMessage)
+      if (
+        errorMessage.includes("Access denied") ||
+        errorMessage.includes("403") ||
+        errorMessage.includes("401")
+      ) {
+        localStorage.removeItem("admin_token")
+        localStorage.removeItem("admin_user")
+        router.push("/pgpnsn/login")
       }
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("en-US", {
@@ -76,27 +105,42 @@ export default function AdminSessionsPage() {
       year: "numeric",
       month: "long",
       day: "numeric",
-    });
-  };
+    })
+  }
 
   const formatTime = (dateString: string) => {
     return new Date(dateString).toLocaleTimeString("en-US", {
       hour: "numeric",
       minute: "2-digit",
-    });
-  };
+    })
+  }
 
   const getStatusBadge = (status: string) => {
     const statusConfig: Record<string, { className: string; label: string }> = {
-      Confirmed: { className: "bg-green-500/20 text-green-300", label: "Confirmed" },
-      Completed: { className: "bg-blue-500/20 text-blue-300", label: "Completed" },
-      Cancelled: { className: "bg-red-500/20 text-red-300", label: "Cancelled" },
-      Pending: { className: "bg-yellow-500/20 text-yellow-300", label: "Pending" },
-    };
+      Confirmed: {
+        className: "bg-green-500/20 text-green-300",
+        label: "Confirmed",
+      },
+      Completed: {
+        className: "bg-blue-500/20 text-blue-300",
+        label: "Completed",
+      },
+      Cancelled: {
+        className: "bg-red-500/20 text-red-300",
+        label: "Cancelled",
+      },
+      Pending: {
+        className: "bg-yellow-500/20 text-yellow-300",
+        label: "Pending",
+      },
+    }
 
-    const config = statusConfig[status] || { className: "bg-gray-500/20 text-gray-300", label: status };
-    return <Badge className={config.className}>{config.label}</Badge>;
-  };
+    const config = statusConfig[status] || {
+      className: "bg-gray-500/20 text-gray-300",
+      label: status,
+    }
+    return <Badge className={config.className}>{config.label}</Badge>
+  }
 
   if (loading && sessions.length === 0) {
     return (
@@ -106,7 +150,7 @@ export default function AdminSessionsPage() {
           <p className="text-gray-400">Loading sessions...</p>
         </div>
       </div>
-    );
+    )
   }
 
   return (
@@ -121,7 +165,9 @@ export default function AdminSessionsPage() {
             <ChevronLeft className="w-4 h-4" />
             Back to Admin Dashboard
           </button>
-          <h1 className="text-4xl font-bold text-white mb-2">Session Management</h1>
+          <h1 className="text-4xl font-bold text-white mb-2">
+            Session Management
+          </h1>
           <p className="text-gray-400">View all mentorship sessions</p>
         </div>
 
@@ -131,8 +177,8 @@ export default function AdminSessionsPage() {
             <select
               value={status}
               onChange={(e) => {
-                setStatus(e.target.value);
-                setPage(1);
+                setStatus(e.target.value)
+                setPage(1)
               }}
               className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white"
             >
@@ -151,7 +197,8 @@ export default function AdminSessionsPage() {
             <CardContent className="p-8 text-center">
               <Calendar className="w-16 h-16 text-gray-500 mx-auto mb-4" />
               <p className="text-gray-400">
-                {error || "No sessions found. Session model may not be available."}
+                {error ||
+                  "No sessions found. Session model may not be available."}
               </p>
             </CardContent>
           </Card>
@@ -170,7 +217,9 @@ export default function AdminSessionsPage() {
                     <TableRow className="border-white/10">
                       <TableHead className="text-gray-300">Mentor</TableHead>
                       <TableHead className="text-gray-300">Mentee</TableHead>
-                      <TableHead className="text-gray-300">Date & Time</TableHead>
+                      <TableHead className="text-gray-300">
+                        Date & Time
+                      </TableHead>
                       <TableHead className="text-gray-300">Duration</TableHead>
                       <TableHead className="text-gray-300">Topic</TableHead>
                       <TableHead className="text-gray-300">Status</TableHead>
@@ -198,12 +247,15 @@ export default function AdminSessionsPage() {
                         <TableCell>
                           <div className="flex items-center gap-2 text-gray-300">
                             <Calendar className="w-4 h-4" />
-                            <span className="text-sm">{formatDate(session.startTime)}</span>
+                            <span className="text-sm">
+                              {formatDate(session.startTime)}
+                            </span>
                           </div>
                           <div className="flex items-center gap-2 text-gray-400 text-sm mt-1">
                             <Clock className="w-4 h-4" />
                             <span>
-                              {formatTime(session.startTime)} - {formatTime(session.endTime)}
+                              {formatTime(session.startTime)} -{" "}
+                              {formatTime(session.endTime)}
                             </span>
                           </div>
                         </TableCell>
@@ -249,6 +301,5 @@ export default function AdminSessionsPage() {
         )}
       </div>
     </div>
-  );
+  )
 }
-

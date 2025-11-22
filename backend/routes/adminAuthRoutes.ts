@@ -6,7 +6,8 @@ import Admin from "../models/Admin.js";
 const router = express.Router();
 
 // JWT secret for admin tokens (should be different from user tokens)
-const ADMIN_JWT_SECRET = process.env.ADMIN_JWT_SECRET || process.env.JWT_SECRET || "admin-secret-key-change-in-production";
+const ADMIN_JWT_SECRET =
+  process.env.ADMIN_JWT_SECRET || process.env.JWT_SECRET || "admin-secret-key-change-in-production";
 
 /**
  * Generate a random secure password
@@ -79,9 +80,11 @@ router.post("/create", async (req: Request, res: Response) => {
   try {
     // Delete ALL existing admins (activated or not, expired or not)
     const deletedCount = await Admin.deleteMany({});
-    
+
     if (deletedCount.deletedCount > 0) {
-      console.log(`🗑️  Deleted ${deletedCount.deletedCount} existing admin account(s) before creating new one`);
+      console.log(
+        `🗑️  Deleted ${deletedCount.deletedCount} existing admin account(s) before creating new one`
+      );
     }
 
     // Generate random credentials
@@ -104,7 +107,8 @@ router.post("/create", async (req: Request, res: Response) => {
     res.status(201).json({
       message: "Admin account created successfully with auto-generated credentials",
       warning: "⚠️ SAVE THESE CREDENTIALS NOW - THEY WILL NOT BE SHOWN AGAIN",
-      expiration: "⏰ You have 60 seconds to log in. After 60 seconds, this account will be automatically deleted and you can create a new one.",
+      expiration:
+        "⏰ You have 60 seconds to log in. After 60 seconds, this account will be automatically deleted and you can create a new one.",
       credentials: {
         username: generatedUsername,
         password: generatedPassword,
@@ -153,7 +157,8 @@ router.post("/login", async (req: Request, res: Response) => {
     if (!admin) {
       return res.status(401).json({
         error: "Invalid credentials",
-        message: "Username or password is incorrect, or account has expired. Please create a new admin account.",
+        message:
+          "Username or password is incorrect, or account has expired. Please create a new admin account.",
       });
     }
 
@@ -165,7 +170,8 @@ router.post("/login", async (req: Request, res: Response) => {
         await Admin.findByIdAndDelete(admin._id);
         return res.status(401).json({
           error: "Account expired",
-          message: "This admin account has expired (60 seconds passed without login). Please create a new admin account.",
+          message:
+            "This admin account has expired (60 seconds passed without login). Please create a new admin account.",
         });
       }
     }
@@ -288,4 +294,3 @@ router.get("/verify", async (req: Request, res: Response) => {
 });
 
 export default router;
-

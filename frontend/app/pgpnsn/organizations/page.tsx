@@ -1,18 +1,18 @@
-"use client";
+"use client"
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { fetchAdminOrganizations } from "@/lib/api";
-import { useAdminInactivity } from "@/hooks/useAdminInactivity";
+import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
+import { fetchAdminOrganizations } from "@/lib/api"
+import { useAdminInactivity } from "@/hooks/useAdminInactivity"
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+} from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import {
   Table,
   TableBody,
@@ -20,57 +20,78 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { Search, ChevronLeft, ChevronRight, Building2 } from "lucide-react";
-import Image from "next/image";
+} from "@/components/ui/table"
+import { Badge } from "@/components/ui/badge"
+import { Search, ChevronLeft, ChevronRight } from "lucide-react"
+import Image from "next/image"
+
+interface Organization {
+  _id: string
+  name: string
+  description?: string
+  image_url?: string
+  category?: string
+  participation?: Array<{ program: string }>
+  technologies?: string[]
+  url?: string
+}
 
 export default function AdminOrganizationsPage() {
-  const router = useRouter();
-  const [organizations, setOrganizations] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [search, setSearch] = useState("");
-  const [adminToken, setAdminToken] = useState<string | null>(null);
+  const router = useRouter()
+  const [organizations, setOrganizations] = useState<Organization[]>([])
+  const [loading, setLoading] = useState(true)
+  const [page, setPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [search, setSearch] = useState("")
+  const [adminToken, setAdminToken] = useState<string | null>(null)
 
   // Monitor inactivity - logout after 10 seconds of no activity
-  useAdminInactivity();
+  useAdminInactivity()
 
   useEffect(() => {
-    const token = localStorage.getItem("admin_token");
+    const token = localStorage.getItem("admin_token")
     if (!token) {
-      router.push("/pgpnsn/login");
-      return;
+      router.push("/pgpnsn/login")
+      return
     }
-    setAdminToken(token);
-  }, [router]);
+    setAdminToken(token)
+  }, [router])
 
   useEffect(() => {
-    if (!adminToken) return;
-    loadOrganizations();
-  }, [adminToken, page, search]);
+    if (!adminToken) return
+    loadOrganizations()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [adminToken, page, search])
 
   const loadOrganizations = async () => {
-    if (!adminToken) return;
+    if (!adminToken) return
     try {
-      setLoading(true);
-      const data = await fetchAdminOrganizations(adminToken, page, 50, search || undefined);
-      setOrganizations(data.organizations || []);
-      setTotalPages(data.pagination?.pages || 1);
-    } catch (err: any) {
-      console.error("Error loading organizations:", err);
-      setError(err.message || "Failed to load organizations");
-      if (err.message?.includes("Access denied") || err.message?.includes("403") || err.message?.includes("401")) {
-        localStorage.removeItem("admin_token");
-        localStorage.removeItem("admin_user");
-        router.push("/pgpnsn/login");
+      setLoading(true)
+      const data = await fetchAdminOrganizations(
+        adminToken,
+        page,
+        50,
+        search || undefined
+      )
+      setOrganizations(data.organizations || [])
+      setTotalPages(data.pagination?.pages || 1)
+    } catch (err: unknown) {
+      console.error("Error loading organizations:", err)
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to load organizations"
+      if (
+        errorMessage.includes("Access denied") ||
+        errorMessage.includes("403") ||
+        errorMessage.includes("401")
+      ) {
+        localStorage.removeItem("admin_token")
+        localStorage.removeItem("admin_user")
+        router.push("/pgpnsn/login")
       }
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   if (loading && organizations.length === 0) {
     return (
@@ -80,7 +101,7 @@ export default function AdminOrganizationsPage() {
           <p className="text-gray-400">Loading organizations...</p>
         </div>
       </div>
-    );
+    )
   }
 
   return (
@@ -95,7 +116,9 @@ export default function AdminOrganizationsPage() {
             <ChevronLeft className="w-4 h-4" />
             Back to Admin Dashboard
           </button>
-          <h1 className="text-4xl font-bold text-white mb-2">Organization Management</h1>
+          <h1 className="text-4xl font-bold text-white mb-2">
+            Organization Management
+          </h1>
           <p className="text-gray-400">View all organizations</p>
         </div>
 
@@ -108,8 +131,8 @@ export default function AdminOrganizationsPage() {
                 placeholder="Search organizations..."
                 value={search}
                 onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
+                  setSearch(e.target.value)
+                  setPage(1)
                 }}
                 className="pl-10 bg-white/5 border-white/10 text-white"
               />
@@ -130,10 +153,14 @@ export default function AdminOrganizationsPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="border-white/10">
-                    <TableHead className="text-gray-300">Organization</TableHead>
+                    <TableHead className="text-gray-300">
+                      Organization
+                    </TableHead>
                     <TableHead className="text-gray-300">Category</TableHead>
                     <TableHead className="text-gray-300">Programs</TableHead>
-                    <TableHead className="text-gray-300">Technologies</TableHead>
+                    <TableHead className="text-gray-300">
+                      Technologies
+                    </TableHead>
                     <TableHead className="text-gray-300">URL</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -154,7 +181,9 @@ export default function AdminOrganizationsPage() {
                             </div>
                           )}
                           <div>
-                            <div className="text-white font-medium">{org.name}</div>
+                            <div className="text-white font-medium">
+                              {org.name}
+                            </div>
                             {org.description && (
                               <div className="text-sm text-gray-400 line-clamp-1">
                                 {org.description}
@@ -170,26 +199,30 @@ export default function AdminOrganizationsPage() {
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-wrap gap-1">
-                          {org.participation?.map((p: any, idx: number) => (
-                            <Badge
-                              key={idx}
-                              className="bg-blue-500/20 text-blue-300 text-xs"
-                            >
-                              {p.program}
-                            </Badge>
-                          ))}
+                          {org.participation?.map(
+                            (p: { program: string }, idx: number) => (
+                              <Badge
+                                key={idx}
+                                className="bg-blue-500/20 text-blue-300 text-xs"
+                              >
+                                {p.program}
+                              </Badge>
+                            )
+                          )}
                         </div>
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-wrap gap-1 max-w-xs">
-                          {org.technologies?.slice(0, 3).map((tech: string, idx: number) => (
-                            <Badge
-                              key={idx}
-                              className="bg-green-500/20 text-green-300 text-xs"
-                            >
-                              {tech}
-                            </Badge>
-                          ))}
+                          {org.technologies
+                            ?.slice(0, 3)
+                            .map((tech: string, idx: number) => (
+                              <Badge
+                                key={idx}
+                                className="bg-green-500/20 text-green-300 text-xs"
+                              >
+                                {tech}
+                              </Badge>
+                            ))}
                           {org.technologies?.length > 3 && (
                             <Badge className="bg-gray-500/20 text-gray-300 text-xs">
                               +{org.technologies.length - 3}
@@ -245,6 +278,5 @@ export default function AdminOrganizationsPage() {
         </Card>
       </div>
     </div>
-  );
+  )
 }
-

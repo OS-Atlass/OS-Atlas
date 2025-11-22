@@ -13,7 +13,8 @@ export interface AdminRequest extends Request {
 }
 
 // JWT secret for admin tokens (should match adminAuthRoutes)
-const ADMIN_JWT_SECRET = process.env.ADMIN_JWT_SECRET || process.env.JWT_SECRET || "admin-secret-key-change-in-production";
+const ADMIN_JWT_SECRET =
+  process.env.ADMIN_JWT_SECRET || process.env.JWT_SECRET || "admin-secret-key-change-in-production";
 
 /**
  * Admin Middleware
@@ -27,7 +28,7 @@ export const adminMiddleware = async (
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    res.status(401).json({ 
+    res.status(401).json({
       message: "No Token Provided",
       error: "Authorization token is required",
     });
@@ -77,4 +78,3 @@ export const adminMiddleware = async (
     });
   }
 };
-

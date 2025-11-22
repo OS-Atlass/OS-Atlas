@@ -1,24 +1,24 @@
-"use client";
+"use client"
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { useAdminInactivity } from "@/hooks/useAdminInactivity";
+import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
+import { useAdminInactivity } from "@/hooks/useAdminInactivity"
 import {
   fetchAdminUsers,
   fetchAdminUserDetail,
   updateAdminUser,
   deleteAdminUser,
   AdminUser,
-} from "@/lib/api";
+} from "@/lib/api"
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+} from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import {
   Table,
   TableBody,
@@ -26,113 +26,151 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@/components/ui/table"
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Badge } from "@/components/ui/badge";
-import { Search, Edit, Trash2, Eye, ChevronLeft, ChevronRight } from "lucide-react";
-import Image from "next/image";
+} from "@/components/ui/dialog"
+import { Badge } from "@/components/ui/badge"
+import {
+  Search,
+  Edit,
+  Trash2,
+  Eye,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react"
+import Image from "next/image"
 
 export default function AdminUsersPage() {
-  const router = useRouter();
-  const [users, setUsers] = useState<AdminUser[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [search, setSearch] = useState("");
-  const [provider, setProvider] = useState<string>("");
-  const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
-  const [userDetail, setUserDetail] = useState<any>(null);
-  const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [editForm, setEditForm] = useState({ username: "", email: "", isEmailVerified: false });
-  const [adminToken, setAdminToken] = useState<string | null>(null);
+  const router = useRouter()
+  const [users, setUsers] = useState<AdminUser[]>([])
+  const [loading, setLoading] = useState(true)
+  const [page, setPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [search, setSearch] = useState("")
+  const [provider, setProvider] = useState<string>("")
+  const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null)
+  const [userDetail, setUserDetail] = useState<{
+    user: {
+      username: string
+      email: string
+      isEmailVerified?: boolean
+    }
+    stats: {
+      sessionsCount: number
+      wishlistCount: number
+      emailAlertsCount: number
+    }
+  } | null>(null)
+  const [editDialogOpen, setEditDialogOpen] = useState(false)
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [editForm, setEditForm] = useState({
+    username: "",
+    email: "",
+    isEmailVerified: false,
+  })
+  const [adminToken, setAdminToken] = useState<string | null>(null)
 
   // Monitor inactivity - logout after 10 seconds of no activity
-  useAdminInactivity();
+  useAdminInactivity()
 
   useEffect(() => {
-    const token = localStorage.getItem("admin_token");
+    const token = localStorage.getItem("admin_token")
     if (!token) {
-      router.push("/pgpnsn/login");
-      return;
+      router.push("/pgpnsn/login")
+      return
     }
-    setAdminToken(token);
-  }, [router]);
+    setAdminToken(token)
+  }, [router])
 
   useEffect(() => {
-    if (!adminToken) return;
-    loadUsers();
-  }, [adminToken, page, search, provider]);
+    if (!adminToken) return
+    loadUsers()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [adminToken, page, search, provider])
 
   const loadUsers = async () => {
-    if (!adminToken) return;
+    if (!adminToken) return
     try {
-      setLoading(true);
-      const data = await fetchAdminUsers(adminToken, page, 50, search || undefined, provider || undefined);
-      setUsers(data.users);
-      setTotalPages(data.pagination.pages);
-    } catch (err: any) {
-      console.error("Error loading users:", err);
-      setError(err.message || "Failed to load users");
-      if (err.message?.includes("Access denied") || err.message?.includes("403") || err.message?.includes("401")) {
-        localStorage.removeItem("admin_token");
-        localStorage.removeItem("admin_user");
-        router.push("/pgpnsn/login");
+      setLoading(true)
+      const data = await fetchAdminUsers(
+        adminToken,
+        page,
+        50,
+        search || undefined,
+        provider || undefined
+      )
+      setUsers(data.users)
+      setTotalPages(data.pagination.pages)
+    } catch (err: unknown) {
+      console.error("Error loading users:", err)
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to load users"
+      if (
+        errorMessage.includes("Access denied") ||
+        errorMessage.includes("403") ||
+        errorMessage.includes("401")
+      ) {
+        localStorage.removeItem("admin_token")
+        localStorage.removeItem("admin_user")
+        router.push("/pgpnsn/login")
       }
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   const loadUserDetail = async (userId: string) => {
-    if (!adminToken) return;
+    if (!adminToken) return
     try {
-      const detail = await fetchAdminUserDetail(adminToken, userId);
-      setUserDetail(detail);
+      const detail = await fetchAdminUserDetail(adminToken, userId)
+      setUserDetail(detail)
       setEditForm({
         username: detail.user.username,
         email: detail.user.email,
         isEmailVerified: detail.user.isEmailVerified || false,
-      });
-    } catch (err: any) {
-      console.error("Error loading user detail:", err);
-      alert(err.message || "Failed to load user details");
+      })
+    } catch (err: unknown) {
+      console.error("Error loading user detail:", err)
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to load user details"
+      alert(errorMessage)
     }
-  };
+  }
 
   const handleUpdateUser = async () => {
-    if (!selectedUser || !adminToken) return;
+    if (!selectedUser || !adminToken) return
     try {
-      await updateAdminUser(adminToken, selectedUser._id, editForm);
-      setEditDialogOpen(false);
-      loadUsers();
-      alert("User updated successfully");
-    } catch (err: any) {
-      console.error("Error updating user:", err);
-      alert(err.message || "Failed to update user");
+      await updateAdminUser(adminToken, selectedUser._id, editForm)
+      setEditDialogOpen(false)
+      loadUsers()
+      alert("User updated successfully")
+    } catch (err: unknown) {
+      console.error("Error updating user:", err)
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to update user"
+      alert(errorMessage)
     }
-  };
+  }
 
   const handleDeleteUser = async (hardDelete: boolean = false) => {
-    if (!selectedUser || !adminToken) return;
+    if (!selectedUser || !adminToken) return
     try {
-      await deleteAdminUser(adminToken, selectedUser._id, hardDelete);
-      setDeleteDialogOpen(false);
-      loadUsers();
-      alert("User deleted successfully");
-    } catch (err: any) {
-      console.error("Error deleting user:", err);
-      alert(err.message || "Failed to delete user");
+      await deleteAdminUser(adminToken, selectedUser._id, hardDelete)
+      setDeleteDialogOpen(false)
+      loadUsers()
+      alert("User deleted successfully")
+    } catch (err: unknown) {
+      console.error("Error deleting user:", err)
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to delete user"
+      alert(errorMessage)
     }
-  };
+  }
 
   if (loading && users.length === 0) {
     return (
@@ -142,7 +180,7 @@ export default function AdminUsersPage() {
           <p className="text-gray-400">Loading users...</p>
         </div>
       </div>
-    );
+    )
   }
 
   return (
@@ -158,7 +196,9 @@ export default function AdminUsersPage() {
               <ChevronLeft className="w-4 h-4" />
               Back to Admin Dashboard
             </button>
-            <h1 className="text-4xl font-bold text-white mb-2">User Management</h1>
+            <h1 className="text-4xl font-bold text-white mb-2">
+              User Management
+            </h1>
             <p className="text-gray-400">View and manage all users</p>
           </div>
         </div>
@@ -173,8 +213,8 @@ export default function AdminUsersPage() {
                   placeholder="Search by username or email..."
                   value={search}
                   onChange={(e) => {
-                    setSearch(e.target.value);
-                    setPage(1);
+                    setSearch(e.target.value)
+                    setPage(1)
                   }}
                   className="pl-10 bg-white/5 border-white/10 text-white"
                 />
@@ -182,8 +222,8 @@ export default function AdminUsersPage() {
               <select
                 value={provider}
                 onChange={(e) => {
-                  setProvider(e.target.value);
-                  setPage(1);
+                  setProvider(e.target.value)
+                  setPage(1)
                 }}
                 className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white"
               >
@@ -231,18 +271,22 @@ export default function AdminUsersPage() {
                               unoptimized
                             />
                           </div>
-                          <span className="text-white font-medium">{user.username}</span>
+                          <span className="text-white font-medium">
+                            {user.username}
+                          </span>
                         </div>
                       </TableCell>
-                      <TableCell className="text-gray-300">{user.email}</TableCell>
+                      <TableCell className="text-gray-300">
+                        {user.email}
+                      </TableCell>
                       <TableCell>
                         <Badge
                           className={
                             user.provider === "github"
                               ? "bg-gray-800 text-gray-200"
                               : user.provider === "google"
-                              ? "bg-red-500/20 text-red-300"
-                              : "bg-blue-500/20 text-blue-300"
+                                ? "bg-red-500/20 text-red-300"
+                                : "bg-blue-500/20 text-blue-300"
                           }
                         >
                           {user.provider}
@@ -250,9 +294,13 @@ export default function AdminUsersPage() {
                       </TableCell>
                       <TableCell>
                         {user.isEmailVerified ? (
-                          <Badge className="bg-green-500/20 text-green-300">Verified</Badge>
+                          <Badge className="bg-green-500/20 text-green-300">
+                            Verified
+                          </Badge>
                         ) : (
-                          <Badge className="bg-yellow-500/20 text-yellow-300">Unverified</Badge>
+                          <Badge className="bg-yellow-500/20 text-yellow-300">
+                            Unverified
+                          </Badge>
                         )}
                       </TableCell>
                       <TableCell className="text-gray-400 text-sm">
@@ -264,9 +312,9 @@ export default function AdminUsersPage() {
                             size="sm"
                             variant="ghost"
                             onClick={() => {
-                              setSelectedUser(user);
-                              loadUserDetail(user._id);
-                              setEditDialogOpen(true);
+                              setSelectedUser(user)
+                              loadUserDetail(user._id)
+                              setEditDialogOpen(true)
                             }}
                             className="text-blue-400 hover:text-blue-300"
                           >
@@ -277,9 +325,9 @@ export default function AdminUsersPage() {
                             size="sm"
                             variant="ghost"
                             onClick={() => {
-                              setSelectedUser(user);
-                              loadUserDetail(user._id);
-                              setEditDialogOpen(true);
+                              setSelectedUser(user)
+                              loadUserDetail(user._id)
+                              setEditDialogOpen(true)
                             }}
                             className="text-purple-400 hover:text-purple-300"
                           >
@@ -289,8 +337,8 @@ export default function AdminUsersPage() {
                             size="sm"
                             variant="ghost"
                             onClick={() => {
-                              setSelectedUser(user);
-                              setDeleteDialogOpen(true);
+                              setSelectedUser(user)
+                              setDeleteDialogOpen(true)
                             }}
                             className="text-red-400 hover:text-red-300"
                           >
@@ -343,18 +391,26 @@ export default function AdminUsersPage() {
             {userDetail && (
               <div className="space-y-4">
                 <div>
-                  <label className="text-sm text-gray-300 mb-1 block">Username</label>
+                  <label className="text-sm text-gray-300 mb-1 block">
+                    Username
+                  </label>
                   <Input
                     value={editForm.username}
-                    onChange={(e) => setEditForm({ ...editForm, username: e.target.value })}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm, username: e.target.value })
+                    }
                     className="bg-white/5 border-white/10 text-white"
                   />
                 </div>
                 <div>
-                  <label className="text-sm text-gray-300 mb-1 block">Email</label>
+                  <label className="text-sm text-gray-300 mb-1 block">
+                    Email
+                  </label>
                   <Input
                     value={editForm.email}
-                    onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm, email: e.target.value })
+                    }
                     className="bg-white/5 border-white/10 text-white"
                   />
                 </div>
@@ -363,26 +419,37 @@ export default function AdminUsersPage() {
                     type="checkbox"
                     checked={editForm.isEmailVerified}
                     onChange={(e) =>
-                      setEditForm({ ...editForm, isEmailVerified: e.target.checked })
+                      setEditForm({
+                        ...editForm,
+                        isEmailVerified: e.target.checked,
+                      })
                     }
                     className="w-4 h-4"
                   />
-                  <label className="text-sm text-gray-300">Email Verified</label>
+                  <label className="text-sm text-gray-300">
+                    Email Verified
+                  </label>
                 </div>
                 <div className="bg-white/5 p-4 rounded-lg border border-white/10">
                   <p className="text-sm text-gray-400 mb-2">Statistics:</p>
                   <div className="grid grid-cols-3 gap-2 text-sm">
                     <div>
                       <span className="text-gray-400">Sessions:</span>{" "}
-                      <span className="text-white">{userDetail.stats.sessionsCount}</span>
+                      <span className="text-white">
+                        {userDetail.stats.sessionsCount}
+                      </span>
                     </div>
                     <div>
                       <span className="text-gray-400">Wishlist:</span>{" "}
-                      <span className="text-white">{userDetail.stats.wishlistCount}</span>
+                      <span className="text-white">
+                        {userDetail.stats.wishlistCount}
+                      </span>
                     </div>
                     <div>
                       <span className="text-gray-400">Alerts:</span>{" "}
-                      <span className="text-white">{userDetail.stats.emailAlertsCount}</span>
+                      <span className="text-white">
+                        {userDetail.stats.emailAlertsCount}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -394,7 +461,10 @@ export default function AdminUsersPage() {
                   >
                     Cancel
                   </Button>
-                  <Button onClick={handleUpdateUser} className="bg-purple-600 hover:bg-purple-700">
+                  <Button
+                    onClick={handleUpdateUser}
+                    className="bg-purple-600 hover:bg-purple-700"
+                  >
                     Save Changes
                   </Button>
                 </div>
@@ -409,8 +479,8 @@ export default function AdminUsersPage() {
             <DialogHeader>
               <DialogTitle className="text-white">Delete User</DialogTitle>
               <DialogDescription className="text-gray-400">
-                Are you sure you want to delete {selectedUser?.username}? This action cannot be
-                undone.
+                Are you sure you want to delete {selectedUser?.username}? This
+                action cannot be undone.
               </DialogDescription>
             </DialogHeader>
             <div className="flex gap-2 justify-end">
@@ -438,6 +508,5 @@ export default function AdminUsersPage() {
         </Dialog>
       </div>
     </div>
-  );
+  )
 }
-

@@ -1,34 +1,34 @@
-import { useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef, useCallback } from "react"
+import { useRouter } from "next/navigation"
 
-const INACTIVITY_TIMEOUT = 60* 1000; // 60 seconds in milliseconds
+const INACTIVITY_TIMEOUT = 60 * 1000 // 60 seconds in milliseconds
 
 export function useAdminInactivity() {
-  const router = useRouter();
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const router = useRouter()
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null)
 
-  const resetTimer = () => {
+  const resetTimer = useCallback(() => {
     // Clear existing timeout
     if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
+      clearTimeout(timeoutRef.current)
     }
 
     // Set new timeout
     timeoutRef.current = setTimeout(() => {
       // Clear admin session
-      localStorage.removeItem("admin_token");
-      localStorage.removeItem("admin_user");
-      
+      localStorage.removeItem("admin_token")
+      localStorage.removeItem("admin_user")
+
       // Redirect to login
-      router.push("/pgpnsn/login");
-    }, INACTIVITY_TIMEOUT);
-  };
+      router.push("/pgpnsn/login")
+    }, INACTIVITY_TIMEOUT)
+  }, [router])
 
   useEffect(() => {
     // Check if we're on an admin page
-    const adminToken = localStorage.getItem("admin_token");
+    const adminToken = localStorage.getItem("admin_token")
     if (!adminToken) {
-      return;
+      return
     }
 
     // Events that indicate user activity
@@ -39,25 +39,24 @@ export function useAdminInactivity() {
       "scroll",
       "touchstart",
       "click",
-    ];
+    ]
 
     // Set initial timer
-    resetTimer();
+    resetTimer()
 
     // Add event listeners
     events.forEach((event) => {
-      window.addEventListener(event, resetTimer, true);
-    });
+      window.addEventListener(event, resetTimer, true)
+    })
 
     // Cleanup
     return () => {
       if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
+        clearTimeout(timeoutRef.current)
       }
       events.forEach((event) => {
-        window.removeEventListener(event, resetTimer, true);
-      });
-    };
-  }, [router]);
+        window.removeEventListener(event, resetTimer, true)
+      })
+    }
+  }, [router, resetTimer])
 }
-

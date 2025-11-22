@@ -1,72 +1,110 @@
-"use client";
+"use client"
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { fetchAdminStats } from "@/lib/api";
-import { useAdminInactivity } from "@/hooks/useAdminInactivity";
-import { Button } from "@/components/ui/button";
-import { StatsCard } from "@/components/dashboard/StatsCard";
-import { UserGrowthChart } from "@/components/dashboard/UserGrowthChart";
-import { EmployeeDistributionChart } from "@/components/dashboard/EmployeeDistributionChart";
-import { RecentActivityTable } from "@/components/dashboard/RecentActivityTable";
-import { Settings, LogOut } from "lucide-react";
+import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
+import { fetchAdminStats } from "@/lib/api"
+import { useAdminInactivity } from "@/hooks/useAdminInactivity"
+import { Button } from "@/components/ui/button"
+import { StatsCard } from "@/components/dashboard/StatsCard"
+import { UserGrowthChart } from "@/components/dashboard/UserGrowthChart"
+import { EmployeeDistributionChart } from "@/components/dashboard/EmployeeDistributionChart"
+import { RecentActivityTable } from "@/components/dashboard/RecentActivityTable"
+import { Settings, LogOut } from "lucide-react"
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000";
+interface AdminStats {
+  overview?: {
+    totalUsers?: number
+    recentUsers?: number
+    totalSessions?: number
+    recentSessions?: number
+    totalOrganizations?: number
+    avgActiveTime?: string
+  }
+  charts?: {
+    userGrowth?: Array<{ value: number }>
+    sessionActivity?: Array<{ value: number }>
+  }
+  sessions?: {
+    active?: number
+    completed?: number
+    cancelled?: number
+  }
+  users?: {
+    byProvider?: unknown
+  }
+  recentActivity?: unknown
+}
+
+interface AdminUser {
+  username: string
+  email: string
+}
 
 export default function AdminDashboard() {
-  const router = useRouter();
-  const [stats, setStats] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [adminUser, setAdminUser] = useState<any>(null);
+  const router = useRouter()
+  const [stats, setStats] = useState<AdminStats | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [adminUser, setAdminUser] = useState<AdminUser | null>(null)
 
   // Monitor inactivity - logout after 10 seconds of no activity
-  useAdminInactivity();
+  useAdminInactivity()
 
   useEffect(() => {
     // Check for admin token
-    const adminToken = localStorage.getItem("admin_token");
-    const storedAdmin = localStorage.getItem("admin_user");
+    const adminToken = localStorage.getItem("admin_token")
+    const storedAdmin = localStorage.getItem("admin_user")
 
     if (!adminToken) {
-      router.push("/pgpnsn/login");
-      return;
+      router.push("/pgpnsn/login")
+      return
     }
 
     if (storedAdmin) {
       try {
-        setAdminUser(JSON.parse(storedAdmin));
+        setAdminUser(JSON.parse(storedAdmin))
       } catch (e) {
-        console.error("Error parsing admin user:", e);
+        console.error("Error parsing admin user:", e)
       }
     }
 
     const loadStats = async () => {
       try {
-        setLoading(true);
-        const data = await fetchAdminStats(adminToken);
-        setStats(data);
-      } catch (err: any) {
-        console.error("Error loading admin stats:", err);
-        setError(err.message || "Failed to load admin dashboard");
-        if (err.message?.includes("Access denied") || err.message?.includes("403") || err.message?.includes("401")) {
+        setLoading(true)
+        const data = await fetchAdminStats(adminToken)
+        setStats(data)
+      } catch (err: unknown) {
+        console.error("Error loading admin stats:", err)
+        const errorMessage =
+          err instanceof Error ? err.message : "Failed to load admin dashboard"
+        setError(errorMessage)
+        if (
+          errorMessage.includes("Access denied") ||
+          errorMessage.includes("403") ||
+          errorMessage.includes("401")
+        ) {
           // Clear invalid token and redirect to login
-          localStorage.removeItem("admin_token");
-          localStorage.removeItem("admin_user");
-          router.push("/pgpnsn/login");
+          localStorage.removeItem("admin_token")
+          localStorage.removeItem("admin_user")
+          router.push("/pgpnsn/login")
         }
       } finally {
-        setLoading(false);
+        setLoading(false)
       }
-    };
+    }
 
-    loadStats();
-  }, [router]);
+    loadStats()
+  }, [router])
 
   // Mock data for sparklines (since we don't have historical data in the API yet)
   const mockTrendData = [
-    { value: 10 }, { value: 15 }, { value: 12 }, { value: 18 }, { value: 20 }, { value: 25 }
-  ];
+    { value: 10 },
+    { value: 15 },
+    { value: 12 },
+    { value: 18 },
+    { value: 20 },
+    { value: 25 },
+  ]
 
   if (loading) {
     return (
@@ -76,7 +114,7 @@ export default function AdminDashboard() {
           <p className="text-white/60">Loading admin dashboard...</p>
         </div>
       </div>
-    );
+    )
   }
 
   if (error) {
@@ -93,7 +131,7 @@ export default function AdminDashboard() {
           </Button>
         </div>
       </div>
-    );
+    )
   }
 
   return (
@@ -101,22 +139,28 @@ export default function AdminDashboard() {
       {/* Header */}
       <div className="flex items-center justify-between mb-10">
         <div>
-          <h1 className="text-3xl font-bold text-white mb-1">Admin Dashboard</h1>
-          <p className="text-white/40">Manage users, sessions, and system data</p>
+          <h1 className="text-3xl font-bold text-white mb-1">
+            Admin Dashboard
+          </h1>
+          <p className="text-white/40">
+            Manage users, sessions, and system data
+          </p>
         </div>
 
         <div className="flex items-center gap-4">
           {adminUser && (
             <div className="flex items-center gap-3 px-4 py-2 rounded-full bg-[#1A1528]/60 border border-white/10 backdrop-blur-md">
               <div className="text-right hidden sm:block">
-                <p className="text-sm text-white font-medium">{adminUser.username}</p>
+                <p className="text-sm text-white font-medium">
+                  {adminUser.username}
+                </p>
                 <p className="text-xs text-white/40">{adminUser.email}</p>
               </div>
               <Button
                 onClick={() => {
-                  localStorage.removeItem("admin_token");
-                  localStorage.removeItem("admin_user");
-                  router.push("/pgpnsn/login");
+                  localStorage.removeItem("admin_token")
+                  localStorage.removeItem("admin_user")
+                  router.push("/pgpnsn/login")
                 }}
                 variant="ghost"
                 size="icon"
@@ -171,26 +215,34 @@ export default function AdminDashboard() {
         <div className="space-y-6">
           {/* Session Stats */}
           <div className="rounded-3xl bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 p-6 h-full">
-            <h3 className="text-lg font-semibold text-white mb-4">Session Overview</h3>
+            <h3 className="text-lg font-semibold text-white mb-4">
+              Session Overview
+            </h3>
             <div className="space-y-4">
               <div className="flex items-center justify-between p-4 rounded-2xl bg-white/5">
                 <div>
                   <p className="text-sm text-white/40">Active</p>
-                  <p className="text-xl font-bold text-white">{stats?.sessions?.active || 0}</p>
+                  <p className="text-xl font-bold text-white">
+                    {stats?.sessions?.active || 0}
+                  </p>
                 </div>
                 <div className="h-10 w-1 bg-[#b026ff] rounded-full" />
               </div>
               <div className="flex items-center justify-between p-4 rounded-2xl bg-white/5">
                 <div>
                   <p className="text-sm text-white/40">Completed</p>
-                  <p className="text-xl font-bold text-white">{stats?.sessions?.completed || 0}</p>
+                  <p className="text-xl font-bold text-white">
+                    {stats?.sessions?.completed || 0}
+                  </p>
                 </div>
                 <div className="h-10 w-1 bg-[#26ff8c] rounded-full" />
               </div>
               <div className="flex items-center justify-between p-4 rounded-2xl bg-white/5">
                 <div>
                   <p className="text-sm text-white/40">Cancelled</p>
-                  <p className="text-xl font-bold text-white">{stats?.sessions?.cancelled || 0}</p>
+                  <p className="text-xl font-bold text-white">
+                    {stats?.sessions?.cancelled || 0}
+                  </p>
                 </div>
                 <div className="h-10 w-1 bg-[#ff26b9] rounded-full" />
               </div>
@@ -207,6 +259,5 @@ export default function AdminDashboard() {
         </div>
       </div>
     </div>
-  );
+  )
 }
-

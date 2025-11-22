@@ -74,8 +74,8 @@ router.get("/stats", async (req: Request, res: Response) => {
     await loadSessionModel();
     const recentSessions = Session
       ? await Session.countDocuments({
-        createdAt: { $gte: sevenDaysAgo },
-      })
+          createdAt: { $gte: sevenDaysAgo },
+        })
       : 0;
 
     // Get chart data (last 30 days)
@@ -106,19 +106,19 @@ router.get("/stats", async (req: Request, res: Response) => {
     // Get session activity (last 30 days)
     const sessionActivity = Session
       ? await Session.aggregate([
-        {
-          $match: {
-            createdAt: { $gte: thirtyDaysAgo },
+          {
+            $match: {
+              createdAt: { $gte: thirtyDaysAgo },
+            },
           },
-        },
-        {
-          $group: {
-            _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
-            count: { $sum: 1 },
+          {
+            $group: {
+              _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
+              count: { $sum: 1 },
+            },
           },
-        },
-        { $sort: { _id: 1 } },
-      ])
+          { $sort: { _id: 1 } },
+        ])
       : [];
 
     // Merge data
@@ -309,15 +309,15 @@ router.get("/users/:id", async (req: Request, res: Response) => {
     await loadSessionModel();
     const sessions = Session
       ? await Session.find({
-        $or: [
-          { mentorId: new mongoose.Types.ObjectId(id) },
-          { menteeId: new mongoose.Types.ObjectId(id) },
-        ],
-      })
-        .populate("mentorId", "username email")
-        .populate("menteeId", "username email")
-        .sort({ createdAt: -1 })
-        .limit(10)
+          $or: [
+            { mentorId: new mongoose.Types.ObjectId(id) },
+            { menteeId: new mongoose.Types.ObjectId(id) },
+          ],
+        })
+          .populate("mentorId", "username email")
+          .populate("menteeId", "username email")
+          .sort({ createdAt: -1 })
+          .limit(10)
       : [];
 
     // Get user's wishlist
@@ -329,11 +329,11 @@ router.get("/users/:id", async (req: Request, res: Response) => {
     // Get sessions count
     const sessionsCount = Session
       ? await Session.countDocuments({
-        $or: [
-          { mentorId: new mongoose.Types.ObjectId(id) },
-          { menteeId: new mongoose.Types.ObjectId(id) },
-        ],
-      })
+          $or: [
+            { mentorId: new mongoose.Types.ObjectId(id) },
+            { menteeId: new mongoose.Types.ObjectId(id) },
+          ],
+        })
       : 0;
 
     res.json({
@@ -555,4 +555,3 @@ router.put("/users/:id", async (req: Request, res: Response) => {
 });
 
 export default router;
-
