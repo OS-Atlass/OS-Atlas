@@ -5,6 +5,7 @@ import crypto from "crypto";
 import { authLimiter, refreshLimiter, verifyLimiter } from "../middleware/rateLimiter.js";
 import { generateTokenPair, verifyRefreshToken, verifyAccessToken } from "../utils/tokenUtils.js";
 import { validatePassword, validateEmail, validateUsername } from "../utils/passwordValidator.js";
+import Activity from "../models/Activity.js";
 
 const router = express.Router();
 
@@ -77,6 +78,14 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
     delete userResponse.password;
     delete userResponse.refreshToken;
 
+    // Log activity
+    await Activity.create({
+      user: user._id,
+      action: "signup",
+      details: "New user registration",
+      ipAddress: req.ip,
+    });
+
     res.status(201).json({
       message: "User created successfully",
       user: userResponse,
@@ -132,6 +141,14 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
     const userResponse = user.toObject();
     delete userResponse.password;
     delete userResponse.refreshToken;
+
+    // Log activity
+    await Activity.create({
+      user: user._id,
+      action: "login",
+      details: "User logged in",
+      ipAddress: req.ip,
+    });
 
     res.json({
       message: "Login successful",
@@ -439,6 +456,14 @@ router.post("/logout", async (req: Request, res: Response) => {
       if (decoded?.id) {
         const User = (await import("../models/User.js")).default;
         await User.findByIdAndUpdate(decoded.id, { refreshToken: null });
+
+        // Log activity
+        await Activity.create({
+          user: decoded.id,
+          action: "logout",
+          details: "User logged out",
+          ipAddress: req.ip,
+        });
       }
     }
 

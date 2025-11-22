@@ -13,7 +13,9 @@ export interface IShowcaseProject extends Document {
   projectUrl?: string; // GitHub or project link
   codeUrl?: string; // GitHub repository
   tags?: string[]; // Technologies used
-  status: "pending" | "approved" | "rejected";
+  status: "draft" | "pending" | "approved" | "rejected" | "changes_requested";
+  reviewNotes?: string;
+  revisionCount: number;
   submittedBy?: mongoose.Types.ObjectId; // User who submitted
   approvedBy?: mongoose.Types.ObjectId; // Admin who approved
   approvedAt?: Date;
@@ -59,8 +61,13 @@ const showcaseProjectSchema = new Schema<IShowcaseProject>(
     tags: [String],
     status: {
       type: String,
-      enum: ["pending", "approved", "rejected"],
-      default: "pending",
+      enum: ["draft", "pending", "approved", "rejected", "changes_requested"],
+      default: "draft",
+    },
+    reviewNotes: String,
+    revisionCount: {
+      type: Number,
+      default: 0,
     },
     submittedBy: {
       type: Schema.Types.ObjectId,

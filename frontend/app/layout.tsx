@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { AuthProvider } from "@/contexts/AuthContext"
+import { ActivityTracker } from "@/components/ActivityTracker"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -109,7 +110,10 @@ export default function RootLayout({
           disableTransitionOnChange
           storageKey="theme-preference"
         >
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <ActivityTracker />
+            {children}
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>
