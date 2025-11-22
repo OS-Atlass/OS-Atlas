@@ -273,7 +273,7 @@ export async function fetchOrganizations(params: {
       if (errorMessage === "Failed to fetch") {
         throw new Error(
           "Network error: Unable to connect to backend server. Please check if the server is running at " +
-            API_BASE_URL
+          API_BASE_URL
         )
       }
       throw error instanceof Error ? error : new Error(String(error))
@@ -546,9 +546,9 @@ export async function createEmailAlert(
   token: string,
   alert: {
     alertType:
-      | "program_announcement"
-      | "new_mentorship"
-      | "application_reminder"
+    | "program_announcement"
+    | "new_mentorship"
+    | "application_reminder"
     program?: "GSoC" | "LFX" | "SoB" | "ESoC"
     technology?: string
     year?: number
@@ -606,7 +606,9 @@ export interface ShowcaseProject {
   projectUrl?: string
   codeUrl?: string
   tags?: string[]
-  status: "pending" | "approved" | "rejected"
+  status: "draft" | "pending" | "approved" | "rejected" | "changes_requested"
+  reviewNotes?: string
+  revisionCount?: number
   submittedBy?: {
     _id: string
     username: string
@@ -701,8 +703,8 @@ export async function submitShowcaseProject(
 
     throw new Error(
       errorData.error ||
-        errorData.message ||
-        "Failed to submit showcase project"
+      errorData.message ||
+      "Failed to submit showcase project"
     )
   }
 
@@ -714,11 +716,11 @@ export interface CommunitySuggestion {
   organization: string
   organizationName: string
   suggestionType:
-    | "add_technology"
-    | "add_mentor_link"
-    | "add_community_chat"
-    | "update_description"
-    | "add_other"
+  | "add_technology"
+  | "add_mentor_link"
+  | "add_community_chat"
+  | "update_description"
+  | "add_other"
   field?: string
   currentValue?: string
   suggestedValue: string
@@ -753,11 +755,11 @@ export async function submitCommunitySuggestion(
     organization: string
     organizationName: string
     suggestionType:
-      | "add_technology"
-      | "add_mentor_link"
-      | "add_community_chat"
-      | "update_description"
-      | "add_other"
+    | "add_technology"
+    | "add_mentor_link"
+    | "add_community_chat"
+    | "update_description"
+    | "add_other"
     field?: string
     currentValue?: string
     suggestedValue: string
@@ -779,6 +781,74 @@ export async function submitCommunitySuggestion(
       .json()
       .catch(() => ({ error: "Failed to submit suggestion" }))
     throw new Error(error.error || "Failed to submit suggestion")
+  }
+
+  return response.json()
+}
+
+export async function updateShowcaseProject(
+  token: string,
+  projectId: string,
+  updates: Partial<ShowcaseProject>
+): Promise<{ project: ShowcaseProject; message: string }> {
+  const response = await fetch(`${API_BASE_URL}/api/showcase/${projectId}`, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(updates),
+  })
+
+  if (!response.ok) {
+    const error = await response
+      .json()
+      .catch(() => ({ error: "Failed to update project" }))
+    throw new Error(error.error || "Failed to update showcase project")
+  }
+
+  return response.json()
+}
+
+export async function updateShowcaseStatus(
+  token: string,
+  projectId: string,
+  status: "approved" | "rejected" | "changes_requested",
+  reviewNotes?: string
+): Promise<{ project: ShowcaseProject; message: string }> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/showcase/${projectId}/status`,
+    {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ status, reviewNotes }),
+    }
+  )
+
+  if (!response.ok) {
+    const error = await response
+      .json()
+      .catch(() => ({ error: "Failed to update project status" }))
+    throw new Error(error.error || "Failed to update project status")
+  }
+
+  return response.json()
+}
+
+export async function fetchAdminShowcaseProjects(
+  token: string
+): Promise<{ projects: ShowcaseProject[] }> {
+  const response = await fetch(`${API_BASE_URL}/api/showcase/admin/pending`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch pending projects")
   }
 
   return response.json()

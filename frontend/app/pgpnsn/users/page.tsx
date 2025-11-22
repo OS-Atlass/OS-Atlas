@@ -9,6 +9,8 @@ import {
   updateAdminUser,
   deleteAdminUser,
   AdminUser,
+  fetchAdminSuggestions,
+  fetchAdminShowcaseProjects,
 } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -35,8 +37,10 @@ import {
   Eye,
   ChevronLeft,
   ChevronRight,
+  Settings,
 } from "lucide-react"
 import Image from "next/image"
+import { AdminSidebar } from "@/components/admin/AdminSidebar"
 
 export default function AdminUsersPage() {
   const router = useRouter()
@@ -67,6 +71,8 @@ export default function AdminUsersPage() {
     isEmailVerified: false,
   })
   const [adminToken, setAdminToken] = useState<string | null>(null)
+  const [pendingCount, setPendingCount] = useState(0)
+  const [pendingShowcaseCount, setPendingShowcaseCount] = useState(0)
 
   // Monitor inactivity - logout after 10 seconds of no activity
   useAdminInactivity()
@@ -83,8 +89,26 @@ export default function AdminUsersPage() {
   useEffect(() => {
     if (!adminToken) return
     loadUsers()
+    loadPendingCounts()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adminToken, page, search, provider])
+
+  const loadPendingCounts = async () => {
+    if (!adminToken) return
+    try {
+      const [suggestionsData, showcaseData] = await Promise.all([
+        fetchAdminSuggestions(adminToken, "pending").catch(() => ({ suggestions: [] })),
+        fetchAdminShowcaseProjects(adminToken).catch(() => ({ projects: [] })),
+      ])
+      setPendingCount(suggestionsData.suggestions.length)
+      const pendingProjects = showcaseData.projects.filter((p: { status: string; revisionCount?: number }) => 
+        p.status === "pending" && (p.revisionCount || 0) === 0
+      )
+      setPendingShowcaseCount(pendingProjects.length)
+    } catch (err) {
+      console.error("Error loading pending counts:", err)
+    }
+  }
 
   const loadUsers = async () => {
     if (!adminToken) return
@@ -165,35 +189,34 @@ export default function AdminUsersPage() {
     }
   }
 
-  if (loading && users.length === 0) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-[#0A0416] via-[#1A0B2E] to-[#0A0416]">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto mb-4"></div>
-          <p className="text-gray-400">Loading users...</p>
-        </div>
-      </div>
-    )
-  }
-
   return (
-    <div className="max-w-[1600px] mx-auto px-6 py-8">
-      {/* Header */}
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <button
-            onClick={() => router.push("/pgpnsn")}
-            className="text-white/40 hover:text-white mb-4 flex items-center gap-2 text-sm transition-colors"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            Back to Dashboard
-          </button>
-          <h1 className="text-3xl font-bold text-white mb-2">
-            User Management
-          </h1>
-          <p className="text-white/40">View and manage all registered users</p>
-        </div>
-      </div>
+    <div className="flex min-h-screen bg-[#0A0416]">
+      <AdminSidebar pendingCount={pendingCount} pendingShowcaseCount={pendingShowcaseCount} />
+
+      <div className="flex-1 overflow-auto ml-64">
+        {loading && users.length === 0 ? (
+          <div className="min-h-screen flex items-center justify-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#b026ff]"></div>
+          </div>
+        ) : (
+        <div className="max-w-[1600px] mx-auto px-6 py-8">
+          {/* Header */}
+          <div className="mb-8 pb-6 border-b border-white/5">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent mb-2">
+                  User Management
+                </h1>
+                <p className="text-white/50 text-sm">
+                  View and manage all registered users
+                </p>
+              </div>
+
+              <button className="p-2.5 rounded-xl bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 text-white/60 hover:text-white hover:bg-white/10 transition-all">
+                <Settings className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
 
       {/* Filters */}
       <div className="mb-6 flex gap-4">
@@ -392,8 +415,8 @@ export default function AdminUsersPage() {
         </div>
       </div>
 
-      {/* Edit User Dialog */}
-      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+          {/* Edit User Dialog */}
+          <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
         <DialogContent className="bg-[#1A1528]/90 backdrop-blur-xl border-white/10 text-white">
           <DialogHeader>
             <DialogTitle>Edit User</DialogTitle>
@@ -483,11 +506,11 @@ export default function AdminUsersPage() {
               </div>
             </div>
           )}
-        </DialogContent>
-      </Dialog>
+          </DialogContent>
+        </Dialog>
 
-      {/* Delete User Dialog */}
-      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        {/* Delete User Dialog */}
+        <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <DialogContent className="bg-[#1A1528]/90 backdrop-blur-xl border-white/10 text-white">
           <DialogHeader>
             <DialogTitle>Delete User</DialogTitle>
@@ -522,6 +545,9 @@ export default function AdminUsersPage() {
           </div>
         </DialogContent>
       </Dialog>
+        </div>
+        )}
+      </div>
     </div>
   )
 }

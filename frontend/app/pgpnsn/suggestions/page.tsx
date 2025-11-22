@@ -1,9 +1,9 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { useAdminInactivity } from "@/hooks/useAdminInactivity"
-import { fetchAdminSuggestions, updateSuggestionStatus } from "@/lib/api"
+import { fetchAdminSuggestions, updateSuggestionStatus, fetchAdminShowcaseProjects } from "@/lib/api"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -20,13 +20,14 @@ import {
   Check,
   X,
   Edit,
-  ChevronLeft,
   ExternalLink,
   MessageSquare,
   Code,
   Link as LinkIcon,
   FileText,
+  Settings,
 } from "lucide-react"
+import { AdminSidebar } from "@/components/admin/AdminSidebar"
 
 interface Suggestion {
   _id: string
@@ -65,6 +66,8 @@ export default function AdminSuggestionsPage() {
   const [activeTab, setActiveTab] = useState<
     "pending" | "approved" | "rejected"
   >("pending")
+  const [pendingCount, setPendingCount] = useState(0)
+  const [pendingShowcaseCount, setPendingShowcaseCount] = useState(0)
 
   // Monitor inactivity
   useAdminInactivity()
@@ -82,14 +85,32 @@ export default function AdminSuggestionsPage() {
     if (!adminToken) return
     loadSuggestions()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [adminToken, activeTab])
+  }, [adminToken])
 
   const loadSuggestions = async () => {
     if (!adminToken) return
     try {
       setLoading(true)
-      const data = await fetchAdminSuggestions(adminToken, activeTab)
-      setSuggestions(data.suggestions)
+      // Fetch all suggestions (pending, approved, rejected) to filter client-side
+      const [pendingData, approvedData, rejectedData, showcaseData] = await Promise.all([
+        fetchAdminSuggestions(adminToken, "pending").catch(() => ({ suggestions: [] })),
+        fetchAdminSuggestions(adminToken, "approved").catch(() => ({ suggestions: [] })),
+        fetchAdminSuggestions(adminToken, "rejected").catch(() => ({ suggestions: [] })),
+        fetchAdminShowcaseProjects(adminToken).catch(() => ({ projects: [] }))
+      ])
+      // Combine all suggestions
+      const allSuggestions = [
+        ...pendingData.suggestions,
+        ...approvedData.suggestions,
+        ...rejectedData.suggestions
+      ]
+      setSuggestions(allSuggestions)
+      setPendingCount(pendingData.suggestions.length)
+      // Count only pending projects (new submissions, not revisions)
+      const pendingProjects = showcaseData.projects.filter((p: { status: string; revisionCount?: number }) => 
+        p.status === "pending" && (p.revisionCount || 0) === 0
+      )
+      setPendingShowcaseCount(pendingProjects.length)
     } catch (err) {
       console.error("Error loading suggestions:", err)
     } finally {
@@ -114,7 +135,7 @@ export default function AdminSuggestionsPage() {
         ...data,
       })
       setEditDialogOpen(false)
-      loadSuggestions()
+      await loadSuggestions()
       alert(`Suggestion ${status} successfully`)
     } catch (err: unknown) {
       const errorMessage =
@@ -155,101 +176,111 @@ export default function AdminSuggestionsPage() {
       .join(" ")
   }
 
-  if (loading && suggestions.length === 0) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0A0416]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#b026ff]"></div>
-      </div>
-    )
-  }
-
   return (
-    <div className="max-w-[1600px] mx-auto px-6 py-8">
-      {/* Header */}
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <button
-            onClick={() => router.push("/pgpnsn")}
-            className="text-white/40 hover:text-white mb-4 flex items-center gap-2 text-sm transition-colors"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            Back to Dashboard
-          </button>
-          <h1 className="text-3xl font-bold text-white mb-2">
-            Community Suggestions
-          </h1>
-          <p className="text-white/40">
-            Review and manage suggestions from the community
+    <div className="flex min-h-screen bg-[#0A0416]">
+      <AdminSidebar pendingCount={pendingCount} pendingShowcaseCount={pendingShowcaseCount} />
+
+      <div className="flex-1 overflow-auto ml-64">
+        {loading && suggestions.length === 0 ? (
+          <div className="min-h-screen flex items-center justify-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#b026ff]"></div>
+          </div>
+        ) : (
+        <div className="max-w-[1600px] mx-auto px-6 py-8">
+          {/* Header */}
+          <div className="mb-8 pb-6 border-b border-white/5">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent mb-2">
+                  Community Suggestions
+                </h1>
+                <p className="text-white/50 text-sm">
+                  Review and manage suggestions from the community
+                </p>
+              </div>
+
+              <button className="p-2.5 rounded-xl bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 text-white/60 hover:text-white hover:bg-white/10 transition-all">
+                <Settings className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Tabs */}
+          <div className="flex items-center gap-1 mt-8 mb-6 p-1 bg-white/5 rounded-xl border border-white/10 backdrop-blur-sm">
+            {(["pending", "approved", "rejected"] as const).map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${
+                  activeTab === tab
+                    ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
+                    : "text-white/50 hover:text-white/80 hover:bg-white/5"
+                }`}
+              >
+                {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                {activeTab === tab && (
+                  <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#b026ff]/10 to-[#26efff]/10 border border-[#b026ff]/20" />
+                )}
+              </button>
+            ))}
+          </div>
+
+      {suggestions.filter(s => {
+        if (activeTab === "pending") return s.status === "pending"
+        if (activeTab === "approved") return s.status === "approved"
+        if (activeTab === "rejected") return s.status === "rejected"
+        return false
+      }).length === 0 ? (
+        <div className="mt-12 flex flex-col items-center justify-center py-20 px-6">
+          <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-white/10 to-white/5 flex items-center justify-center mb-6 border border-white/10 backdrop-blur-xl">
+            <Check className="w-10 h-10 text-emerald-400" />
+          </div>
+          <h3 className="text-2xl font-bold text-white mb-2">
+            No {activeTab} suggestions
+          </h3>
+          <p className="text-white/50 text-sm max-w-md text-center">
+            There are no {activeTab} suggestions to display at this time.
           </p>
         </div>
-      </div>
-
-      {/* Tabs */}
-      <div className="flex items-center gap-2 mb-6 border-b border-white/10 pb-1">
-        {(["pending", "approved", "rejected"] as const).map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2 text-sm font-medium transition-colors relative ${
-              activeTab === tab
-                ? "text-white"
-                : "text-white/40 hover:text-white/60"
-            }`}
-          >
-            {tab.charAt(0).toUpperCase() + tab.slice(1)}
-            {activeTab === tab && (
-              <div className="absolute bottom-[-5px] left-0 right-0 h-0.5 bg-[#b026ff]" />
-            )}
-          </button>
-        ))}
-      </div>
-
-      {suggestions.length === 0 ? (
-        <Card className="bg-[#1A1528]/60 backdrop-blur-xl border-white/5">
-          <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-            <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4">
-              <Check className="w-8 h-8 text-emerald-400" />
-            </div>
-            <h3 className="text-xl font-medium text-white mb-2">
-              No {activeTab} suggestions
-            </h3>
-            <p className="text-white/40">
-              There are no {activeTab} suggestions to display.
-            </p>
-          </CardContent>
-        </Card>
       ) : (
-        <div className="grid gap-6">
-          {suggestions.map((suggestion) => (
-            <Card
+        <div className="grid gap-4 mt-6">
+          {suggestions.filter(s => {
+            if (activeTab === "pending") return s.status === "pending"
+            if (activeTab === "approved") return s.status === "approved"
+            if (activeTab === "rejected") return s.status === "rejected"
+            return false
+          }).map((suggestion) => (
+            <div
               key={suggestion._id}
-              className="bg-[#1A1528]/60 backdrop-blur-xl border-white/5 overflow-hidden hover:border-white/10 transition-colors"
+              className="group relative bg-gradient-to-br from-[#1A1528]/80 to-[#1A1528]/40 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden hover:border-white/20 hover:shadow-xl hover:shadow-[#b026ff]/5 transition-all duration-300"
             >
-              <CardContent className="p-6">
-                <div className="flex flex-col md:flex-row gap-6">
+              <div className="absolute inset-0 bg-gradient-to-br from-[#b026ff]/5 via-transparent to-[#26efff]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              
+              <div className="relative p-6">
+                <div className="flex flex-col lg:flex-row gap-6">
                   {/* Info Section */}
                   <div className="flex-1 space-y-4">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <div className="flex items-center gap-2 mb-2">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1">
+                        <div className="flex items-center flex-wrap gap-2 mb-3">
                           <Badge
                             variant="secondary"
-                            className="bg-white/5 text-white/80 border-0 flex items-center gap-1.5"
+                            className="bg-gradient-to-r from-white/10 to-white/5 text-white border border-white/10 flex items-center gap-1.5 px-3 py-1 rounded-lg backdrop-blur-sm"
                           >
                             {getIcon(suggestion.suggestionType)}
-                            {getTypeLabel(suggestion.suggestionType)}
+                            <span className="font-medium">{getTypeLabel(suggestion.suggestionType)}</span>
                           </Badge>
-                          <span className="text-white/40 text-sm">for</span>
-                          <span className="text-white font-medium">
+                          <span className="text-white/30 text-sm">•</span>
+                          <span className="text-white/60 text-sm font-medium">
                             {suggestion.organizationName}
                           </span>
                           {activeTab !== "pending" && (
                             <Badge
                               variant="outline"
-                              className={`ml-2 border-0 ${
+                              className={`ml-auto border ${
                                 activeTab === "approved"
-                                  ? "bg-emerald-500/10 text-emerald-400"
-                                  : "bg-rose-500/10 text-rose-400"
+                                  ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+                                  : "bg-rose-500/20 text-rose-300 border-rose-500/30"
                               }`}
                             >
                               {activeTab === "approved" ? (
@@ -262,21 +293,29 @@ export default function AdminSuggestionsPage() {
                             </Badge>
                           )}
                         </div>
-                        <h3 className="text-lg font-medium text-white">
+                        <h3 className="text-xl font-bold text-white mb-1 leading-tight">
                           {suggestion.suggestedValue}
                         </h3>
                       </div>
-                      <span className="text-xs text-white/40 whitespace-nowrap">
-                        {new Date(suggestion.createdAt).toLocaleDateString()}
-                      </span>
+                      <div className="flex flex-col items-end gap-1">
+                        <span className="text-xs text-white/40 font-medium whitespace-nowrap">
+                          {new Date(suggestion.createdAt).toLocaleDateString('en-US', { 
+                            month: 'short', 
+                            day: 'numeric',
+                            year: 'numeric'
+                          })}
+                        </span>
+                      </div>
                     </div>
 
                     {suggestion.additionalInfo && (
-                      <div className="bg-white/5 rounded-lg p-3 text-sm text-white/80">
-                        <span className="text-white/40 block text-xs mb-1 uppercase tracking-wider">
+                      <div className="bg-gradient-to-br from-white/10 to-white/5 rounded-xl p-4 border border-white/10 backdrop-blur-sm">
+                        <span className="text-white/50 block text-xs font-semibold mb-2 uppercase tracking-wider">
                           Additional Info
                         </span>
-                        {suggestion.additionalInfo}
+                        <p className="text-sm text-white/90 leading-relaxed">
+                          {suggestion.additionalInfo}
+                        </p>
                       </div>
                     )}
 
@@ -288,43 +327,48 @@ export default function AdminSuggestionsPage() {
                             href={link.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-1.5 text-xs bg-[#b026ff]/10 text-[#b026ff] px-2 py-1 rounded-md hover:bg-[#b026ff]/20 transition-colors"
+                            className="group/link flex items-center gap-1.5 text-xs bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 text-[#b026ff] px-3 py-1.5 rounded-lg border border-[#b026ff]/30 hover:from-[#b026ff]/30 hover:to-[#26efff]/30 hover:border-[#b026ff]/50 transition-all duration-200"
                           >
-                            <ExternalLink className="w-3 h-3" />
+                            <ExternalLink className="w-3 h-3 group-hover/link:translate-x-0.5 transition-transform" />
                             {link.label}
                           </a>
                         ))}
                       </div>
                     )}
 
-                    <div className="flex items-center gap-2 text-xs text-white/40">
-                      <span>Submitted by:</span>
-                      <span className="text-white/60">
-                        {suggestion.submittedBy?.username || "Unknown User"}
-                      </span>
+                    <div className="flex items-center gap-2 pt-2 border-t border-white/5">
+                      <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#b026ff] to-[#26efff] flex items-center justify-center text-white text-xs font-bold">
+                        {(suggestion.submittedBy?.username || "U")[0].toUpperCase()}
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-xs text-white/40">Submitted by</span>
+                        <span className="text-sm text-white/80 font-medium">
+                          {suggestion.submittedBy?.username || "Unknown User"}
+                        </span>
+                      </div>
                     </div>
                   </div>
 
                   {/* Actions Section - Only for Pending */}
                   {activeTab === "pending" && (
-                    <div className="flex md:flex-col gap-2 justify-center border-t md:border-t-0 md:border-l border-white/5 pt-4 md:pt-0 md:pl-6 min-w-[140px]">
+                    <div className="flex lg:flex-col gap-2.5 justify-center border-t lg:border-t-0 lg:border-l border-white/10 pt-4 lg:pt-0 lg:pl-6 min-w-[160px]">
                       <Button
                         onClick={() => handleAction(suggestion._id, "approved")}
-                        className="bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20 w-full justify-start"
+                        className="bg-gradient-to-r from-emerald-500/20 to-emerald-600/20 text-emerald-300 hover:from-emerald-500/30 hover:to-emerald-600/30 border border-emerald-500/30 w-full justify-center lg:justify-start font-medium shadow-lg shadow-emerald-500/10 hover:shadow-emerald-500/20 transition-all duration-200"
                       >
                         <Check className="w-4 h-4 mr-2" />
                         Approve
                       </Button>
                       <Button
                         onClick={() => openEditDialog(suggestion)}
-                        className="bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 border border-blue-500/20 w-full justify-start"
+                        className="bg-gradient-to-r from-blue-500/20 to-blue-600/20 text-blue-300 hover:from-blue-500/30 hover:to-blue-600/30 border border-blue-500/30 w-full justify-center lg:justify-start font-medium shadow-lg shadow-blue-500/10 hover:shadow-blue-500/20 transition-all duration-200"
                       >
                         <Edit className="w-4 h-4 mr-2" />
                         Edit & Approve
                       </Button>
                       <Button
                         onClick={() => handleAction(suggestion._id, "rejected")}
-                        className="bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 border border-rose-500/20 w-full justify-start"
+                        className="bg-gradient-to-r from-rose-500/20 to-rose-600/20 text-rose-300 hover:from-rose-500/30 hover:to-rose-600/30 border border-rose-500/30 w-full justify-center lg:justify-start font-medium shadow-lg shadow-rose-500/10 hover:shadow-rose-500/20 transition-all duration-200"
                       >
                         <X className="w-4 h-4 mr-2" />
                         Decline
@@ -332,95 +376,100 @@ export default function AdminSuggestionsPage() {
                     </div>
                   )}
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           ))}
         </div>
       )}
 
-      {/* Edit Dialog */}
-      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-        <DialogContent className="bg-[#1A1528]/90 backdrop-blur-xl border-white/10 text-white sm:max-w-[500px]">
-          <DialogHeader>
-            <DialogTitle>Edit & Approve Suggestion</DialogTitle>
-            <DialogDescription className="text-white/40">
-              Modify the suggestion before approving it. Changes will be
-              reflected on the organization page.
-            </DialogDescription>
-          </DialogHeader>
+          {/* Edit Dialog */}
+          <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+            <DialogContent className="bg-gradient-to-br from-[#1A1528]/95 to-[#1A1528]/90 backdrop-blur-2xl border-white/20 text-white sm:max-w-[550px] shadow-2xl shadow-[#b026ff]/10">
+              <DialogHeader>
+                <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent">
+                  Edit & Approve Suggestion
+                </DialogTitle>
+                <DialogDescription className="text-white/50 text-sm mt-2">
+                  Modify the suggestion before approving it. Changes will be
+                  reflected on the organization page.
+                </DialogDescription>
+              </DialogHeader>
 
-          <div className="space-y-4 py-4">
-            <div>
-              <label className="text-sm text-white/60 mb-1 block">
-                Suggested Value
-              </label>
-              {selectedSuggestion?.suggestionType === "update_description" ? (
-                <Textarea
-                  value={editForm.suggestedValue}
-                  onChange={(e) =>
-                    setEditForm({ ...editForm, suggestedValue: e.target.value })
+              <div className="space-y-5 py-6">
+                <div>
+                  <label className="text-sm font-semibold text-white/80 mb-2 block">
+                    Suggested Value
+                  </label>
+                  {selectedSuggestion?.suggestionType === "update_description" ? (
+                    <Textarea
+                      value={editForm.suggestedValue}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, suggestedValue: e.target.value })
+                      }
+                      className="bg-white/5 border-white/10 text-white min-h-[120px] focus:border-[#b026ff]/50 focus:ring-2 focus:ring-[#b026ff]/20 rounded-xl transition-all"
+                    />
+                  ) : (
+                    <Input
+                      value={editForm.suggestedValue}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, suggestedValue: e.target.value })
+                      }
+                      className="bg-white/5 border-white/10 text-white focus:border-[#b026ff]/50 focus:ring-2 focus:ring-[#b026ff]/20 rounded-xl h-11 transition-all"
+                    />
+                  )}
+                </div>
+
+                <div>
+                  <label className="text-sm font-semibold text-white/80 mb-2 block">
+                    Additional Info (Internal)
+                  </label>
+                  <Textarea
+                    value={editForm.additionalInfo}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm, additionalInfo: e.target.value })
+                    }
+                    className="bg-white/5 border-white/10 text-white focus:border-[#b026ff]/50 focus:ring-2 focus:ring-[#b026ff]/20 rounded-xl min-h-[100px] transition-all"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-sm font-semibold text-white/80 mb-2 block">
+                    Review Notes <span className="text-white/40 font-normal">(Optional)</span>
+                  </label>
+                  <Input
+                    value={editForm.reviewNotes}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm, reviewNotes: e.target.value })
+                    }
+                    placeholder="Reason for modification..."
+                    className="bg-white/5 border-white/10 text-white focus:border-[#b026ff]/50 focus:ring-2 focus:ring-[#b026ff]/20 rounded-xl h-11 transition-all placeholder:text-white/30"
+                  />
+                </div>
+              </div>
+
+              <div className="flex gap-3 justify-end pt-4 border-t border-white/10">
+                <Button
+                  variant="outline"
+                  onClick={() => setEditDialogOpen(false)}
+                  className="border-white/20 text-white/80 hover:bg-white/10 hover:text-white bg-transparent rounded-xl px-6"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={() =>
+                    selectedSuggestion &&
+                    handleAction(selectedSuggestion._id, "approved", editForm)
                   }
-                  className="bg-white/5 border-white/10 text-white min-h-[100px] focus:border-[#b026ff]/50"
-                />
-              ) : (
-                <Input
-                  value={editForm.suggestedValue}
-                  onChange={(e) =>
-                    setEditForm({ ...editForm, suggestedValue: e.target.value })
-                  }
-                  className="bg-white/5 border-white/10 text-white focus:border-[#b026ff]/50"
-                />
-              )}
-            </div>
-
-            <div>
-              <label className="text-sm text-white/60 mb-1 block">
-                Additional Info (Internal)
-              </label>
-              <Textarea
-                value={editForm.additionalInfo}
-                onChange={(e) =>
-                  setEditForm({ ...editForm, additionalInfo: e.target.value })
-                }
-                className="bg-white/5 border-white/10 text-white focus:border-[#b026ff]/50"
-              />
-            </div>
-
-            <div>
-              <label className="text-sm text-white/60 mb-1 block">
-                Review Notes (Optional)
-              </label>
-              <Input
-                value={editForm.reviewNotes}
-                onChange={(e) =>
-                  setEditForm({ ...editForm, reviewNotes: e.target.value })
-                }
-                placeholder="Reason for modification..."
-                className="bg-white/5 border-white/10 text-white focus:border-[#b026ff]/50"
-              />
-            </div>
-          </div>
-
-          <div className="flex gap-2 justify-end">
-            <Button
-              variant="outline"
-              onClick={() => setEditDialogOpen(false)}
-              className="border-white/10 text-white hover:bg-white/5 bg-transparent"
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={() =>
-                selectedSuggestion &&
-                handleAction(selectedSuggestion._id, "approved", editForm)
-              }
-              className="bg-[#b026ff] hover:bg-[#b026ff]/90 text-white"
-            >
-              Approve Changes
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+                  className="bg-gradient-to-r from-[#b026ff] to-[#26efff] hover:from-[#b026ff]/90 hover:to-[#26efff]/90 text-white font-semibold rounded-xl px-6 shadow-lg shadow-[#b026ff]/30 hover:shadow-[#b026ff]/40 transition-all duration-200"
+                >
+                  Approve Changes
+                </Button>
+              </div>
+          </DialogContent>
+        </Dialog>
+        </div>
+        )}
+      </div>
     </div>
   )
 }
