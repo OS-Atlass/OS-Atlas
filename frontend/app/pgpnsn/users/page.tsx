@@ -11,6 +11,7 @@ import {
   AdminUser,
   fetchAdminSuggestions,
   fetchAdminShowcaseProjects,
+  AuthError,
 } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -70,6 +71,7 @@ export default function AdminUsersPage() {
     email: "",
     isEmailVerified: false,
   })
+  const [loadingUserDetail, setLoadingUserDetail] = useState(false)
   const [adminToken, setAdminToken] = useState<string | null>(null)
   const [pendingCount, setPendingCount] = useState(0)
   const [pendingShowcaseCount, setPendingShowcaseCount] = useState(0)
@@ -128,13 +130,24 @@ export default function AdminUsersPage() {
       setTotalPages(data.pagination.pages)
     } catch (err: unknown) {
       console.error("Error loading users:", err)
-      const errorMessage =
-        err instanceof Error ? err.message : "Failed to load users"
-      if (
-        errorMessage.includes("Access denied") ||
-        errorMessage.includes("403") ||
-        errorMessage.includes("401")
-      ) {
+
+      // Check for authentication/authorization errors using structured error handling
+      interface ErrorWithStatus extends Error {
+        status?: number
+        statusCode?: number
+      }
+      const errorWithStatus = err as ErrorWithStatus
+      const isAuthError =
+        err instanceof AuthError ||
+        (err instanceof Error &&
+          typeof errorWithStatus.status === "number" &&
+          (errorWithStatus.status === 401 || errorWithStatus.status === 403)) ||
+        (err instanceof Error &&
+          typeof errorWithStatus.statusCode === "number" &&
+          (errorWithStatus.statusCode === 401 ||
+            errorWithStatus.statusCode === 403))
+
+      if (isAuthError) {
         localStorage.removeItem("admin_token")
         localStorage.removeItem("admin_user")
         router.push("/pgpnsn/login")
@@ -144,9 +157,26 @@ export default function AdminUsersPage() {
     }
   }
 
+  // Helper to open edit dialog with immediate data seeding
+  const handleOpenEditDialog = (user: AdminUser) => {
+    setSelectedUser(user)
+    // Immediately seed form with available data from the row
+    setEditForm({
+      username: user.username,
+      email: user.email,
+      isEmailVerified: user.isEmailVerified || false,
+    })
+    setUserDetail(null) // Clear previous detail
+    setLoadingUserDetail(true)
+    setEditDialogOpen(true)
+    // Load full detail asynchronously
+    loadUserDetail(user._id)
+  }
+
   const loadUserDetail = async (userId: string) => {
     if (!adminToken) return
     try {
+      setLoadingUserDetail(true)
       const detail = await fetchAdminUserDetail(adminToken, userId)
       setUserDetail(detail)
       setEditForm({
@@ -159,11 +189,13 @@ export default function AdminUsersPage() {
       const errorMessage =
         err instanceof Error ? err.message : "Failed to load user details"
       alert(errorMessage)
+    } finally {
+      setLoadingUserDetail(false)
     }
   }
 
   const handleUpdateUser = async () => {
-    if (!selectedUser || !adminToken) return
+    if (!selectedUser || !adminToken || loadingUserDetail) return
     try {
       await updateAdminUser(adminToken, selectedUser._id, editForm)
       setEditDialogOpen(false)
@@ -362,11 +394,7 @@ export default function AdminUsersPage() {
                             <Button
                               size="icon"
                               variant="ghost"
-                              onClick={() => {
-                                setSelectedUser(user)
-                                loadUserDetail(user._id)
-                                setEditDialogOpen(true)
-                              }}
+                              onClick={() => handleOpenEditDialog(user)}
                               className="h-8 w-8 text-white/40 hover:text-white hover:bg-white/10"
                             >
                               <Eye className="w-4 h-4" />
@@ -374,11 +402,7 @@ export default function AdminUsersPage() {
                             <Button
                               size="icon"
                               variant="ghost"
-                              onClick={() => {
-                                setSelectedUser(user)
-                                loadUserDetail(user._id)
-                                setEditDialogOpen(true)
-                              }}
+                              onClick={() => handleOpenEditDialog(user)}
                               className="h-8 w-8 text-white/40 hover:text-white hover:bg-white/10"
                             >
                               <Edit className="w-4 h-4" />
@@ -439,48 +463,57 @@ export default function AdminUsersPage() {
                     {selectedUser?.username}
                   </DialogDescription>
                 </DialogHeader>
-                {userDetail && (
-                  <div className="space-y-4">
-                    <div>
-                      <label className="text-sm text-white/60 mb-1 block">
-                        Username
-                      </label>
-                      <Input
-                        value={editForm.username}
-                        onChange={(e) =>
-                          setEditForm({ ...editForm, username: e.target.value })
-                        }
-                        className="bg-white/5 border-white/10 text-white focus:border-[#b026ff]/50"
-                      />
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-sm text-white/60 mb-1 block">
+                      Username
+                    </label>
+                    <Input
+                      value={editForm.username}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, username: e.target.value })
+                      }
+                      disabled={loadingUserDetail}
+                      className="bg-white/5 border-white/10 text-white focus:border-[#b026ff]/50 disabled:opacity-50"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm text-white/60 mb-1 block">
+                      Email
+                    </label>
+                    <Input
+                      value={editForm.email}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, email: e.target.value })
+                      }
+                      disabled={loadingUserDetail}
+                      className="bg-white/5 border-white/10 text-white focus:border-[#b026ff]/50 disabled:opacity-50"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={editForm.isEmailVerified}
+                      onChange={(e) =>
+                        setEditForm({
+                          ...editForm,
+                          isEmailVerified: e.target.checked,
+                        })
+                      }
+                      disabled={loadingUserDetail}
+                      className="w-4 h-4 rounded border-white/10 bg-white/5 text-[#b026ff] focus:ring-[#b026ff]/50 disabled:opacity-50"
+                    />
+                    <label className="text-sm text-white/60">
+                      Email Verified
+                    </label>
+                  </div>
+                  {loadingUserDetail ? (
+                    <div className="bg-white/5 p-4 rounded-xl border border-white/5">
+                      <p className="text-sm text-white/40 text-center">
+                        Loading statistics...
+                      </p>
                     </div>
-                    <div>
-                      <label className="text-sm text-white/60 mb-1 block">
-                        Email
-                      </label>
-                      <Input
-                        value={editForm.email}
-                        onChange={(e) =>
-                          setEditForm({ ...editForm, email: e.target.value })
-                        }
-                        className="bg-white/5 border-white/10 text-white focus:border-[#b026ff]/50"
-                      />
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={editForm.isEmailVerified}
-                        onChange={(e) =>
-                          setEditForm({
-                            ...editForm,
-                            isEmailVerified: e.target.checked,
-                          })
-                        }
-                        className="w-4 h-4 rounded border-white/10 bg-white/5 text-[#b026ff] focus:ring-[#b026ff]/50"
-                      />
-                      <label className="text-sm text-white/60">
-                        Email Verified
-                      </label>
-                    </div>
+                  ) : userDetail ? (
                     <div className="bg-white/5 p-4 rounded-xl border border-white/5">
                       <p className="text-sm text-white/40 mb-3 font-medium uppercase tracking-wider">
                         Statistics
@@ -512,6 +545,7 @@ export default function AdminUsersPage() {
                         </div>
                       </div>
                     </div>
+                  ) : null}
                     <div className="flex gap-2 justify-end pt-2">
                       <Button
                         variant="outline"
@@ -522,13 +556,13 @@ export default function AdminUsersPage() {
                       </Button>
                       <Button
                         onClick={handleUpdateUser}
-                        className="bg-[#b026ff] hover:bg-[#b026ff]/90 text-white"
+                        disabled={loadingUserDetail}
+                        className="bg-[#b026ff] hover:bg-[#b026ff]/90 text-white disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        Save Changes
+                        {loadingUserDetail ? "Loading..." : "Save Changes"}
                       </Button>
                     </div>
-                  </div>
-                )}
+                </div>
               </DialogContent>
             </Dialog>
 
