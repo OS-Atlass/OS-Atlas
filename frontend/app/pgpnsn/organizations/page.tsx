@@ -223,7 +223,7 @@ export default function AdminOrganizationsPage() {
                                 {tech}
                               </Badge>
                             ))}
-                          {org.technologies?.length > 3 && (
+                          {org.technologies && org.technologies.length > 3 && (
                             <Badge className="bg-gray-500/20 text-gray-300 text-xs">
                               +{org.technologies.length - 3}
                             </Badge>

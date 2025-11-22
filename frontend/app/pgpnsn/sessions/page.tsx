@@ -78,7 +78,21 @@ export default function AdminSessionsPage() {
         50,
         status || undefined
       )
-      setSessions(data.sessions || [])
+      // Transform SessionData to Session format
+      const transformedSessions: Session[] = (data.sessions || []).map(
+        (session) => ({
+          ...session,
+          mentorId:
+            typeof session.mentorId === "string"
+              ? undefined
+              : session.mentorId,
+          menteeId:
+            typeof session.menteeId === "string"
+              ? undefined
+              : session.menteeId,
+        })
+      )
+      setSessions(transformedSessions)
       setTotalPages(data.pagination?.pages || 1)
     } catch (err: unknown) {
       console.error("Error loading sessions:", err)

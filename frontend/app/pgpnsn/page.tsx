@@ -221,7 +221,20 @@ export default function AdminDashboard() {
 
             {/* Main Charts Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-              <UserGrowthChart data={stats?.charts?.userGrowth || []} />
+              <UserGrowthChart
+                data={
+                  stats?.charts?.userGrowth?.map((item, index) => {
+                    const userGrowth = stats.charts?.userGrowth || []
+                    return {
+                      date: new Date(
+                        Date.now() -
+                          (userGrowth.length - index - 1) * 24 * 60 * 60 * 1000
+                      ).toISOString(),
+                      value: item.value,
+                    }
+                  }) || []
+                }
+              />
 
               <div className="space-y-6">
                 {/* Session Stats */}

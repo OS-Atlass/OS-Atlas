@@ -45,10 +45,13 @@ interface Suggestion {
   suggestedValue: string
   additionalInfo?: string
   links?: { url: string; label: string }[]
-  submittedBy: {
+  submittedBy?: {
     username: string
-    email: string
+    email?: string
+    avatar?: string
+    _id?: string
   }
+  status: "pending" | "approved" | "rejected"
   createdAt: string
 }
 
@@ -110,12 +113,21 @@ export default function AdminSuggestionsPage() {
             projects: [],
           })),
         ])
-      // Combine all suggestions
-      const allSuggestions = [
+      // Combine all suggestions and transform to Suggestion format
+      const allSuggestions: Suggestion[] = [
         ...pendingData.suggestions,
         ...approvedData.suggestions,
         ...rejectedData.suggestions,
-      ]
+      ].map((suggestion) => ({
+        ...suggestion,
+        submittedBy: suggestion.submittedBy
+          ? {
+              username: suggestion.submittedBy.username,
+              avatar: suggestion.submittedBy.avatar,
+              _id: suggestion.submittedBy._id,
+            }
+          : undefined,
+      }))
       setSuggestions(allSuggestions)
       setPendingCount(pendingData.suggestions.length)
       // Count only pending projects (new submissions, not revisions)

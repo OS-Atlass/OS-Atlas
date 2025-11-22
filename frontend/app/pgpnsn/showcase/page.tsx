@@ -91,7 +91,10 @@ export default function AdminShowcasePage() {
     }
   }
 
-  const handleAction = async (projectId: string, status: string) => {
+  const handleAction = async (
+    projectId: string,
+    status: "approved" | "rejected" | "changes_requested"
+  ) => {
     if (!adminToken) return
     try {
       await updateShowcaseStatus(adminToken, projectId, status)
