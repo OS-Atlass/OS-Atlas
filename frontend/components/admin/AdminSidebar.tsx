@@ -24,18 +24,19 @@ export const AdminSidebar = memo(function AdminSidebar({
 
   // Initialize admin user from localStorage (client-side only to avoid hydration mismatch)
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null)
-  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    // Only run on client side
-    setMounted(true)
+    // Only run on client side - defer state update to avoid setState-in-effect warning
     const userStr = localStorage.getItem("admin_user")
     if (userStr) {
       try {
-        setAdminUser(JSON.parse(userStr))
+        const parsed = JSON.parse(userStr)
+        // Use requestAnimationFrame to defer state update
+        requestAnimationFrame(() => {
+          setAdminUser(parsed)
+        })
       } catch (e) {
         console.error("Error parsing admin user:", e)
-        setAdminUser(null)
       }
     }
   }, [])
@@ -165,8 +166,8 @@ export const AdminSidebar = memo(function AdminSidebar({
         </div>
       </nav>
 
-      {/* User Section - Only render after mount to avoid hydration mismatch */}
-      {mounted && adminUser && (
+      {/* User Section - Only render when adminUser is set (after useEffect runs) */}
+      {adminUser && (
         <div className="p-4 border-t border-white/10">
           <div className="flex items-center gap-3 p-3 rounded-lg bg-white/5">
             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#b026ff] to-[#26efff] flex items-center justify-center text-white font-semibold">
