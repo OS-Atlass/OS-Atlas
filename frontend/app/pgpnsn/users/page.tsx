@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { useAdminInactivity } from "@/hooks/useAdminInactivity"
 import {
@@ -73,6 +73,10 @@ export default function AdminUsersPage() {
   })
   const [loadingUserDetail, setLoadingUserDetail] = useState(false)
   const [adminToken, setAdminToken] = useState<string | null>(null)
+  // Request token to prevent race conditions in async operations
+  const loadUserDetailTokenRef = useRef(0)
+  const updateUserTokenRef = useRef(0)
+  const deleteUserTokenRef = useRef(0)
   const [pendingCount, setPendingCount] = useState(0)
   const [pendingShowcaseCount, setPendingShowcaseCount] = useState(0)
 
@@ -159,6 +163,10 @@ export default function AdminUsersPage() {
 
   // Helper to open edit dialog with immediate data seeding
   const handleOpenEditDialog = (user: AdminUser) => {
+    // Increment request token before setting state to prevent race conditions
+    loadUserDetailTokenRef.current += 1
+    const currentToken = loadUserDetailTokenRef.current
+    
     setSelectedUser(user)
     // Immediately seed form with available data from the row
     setEditForm({
@@ -170,57 +178,93 @@ export default function AdminUsersPage() {
     setLoadingUserDetail(true)
     setEditDialogOpen(true)
     // Load full detail asynchronously
-    loadUserDetail(user._id)
+    loadUserDetail(user._id, currentToken)
   }
 
-  const loadUserDetail = async (userId: string) => {
+  const loadUserDetail = async (userId: string, requestToken: number) => {
     if (!adminToken) return
     try {
       setLoadingUserDetail(true)
       const detail = await fetchAdminUserDetail(adminToken, userId)
-      setUserDetail(detail)
-      setEditForm({
-        username: detail.user.username,
-        email: detail.user.email,
-        isEmailVerified: detail.user.isEmailVerified || false,
-      })
+      
+      // Only update state if this is still the latest request
+      if (requestToken === loadUserDetailTokenRef.current) {
+        setUserDetail(detail)
+        setEditForm({
+          username: detail.user.username,
+          email: detail.user.email,
+          isEmailVerified: detail.user.isEmailVerified || false,
+        })
+      }
     } catch (err: unknown) {
-      console.error("Error loading user detail:", err)
-      const errorMessage =
-        err instanceof Error ? err.message : "Failed to load user details"
-      alert(errorMessage)
+      // Only show error if this is still the latest request
+      if (requestToken === loadUserDetailTokenRef.current) {
+        console.error("Error loading user detail:", err)
+        const errorMessage =
+          err instanceof Error ? err.message : "Failed to load user details"
+        alert(errorMessage)
+      }
     } finally {
-      setLoadingUserDetail(false)
+      // Only update loading state if this is still the latest request
+      if (requestToken === loadUserDetailTokenRef.current) {
+        setLoadingUserDetail(false)
+      }
     }
   }
 
   const handleUpdateUser = async () => {
     if (!selectedUser || !adminToken || loadingUserDetail) return
+    
+    // Increment request token to prevent race conditions
+    updateUserTokenRef.current += 1
+    const currentToken = updateUserTokenRef.current
+    const userId = selectedUser._id
+    
     try {
-      await updateAdminUser(adminToken, selectedUser._id, editForm)
-      setEditDialogOpen(false)
-      loadUsers()
-      alert("User updated successfully")
+      await updateAdminUser(adminToken, userId, editForm)
+      
+      // Only update state if this is still the latest request
+      if (currentToken === updateUserTokenRef.current) {
+        setEditDialogOpen(false)
+        loadUsers()
+        alert("User updated successfully")
+      }
     } catch (err: unknown) {
-      console.error("Error updating user:", err)
-      const errorMessage =
-        err instanceof Error ? err.message : "Failed to update user"
-      alert(errorMessage)
+      // Only show error if this is still the latest request
+      if (currentToken === updateUserTokenRef.current) {
+        console.error("Error updating user:", err)
+        const errorMessage =
+          err instanceof Error ? err.message : "Failed to update user"
+        alert(errorMessage)
+      }
     }
   }
 
   const handleDeleteUser = async (hardDelete: boolean = false) => {
     if (!selectedUser || !adminToken) return
+    
+    // Increment request token to prevent race conditions
+    deleteUserTokenRef.current += 1
+    const currentToken = deleteUserTokenRef.current
+    const userId = selectedUser._id
+    
     try {
-      await deleteAdminUser(adminToken, selectedUser._id, hardDelete)
-      setDeleteDialogOpen(false)
-      loadUsers()
-      alert("User deleted successfully")
+      await deleteAdminUser(adminToken, userId, hardDelete)
+      
+      // Only update state if this is still the latest request
+      if (currentToken === deleteUserTokenRef.current) {
+        setDeleteDialogOpen(false)
+        loadUsers()
+        alert("User deleted successfully")
+      }
     } catch (err: unknown) {
-      console.error("Error deleting user:", err)
-      const errorMessage =
-        err instanceof Error ? err.message : "Failed to delete user"
-      alert(errorMessage)
+      // Only show error if this is still the latest request
+      if (currentToken === deleteUserTokenRef.current) {
+        console.error("Error deleting user:", err)
+        const errorMessage =
+          err instanceof Error ? err.message : "Failed to delete user"
+        alert(errorMessage)
+      }
     }
   }
 
