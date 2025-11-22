@@ -10,13 +10,6 @@ import {
   deleteAdminUser,
   AdminUser,
 } from "@/lib/api"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -184,329 +177,351 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#0A0416] via-[#1A0B2E] to-[#0A0416] p-6">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-6 flex items-center justify-between">
-          <div>
-            <button
-              onClick={() => router.push("/pgpnsn")}
-              className="text-purple-400 hover:text-purple-300 mb-2 flex items-center gap-2"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              Back to Admin Dashboard
-            </button>
-            <h1 className="text-4xl font-bold text-white mb-2">
-              User Management
-            </h1>
-            <p className="text-gray-400">View and manage all users</p>
-          </div>
+    <div className="max-w-[1600px] mx-auto px-6 py-8">
+      {/* Header */}
+      <div className="mb-8 flex items-center justify-between">
+        <div>
+          <button
+            onClick={() => router.push("/pgpnsn")}
+            className="text-white/40 hover:text-white mb-4 flex items-center gap-2 text-sm transition-colors"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            Back to Dashboard
+          </button>
+          <h1 className="text-3xl font-bold text-white mb-2">
+            User Management
+          </h1>
+          <p className="text-white/40">View and manage all registered users</p>
+        </div>
+      </div>
+
+      {/* Filters */}
+      <div className="mb-6 flex gap-4">
+        <div className="flex-1 relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/40 w-4 h-4" />
+          <Input
+            placeholder="Search by username or email..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value)
+              setPage(1)
+            }}
+            className="pl-10 bg-[#1A1528]/60 border-white/5 text-white placeholder:text-white/20 focus:border-[#b026ff]/50 focus:ring-[#b026ff]/20 h-12 rounded-xl backdrop-blur-xl"
+          />
+        </div>
+        <select
+          value={provider}
+          onChange={(e) => {
+            setProvider(e.target.value)
+            setPage(1)
+          }}
+          className="px-4 py-2 bg-[#1A1528]/60 border border-white/5 rounded-xl text-white/80 focus:outline-none focus:border-[#b026ff]/50 backdrop-blur-xl h-12 min-w-[150px]"
+        >
+          <option value="" className="bg-[#1A1528]">
+            All Providers
+          </option>
+          <option value="github" className="bg-[#1A1528]">
+            GitHub
+          </option>
+          <option value="google" className="bg-[#1A1528]">
+            Google
+          </option>
+          <option value="local" className="bg-[#1A1528]">
+            Local
+          </option>
+        </select>
+      </div>
+
+      {/* Users Table */}
+      <div className="rounded-3xl bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 overflow-hidden">
+        <div className="p-6 border-b border-white/5">
+          <h2 className="text-lg font-semibold text-white">Users</h2>
+          <p className="text-sm text-white/40">{users.length} user(s) found</p>
         </div>
 
-        {/* Filters */}
-        <Card className="backdrop-blur-3xl bg-gradient-to-b from-white/10 to-black/20 border-white/10 shadow-2xl mb-6">
-          <CardContent className="p-4">
-            <div className="flex gap-4">
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow className="border-white/5 hover:bg-white/5">
+                <TableHead className="text-xs font-medium text-white/40 uppercase tracking-wider pl-6">
+                  User
+                </TableHead>
+                <TableHead className="text-xs font-medium text-white/40 uppercase tracking-wider">
+                  Email
+                </TableHead>
+                <TableHead className="text-xs font-medium text-white/40 uppercase tracking-wider">
+                  Provider
+                </TableHead>
+                <TableHead className="text-xs font-medium text-white/40 uppercase tracking-wider">
+                  Verified
+                </TableHead>
+                <TableHead className="text-xs font-medium text-white/40 uppercase tracking-wider">
+                  Created
+                </TableHead>
+                <TableHead className="text-xs font-medium text-white/40 uppercase tracking-wider text-right pr-6">
+                  Actions
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {users.map((user) => (
+                <TableRow
+                  key={user._id}
+                  className="border-white/5 hover:bg-white/5 transition-colors"
+                >
+                  <TableCell className="pl-6">
+                    <div className="flex items-center gap-3">
+                      <div className="relative w-10 h-10 rounded-full overflow-hidden ring-2 ring-white/10">
+                        <Image
+                          src={user.avatar || "/logo.png"}
+                          alt={user.username}
+                          fill
+                          className="object-cover"
+                          unoptimized
+                        />
+                      </div>
+                      <span className="text-white font-medium">
+                        {user.username}
+                      </span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-white/60">{user.email}</TableCell>
+                  <TableCell>
+                    <Badge
+                      variant="secondary"
+                      className={`
+                          ${user.provider === "github" ? "bg-gray-500/10 text-gray-400" : ""}
+                          ${user.provider === "google" ? "bg-rose-500/10 text-rose-400" : ""}
+                          ${user.provider === "local" ? "bg-blue-500/10 text-blue-400" : ""}
+                          border-0
+                        `}
+                    >
+                      {user.provider}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    {user.isEmailVerified ? (
+                      <Badge
+                        variant="secondary"
+                        className="bg-emerald-500/10 text-emerald-400 border-0"
+                      >
+                        Verified
+                      </Badge>
+                    ) : (
+                      <Badge
+                        variant="secondary"
+                        className="bg-amber-500/10 text-amber-400 border-0"
+                      >
+                        Unverified
+                      </Badge>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-white/40 text-sm">
+                    {new Date(user.createdAt).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell className="text-right pr-6">
+                    <div className="flex gap-1 justify-end">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => {
+                          setSelectedUser(user)
+                          loadUserDetail(user._id)
+                          setEditDialogOpen(true)
+                        }}
+                        className="h-8 w-8 text-white/40 hover:text-white hover:bg-white/10"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => {
+                          setSelectedUser(user)
+                          loadUserDetail(user._id)
+                          setEditDialogOpen(true)
+                        }}
+                        className="h-8 w-8 text-white/40 hover:text-white hover:bg-white/10"
+                      >
+                        <Edit className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => {
+                          setSelectedUser(user)
+                          setDeleteDialogOpen(true)
+                        }}
+                        className="h-8 w-8 text-white/40 hover:text-rose-400 hover:bg-rose-500/10"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+
+        {/* Pagination */}
+        <div className="flex items-center justify-between p-6 border-t border-white/5">
+          <p className="text-white/40 text-sm">
+            Page {page} of {totalPages}
+          </p>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page === 1}
+              className="bg-transparent border-white/10 text-white hover:bg-white/5 disabled:opacity-30"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={page === totalPages}
+              className="bg-transparent border-white/10 text-white hover:bg-white/5 disabled:opacity-30"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Edit User Dialog */}
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="bg-[#1A1528]/90 backdrop-blur-xl border-white/10 text-white">
+          <DialogHeader>
+            <DialogTitle>Edit User</DialogTitle>
+            <DialogDescription className="text-white/40">
+              {selectedUser?.username}
+            </DialogDescription>
+          </DialogHeader>
+          {userDetail && (
+            <div className="space-y-4">
+              <div>
+                <label className="text-sm text-white/60 mb-1 block">
+                  Username
+                </label>
                 <Input
-                  placeholder="Search by username or email..."
-                  value={search}
-                  onChange={(e) => {
-                    setSearch(e.target.value)
-                    setPage(1)
-                  }}
-                  className="pl-10 bg-white/5 border-white/10 text-white"
+                  value={editForm.username}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm, username: e.target.value })
+                  }
+                  className="bg-white/5 border-white/10 text-white focus:border-[#b026ff]/50"
                 />
               </div>
-              <select
-                value={provider}
-                onChange={(e) => {
-                  setProvider(e.target.value)
-                  setPage(1)
-                }}
-                className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white"
-              >
-                <option value="">All Providers</option>
-                <option value="github">GitHub</option>
-                <option value="google">Google</option>
-                <option value="local">Local</option>
-              </select>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Users Table */}
-        <Card className="backdrop-blur-3xl bg-gradient-to-b from-white/10 to-black/20 border-white/10 shadow-2xl">
-          <CardHeader>
-            <CardTitle className="text-white">Users</CardTitle>
-            <CardDescription className="text-gray-400">
-              {users.length} user(s) found
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow className="border-white/10">
-                    <TableHead className="text-gray-300">User</TableHead>
-                    <TableHead className="text-gray-300">Email</TableHead>
-                    <TableHead className="text-gray-300">Provider</TableHead>
-                    <TableHead className="text-gray-300">Verified</TableHead>
-                    <TableHead className="text-gray-300">Created</TableHead>
-                    <TableHead className="text-gray-300">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {users.map((user) => (
-                    <TableRow key={user._id} className="border-white/10">
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <div className="relative w-10 h-10 rounded-full overflow-hidden">
-                            <Image
-                              src={user.avatar || "/logo.png"}
-                              alt={user.username}
-                              fill
-                              className="object-cover"
-                              unoptimized
-                            />
-                          </div>
-                          <span className="text-white font-medium">
-                            {user.username}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-gray-300">
-                        {user.email}
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          className={
-                            user.provider === "github"
-                              ? "bg-gray-800 text-gray-200"
-                              : user.provider === "google"
-                                ? "bg-red-500/20 text-red-300"
-                                : "bg-blue-500/20 text-blue-300"
-                          }
-                        >
-                          {user.provider}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        {user.isEmailVerified ? (
-                          <Badge className="bg-green-500/20 text-green-300">
-                            Verified
-                          </Badge>
-                        ) : (
-                          <Badge className="bg-yellow-500/20 text-yellow-300">
-                            Unverified
-                          </Badge>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-gray-400 text-sm">
-                        {new Date(user.createdAt).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => {
-                              setSelectedUser(user)
-                              loadUserDetail(user._id)
-                              setEditDialogOpen(true)
-                            }}
-                            className="text-blue-400 hover:text-blue-300"
-                          >
-                            <Eye className="w-4 h-4 mr-1" />
-                            View
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => {
-                              setSelectedUser(user)
-                              loadUserDetail(user._id)
-                              setEditDialogOpen(true)
-                            }}
-                            className="text-purple-400 hover:text-purple-300"
-                          >
-                            <Edit className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => {
-                              setSelectedUser(user)
-                              setDeleteDialogOpen(true)
-                            }}
-                            className="text-red-400 hover:text-red-300"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-
-            {/* Pagination */}
-            <div className="flex items-center justify-between mt-4">
-              <p className="text-gray-400 text-sm">
-                Page {page} of {totalPages}
-              </p>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  disabled={page === 1}
-                  className="border-white/10 text-white"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={page === totalPages}
-                  className="border-white/10 text-white"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </Button>
+              <div>
+                <label className="text-sm text-white/60 mb-1 block">
+                  Email
+                </label>
+                <Input
+                  value={editForm.email}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm, email: e.target.value })
+                  }
+                  className="bg-white/5 border-white/10 text-white focus:border-[#b026ff]/50"
+                />
               </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Edit User Dialog */}
-        <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-          <DialogContent className="backdrop-blur-3xl bg-gradient-to-b from-white/10 to-black/20 border-white/10">
-            <DialogHeader>
-              <DialogTitle className="text-white">Edit User</DialogTitle>
-              <DialogDescription className="text-gray-400">
-                {selectedUser?.username}
-              </DialogDescription>
-            </DialogHeader>
-            {userDetail && (
-              <div className="space-y-4">
-                <div>
-                  <label className="text-sm text-gray-300 mb-1 block">
-                    Username
-                  </label>
-                  <Input
-                    value={editForm.username}
-                    onChange={(e) =>
-                      setEditForm({ ...editForm, username: e.target.value })
-                    }
-                    className="bg-white/5 border-white/10 text-white"
-                  />
-                </div>
-                <div>
-                  <label className="text-sm text-gray-300 mb-1 block">
-                    Email
-                  </label>
-                  <Input
-                    value={editForm.email}
-                    onChange={(e) =>
-                      setEditForm({ ...editForm, email: e.target.value })
-                    }
-                    className="bg-white/5 border-white/10 text-white"
-                  />
-                </div>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={editForm.isEmailVerified}
-                    onChange={(e) =>
-                      setEditForm({
-                        ...editForm,
-                        isEmailVerified: e.target.checked,
-                      })
-                    }
-                    className="w-4 h-4"
-                  />
-                  <label className="text-sm text-gray-300">
-                    Email Verified
-                  </label>
-                </div>
-                <div className="bg-white/5 p-4 rounded-lg border border-white/10">
-                  <p className="text-sm text-gray-400 mb-2">Statistics:</p>
-                  <div className="grid grid-cols-3 gap-2 text-sm">
-                    <div>
-                      <span className="text-gray-400">Sessions:</span>{" "}
-                      <span className="text-white">
-                        {userDetail.stats.sessionsCount}
-                      </span>
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={editForm.isEmailVerified}
+                  onChange={(e) =>
+                    setEditForm({
+                      ...editForm,
+                      isEmailVerified: e.target.checked,
+                    })
+                  }
+                  className="w-4 h-4 rounded border-white/10 bg-white/5 text-[#b026ff] focus:ring-[#b026ff]/50"
+                />
+                <label className="text-sm text-white/60">Email Verified</label>
+              </div>
+              <div className="bg-white/5 p-4 rounded-xl border border-white/5">
+                <p className="text-sm text-white/40 mb-3 font-medium uppercase tracking-wider">
+                  Statistics
+                </p>
+                <div className="grid grid-cols-3 gap-4 text-sm">
+                  <div className="text-center p-2 rounded-lg bg-white/5">
+                    <div className="text-white/40 text-xs mb-1">Sessions</div>
+                    <div className="text-white font-bold text-lg">
+                      {userDetail.stats.sessionsCount}
                     </div>
-                    <div>
-                      <span className="text-gray-400">Wishlist:</span>{" "}
-                      <span className="text-white">
-                        {userDetail.stats.wishlistCount}
-                      </span>
+                  </div>
+                  <div className="text-center p-2 rounded-lg bg-white/5">
+                    <div className="text-white/40 text-xs mb-1">Wishlist</div>
+                    <div className="text-white font-bold text-lg">
+                      {userDetail.stats.wishlistCount}
                     </div>
-                    <div>
-                      <span className="text-gray-400">Alerts:</span>{" "}
-                      <span className="text-white">
-                        {userDetail.stats.emailAlertsCount}
-                      </span>
+                  </div>
+                  <div className="text-center p-2 rounded-lg bg-white/5">
+                    <div className="text-white/40 text-xs mb-1">Alerts</div>
+                    <div className="text-white font-bold text-lg">
+                      {userDetail.stats.emailAlertsCount}
                     </div>
                   </div>
                 </div>
-                <div className="flex gap-2 justify-end">
-                  <Button
-                    variant="outline"
-                    onClick={() => setEditDialogOpen(false)}
-                    className="border-white/10 text-white"
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    onClick={handleUpdateUser}
-                    className="bg-purple-600 hover:bg-purple-700"
-                  >
-                    Save Changes
-                  </Button>
-                </div>
               </div>
-            )}
-          </DialogContent>
-        </Dialog>
-
-        {/* Delete User Dialog */}
-        <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-          <DialogContent className="backdrop-blur-3xl bg-gradient-to-b from-white/10 to-black/20 border-white/10">
-            <DialogHeader>
-              <DialogTitle className="text-white">Delete User</DialogTitle>
-              <DialogDescription className="text-gray-400">
-                Are you sure you want to delete {selectedUser?.username}? This
-                action cannot be undone.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="flex gap-2 justify-end">
-              <Button
-                variant="outline"
-                onClick={() => setDeleteDialogOpen(false)}
-                className="border-white/10 text-white"
-              >
-                Cancel
-              </Button>
-              <Button
-                onClick={() => handleDeleteUser(false)}
-                className="bg-red-600 hover:bg-red-700"
-              >
-                Delete
-              </Button>
-              <Button
-                onClick={() => handleDeleteUser(true)}
-                className="bg-red-800 hover:bg-red-900"
-              >
-                Hard Delete
-              </Button>
+              <div className="flex gap-2 justify-end pt-2">
+                <Button
+                  variant="outline"
+                  onClick={() => setEditDialogOpen(false)}
+                  className="border-white/10 text-white hover:bg-white/5 bg-transparent"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleUpdateUser}
+                  className="bg-[#b026ff] hover:bg-[#b026ff]/90 text-white"
+                >
+                  Save Changes
+                </Button>
+              </div>
             </div>
-          </DialogContent>
-        </Dialog>
-      </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete User Dialog */}
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent className="bg-[#1A1528]/90 backdrop-blur-xl border-white/10 text-white">
+          <DialogHeader>
+            <DialogTitle>Delete User</DialogTitle>
+            <DialogDescription className="text-white/40">
+              Are you sure you want to delete{" "}
+              <span className="text-white font-medium">
+                {selectedUser?.username}
+              </span>
+              ? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex gap-2 justify-end pt-4">
+            <Button
+              variant="outline"
+              onClick={() => setDeleteDialogOpen(false)}
+              className="border-white/10 text-white hover:bg-white/5 bg-transparent"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => handleDeleteUser(false)}
+              className="bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 border border-rose-500/20"
+            >
+              Soft Delete
+            </Button>
+            <Button
+              onClick={() => handleDeleteUser(true)}
+              className="bg-rose-600 hover:bg-rose-700 text-white"
+            >
+              Hard Delete
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

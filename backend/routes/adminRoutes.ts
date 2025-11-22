@@ -6,6 +6,7 @@ import Organization from "../models/Organization.js";
 import Wishlist from "../models/Wishlist.js";
 import EmailAlert from "../models/EmailAlert.js";
 import DailyStat from "../models/DailyStat.js";
+import Activity from "../models/Activity.js";
 
 const router = express.Router();
 
@@ -173,8 +174,27 @@ router.get("/stats", async (req: Request, res: Response) => {
       return `${minutes}m`;
     };
 
-    // Placeholder for recentActivity, assuming it would be calculated elsewhere or is an empty array
-    const recentActivity: any[] = [];
+    // Fetch recent activity
+    const activities = await Activity.find()
+      .sort({ createdAt: -1 })
+      .limit(15)
+      .populate("user", "username avatar email")
+      .lean();
+
+    const recentActivity = activities.map((activity: any) => {
+      const user = activity.user || { username: "System", avatar: "", email: "" };
+      return {
+        type: activity.action,
+        user: {
+          name: user.username,
+          avatar: user.avatar,
+          initials: user.username.substring(0, 2).toUpperCase(),
+        },
+        action: activity.details || activity.action,
+        amount: "", // Not used for general activities
+        date: new Date(activity.createdAt).toLocaleDateString(),
+      };
+    });
 
     // Fill in missing dates for the last 30 days (helper for sessions)
     const fillDates = (data: any[]) => {

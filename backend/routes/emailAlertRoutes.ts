@@ -1,6 +1,7 @@
 import express, { Request, Response } from "express";
 import EmailAlert from "../models/EmailAlert.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
+import Activity from "../models/Activity.js";
 
 const router = express.Router();
 
@@ -119,6 +120,14 @@ router.post("/", authMiddleware, async (req: Request, res: Response) => {
     // Clear cache for this user
     clearUserCache(userId);
 
+    // Log activity
+    await Activity.create({
+      user: userId,
+      action: "alert_created",
+      details: `Created alert for ${alertType}`,
+      ipAddress: req.ip,
+    });
+
     res.status(201).json({ alert });
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
@@ -148,6 +157,14 @@ router.delete("/:id", authMiddleware, async (req: Request, res: Response) => {
     clearUserCache(userId);
 
     res.json({ message: "Alert deactivated successfully" });
+
+    // Log activity
+    await Activity.create({
+      user: userId,
+      action: "alert_deleted",
+      details: `Deactivated alert ${req.params.id}`,
+      ipAddress: req.ip,
+    });
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     console.error("Error deactivating alert:", error);

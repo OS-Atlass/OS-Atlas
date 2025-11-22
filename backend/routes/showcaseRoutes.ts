@@ -2,6 +2,7 @@ import express, { Request, Response } from "express";
 import mongoose from "mongoose";
 import ShowcaseProject from "../models/ShowcaseProject.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
+import Activity from "../models/Activity.js";
 
 const router = express.Router();
 
@@ -211,6 +212,14 @@ router.post("/", authMiddleware, async (req: Request, res: Response) => {
       tags: tags || [],
       status: "pending",
       submittedBy: userId,
+    });
+
+    // Log activity
+    await Activity.create({
+      user: userId,
+      action: "project_submitted",
+      details: `Submitted project: ${projectName}`,
+      ipAddress: req.ip,
     });
 
     res.status(201).json({

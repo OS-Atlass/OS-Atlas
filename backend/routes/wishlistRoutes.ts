@@ -1,6 +1,7 @@
 import express, { Request, Response } from "express";
 import Wishlist from "../models/Wishlist.js";
 import { authMiddleware, AuthRequest } from "../middleware/authMiddleware.js";
+import Activity from "../models/Activity.js";
 
 const router = express.Router();
 
@@ -126,6 +127,14 @@ router.post("/add", authMiddleware, async (req: AuthRequest, res: Response) => {
       clearUserCache(userId.toString());
     }
 
+    // Log activity
+    await Activity.create({
+      user: userId,
+      action: "wishlist_add",
+      details: `Added organization ${organization_id} to wishlist`,
+      ipAddress: req.ip,
+    });
+
     res.json({ message: "Added to wishlist", wishlist });
   } catch (error: any) {
     // Handle duplicate key error gracefully (race condition)
@@ -209,6 +218,14 @@ router.post("/remove", authMiddleware, async (req: AuthRequest, res: Response) =
     }
 
     res.json({ message: "Removed from wishlist", wishlist });
+
+    // Log activity
+    await Activity.create({
+      user: userId,
+      action: "wishlist_remove",
+      details: `Removed organization ${organization_id} from wishlist`,
+      ipAddress: req.ip,
+    });
   } catch (error: any) {
     console.error("Error removing from wishlist:", error);
     res.status(500).json({ error: "Failed to remove from wishlist", message: error.message });

@@ -285,7 +285,7 @@ export async function fetchOrganizations(params: {
   if (!response.ok) {
     const errorText = await response.text().catch(() => "Unknown error")
     throw new Error(
-      `Failed to fetch organizations: ${response.status} ${response.statusText} - ${errorText}`
+      `Failed to fetch organizations: ${response.status} ${response.statusText} - ${errorText} `
     )
   }
 
@@ -380,7 +380,7 @@ export async function fetchTimelines(params?: {
       const errorText = await response.text().catch(() => "Unknown error")
       console.error("Failed to fetch timelines:", response.status, errorText)
       throw new Error(
-        `Failed to fetch timelines: ${response.status} ${response.statusText}`
+        `Failed to fetch timelines: ${response.status} ${response.statusText} `
       )
     }
 
@@ -473,8 +473,8 @@ export async function fetchStatistics(params?: {
       const errorMessage =
         errorData.message ||
         errorData.error ||
-        `HTTP ${response.status}: ${response.statusText}`
-      throw new Error(`Failed to fetch statistics: ${errorMessage}`)
+        `HTTP ${response.status}: ${response.statusText} `
+      throw new Error(`Failed to fetch statistics: ${errorMessage} `)
     }
 
     return response.json()
@@ -696,7 +696,7 @@ export async function submitShowcaseProject(
       const missingFields = Object.entries(errorData.details)
         .filter(([, missing]) => missing)
         .map(([field]) => field)
-      throw new Error(`Missing required fields: ${missingFields.join(", ")}`)
+      throw new Error(`Missing required fields: ${missingFields.join(", ")} `)
     }
 
     throw new Error(
@@ -897,7 +897,7 @@ export async function fetchUserPRs(token: string): Promise<PRsResponse> {
         errorData = await response.json()
       } catch {
         // If response is not JSON, use status text
-        const errorMsg = `Failed to fetch pull requests: ${response.status} ${response.statusText}`
+        const errorMsg = `Failed to fetch pull requests: ${response.status} ${response.statusText} `
         console.error("Analytics API Error:", errorMsg)
         throw new Error(errorMsg)
       }
@@ -905,7 +905,7 @@ export async function fetchUserPRs(token: string): Promise<PRsResponse> {
       const errorMessage =
         errorData.message ||
         errorData.error ||
-        `Failed to fetch pull requests (${response.status})`
+        `Failed to fetch pull requests(${response.status})`
       console.error("Analytics API Error:", errorMessage, errorData)
       throw new Error(errorMessage)
     }
@@ -936,14 +936,14 @@ export async function fetchUserOpenedIssues(
       errorData = await response.json()
     } catch {
       throw new Error(
-        `Failed to fetch opened issues: ${response.status} ${response.statusText}`
+        `Failed to fetch opened issues: ${response.status} ${response.statusText} `
       )
     }
 
     const errorMessage =
       errorData.message ||
       errorData.error ||
-      `Failed to fetch opened issues (${response.status})`
+      `Failed to fetch opened issues(${response.status})`
     throw new Error(errorMessage)
   }
 
@@ -968,14 +968,14 @@ export async function fetchUserAssignedIssues(
       errorData = await response.json()
     } catch {
       throw new Error(
-        `Failed to fetch assigned issues: ${response.status} ${response.statusText}`
+        `Failed to fetch assigned issues: ${response.status} ${response.statusText} `
       )
     }
 
     const errorMessage =
       errorData.message ||
       errorData.error ||
-      `Failed to fetch assigned issues (${response.status})`
+      `Failed to fetch assigned issues(${response.status})`
     throw new Error(errorMessage)
   }
 
@@ -1431,6 +1431,64 @@ export const fetchAdminOrganizations = async (
   if (!response.ok) {
     const error = await response.json()
     throw new Error(error.message || "Failed to fetch organizations")
+  }
+
+  return response.json()
+}
+
+/**
+ * Fetch suggestions for admin with status filter
+ */
+export const fetchAdminSuggestions = async (
+  token: string,
+  status: string = "pending"
+): Promise<{ suggestions: CommunitySuggestion[] }> => {
+  const response = await fetch(
+    `${API_BASE_URL}/api/community-suggestions/admin/suggestions?status=${status}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  )
+
+  if (!response.ok) {
+    const error = await response.json()
+    throw new Error(error.message || "Failed to fetch suggestions")
+  }
+
+  return response.json()
+}
+
+/**
+ * Update suggestion status (approve/reject)
+ */
+export const updateSuggestionStatus = async (
+  token: string,
+  id: string,
+  data: {
+    status: "approved" | "rejected"
+    reviewNotes?: string
+    suggestedValue?: string
+    additionalInfo?: string
+    links?: Array<{ url: string; label: string }>
+  }
+): Promise<{ suggestion: CommunitySuggestion; message: string }> => {
+  const response = await fetch(
+    `${API_BASE_URL}/api/community-suggestions/${id}/status`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(data),
+    }
+  )
+
+  if (!response.ok) {
+    const error = await response.json()
+    throw new Error(error.message || "Failed to update suggestion")
   }
 
   return response.json()

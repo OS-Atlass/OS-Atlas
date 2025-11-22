@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { fetchAdminStats } from "@/lib/api"
+import { fetchAdminStats, fetchAdminSuggestions } from "@/lib/api"
 import { useAdminInactivity } from "@/hooks/useAdminInactivity"
 import { Button } from "@/components/ui/button"
 import { StatsCard } from "@/components/dashboard/StatsCard"
@@ -11,6 +11,18 @@ import { EmployeeDistributionChart } from "@/components/dashboard/EmployeeDistri
 import { RecentActivityTable } from "@/components/dashboard/RecentActivityTable"
 import { Settings, LogOut } from "lucide-react"
 
+interface Activity {
+  type: string
+  user: {
+    name: string
+    avatar?: string
+    initials: string
+  }
+  action: string
+  amount: string
+  date: string
+}
+
 interface AdminStats {
   overview?: {
     totalUsers?: number
@@ -18,7 +30,6 @@ interface AdminStats {
     totalSessions?: number
     recentSessions?: number
     totalOrganizations?: number
-    avgActiveTime?: string
   }
   charts?: {
     userGrowth?: Array<{ value: number }>
@@ -30,9 +41,9 @@ interface AdminStats {
     cancelled?: number
   }
   users?: {
-    byProvider?: unknown
+    byProvider?: Record<string, number>
   }
-  recentActivity?: unknown
+  recentActivity?: Activity[]
 }
 
 interface AdminUser {
@@ -46,6 +57,7 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null)
+  const [pendingCount, setPendingCount] = useState(0)
 
   // Monitor inactivity - logout after 10 seconds of no activity
   useAdminInactivity()
@@ -71,8 +83,14 @@ export default function AdminDashboard() {
     const loadStats = async () => {
       try {
         setLoading(true)
-        const data = await fetchAdminStats(adminToken)
-        setStats(data)
+        const [statsData, suggestionsData] = await Promise.all([
+          fetchAdminStats(adminToken),
+          fetchAdminSuggestions(adminToken, "pending"),
+        ])
+        console.log("Suggestions Data:", suggestionsData)
+        console.log("Pending Count:", suggestionsData.suggestions.length)
+        setStats(statsData)
+        setPendingCount(suggestionsData.suggestions.length)
       } catch (err: unknown) {
         console.error("Error loading admin stats:", err)
         const errorMessage =
@@ -170,6 +188,19 @@ export default function AdminDashboard() {
               </Button>
             </div>
           )}
+          <div className="relative">
+            <Button
+              onClick={() => router.push("/pgpnsn/suggestions")}
+              className="bg-[#b026ff]/10 text-[#b026ff] hover:bg-[#b026ff]/20 border border-[#b026ff]/20"
+            >
+              Review Suggestions
+            </Button>
+            {pendingCount > 0 && (
+              <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] text-white pointer-events-none">
+                {pendingCount}
+              </span>
+            )}
+          </div>
           <button className="p-2 rounded-full bg-[#1A1528] border border-white/10 text-white/60 hover:text-white transition-colors">
             <Settings className="w-5 h-5" />
           </button>
@@ -184,6 +215,16 @@ export default function AdminDashboard() {
           change={stats?.overview?.recentUsers || 0}
           data={stats?.charts?.userGrowth || mockTrendData}
           color="#b026ff"
+          action={
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-6 px-2 text-xs text-white/40 hover:text-white hover:bg-white/10"
+              onClick={() => router.push("/pgpnsn/users")}
+            >
+              See All
+            </Button>
+          }
         />
         <StatsCard
           title="Total Sessions"
@@ -198,13 +239,6 @@ export default function AdminDashboard() {
           change={0}
           data={mockTrendData}
           color="#ff26b9"
-        />
-        <StatsCard
-          title="Avg Active Time"
-          value={stats?.overview?.avgActiveTime || "0m"}
-          change={0}
-          data={mockTrendData}
-          color="#26ff8c"
         />
       </div>
 

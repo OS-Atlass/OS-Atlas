@@ -9,6 +9,7 @@ interface StatsCardProps {
   change: number
   data: { value: number }[]
   color: string
+  action?: React.ReactNode
 }
 
 export function StatsCard({
@@ -17,6 +18,7 @@ export function StatsCard({
   change,
   data,
   color,
+  action,
 }: StatsCardProps) {
   const isPositive = change >= 0
 
@@ -30,9 +32,12 @@ export function StatsCard({
 
       <div className="relative z-10 flex flex-col h-full justify-between">
         <div>
-          <h3 className="text-sm font-medium text-white/60 uppercase tracking-wider mb-1">
-            {title}
-          </h3>
+          <div className="flex justify-between items-start mb-1">
+            <h3 className="text-sm font-medium text-white/60 uppercase tracking-wider">
+              {title}
+            </h3>
+            {action}
+          </div>
           <div className="flex items-baseline gap-3">
             <span className="text-3xl font-bold text-white tracking-tight">
               {value}
