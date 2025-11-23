@@ -16,7 +16,6 @@ import FilterSidebar from "@/components/FilterSidebar"
 import MobileFilterDrawer from "@/components/MobileFilterDrawer"
 import ActiveFilterChips from "@/components/ActiveFilterChips"
 import OrganizationGrid from "@/components/OrganizationGrid"
-import ProgramSelectionModal from "@/components/ProgramSelectionModal"
 import CompareOrganizations from "@/components/CompareOrganizations"
 import { useSidebar } from "@/components/ui/sidebar"
 
@@ -1157,12 +1156,6 @@ function OrganizationsPageContent() {
 
   return (
     <>
-      {/* Program Selection Modal */}
-      <ProgramSelectionModal
-        isOpen={showProgramModal}
-        onClose={() => setShowProgramModal(false)}
-      />
-
       {/* Hero Section */}
       <div className="relative">
         <div className="relative w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8">

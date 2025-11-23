@@ -6,7 +6,6 @@ import Link from "next/link"
 import { Heart, Plus } from "lucide-react"
 import { Organization } from "@/lib/api"
 import OrganizationCard from "@/components/OrganizationCard"
-import ProgramSelectionModal from "@/components/ProgramSelectionModal"
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
@@ -92,12 +91,6 @@ export default function WishlistPage() {
 
   return (
     <>
-      {/* Program Selection Modal */}
-      <ProgramSelectionModal
-        isOpen={showProgramModal}
-        onClose={() => setShowProgramModal(false)}
-      />
-
       {/* Main Content */}
       {!authLoading && !isAuthenticated ? (
         <div className="flex items-center justify-center min-h-[calc(100vh-120px)]">
