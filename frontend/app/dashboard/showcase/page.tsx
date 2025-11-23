@@ -78,7 +78,53 @@ export default function ShowcasePage() {
         token: finalToken,
       })
 
-      setProjects(data.projects)
+      console.log(`[Showcase] Fetched ${data.projects.length} projects, user:`, user?._id, user?.username)
+      
+      // CRITICAL SECURITY: Apply strict filtering on frontend
+      // For authenticated users: ONLY show their own projects (all statuses)
+      // For unauthenticated users: Only show approved projects (shouldn't happen in dashboard)
+      const filteredProjects = data.projects.filter((project) => {
+        // If user is authenticated, ONLY show projects that belong to them (all statuses)
+        if (isAuthenticated && user) {
+          if (!project.submittedBy) {
+            console.log(`[Showcase] Filtering out project ${project._id} - no submittedBy`);
+            return false;
+          }
+          
+          // Extract submittedBy ID
+          let submittedById: string | null = null;
+          if (typeof project.submittedBy === "object" && project.submittedBy !== null) {
+            submittedById = (project.submittedBy as any)._id || (project.submittedBy as any).id || null;
+          } else {
+            submittedById = String(project.submittedBy);
+          }
+          
+          if (!submittedById) {
+            console.log(`[Showcase] Filtering out project ${project._id} - cannot determine submitter`);
+            return false;
+          }
+          
+          const userMatches = String(submittedById) === String(user._id);
+          
+          if (!userMatches) {
+            console.warn(`[Showcase] SECURITY: Filtering out project ${project._id} (status: ${project.status}) - submittedBy ${submittedById} doesn't match user ${user._id}`);
+            return false;
+          }
+          
+          console.log(`[Showcase] Allowing project ${project._id} (status: ${project.status}) - belongs to current user`);
+          return true;
+        }
+        
+        // Unauthenticated: only show approved (shouldn't happen in dashboard, but safety check)
+        if (project.status === "approved") {
+          return true;
+        }
+        
+        return false;
+      });
+      
+      console.log(`[Showcase] After filtering: ${filteredProjects.length} projects visible to user`);
+      setProjects(filteredProjects)
     } catch (err) {
       console.error("Failed to load projects:", err)
     } finally {
@@ -469,7 +515,51 @@ export default function ShowcasePage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projects.map((project) => (
+          {projects
+            .filter((project) => {
+              // SECURITY: Strict filtering to ensure privacy
+              // Only approved projects are visible to everyone
+              if (project.status === "approved") {
+                return true;
+              }
+              
+              // For ALL non-approved statuses (pending, draft, changes_requested, rejected),
+              // ONLY show to the submitting user - NO ONE ELSE should see them
+              if (!isAuthenticated || !user) {
+                // Not logged in - can't see any non-approved projects
+                return false;
+              }
+              
+              if (!project.submittedBy) {
+                // No submitter info - don't show non-approved projects
+                return false;
+              }
+              
+              // Extract submittedBy ID - handle both populated object and string/ObjectId
+              let submittedById: string | null = null;
+              if (typeof project.submittedBy === "object" && project.submittedBy !== null) {
+                submittedById = (project.submittedBy as any)._id || (project.submittedBy as any).id || null;
+              } else {
+                submittedById = String(project.submittedBy);
+              }
+              
+              if (!submittedById) {
+                // Can't determine submitter - don't show
+                return false;
+              }
+              
+              // CRITICAL: Only show if this project belongs to the current user
+              const userMatches = String(submittedById) === String(user._id);
+              
+              if (!userMatches) {
+                // This is another student's non-approved project - HIDE IT
+                return false;
+              }
+              
+              // This is the user's own project - show it
+              return true;
+            })
+            .map((project) => (
             <div
               key={project._id}
               className="p-6 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl hover:shadow-lg hover:border-[#8A6FA0]/50 transition-all"
