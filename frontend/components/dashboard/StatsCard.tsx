@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowUpRight, ArrowDownRight } from "lucide-react"
+import { ArrowUpRight, ArrowDownRight, LucideIcon } from "lucide-react"
 import { Area, AreaChart, ResponsiveContainer, Tooltip } from "recharts"
 
 interface StatsCardProps {
@@ -10,6 +10,7 @@ interface StatsCardProps {
   data: { value: number }[]
   color: string
   action?: React.ReactNode
+  icon?: LucideIcon
 }
 
 export function StatsCard({
@@ -19,6 +20,7 @@ export function StatsCard({
   data,
   color,
   action,
+  icon: Icon,
 }: StatsCardProps) {
   const isPositive = change >= 0
 
@@ -33,9 +35,16 @@ export function StatsCard({
       <div className="relative z-10 flex flex-col h-full justify-between">
         <div>
           <div className="flex justify-between items-start mb-1">
-            <h3 className="text-sm font-medium text-white/60 uppercase tracking-wider">
-              {title}
-            </h3>
+            <div className="flex items-center gap-2">
+              {Icon && (
+                <div className="p-2 rounded-lg bg-white/5">
+                  <Icon className="w-4 h-4" style={{ color }} />
+                </div>
+              )}
+              <h3 className="text-sm font-medium text-white/60 uppercase tracking-wider">
+                {title}
+              </h3>
+            </div>
             {action}
           </div>
           <div className="flex items-baseline gap-3">
@@ -43,11 +52,10 @@ export function StatsCard({
               {value}
             </span>
             <div
-              className={`flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${
-                isPositive
-                  ? "bg-emerald-500/10 text-emerald-400"
-                  : "bg-rose-500/10 text-rose-400"
-              }`}
+              className={`flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${isPositive
+                ? "bg-emerald-500/10 text-emerald-400"
+                : "bg-rose-500/10 text-rose-400"
+                }`}
             >
               {isPositive ? (
                 <ArrowUpRight className="h-3 w-3" />
@@ -57,7 +65,7 @@ export function StatsCard({
               {Math.abs(change)}%
             </div>
           </div>
-          <p className="text-xs text-white/40 mt-2">Compared to last month</p>
+          <p className="text-xs text-white/40 mt-2">Compared to yesterday</p>
         </div>
 
         <div className="h-16 mt-4 -mx-2">
@@ -68,21 +76,25 @@ export function StatsCard({
                   id={`gradient-${title}`}
                   x1="0"
                   y1="0"
-                  x2="0"
-                  y2="1"
+                  x2="1"
+                  y2="0"
                 >
-                  <stop offset="0%" stopColor={color} stopOpacity={0.3} />
-                  <stop offset="100%" stopColor={color} stopOpacity={0} />
+                  <stop offset="0%" stopColor={color} stopOpacity={0.15} />
+                  <stop offset="50%" stopColor={color} stopOpacity={0.25} />
+                  <stop offset="100%" stopColor={color} stopOpacity={0.1} />
                 </linearGradient>
               </defs>
               <Tooltip cursor={false} content={() => null} />
               <Area
-                type="monotone"
+                type="basis"
                 dataKey="value"
                 stroke={color}
-                strokeWidth={2}
+                strokeWidth={3}
                 fill={`url(#gradient-${title})`}
+                fillOpacity={0.15}
+                style={{ filter: `drop-shadow(0 0 8px ${color}80)` }}
                 animationDuration={1000}
+                isAnimationActive={true}
               />
             </AreaChart>
           </ResponsiveContainer>

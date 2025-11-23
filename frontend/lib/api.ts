@@ -289,7 +289,7 @@ export async function fetchOrganizations(params: {
       if (errorMessage === "Failed to fetch") {
         throw new Error(
           "Network error: Unable to connect to backend server. Please check if the server is running at " +
-            API_BASE_URL
+          API_BASE_URL
         )
       }
       throw error instanceof Error ? error : new Error(String(error))
@@ -562,9 +562,9 @@ export async function createEmailAlert(
   token: string,
   alert: {
     alertType:
-      | "program_announcement"
-      | "new_mentorship"
-      | "application_reminder"
+    | "program_announcement"
+    | "new_mentorship"
+    | "application_reminder"
     program?: "GSoC" | "LFX" | "SoB" | "ESoC"
     technology?: string
     year?: number
@@ -719,8 +719,8 @@ export async function submitShowcaseProject(
 
     throw new Error(
       errorData.error ||
-        errorData.message ||
-        "Failed to submit showcase project"
+      errorData.message ||
+      "Failed to submit showcase project"
     )
   }
 
@@ -732,11 +732,11 @@ export interface CommunitySuggestion {
   organization: string
   organizationName: string
   suggestionType:
-    | "add_technology"
-    | "add_mentor_link"
-    | "add_community_chat"
-    | "update_description"
-    | "add_other"
+  | "add_technology"
+  | "add_mentor_link"
+  | "add_community_chat"
+  | "update_description"
+  | "add_other"
   field?: string
   currentValue?: string
   suggestedValue: string
@@ -771,11 +771,11 @@ export async function submitCommunitySuggestion(
     organization: string
     organizationName: string
     suggestionType:
-      | "add_technology"
-      | "add_mentor_link"
-      | "add_community_chat"
-      | "update_description"
-      | "add_other"
+    | "add_technology"
+    | "add_mentor_link"
+    | "add_community_chat"
+    | "update_description"
+    | "add_other"
     field?: string
     currentValue?: string
     suggestedValue: string
@@ -944,13 +944,16 @@ export interface IssuesResponse {
 
 // Program-specific analytics types
 export interface ProgramPR {
+  id: number
   orgName: string
   repoName: string
   title: string
   url: string
+  number: number
   state: string
   createdAt: string
   updatedAt: string
+  mergedAt?: string | null
 }
 
 export interface ProgramIssue {
@@ -976,9 +979,10 @@ export interface ProgramAnalyticsResponse {
   }
 }
 
-export async function fetchUserPRs(token: string): Promise<PRsResponse> {
+export async function fetchUserPRs(token: string, refresh: boolean = false): Promise<PRsResponse> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/analytics/prs`, {
+    const url = `${API_BASE_URL}/api/analytics/prs${refresh ? "?refresh=true" : ""}`;
+    const response = await fetch(url, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -1015,9 +1019,11 @@ export async function fetchUserPRs(token: string): Promise<PRsResponse> {
 }
 
 export async function fetchUserOpenedIssues(
-  token: string
+  token: string,
+  refresh: boolean = false
 ): Promise<IssuesResponse> {
-  const response = await fetch(`${API_BASE_URL}/api/analytics/issues/opened`, {
+  const url = `${API_BASE_URL}/api/analytics/issues/opened${refresh ? "?refresh=true" : ""}`;
+  const response = await fetch(url, {
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -1044,16 +1050,15 @@ export async function fetchUserOpenedIssues(
 }
 
 export async function fetchUserAssignedIssues(
-  token: string
+  token: string,
+  refresh: boolean = false
 ): Promise<IssuesResponse> {
-  const response = await fetch(
-    `${API_BASE_URL}/api/analytics/issues/assigned`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  )
+  const url = `${API_BASE_URL}/api/analytics/issues/assigned${refresh ? "?refresh=true" : ""}`;
+  const response = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
 
   if (!response.ok) {
     let errorData: AnalyticsError = {}
@@ -1077,18 +1082,26 @@ export async function fetchUserAssignedIssues(
 
 // Program-specific analytics types
 export interface ProgramPR {
+  id: number
   url: string
   title: string
+  number: number
   orgName: string
   repoName: string
+  state: string
+  createdAt: string
   updatedAt: string
 }
 
 export interface ProgramIssue {
+  id: number
   url: string
   title: string
+  number: number
   orgName: string
   repoName: string
+  state: string
+  createdAt: string
   updatedAt: string
 }
 
@@ -1107,15 +1120,16 @@ export interface ProgramAnalyticsResponse {
 
 export async function fetchProgramAnalytics(
   token: string,
-  program: "GSoC" | "LFX" | "SoB" | "ESoC"
+  program: "GSoC" | "LFX" | "SoB" | "ESoC",
+  refresh: boolean = false
 ): Promise<ProgramAnalyticsResponse> {
   try {
     // Fetch all PRs and issues
     const [prsResponse, openedIssuesResponse, assignedIssuesResponse] =
       await Promise.all([
-        fetchUserPRs(token),
-        fetchUserOpenedIssues(token),
-        fetchUserAssignedIssues(token),
+        fetchUserPRs(token, refresh),
+        fetchUserOpenedIssues(token, refresh),
+        fetchUserAssignedIssues(token, refresh),
       ])
 
     // Fetch organizations for the selected program to filter repositories
@@ -1164,21 +1178,34 @@ export async function fetchProgramAnalytics(
     programPRs.forEach((pr) => {
       const { orgName, repoName } = extractNames(pr.repository.fullName)
       const programPR: ProgramPR = {
+        id: pr.id,
         url: pr.url,
         title: pr.title,
+        number: pr.number,
         orgName,
         repoName,
         state: pr.state,
         createdAt: pr.createdAt,
         updatedAt: pr.updatedAt,
+        mergedAt: pr.mergedAt || null,
       }
 
-      if (pr.mergedAt) {
-        mergedPRs.push(programPR)
-      } else if (pr.state === "open") {
+      // Categorize PRs: merged PRs have mergedAt, open PRs have state="open", closed PRs have state="closed" but no mergedAt
+      if (pr.state === "open") {
         openPRs.push(programPR)
+      } else if (pr.state === "closed") {
+        if (pr.mergedAt) {
+          mergedPRs.push(programPR)
+        } else {
+          closedPRs.push(programPR)
+        }
       } else {
-        closedPRs.push(programPR)
+        // Fallback: if state is unknown, check mergedAt
+        if (pr.mergedAt) {
+          mergedPRs.push(programPR)
+        } else {
+          closedPRs.push(programPR)
+        }
       }
     })
 
@@ -1193,8 +1220,10 @@ export async function fetchProgramAnalytics(
     programOpenedIssues.forEach((issue) => {
       const { orgName, repoName } = extractNames(issue.repository.fullName)
       const programIssue: ProgramIssue = {
+        id: issue.id,
         url: issue.url,
         title: issue.title,
+        number: issue.number,
         orgName,
         repoName,
         state: issue.state,
@@ -1219,8 +1248,10 @@ export async function fetchProgramAnalytics(
       (issue) => {
         const { orgName, repoName } = extractNames(issue.repository.fullName)
         return {
+          id: issue.id,
           url: issue.url,
           title: issue.title,
+          number: issue.number,
           orgName,
           repoName,
           state: issue.state,
@@ -1621,4 +1652,72 @@ export const updateSuggestionStatus = async (
   }
 
   return response.json()
+}
+
+/**
+ * User Activity types
+ */
+export interface UserActivity {
+  _id: string
+  user?: string
+  action: string
+  details?: string
+  ipAddress?: string
+  createdAt: string
+}
+
+export interface UserActivitiesResponse {
+  activities: UserActivity[]
+}
+
+/**
+ * Fetch user activities
+ */
+export const fetchUserActivities = async (
+  token: string,
+  limit: number = 50
+): Promise<UserActivitiesResponse> => {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/api/user/activities?limit=${limit}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      }
+    )
+
+    if (!response.ok) {
+      let error: any = {}
+      try {
+        error = await response.json()
+      } catch {
+        error = { message: `HTTP ${response.status}: ${response.statusText}` }
+      }
+      
+      if (response.status === 401 || response.status === 403) {
+        throw new AuthError(
+          error.message || error.error || "Authentication failed",
+          response.status
+        )
+      }
+      throw new Error(
+        error.message || error.error || `Failed to fetch user activities (${response.status})`
+      )
+    }
+
+    const data = await response.json()
+    return { activities: data.activities || [] }
+  } catch (err) {
+    // Re-throw AuthError as-is
+    if (err instanceof AuthError) {
+      throw err
+    }
+    // Wrap other errors
+    if (err instanceof Error) {
+      throw err
+    }
+    throw new Error("Failed to fetch user activities: Unknown error")
+  }
 }

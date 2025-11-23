@@ -24,6 +24,13 @@ const activitySchema = new mongoose.Schema({
       "alert_deleted",
       "profile_updated",
       "project_submitted",
+      "issue_opened",
+      "issue_closed",
+      "issue_reopened",
+      "pr_opened",
+      "pr_closed",
+      "pr_merged",
+      "pr_commented",
     ],
   },
   details: {
