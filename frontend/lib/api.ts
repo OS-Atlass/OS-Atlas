@@ -332,6 +332,18 @@ export async function fetchOrganizationBySlug(
   return response.json()
 }
 
+export async function fetchOrganizationNameById(
+  id: string
+): Promise<{ name: string }> {
+  const response = await fetch(`${API_BASE_URL}/api/organizations/id/${id}`)
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch organization name")
+  }
+
+  return response.json()
+}
+
 export interface Phase {
   name: string
   start_date: string

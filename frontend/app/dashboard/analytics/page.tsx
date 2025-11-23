@@ -246,7 +246,44 @@ export default function AnalyticsPage() {
       loadingActivitiesRef.current = true
       setLoadingActivities(true)
       const data = await fetchUserActivities(token, 50)
-      setRecentActivities(data.activities || [])
+      const activities = data.activities || []
+      
+      // Enhance activities with organization names for old format activities
+      const enhancedActivities = await Promise.all(
+        activities.map(async (activity) => {
+          // Check if this is a wishlist activity with an organization ID
+          if (
+            (activity.action === "wishlist_add" || activity.action === "wishlist_remove") &&
+            activity.details &&
+            activity.details.includes("organization")
+          ) {
+            // Check if details contains an ObjectId (24 hex characters)
+            const orgIdMatch = activity.details.match(/organization\s+([a-f0-9]{24})(\s|$)/i);
+            if (orgIdMatch) {
+              const orgId = orgIdMatch[1];
+              try {
+                const { fetchOrganizationNameById } = await import("@/lib/api");
+                const orgData = await fetchOrganizationNameById(orgId);
+                // Update details with organization name
+                return {
+                  ...activity,
+                  details: activity.details.replace(
+                    `organization ${orgId}`,
+                    `organization ${orgData.name}`
+                  ),
+                };
+              } catch (err) {
+                console.warn(`Failed to fetch organization name for ${orgId}:`, err);
+                // Return activity as-is if fetch fails
+                return activity;
+              }
+            }
+          }
+          return activity;
+        })
+      );
+      
+      setRecentActivities(enhancedActivities)
       hasLoadedRef.current = true
     } catch (err: unknown) {
       console.error("Error loading activities:", err)
@@ -325,7 +362,26 @@ export default function AnalyticsPage() {
   // Helper to format activity message
   const formatActivityMessage = (activity: UserActivity) => {
     const { action, details } = activity
-    if (details) return details
+    
+    // If details exist, use it (it may contain organization name or other info)
+    if (details) {
+      // For wishlist activities, check if details contains organization ID (for backward compatibility)
+      if ((action === "wishlist_add" || action === "wishlist_remove") && details.includes("organization")) {
+        // Check if it's an ObjectId (24 hex characters) - if so, it's an old format
+        // Pattern: "Added organization <id>" where id is 24 hex chars
+        const orgIdMatch = details.match(/organization\s+([a-f0-9]{24})(\s|$)/i);
+        if (orgIdMatch) {
+          // Old format with just ID - return generic message
+          return action === "wishlist_add" 
+            ? "Added an organization to wishlist"
+            : "Removed an organization from wishlist";
+        }
+        // New format with organization name - return as is
+        // Format: "Added organization <OrgName> to wishlist"
+        return details;
+      }
+      return details;
+    }
 
     switch (action) {
       case "project_submitted":
@@ -966,6 +1022,7 @@ export default function AnalyticsPage() {
             ]}
             color={CHART_COLORS.prs}
             icon={GitPullRequest}
+            loading={loading || refreshing}
           />
           <StatsCard
             title="Merged PRs"
@@ -983,6 +1040,7 @@ export default function AnalyticsPage() {
             ]}
             color="#22c55e"
             icon={CheckCircle2}
+            loading={loading || refreshing}
           />
           <StatsCard
             title="Total Issues"
@@ -1000,6 +1058,7 @@ export default function AnalyticsPage() {
             ]}
             color={CHART_COLORS.issues}
             icon={AlertCircle}
+            loading={loading || refreshing}
           />
         </div>
 
@@ -1050,9 +1109,9 @@ export default function AnalyticsPage() {
               totalLabel={pieChartType === "prs" ? "Total Pull Requests" : "Total Issues"}
               totalCount={pieChartType === "prs" ? stats.totalPRs : stats.uniqueTotalIssues}
               emptyStateIcon={pieChartType === "prs" ? GitPullRequest : AlertCircle}
-              emptyStateMessage={pieChartType === "prs" ? "No pull requests found" : "No issues found"}
+              emptyStateMessage={pieChartType === "prs" ? "No available data to show" : "No available data to show"}
               tooltipLabel={pieChartType === "prs" ? "PRs" : "Issues"}
-              loading={loading}
+              loading={loading || refreshing}
               hideHeader={true}
             />
           </div>
@@ -1076,13 +1135,27 @@ export default function AnalyticsPage() {
               </div>
             </div>
             <div className="h-[320px] w-full -mx-0">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={stats.orgBreakdown.slice(0, 6)}
-                  margin={{ top: 0, right: 0, left: 0, bottom: 60 }}
-                  barGap={0}
-                  barCategoryGap="20%"
-                >
+              {loading || refreshing ? (
+                <div className="h-full w-full flex items-center justify-center">
+                  <div className="flex flex-col items-center gap-3">
+                    <div className="inline-block animate-spin rounded-full h-10 w-10 border-b-2" style={{ borderColor: CHART_COLORS.prs }}></div>
+                    <p className="text-white/50 text-sm">Loading chart data...</p>
+                  </div>
+                </div>
+              ) : stats.orgBreakdown.length === 0 ? (
+                <div className="h-full w-full flex flex-col items-center justify-center text-white/40">
+                  <BarChart3 className="w-12 h-12 mb-3 opacity-30" />
+                  <p className="text-sm">No available data to show</p>
+                  <p className="text-xs text-white/30 mt-1">Start contributing to organizations to see data here</p>
+                </div>
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={stats.orgBreakdown.slice(0, 6)}
+                    margin={{ top: 0, right: 0, left: 0, bottom: 60 }}
+                    barGap={0}
+                    barCategoryGap="20%"
+                  >
                   <defs>
                     <linearGradient id="prBarGradient" x1="0" y1="0" x2="1" y2="0">
                       <stop offset="0%" stopColor={CHART_COLORS.prs} stopOpacity={1} />
@@ -1150,6 +1223,7 @@ export default function AnalyticsPage() {
                   />
                 </BarChart>
               </ResponsiveContainer>
+              )}
             </div>
           </div>
         </div>
@@ -1196,12 +1270,26 @@ export default function AnalyticsPage() {
               </div>
             </div>
             <div className="h-[320px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                {activityChartType === "bar" ? (
-                  <BarChart
-                    data={stats.activityByMonth}
-                    margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-                  >
+              {loading || refreshing ? (
+                <div className="h-full w-full flex items-center justify-center">
+                  <div className="flex flex-col items-center gap-3">
+                    <div className="inline-block animate-spin rounded-full h-10 w-10 border-b-2" style={{ borderColor: CHART_COLORS.prs }}></div>
+                    <p className="text-white/50 text-sm">Loading chart data...</p>
+                  </div>
+                </div>
+              ) : stats.activityByMonth.length === 0 ? (
+                <div className="h-full w-full flex flex-col items-center justify-center text-white/40">
+                  <Activity className="w-12 h-12 mb-3 opacity-30" />
+                  <p className="text-sm">No available data to show</p>
+                  <p className="text-xs text-white/30 mt-1">Your activity will appear here once you start contributing</p>
+                </div>
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                  {activityChartType === "bar" ? (
+                    <BarChart
+                      data={stats.activityByMonth}
+                      margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                    >
                     <CartesianGrid
                       strokeDasharray="3 3"
                       stroke="#ffffff"
@@ -1321,6 +1409,7 @@ export default function AnalyticsPage() {
                   </AreaChart>
                 )}
               </ResponsiveContainer>
+              )}
             </div>
           </div>
         </div>

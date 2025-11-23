@@ -127,11 +127,25 @@ router.post("/add", authMiddleware, async (req: AuthRequest, res: Response) => {
       clearUserCache(userId.toString());
     }
 
-    // Log activity
+    // Log activity with organization name
+    // Fetch organization name before logging
+    let orgName = organization_id;
+    try {
+      const Organization = (await import("../models/Organization.js")).default;
+      const org = await Organization.findById(organization_id).select("name");
+      if (org && org.name) {
+        orgName = org.name;
+      } else {
+        console.warn(`Organization not found for ID: ${organization_id}`);
+      }
+    } catch (err) {
+      console.error("Failed to fetch organization name for activity:", err);
+    }
+    
     await Activity.create({
       user: userId,
       action: "wishlist_add",
-      details: `Added organization ${organization_id} to wishlist`,
+      details: `Added organization ${orgName} to wishlist`,
       ipAddress: req.ip,
     });
 
@@ -200,6 +214,20 @@ router.post("/remove", authMiddleware, async (req: AuthRequest, res: Response) =
       return res.status(404).json({ error: "Wishlist not found" });
     }
 
+    // Get organization name before removing
+    let orgName = organization_id;
+    try {
+      const Organization = (await import("../models/Organization.js")).default;
+      const org = await Organization.findById(organization_id).select("name");
+      if (org && org.name) {
+        orgName = org.name;
+      } else {
+        console.warn(`Organization not found for ID: ${organization_id}`);
+      }
+    } catch (err) {
+      console.error("Failed to fetch organization name for activity:", err);
+    }
+
     // Remove from wishlist
     wishlist.items = wishlist.items.filter(
       (item) => item.organization_id.toString() !== organization_id
@@ -217,11 +245,11 @@ router.post("/remove", authMiddleware, async (req: AuthRequest, res: Response) =
       clearUserCache(userId.toString());
     }
 
-    // Log activity (fire-and-forget, before sending response)
+    // Log activity with organization name (fire-and-forget, before sending response)
     Activity.create({
       user: userId,
       action: "wishlist_remove",
-      details: `Removed organization ${organization_id} from wishlist`,
+      details: `Removed organization ${orgName} from wishlist`,
       ipAddress: req.ip,
     }).catch((error) => {
       console.error("Failed to log activity for wishlist removal:", error);

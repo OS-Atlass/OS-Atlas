@@ -1,6 +1,6 @@
 "use client"
 
-import { PieChart, Loader2 } from "lucide-react"
+import { PieChart } from "lucide-react"
 import {
   PieChart as RechartsPieChart,
   Pie,
@@ -51,18 +51,16 @@ export function DistributionPieChart({
         </div>
       )}
 
-      {loading ? (
-        <div
-          className="flex items-center justify-center"
-          style={{ height: "250px" }}
-        >
-          <div className="text-center">
-            <Loader2 className="w-8 h-8 text-[#b026ff] animate-spin mx-auto mb-3" />
-            <p className="text-sm text-white/60">Loading chart data...</p>
+      <div className="h-[250px] w-full">
+        {loading ? (
+          <div className="h-full w-full flex items-center justify-center">
+            <div className="flex flex-col items-center gap-3">
+              <div className="inline-block animate-spin rounded-full h-10 w-10 border-b-2" style={{ borderColor: "#b026ff" }}></div>
+              <p className="text-white/50 text-sm">Loading chart data...</p>
+            </div>
           </div>
-        </div>
-      ) : hasData ? (
-        <div className="relative h-[250px] w-full flex items-center justify-center">
+        ) : hasData ? (
+          <div className="relative h-full w-full flex items-center justify-center">
           <ResponsiveContainer width="100%" height="100%">
             <RechartsPieChart>
               <Pie
@@ -107,12 +105,14 @@ export function DistributionPieChart({
             <span className="text-xs text-white/40">Total</span>
           </div>
         </div>
-      ) : (
-        <div className="h-[250px] flex flex-col items-center justify-center text-white/40">
-          <Icon className="w-12 h-12 mb-3 opacity-30" />
-          <p>{emptyStateMessage}</p>
-        </div>
-      )}
+        ) : (
+          <div className="h-full w-full flex flex-col items-center justify-center text-white/40">
+            <Icon className="w-12 h-12 mb-3 opacity-30" />
+            <p className="text-sm">No available data to show</p>
+            <p className="text-xs text-white/30 mt-1">Start contributing to see data here</p>
+          </div>
+        )}
+      </div>
 
       {hasData && (
         <div className="mt-6 space-y-3">

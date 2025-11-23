@@ -455,6 +455,25 @@ router.get("/", async (req: Request, res: Response) => {
   }
 });
 
+// GET single organization by ID (for activity details)
+router.get("/id/:id", async (req: Request, res: Response) => {
+  try {
+    const mongoose = (await import("mongoose")).default;
+    const organization = await Organization.findById(
+      new mongoose.Types.ObjectId(req.params.id)
+    ).select("name").lean();
+
+    if (!organization) {
+      return res.status(404).json({ error: "Organization not found" });
+    }
+
+    res.json({ name: organization.name });
+  } catch (error: any) {
+    console.error("Error fetching organization by ID:", error);
+    res.status(500).json({ error: "Failed to fetch organization" });
+  }
+});
+
 // GET single organization by slug
 router.get("/:slug", async (req: Request, res: Response) => {
   try {
