@@ -2,6 +2,8 @@ import express, { Request, Response } from "express";
 import mongoose from "mongoose";
 import ShowcaseProject from "../models/ShowcaseProject.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
+import { adminMiddleware } from "../middleware/adminMiddleware.js";
+import Activity from "../models/Activity.js";
 
 const router = express.Router();
 
@@ -104,7 +106,7 @@ router.get("/", async (req: Request, res: Response) => {
     let userPendingProjects: any[] = [];
     if (userId) {
       const pendingQuery: any = {
-        status: "pending",
+        status: { $in: ["draft", "pending", "changes_requested"] },
         submittedBy: userId,
       };
       if (program) {
@@ -116,7 +118,7 @@ router.get("/", async (req: Request, res: Response) => {
 
       userPendingProjects = await ShowcaseProject.find(pendingQuery)
         .select(
-          "projectName studentName organization organizationName program year description proposalUrl projectUrl codeUrl tags status submittedBy createdAt"
+          "projectName studentName organization organizationName program year description proposalUrl projectUrl codeUrl tags status reviewNotes revisionCount submittedBy createdAt"
         )
         .sort({ createdAt: -1 })
         .populate("submittedBy", "username avatar")
@@ -209,9 +211,20 @@ router.post("/", authMiddleware, async (req: Request, res: Response) => {
       projectUrl,
       codeUrl,
       tags: tags || [],
-      status: "pending",
+      status: "draft",
       submittedBy: userId,
     });
+
+    // Log activity
+    await Activity.create({
+      user: userId,
+      action: "project_submitted",
+      details: `Submitted project: ${projectName}`,
+      ipAddress: req.ip,
+    });
+
+    // Invalidate cache
+    cache.clear();
 
     res.status(201).json({
       project,
@@ -224,10 +237,12 @@ router.post("/", authMiddleware, async (req: Request, res: Response) => {
   }
 });
 
-// GET pending projects (admin only - TODO: add admin middleware)
-router.get("/admin/pending", authMiddleware, async (req: Request, res: Response) => {
+// GET pending projects (admin only)
+router.get("/admin/pending", adminMiddleware, async (req: Request, res: Response) => {
   try {
-    const projects = await ShowcaseProject.find({ status: "pending" })
+    const projects = await ShowcaseProject.find({
+      status: { $in: ["pending", "changes_requested", "approved"] },
+    })
       .sort({ createdAt: -1 })
       .populate("submittedBy", "username email")
       .lean();
@@ -241,12 +256,12 @@ router.get("/admin/pending", authMiddleware, async (req: Request, res: Response)
 });
 
 // PATCH approve/reject project (admin only)
-router.patch("/:id/status", authMiddleware, async (req: Request, res: Response) => {
+router.patch("/:id/status", adminMiddleware, async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user?.id;
     const { status, reviewNotes } = req.body;
 
-    if (!["approved", "rejected"].includes(status)) {
+    if (!["approved", "rejected", "changes_requested"].includes(status)) {
       return res.status(400).json({ error: "Invalid status" });
     }
 
@@ -267,10 +282,100 @@ router.patch("/:id/status", authMiddleware, async (req: Request, res: Response) 
 
     await project.save();
 
+    // Invalidate cache
+    cache.clear();
+
     res.json({ project, message: `Project ${status} successfully` });
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     console.error("Error updating project status:", error);
+    res.status(500).json({ error: "Failed to update project", message: errorMessage });
+  }
+});
+
+// PUT update project (user only, for changes requested)
+router.put("/:id", authMiddleware, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.id;
+    const {
+      projectName,
+      studentName,
+      studentEmail,
+      organization,
+      organizationName,
+      program,
+      year,
+      description,
+      proposalUrl,
+      projectUrl,
+      codeUrl,
+      tags,
+      status,
+    } = req.body;
+
+    const project = await ShowcaseProject.findOne({
+      _id: req.params.id,
+      submittedBy: userId,
+    });
+
+    if (!project) {
+      return res.status(404).json({ error: "Project not found" });
+    }
+
+    if (
+      project.status !== "changes_requested" &&
+      project.status !== "pending" &&
+      project.status !== "draft"
+    ) {
+      return res.status(400).json({ error: "Cannot update project in current status" });
+    }
+
+    // Validate status if provided - users can only set status to "pending" to request review
+    if (status !== undefined && status !== "pending") {
+      return res.status(400).json({
+        error: "Invalid status",
+        message:
+          "Users can only set status to 'pending' to request review. Other status values are not allowed.",
+      });
+    }
+
+    // Update fields
+    if (projectName) project.projectName = projectName;
+    if (studentName) project.studentName = studentName;
+    if (studentEmail !== undefined) project.studentEmail = studentEmail;
+    if (organizationName) {
+      project.organizationName = organizationName;
+      project.organization = organization || organizationName;
+    }
+    if (program) project.program = program;
+    if (year) project.year = parseInt(year);
+    if (description) project.description = description;
+    if (proposalUrl !== undefined) project.proposalUrl = proposalUrl;
+    if (projectUrl !== undefined) project.projectUrl = projectUrl;
+    if (codeUrl !== undefined) project.codeUrl = codeUrl;
+    // Allow clearing tags by checking for undefined instead of truthy
+    if (tags !== undefined) project.tags = tags;
+
+    // Status handling: Users can set status to "pending" to request review
+    // If status is not provided, the current status is preserved
+    if (status === "pending") {
+      // Increment revision count if this is a resubmission (was previously changes_requested)
+      if (project.status === "changes_requested") {
+        project.revisionCount = (project.revisionCount || 0) + 1;
+      }
+      project.status = "pending";
+    }
+    // If status is undefined, the project status remains unchanged (allows saving draft edits)
+
+    await project.save();
+
+    // Invalidate cache
+    cache.clear();
+
+    res.json({ project, message: "Project updated successfully" });
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
+    console.error("Error updating showcase project:", error);
     res.status(500).json({ error: "Failed to update project", message: errorMessage });
   }
 });

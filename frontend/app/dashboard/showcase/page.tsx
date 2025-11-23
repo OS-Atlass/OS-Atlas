@@ -2,10 +2,11 @@
 
 import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
-import { Award, ExternalLink, Plus, Github, FileText } from "lucide-react"
+import { Award, ExternalLink, Plus, Github, FileText, Edit } from "lucide-react"
 import {
   fetchShowcaseProjects,
   submitShowcaseProject,
+  updateShowcaseProject,
   ShowcaseProject,
 } from "@/lib/api"
 import Link from "next/link"
@@ -13,12 +14,26 @@ import { useRouter } from "next/navigation"
 
 const SHOWCASE_REDIRECT = "/dashboard/showcase"
 
+// Type for window object extension
+declare global {
+  interface Window {
+    editingProjectId?: string | null
+    isEditOnly?: boolean
+  }
+}
+
 export default function ShowcasePage() {
   const { user, token, isAuthenticated } = useAuth()
   const router = useRouter()
   const [projects, setProjects] = useState<ShowcaseProject[]>([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
+
+  // Helper to clear editing state from window object
+  const clearEditingState = () => {
+    window.editingProjectId = null
+    window.isEditOnly = false
+  }
   const [formData, setFormData] = useState({
     projectName: "",
     studentName: "",
@@ -123,11 +138,41 @@ export default function ShowcasePage() {
           .map((t) => t.trim())
           .filter(Boolean),
       }
-      const response = await submitShowcaseProject(finalToken, projectData)
-      alert(
-        response.message ||
-          "Project submitted successfully! It will be reviewed by moderators."
-      )
+      // Check if we are editing
+      const editingProjectId = window.editingProjectId
+
+      if (editingProjectId) {
+        console.log("Updating project:", editingProjectId)
+        const isEditOnly = window.isEditOnly
+
+        // Add status: "pending" to request review again, unless it's edit-only
+        const updateData = isEditOnly
+          ? projectData
+          : { ...projectData, status: "pending" as const }
+
+        const response = await updateShowcaseProject(
+          finalToken,
+          editingProjectId,
+          updateData
+        )
+
+        if (isEditOnly) {
+          alert(response.message || "Project updated successfully!")
+        } else {
+          alert(response.message || "Project updated and submitted for review!")
+        }
+
+        // Clear editing state
+        clearEditingState()
+      } else {
+        console.log("Submitting new project")
+        const response = await submitShowcaseProject(finalToken, projectData)
+        alert(
+          response.message ||
+            "Project submitted successfully! It will be reviewed by moderators."
+        )
+      }
+
       setShowForm(false)
       setFormData({
         projectName: "",
@@ -166,7 +211,12 @@ export default function ShowcasePage() {
         </div>
         {isAuthenticated && user ? (
           <button
-            onClick={() => setShowForm(!showForm)}
+            onClick={() => {
+              if (showForm) {
+                clearEditingState()
+              }
+              setShowForm(!showForm)
+            }}
             className="px-4 py-2 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl flex items-center gap-2 font-medium"
           >
             <Plus className="w-4 h-4" />
@@ -188,7 +238,10 @@ export default function ShowcasePage() {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold">Submit Your Project</h2>
             <button
-              onClick={() => setShowForm(false)}
+              onClick={() => {
+                clearEditingState()
+                setShowForm(false)
+              }}
               className="text-muted-foreground hover:text-foreground"
             >
               <span className="text-2xl">×</span>
@@ -392,7 +445,10 @@ export default function ShowcasePage() {
               </button>
               <button
                 type="button"
-                onClick={() => setShowForm(false)}
+                onClick={() => {
+                  clearEditingState()
+                  setShowForm(false)
+                }}
                 className="px-4 py-2 border border-border rounded-lg hover:bg-muted"
               >
                 Cancel
@@ -426,6 +482,26 @@ export default function ShowcasePage() {
                   {project.status === "pending" && (
                     <span className="px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 border border-yellow-200 dark:border-yellow-700">
                       Pending Review
+                    </span>
+                  )}
+                  {project.status === "draft" && (
+                    <span className="px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700">
+                      Draft
+                    </span>
+                  )}
+                  {project.status === "changes_requested" && (
+                    <span className="px-2 py-1 text-xs font-semibold rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200 border border-orange-200 dark:border-orange-700">
+                      Changes Requested
+                    </span>
+                  )}
+                  {project.status === "approved" && (
+                    <span className="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 border border-green-200 dark:border-green-700">
+                      Approved
+                    </span>
+                  )}
+                  {project.status === "rejected" && (
+                    <span className="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200 border border-red-200 dark:border-red-700">
+                      Rejected
                     </span>
                   )}
                 </div>
@@ -487,6 +563,127 @@ export default function ShowcasePage() {
                   </a>
                 )}
               </div>
+
+              {project.status === "changes_requested" && (
+                <div className="mt-4 p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
+                  <p className="text-xs font-semibold text-yellow-400 mb-1">
+                    Review Feedback:
+                  </p>
+                  <p className="text-sm text-white/80 mb-3">
+                    {project.reviewNotes || "No feedback provided"}
+                  </p>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => {
+                        setFormData({
+                          projectName: project.projectName,
+                          studentName: project.studentName,
+                          studentEmail: project.studentEmail || "",
+                          organization: project.organization as string,
+                          organizationName: project.organizationName,
+                          program: project.program,
+                          year: project.year,
+                          description: project.description,
+                          proposalUrl: project.proposalUrl || "",
+                          projectUrl: project.projectUrl || "",
+                          codeUrl: project.codeUrl || "",
+                          tags: project.tags?.join(", ") || "",
+                        })
+                        window.editingProjectId = project._id
+                        window.isEditOnly = true // Flag to not auto-submit
+                        setShowForm(true)
+                      }}
+                      className="flex-1 py-2 bg-white/5 hover:bg-white/10 text-white rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 border border-white/10"
+                    >
+                      <Edit className="w-4 h-4" />
+                      Edit
+                    </button>
+                    <button
+                      onClick={async () => {
+                        if (
+                          confirm(
+                            "Are you sure you want to request review for this project?"
+                          )
+                        ) {
+                          try {
+                            const finalToken = token
+                            if (!finalToken) return
+
+                            await updateShowcaseProject(
+                              finalToken,
+                              project._id,
+                              { status: "pending" as const }
+                            )
+                            alert("Project submitted for review!")
+                            loadProjects()
+                          } catch {
+                            alert("Failed to submit for review")
+                          }
+                        }
+                      }}
+                      className="flex-1 py-2 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-400 rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 border border-yellow-500/30"
+                    >
+                      Request Review
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {project.status === "draft" && (
+                <div className="mt-4 flex gap-2">
+                  <button
+                    onClick={() => {
+                      setFormData({
+                        projectName: project.projectName,
+                        studentName: project.studentName,
+                        studentEmail: project.studentEmail || "",
+                        organization: project.organization as string,
+                        organizationName: project.organizationName,
+                        program: project.program,
+                        year: project.year,
+                        description: project.description,
+                        proposalUrl: project.proposalUrl || "",
+                        projectUrl: project.projectUrl || "",
+                        codeUrl: project.codeUrl || "",
+                        tags: project.tags?.join(", ") || "",
+                      })
+                      window.editingProjectId = project._id
+                      window.isEditOnly = false // Draft edits should auto-submit for review
+                      setShowForm(true)
+                    }}
+                    className="flex-1 py-2 bg-white/5 hover:bg-white/10 text-white rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 border border-white/10"
+                  >
+                    <Edit className="w-4 h-4" />
+                    Edit
+                  </button>
+                  <button
+                    onClick={async () => {
+                      if (
+                        confirm(
+                          "Are you sure you want to submit this project for review?"
+                        )
+                      ) {
+                        try {
+                          // Get token logic here (duplicated for now, should be refactored)
+                          const finalToken = token
+                          if (!finalToken) return
+
+                          await updateShowcaseProject(finalToken, project._id, {
+                            status: "pending" as const,
+                          })
+                          alert("Project submitted for review!")
+                          loadProjects()
+                        } catch {
+                          alert("Failed to submit for review")
+                        }
+                      }
+                    }}
+                    className="flex-1 py-2 bg-[#b026ff]/20 hover:bg-[#b026ff]/30 text-[#b026ff] rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 border border-[#b026ff]/30"
+                  >
+                    Request Review
+                  </button>
+                </div>
+              )}
             </div>
           ))}
         </div>

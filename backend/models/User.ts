@@ -21,6 +21,7 @@ export interface IUser extends Document {
   isEmailVerified?: boolean;
   emailVerificationOTP?: string;
   emailVerificationOTPExpires?: Date;
+  totalActiveTime?: number; // in seconds
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -96,6 +97,9 @@ const userSchema = new Schema<IUser>(
     emailVerificationOTPExpires: {
       type: Date,
       select: false,
+    totalActiveTime: {
+      type: Number,
+      default: 0, // in seconds
     },
   },
   {
