@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
-import Image from "next/image"
 import {
   GitPullRequest,
   AlertCircle,
@@ -10,13 +9,11 @@ import {
   Clock,
   ExternalLink,
   RefreshCw,
-  TrendingUp,
   Activity,
   BarChart3,
   Search,
   X,
   Calendar,
-  Plus,
   Mail,
   Heart,
   MessageSquare,
@@ -27,20 +24,13 @@ import {
 import {
   BarChart,
   Bar,
-  Cell,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
   ResponsiveContainer,
-  LineChart,
-  Line,
   Area,
   AreaChart,
-  PieChart,
-  Pie,
-  ComposedChart,
 } from "recharts"
 import {
   fetchProgramAnalytics,

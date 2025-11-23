@@ -1,6 +1,5 @@
 "use client"
 
-import { PieChart } from "lucide-react"
 import {
   PieChart as RechartsPieChart,
   Pie,
@@ -15,7 +14,7 @@ interface DistributionPieChartProps {
   totalLabel: string
   totalCount: number
   emptyStateIcon: React.ComponentType<{ className?: string }>
-  emptyStateMessage: string
+  emptyStateMessage: string // Kept for backward compatibility but not used
   tooltipLabel: string // e.g., "PRs" or "Issues"
   loading?: boolean
   hideHeader?: boolean // Hide the header section when used with external toggle
@@ -27,11 +26,13 @@ export function DistributionPieChart({
   totalLabel,
   totalCount = 0,
   emptyStateIcon: Icon,
-  emptyStateMessage,
+  emptyStateMessage: _emptyStateMessage, // Kept for backward compatibility but not used
   tooltipLabel,
   loading = false,
   hideHeader = false,
 }: DistributionPieChartProps) {
+  // Suppress unused variable warning - kept for backward compatibility
+  void _emptyStateMessage
   // Always render the container, show empty state when no data
   const hasData = totalCount > 0 && data.length > 0
 

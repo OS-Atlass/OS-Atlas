@@ -1701,7 +1701,7 @@ export const fetchUserActivities = async (
     )
 
     if (!response.ok) {
-      let error: any = {}
+      let error: { message?: string; error?: string } = {}
       try {
         error = await response.json()
       } catch {

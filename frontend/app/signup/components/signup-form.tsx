@@ -79,7 +79,9 @@ export function SignupForm() {
     }
 
     try {
-      const { confirmPassword, ...submitData } = formData
+      const { confirmPassword: _confirmPassword, ...submitData } = formData
+      // Suppress unused variable warning - confirmPassword is excluded from submitData
+      void _confirmPassword
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/auth/signup`,
