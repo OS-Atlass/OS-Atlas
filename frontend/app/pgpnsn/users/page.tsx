@@ -166,7 +166,7 @@ export default function AdminUsersPage() {
     // Increment request token before setting state to prevent race conditions
     loadUserDetailTokenRef.current += 1
     const currentToken = loadUserDetailTokenRef.current
-    
+
     setSelectedUser(user)
     // Immediately seed form with available data from the row
     setEditForm({
@@ -186,7 +186,7 @@ export default function AdminUsersPage() {
     try {
       setLoadingUserDetail(true)
       const detail = await fetchAdminUserDetail(adminToken, userId)
-      
+
       // Only update state if this is still the latest request
       if (requestToken === loadUserDetailTokenRef.current) {
         setUserDetail(detail)
@@ -214,15 +214,15 @@ export default function AdminUsersPage() {
 
   const handleUpdateUser = async () => {
     if (!selectedUser || !adminToken || loadingUserDetail) return
-    
+
     // Increment request token to prevent race conditions
     updateUserTokenRef.current += 1
     const currentToken = updateUserTokenRef.current
     const userId = selectedUser._id
-    
+
     try {
       await updateAdminUser(adminToken, userId, editForm)
-      
+
       // Only update state if this is still the latest request
       if (currentToken === updateUserTokenRef.current) {
         setEditDialogOpen(false)
@@ -242,21 +242,21 @@ export default function AdminUsersPage() {
 
   const handleDeleteUser = async (hardDelete: boolean = false) => {
     if (!selectedUser || !adminToken) return
-    
+
     // Require confirmation for hard delete
     if (hardDelete && deleteConfirmation !== selectedUser.username) {
       alert("Please type the username to confirm hard delete")
       return
     }
-    
+
     // Increment request token to prevent race conditions
     deleteUserTokenRef.current += 1
     const currentToken = deleteUserTokenRef.current
     const userId = selectedUser._id
-    
+
     try {
       await deleteAdminUser(adminToken, userId, hardDelete)
-      
+
       // Only update state if this is still the latest request
       if (currentToken === deleteUserTokenRef.current) {
         setDeleteDialogOpen(false)
@@ -597,22 +597,22 @@ export default function AdminUsersPage() {
                       </div>
                     </div>
                   ) : null}
-                    <div className="flex gap-2 justify-end pt-2">
-                      <Button
-                        variant="outline"
-                        onClick={() => setEditDialogOpen(false)}
-                        className="border-white/10 text-white hover:bg-white/5 bg-transparent"
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        onClick={handleUpdateUser}
-                        disabled={loadingUserDetail}
-                        className="bg-[#b026ff] hover:bg-[#b026ff]/90 text-white disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        {loadingUserDetail ? "Loading..." : "Save Changes"}
-                      </Button>
-                    </div>
+                  <div className="flex gap-2 justify-end pt-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => setEditDialogOpen(false)}
+                      className="border-white/10 text-white hover:bg-white/5 bg-transparent"
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      onClick={handleUpdateUser}
+                      disabled={loadingUserDetail}
+                      className="bg-[#b026ff] hover:bg-[#b026ff]/90 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {loadingUserDetail ? "Loading..." : "Save Changes"}
+                    </Button>
+                  </div>
                 </div>
               </DialogContent>
             </Dialog>

@@ -120,6 +120,7 @@ export function SignupForm() {
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include", // Important: allows cookies to be sent/received
           body: JSON.stringify({
             email: formData.email,
             otp,
@@ -133,10 +134,9 @@ export function SignupForm() {
         throw new Error(data.error || "Verification failed")
       }
 
-      // Store tokens
-      localStorage.setItem("accessToken", data.accessToken)
-      localStorage.setItem("refreshToken", data.refreshToken)
-      localStorage.setItem("user", JSON.stringify(data.user))
+      // Tokens are now in HttpOnly cookies
+      // Only store minimal non-sensitive flag
+      localStorage.setItem("isAuthenticated", "true")
 
       // Redirect
       router.push("/dashboard")
@@ -262,7 +262,6 @@ export function SignupForm() {
                         id="username"
                         name="username"
                         type="text"
-                        placeholder="johndoe"
                         required
                         value={formData.username}
                         onChange={handleChange}
@@ -281,7 +280,6 @@ export function SignupForm() {
                         id="email"
                         name="email"
                         type="email"
-                        placeholder="m@example.com"
                         required
                         value={formData.email}
                         onChange={handleChange}
@@ -399,7 +397,6 @@ export function SignupForm() {
                         id="otp"
                         name="otp"
                         type="text"
-                        placeholder="Enter 6-digit code"
                         required
                         value={otp}
                         onChange={(e) => setOtp(e.target.value)}
@@ -412,14 +409,55 @@ export function SignupForm() {
                     </p>
                   </div>
 
-                  <Button
-                    type="button"
-                    variant="link"
-                    className="text-[#8A6FA0] hover:text-[#B899D6] p-0 h-auto justify-start"
-                    onClick={() => setOtpSent(false)}
-                  >
-                    Change email or resend
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      variant="link"
+                      className="text-[#8A6FA0] hover:text-[#B899D6] p-0 h-auto justify-start"
+                      onClick={() => setOtpSent(false)}
+                    >
+                      Change email
+                    </Button>
+                    <span className="text-white/30">•</span>
+                    <Button
+                      type="button"
+                      variant="link"
+                      className="text-[#8A6FA0] hover:text-[#B899D6] p-0 h-auto justify-start"
+                      disabled={isLoading}
+                      onClick={async () => {
+                        setIsLoading(true)
+                        setError(null)
+                        try {
+                          const response = await fetch(
+                            `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/auth/resend-otp`,
+                            {
+                              method: "POST",
+                              headers: {
+                                "Content-Type": "application/json",
+                              },
+                              body: JSON.stringify({ email: formData.email }),
+                            }
+                          )
+                          const data = await response.json()
+                          if (!response.ok) {
+                            throw new Error(
+                              data.error || "Failed to resend code"
+                            )
+                          }
+                          // Show success message (you could add a success state)
+                          setError(null)
+                        } catch (err) {
+                          if (err instanceof Error) {
+                            setError(err.message)
+                          }
+                        } finally {
+                          setIsLoading(false)
+                        }
+                      }}
+                    >
+                      {isLoading ? "Sending..." : "Resend code"}
+                    </Button>
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>

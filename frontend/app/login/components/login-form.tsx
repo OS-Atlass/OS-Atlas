@@ -39,6 +39,7 @@ export function LoginForm() {
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include", // Important: allows cookies to be sent/received
           body: JSON.stringify(formData),
         }
       )
@@ -49,10 +50,9 @@ export function LoginForm() {
         throw new Error(data.error || "Login failed")
       }
 
-      // Store tokens
-      localStorage.setItem("accessToken", data.accessToken)
-      localStorage.setItem("refreshToken", data.refreshToken)
-      localStorage.setItem("user", JSON.stringify(data.user))
+      // Tokens are now in HttpOnly cookies
+      // Only store minimal non-sensitive flag
+      localStorage.setItem("isAuthenticated", "true")
 
       // Redirect
       router.push("/dashboard")
@@ -152,7 +152,6 @@ export function LoginForm() {
                   id="email"
                   name="email"
                   type="email"
-                  placeholder="m@example.com"
                   required
                   value={formData.email}
                   onChange={handleChange}
@@ -166,12 +165,6 @@ export function LoginForm() {
                 <Label htmlFor="password" className="text-white">
                   Password
                 </Label>
-                <Link
-                  href="/forgot-password"
-                  className="ml-auto inline-block text-sm text-[#B899D6] hover:text-[#8A6FA0]"
-                >
-                  Forgot your password?
-                </Link>
               </div>
               <div className="relative">
                 <Lock className="absolute left-3 top-3 h-4 w-4 text-white/50" />
@@ -184,6 +177,12 @@ export function LoginForm() {
                   onChange={handleChange}
                   className="pl-10 pr-10 bg-[#1A1528]/50 border-[#271E37] text-white placeholder:text-white/50 focus:border-[#8A6FA0] focus:ring-[#8A6FA0]/20"
                 />
+                <Link
+                  href="/forgot-password"
+                  className="mt-2 block text-sm text-[#B899D6] hover:text-[#8A6FA0]"
+                >
+                  Forgot your password?
+                </Link>
                 <Button
                   type="button"
                   variant="ghost"
