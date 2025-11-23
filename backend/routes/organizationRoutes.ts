@@ -1,4 +1,5 @@
 import express, { Request, Response } from "express";
+import mongoose from "mongoose";
 import Organization from "../models/Organization.js";
 import { normalizeCategory, getPossibleCategoryValues } from "../utils/categoryNormalizer.js";
 import { normalizeTopic } from "../utils/topicNormalizer.js";
@@ -458,7 +459,11 @@ router.get("/", async (req: Request, res: Response) => {
 // GET single organization by ID (for activity details)
 router.get("/id/:id", async (req: Request, res: Response) => {
   try {
-    const mongoose = (await import("mongoose")).default;
+    // Validate ObjectId format
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ error: "Invalid organization ID format" });
+    }
+    
     const organization = await Organization.findById(
       new mongoose.Types.ObjectId(req.params.id)
     ).select("name").lean();

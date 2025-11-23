@@ -969,10 +969,12 @@ export interface ProgramPR {
 }
 
 export interface ProgramIssue {
+  id: number
   orgName: string
   repoName: string
   title: string
   url: string
+  number: number
   state: string
   createdAt: string
   updatedAt: string
@@ -1092,31 +1094,7 @@ export async function fetchUserAssignedIssues(
   return response.json()
 }
 
-// Program-specific analytics types
-export interface ProgramPR {
-  id: number
-  url: string
-  title: string
-  number: number
-  orgName: string
-  repoName: string
-  state: string
-  createdAt: string
-  updatedAt: string
-}
-
-export interface ProgramIssue {
-  id: number
-  url: string
-  title: string
-  number: number
-  orgName: string
-  repoName: string
-  state: string
-  createdAt: string
-  updatedAt: string
-}
-
+// Program-specific analytics types (duplicate removed - see declarations at lines 958-979)
 export interface ProgramAnalyticsResponse {
   pr: {
     open: ProgramPR[]
@@ -1701,7 +1679,7 @@ export const fetchUserActivities = async (
     )
 
     if (!response.ok) {
-      let error: { message?: string; error?: string } = {}
+      let error: AnalyticsError = {}
       try {
         error = await response.json()
       } catch {
