@@ -28,7 +28,8 @@
     "seed:timeline": "tsx scripts/seedTimelineData.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test:email": "tsx scripts/testEmail.ts"
   },
   "keywords": [],
   "author": "",

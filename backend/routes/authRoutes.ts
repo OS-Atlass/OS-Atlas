@@ -5,6 +5,7 @@ import crypto from "crypto";
 import { authLimiter, refreshLimiter, verifyLimiter } from "../middleware/rateLimiter.js";
 import { generateTokenPair, verifyRefreshToken, verifyAccessToken } from "../utils/tokenUtils.js";
 import { validatePassword, validateEmail, validateUsername } from "../utils/passwordValidator.js";
+import { sendEmail, emailTemplates } from "../utils/emailService.js";
 
 const router = express.Router();
 
@@ -46,47 +47,139 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
     const User = (await import("../models/User.js")).default;
 
     const existingUser = await User.findOne({ email: email.toLowerCase() });
-    if (existingUser) {
+    if (existingUser && existingUser.isEmailVerified) {
       return res.status(409).json({
         error: "User with this email already exists",
       });
     }
 
     const existingUsername = await User.findOne({ username });
-    if (existingUsername) {
+    if (existingUsername && existingUsername.email !== email.toLowerCase()) {
       return res.status(409).json({
         error: "Username is already taken",
       });
     }
 
-    const user = await User.create({
-      email: email.toLowerCase(),
-      password,
-      username,
-      avatar: `${DEFAULT_AVATAR}${encodeURIComponent(username)}`,
-      provider: "local",
-      isEmailVerified: false,
+    // Generate OTP
+    const otp = crypto.randomInt(100000, 999999).toString();
+    const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
+    const otpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+    let user;
+
+    if (existingUser) {
+      // Update existing unverified user
+      existingUser.username = username;
+      existingUser.password = password; // Will be hashed by pre-save hook
+      existingUser.avatar = `${DEFAULT_AVATAR}${encodeURIComponent(username)}`;
+      existingUser.emailVerificationOTP = otpHash;
+      existingUser.emailVerificationOTPExpires = otpExpires;
+      user = await existingUser.save();
+    } else {
+      // Create new user
+      user = await User.create({
+        email: email.toLowerCase(),
+        password,
+        username,
+        avatar: `${DEFAULT_AVATAR}${encodeURIComponent(username)}`,
+        provider: "local",
+        isEmailVerified: false,
+        emailVerificationOTP: otpHash,
+        emailVerificationOTPExpires: otpExpires,
+      });
+    }
+
+    // Send OTP email
+    if (process.env.NODE_ENV !== "production") {
+      console.log("🔒 DEVELOPMENT ONLY - OTP:", otp);
+    }
+
+    const emailSent = await sendEmail({
+      to: user.email,
+      ...emailTemplates.emailVerificationOTP(otp),
     });
 
-    const { accessToken, refreshToken } = generateTokenPair((user._id as any).toString());
-
-    user.refreshToken = refreshToken;
-    await user.save();
-
-    const userResponse = user.toObject();
-    delete userResponse.password;
-    delete userResponse.refreshToken;
+    if (!emailSent) {
+      // If email fails, we should probably let the user know, but the user is created.
+      // They can try to resend OTP (we might need a resend route, but for now let's just warn)
+      return res.status(500).json({
+        error: "Failed to send verification email. Please try again later.",
+      });
+    }
 
     res.status(201).json({
-      message: "User created successfully",
-      user: userResponse,
-      accessToken,
-      refreshToken,
+      message: "Signup successful. Please verify your email.",
+      email: user.email,
     });
   } catch (error: any) {
     console.error("Signup error:", error);
     res.status(500).json({
       error: "Error creating user",
+      message: error.message,
+    });
+  }
+});
+
+router.post("/verify-email", authLimiter, async (req: Request, res: Response) => {
+  try {
+    const { email, otp } = req.body;
+
+    if (!email || !otp) {
+      return res.status(400).json({
+        error: "Email and OTP are required",
+      });
+    }
+
+    const User = (await import("../models/User.js")).default;
+
+    // Find user with matching email and valid OTP
+    // We need to fetch the user first to check the hashed OTP
+    const user = await User.findOne({
+      email: email.toLowerCase(),
+      emailVerificationOTPExpires: { $gt: Date.now() },
+    }).select("+emailVerificationOTP +emailVerificationOTPExpires");
+
+    if (!user) {
+      return res.status(400).json({
+        error: "Invalid or expired OTP",
+      });
+    }
+
+    const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
+
+    if (user.emailVerificationOTP !== otpHash) {
+      return res.status(400).json({
+        error: "Invalid OTP",
+      });
+    }
+
+    // Verify user
+    user.isEmailVerified = true;
+    user.emailVerificationOTP = undefined;
+    user.emailVerificationOTPExpires = undefined;
+
+    // Generate tokens
+    const { accessToken, refreshToken } = generateTokenPair((user._id as any).toString());
+    user.refreshToken = refreshToken;
+
+    await user.save();
+
+    const userResponse = user.toObject();
+    delete userResponse.password;
+    delete userResponse.refreshToken;
+    delete userResponse.emailVerificationOTP;
+    delete userResponse.emailVerificationOTPExpires;
+
+    res.json({
+      message: "Email verified successfully",
+      user: userResponse,
+      accessToken,
+      refreshToken,
+    });
+  } catch (error: any) {
+    console.error("Email verification error:", error);
+    res.status(500).json({
+      error: "Error verifying email",
       message: error.message,
     });
   }

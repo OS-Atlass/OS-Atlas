@@ -19,6 +19,8 @@ export interface IUser extends Document {
   passwordResetOTPExpires?: Date;
   passwordResetOTPVerified?: boolean;
   isEmailVerified?: boolean;
+  emailVerificationOTP?: string;
+  emailVerificationOTPExpires?: Date;
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -86,6 +88,14 @@ const userSchema = new Schema<IUser>(
     isEmailVerified: {
       type: Boolean,
       default: false,
+    },
+    emailVerificationOTP: {
+      type: String,
+      select: false,
+    },
+    emailVerificationOTPExpires: {
+      type: Date,
+      select: false,
     },
   },
   {
