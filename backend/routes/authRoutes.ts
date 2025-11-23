@@ -7,6 +7,11 @@ import { generateTokenPair, verifyRefreshToken, verifyAccessToken } from "../uti
 import { validatePassword, validateEmail, validateUsername } from "../utils/passwordValidator.js";
 import { sendEmail, emailTemplates } from "../utils/emailService.js";
 import Activity from "../models/Activity.js";
+import {
+  setAuthCookies,
+  clearAuthCookies,
+  getRefreshTokenFromCookies,
+} from "../utils/cookieUtils.js";
 
 const router = express.Router();
 
@@ -48,6 +53,16 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
     const User = (await import("../models/User.js")).default;
 
     const existingUser = await User.findOne({ email: email.toLowerCase() });
+
+    // Security: Prevent account takeover by refusing to overwrite unverified users
+    if (existingUser && !existingUser.isEmailVerified) {
+      return res.status(409).json({
+        error: "An unverified account with this email already exists",
+        message: "Please verify your email or request a new verification code",
+        requiresResend: true,
+      });
+    }
+
     if (existingUser && existingUser.isEmailVerified) {
       return res.status(409).json({
         error: "User with this email already exists",
@@ -55,7 +70,7 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
     }
 
     const existingUsername = await User.findOne({ username });
-    if (existingUsername && existingUsername.email !== email.toLowerCase()) {
+    if (existingUsername) {
       return res.status(409).json({
         error: "Username is already taken",
       });
@@ -66,18 +81,29 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
     const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
     const otpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 
-    let user;
+    // Development logging
+    if (process.env.NODE_ENV !== "production") {
+      console.log("🔒 DEVELOPMENT ONLY - OTP:", otp);
+    }
 
-    if (existingUser) {
-      // Update existing unverified user
-      existingUser.username = username;
-      existingUser.password = password; // Will be hashed by pre-save hook
-      existingUser.avatar = `${DEFAULT_AVATAR}${encodeURIComponent(username)}`;
-      existingUser.emailVerificationOTP = otpHash;
-      existingUser.emailVerificationOTPExpires = otpExpires;
-      user = await existingUser.save();
-    } else {
-      // Create new user
+    // Try to send email FIRST before persisting user
+    // This prevents orphaned unverified accounts if email sending fails
+    const emailSent = await sendEmail({
+      to: email.toLowerCase(),
+      ...emailTemplates.emailVerificationOTP(otp),
+    });
+
+    if (!emailSent) {
+      console.error(`Failed to send verification email to ${email.toLowerCase()}`);
+      return res.status(500).json({
+        error: "Failed to send verification email. Please try again later.",
+        details: "Email service is currently unavailable",
+      });
+    }
+
+    // Email sent successfully, now create the user
+    let user;
+    try {
       user = await User.create({
         email: email.toLowerCase(),
         password,
@@ -88,23 +114,19 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
         emailVerificationOTP: otpHash,
         emailVerificationOTPExpires: otpExpires,
       });
-    }
 
-    // Send OTP email
-    if (process.env.NODE_ENV !== "production") {
-      console.log("🔒 DEVELOPMENT ONLY - OTP:", otp);
-    }
+      console.log(`✅ User created successfully: ${user.email} (ID: ${user._id})`);
+    } catch (dbError: any) {
+      // User creation failed after email was sent
+      // Log this critical error for manual cleanup if needed
+      console.error("❌ CRITICAL: Email sent but user creation failed!", {
+        email: email.toLowerCase(),
+        error: dbError.message,
+      });
 
-    const emailSent = await sendEmail({
-      to: user.email,
-      ...emailTemplates.emailVerificationOTP(otp),
-    });
-
-    if (!emailSent) {
-      // If email fails, we should probably let the user know, but the user is created.
-      // They can try to resend OTP (we might need a resend route, but for now let's just warn)
       return res.status(500).json({
-        error: "Failed to send verification email. Please try again later.",
+        error: "Account creation failed. Please contact support.",
+        details: "Your verification email was sent, but we couldn't create your account.",
       });
     }
 
@@ -116,6 +138,99 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
     console.error("Signup error:", error);
     res.status(500).json({
       error: "Error creating user",
+      message: error.message,
+    });
+  }
+});
+
+router.post("/resend-otp", authLimiter, async (req: Request, res: Response) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({
+        error: "Email is required",
+      });
+    }
+
+    if (!validateEmail(email)) {
+      return res.status(400).json({
+        error: "Invalid email format",
+      });
+    }
+
+    const User = (await import("../models/User.js")).default;
+
+    const user = await User.findOne({ email: email.toLowerCase() });
+
+    if (!user) {
+      // Don't reveal whether user exists or not for security
+      return res.json({
+        message:
+          "If an unverified account exists with this email, a new verification code has been sent",
+      });
+    }
+
+    if (user.isEmailVerified) {
+      return res.status(400).json({
+        error: "This email is already verified. Please log in.",
+      });
+    }
+
+    // Generate new OTP
+    const otp = crypto.randomInt(100000, 999999).toString();
+    const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
+    const otpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+    // Development logging
+    if (process.env.NODE_ENV !== "production") {
+      console.log("🔒 DEVELOPMENT ONLY - Resend OTP:", otp);
+    }
+
+    // Try to send email FIRST before updating user
+    // This prevents inconsistent state if email sending fails
+    const emailSent = await sendEmail({
+      to: user.email,
+      ...emailTemplates.emailVerificationOTP(otp),
+    });
+
+    if (!emailSent) {
+      console.error(`Failed to resend verification email to ${user.email}`);
+      return res.status(500).json({
+        error: "Failed to send verification email. Please try again later.",
+        details: "Email service is currently unavailable",
+      });
+    }
+
+    // Email sent successfully, now update the user's OTP
+    try {
+      user.emailVerificationOTP = otpHash;
+      user.emailVerificationOTPExpires = otpExpires;
+      await user.save();
+
+      console.log(`✅ OTP resent successfully for: ${user.email}`);
+    } catch (dbError: any) {
+      // User update failed after email was sent
+      console.error("❌ WARNING: Email sent but OTP update failed!", {
+        email: user.email,
+        error: dbError.message,
+      });
+
+      // User can still use old OTP if it hasn't expired, or request another resend
+      return res.status(500).json({
+        error: "Failed to update verification code. Please try again.",
+      });
+    }
+
+    res.json({
+      message:
+        "If an unverified account exists with this email, a new verification code has been sent",
+      email: user.email,
+    });
+  } catch (error: any) {
+    console.error("Resend OTP error:", error);
+    res.status(500).json({
+      error: "Error resending verification code",
       message: error.message,
     });
   }
@@ -171,21 +286,21 @@ router.post("/verify-email", authLimiter, async (req: Request, res: Response) =>
     delete userResponse.emailVerificationOTP;
     delete userResponse.emailVerificationOTPExpires;
 
-    res.json({
-      message: "Email verified successfully",
     // Log activity
     await Activity.create({
       user: user._id,
-      action: "signup",
-      details: "New user registration",
+      action: "email_verified",
+      details: "Email verification successful",
       ipAddress: req.ip,
     });
 
-    res.status(201).json({
-      message: "User created successfully",
+    // Set authentication cookies (HttpOnly, Secure, SameSite)
+    setAuthCookies(res, accessToken, refreshToken);
+
+    res.json({
+      message: "Email verified successfully",
       user: userResponse,
-      accessToken,
-      refreshToken,
+      // Tokens are now in HttpOnly cookies, not in response
     });
   } catch (error: any) {
     console.error("Email verification error:", error);
@@ -245,11 +360,13 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
       ipAddress: req.ip,
     });
 
+    // Set authentication cookies (HttpOnly, Secure, SameSite)
+    setAuthCookies(res, accessToken, refreshToken);
+
     res.json({
       message: "Login successful",
       user: userResponse,
-      accessToken,
-      refreshToken,
+      // Tokens are now in HttpOnly cookies, not in response
     });
   } catch (error: any) {
     console.error("Login error:", error);
@@ -510,7 +627,8 @@ router.get("/verify", verifyLimiter, async (req: Request, res: Response) => {
 
 router.post("/refresh", refreshLimiter, async (req: Request, res: Response) => {
   try {
-    const { refreshToken } = req.body;
+    // Read refresh token from cookie instead of body
+    const refreshToken = getRefreshTokenFromCookies(req.cookies);
 
     if (!refreshToken) {
       return res.status(401).json({ error: "Refresh token required" });
@@ -532,10 +650,12 @@ router.post("/refresh", refreshLimiter, async (req: Request, res: Response) => {
     user.refreshToken = newRefreshToken;
     await user.save();
 
+    // Set new authentication cookies
+    setAuthCookies(res, accessToken, newRefreshToken);
+
     res.json({
-      accessToken,
-      refreshToken: newRefreshToken,
       message: "Tokens refreshed successfully",
+      // Tokens are now in HttpOnly cookies, not in response
     });
   } catch (error: any) {
     res.status(401).json({ error: "Invalid or expired refresh token", message: error.message });
@@ -562,8 +682,13 @@ router.post("/logout", async (req: Request, res: Response) => {
       }
     }
 
+    // Clear authentication cookies
+    clearAuthCookies(res);
+
     res.json({ message: "Logged out successfully" });
   } catch {
+    // Clear cookies even on error
+    clearAuthCookies(res);
     res.json({ message: "Logged out successfully" });
   }
 });

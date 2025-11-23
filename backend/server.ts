@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import session from "express-session";
 import cors from "cors";
 import compression from "compression";
+import cookieParser from "cookie-parser";
 
 // Load environment variables first
 dotenv.config();
@@ -30,11 +31,20 @@ const app: Express = express();
 // Enable compression for all responses
 app.use(compression());
 
-// CORS configuration
-app.use(cors());
+// CORS configuration - allow credentials for cookie-based auth
+const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
+app.use(
+  cors({
+    origin: FRONTEND_URL,
+    credentials: true, // Allow cookies to be sent
+  })
+);
 
 // Body parser
 app.use(express.json());
+
+// Cookie parser for reading cookies
+app.use(cookieParser());
 
 // Ensure SESSION_SECRET is set
 if (!process.env.SESSION_SECRET) {

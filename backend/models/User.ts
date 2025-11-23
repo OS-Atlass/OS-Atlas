@@ -97,6 +97,7 @@ const userSchema = new Schema<IUser>(
     emailVerificationOTPExpires: {
       type: Date,
       select: false,
+    },
     totalActiveTime: {
       type: Number,
       default: 0, // in seconds
