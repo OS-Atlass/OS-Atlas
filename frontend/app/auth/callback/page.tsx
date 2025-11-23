@@ -123,6 +123,7 @@ function AuthCallbackContent() {
               headers: {
                 "Content-Type": "application/json",
               },
+              credentials: "include", // Important: allows cookies to be sent/received
               body: JSON.stringify({
                 access_token: accessToken,
                 isLogin: isLogin, // Pass whether this is a login attempt

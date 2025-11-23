@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input"
 import { forgotPassword, verifyOTP, resetPassword } from "@/lib/supabaseAuth"
 import Link from "next/link"
 import { Eye, EyeOff } from "lucide-react"
+import { motion } from "framer-motion"
 
 type Step = "email" | "otp" | "password"
 
@@ -281,7 +282,12 @@ export function ForgotPasswordForm({
   }
 
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+      className={cn("flex flex-col gap-6", className)}
+    >
       <Card className="backdrop-blur-3xl bg-gradient-to-b from-white/10 to-black/20 border-white/10 shadow-2xl rounded-[32px] overflow-hidden max-w-5xl w-full mx-auto ring-1 ring-white/5">
         <div className="grid grid-cols-1 md:grid-cols-2">
           {/* Left Column: Image */}
@@ -558,6 +564,6 @@ export function ForgotPasswordForm({
           </div>
         </div>
       </Card>
-    </div>
+    </motion.div>
   )
 }

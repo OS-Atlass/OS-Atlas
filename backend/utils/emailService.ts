@@ -292,4 +292,19 @@ export const emailTemplates = {
       </div>
     `,
   }),
+
+  emailVerificationOTP: (otp: string) => ({
+    subject: "Verify Your Email - OS Atlas",
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+        <h2 style="color: #333; text-align: center;">Verify Your Email</h2>
+        <p style="color: #666; font-size: 16px;">Welcome to OS Atlas! Please use the following OTP to verify your email address:</p>
+        <div style="background-color: #f5f5f5; border-radius: 8px; padding: 20px; text-align: center; margin: 30px 0;">
+          <p style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #4F46E5; margin: 0;">${otp}</p>
+        </div>
+        <p style="color: #666; font-size: 14px;">This OTP will expire in 10 minutes.</p>
+        <p style="color: #999; font-size: 12px; margin-top: 30px;">If you didn't create an account on OS Atlas, please ignore this email.</p>
+      </div>
+    `,
+  }),
 };

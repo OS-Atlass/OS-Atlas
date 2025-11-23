@@ -128,9 +128,7 @@ router.post("/create", async (req: Request, res: Response) => {
     }
 
     // Log initialization
-    console.log(
-      `[AUDIT] Creating new admin account from IP ${clientIp} (ALLOW_ADMIN_INIT=true)`
-    );
+    console.log(`[AUDIT] Creating new admin account from IP ${clientIp} (ALLOW_ADMIN_INIT=true)`);
 
     // Generate random credentials
     const generatedUsername = generateRandomUsername();

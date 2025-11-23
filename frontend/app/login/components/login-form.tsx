@@ -1,363 +1,319 @@
 "use client"
 
-import { useState, Suspense } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
+import * as React from "react"
+import { useRouter } from "next/navigation"
 import Image from "next/image"
-import { cn } from "@/lib/utils"
+import { motion } from "framer-motion"
+import { Eye, EyeOff, Loader2, Lock, Mail, ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Eye, EyeOff } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Field, FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { signInWithEmail, signInWithOAuth } from "@/lib/supabaseAuth"
-import { useAuth } from "@/contexts/AuthContext"
+import { Label } from "@/components/ui/label"
+import Link from "next/link"
 
-function LoginFormContent({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+export function LoginForm() {
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const { waitForAuth } = useAuth()
-  const [showPassword, setShowPassword] = useState(false)
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [emailLoading, setEmailLoading] = useState(false)
-  const [githubLoading, setGithubLoading] = useState(false)
-  const [googleLoading, setGoogleLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = React.useState(false)
+  const [showPassword, setShowPassword] = React.useState(false)
+  const [error, setError] = React.useState<string | null>(null)
+  const [formData, setFormData] = React.useState({
+    email: "",
+    password: "",
+  })
 
-  const validateRedirectPath = (path: string | null): string => {
-    if (!path) {
-      return "/dashboard"
-    }
-
-    // Ensure it's an internal path: starts with '/' and doesn't start with '//' or contain '://'
-    if (
-      path.startsWith("/") &&
-      !path.startsWith("//") &&
-      !path.includes("://")
-    ) {
-      return path
-    }
-
-    // Invalid path, return default
-    return "/dashboard"
-  }
-
-  const getRedirectUrl = () => {
-    const redirect = searchParams.get("redirect")
-    return validateRedirectPath(redirect)
-  }
-
-  const handleEmailLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target
+    setFormData((prev) => ({ ...prev, [name]: value }))
     setError(null)
-    setEmailLoading(true)
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsLoading(true)
+    setError(null)
 
     try {
-      await signInWithEmail(email.trim(), password)
-
-      // Dispatch event to notify AuthContext with a flag to force verification
-      window.dispatchEvent(
-        new CustomEvent("auth-token-stored", {
-          detail: { isNewLogin: true, forceVerify: true },
-        })
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/auth/login`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include", // Important: allows cookies to be sent/received
+          body: JSON.stringify(formData),
+        }
       )
 
-      // Wait for AuthContext to verify the token before redirecting
-      // Since user is now stored immediately, this should be quick
-      if (waitForAuth) {
-        try {
-          const authReady = await waitForAuth(2000) // Wait up to 2 seconds
-          if (!authReady) {
-            console.warn(
-              "Auth verification timed out, but proceeding with redirect"
-            )
-          }
-        } catch (err) {
-          console.error("Auth verification failed:", err)
-          // Proceed with redirect anyway - user data is already stored
-        }
-      } else {
-        // Fallback: wait a bit if waitForAuth is not available
-        await new Promise((resolve) => setTimeout(resolve, 300))
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || "Login failed")
       }
 
-      // Redirect to the redirect URL or home page
-      const redirectUrl = getRedirectUrl()
-      router.push(redirectUrl)
-    } catch (err) {
-      const errorMessage =
-        err instanceof Error
-          ? err.message
-          : "Login failed. Please check your credentials."
-      console.error("Login error:", err)
-      setError(errorMessage)
-      setEmailLoading(false)
-    }
-  }
+      // Tokens are now in HttpOnly cookies
+      // Only store minimal non-sensitive flag
+      localStorage.setItem("isAuthenticated", "true")
 
-  const handleGitHubLogin = async (e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    setGithubLoading(true)
-    setError(null)
-    try {
-      // Store redirect URL before OAuth redirect
-      const redirectUrl = getRedirectUrl()
-      localStorage.setItem("auth_redirect", redirectUrl)
-      await signInWithOAuth("github", false) // false indicates this is login, not signup
-      // Note: signInWithOAuth redirects, so we don't need to set loading to false
+      // Redirect
+      router.push("/dashboard")
     } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "GitHub login failed"
-      setError(errorMessage)
-      setGithubLoading(false)
-    }
-  }
-
-  const handleGoogleLogin = async (e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    setGoogleLoading(true)
-    setError(null)
-    try {
-      // Store redirect URL before OAuth redirect
-      const redirectUrl = getRedirectUrl()
-      localStorage.setItem("auth_redirect", redirectUrl)
-      await signInWithOAuth("google", false) // false indicates this is login, not signup
-      // Note: signInWithOAuth redirects, so we don't need to set loading to false
-    } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Google login failed"
-      setError(errorMessage)
-      setGoogleLoading(false)
+      if (err instanceof Error) {
+        setError(err.message)
+      } else {
+        setError("An unexpected error occurred")
+      }
+    } finally {
+      setIsLoading(false)
     }
   }
 
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card className="backdrop-blur-3xl bg-gradient-to-b from-white/10 to-black/20 border-white/10 shadow-2xl rounded-[32px] overflow-hidden max-w-5xl w-full mx-auto ring-1 ring-white/5">
-        <div className="grid grid-cols-1 md:grid-cols-2">
-          {/* Left Column: Image */}
-          <div className="relative hidden md:block h-full min-h-[600px]">
-            <Image
-              src="/logo.png"
-              alt="OS Atlas Logo"
-              fill
-              className="object-contain p-20"
-            />
+    <div className="w-full lg:grid lg:min-h-[600px] lg:grid-cols-2 xl:min-h-[800px] rounded-xl overflow-hidden border border-[#271E37] shadow-2xl">
+      {/* Left Side - Cosmic Visual */}
+      <div className="hidden bg-[#0F0B18] lg:block relative overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#271E37]/40 via-[#0F0B18] to-[#0F0B18]" />
+        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-soft-light" />
+
+        {/* Animated Orbs */}
+        <motion.div
+          animate={{
+            scale: [1, 1.2, 1],
+            opacity: [0.3, 0.5, 0.3],
+          }}
+          transition={{
+            duration: 8,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          className="absolute top-1/4 left-1/4 h-96 w-96 rounded-full bg-[#8A6FA0]/20 blur-3xl"
+        />
+        <motion.div
+          animate={{
+            scale: [1, 1.5, 1],
+            opacity: [0.2, 0.4, 0.2],
+          }}
+          transition={{
+            duration: 10,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: 1,
+          }}
+          className="absolute bottom-1/4 right-1/4 h-64 w-64 rounded-full bg-[#533F67]/20 blur-3xl"
+        />
+
+        <div className="relative z-10 flex h-full flex-col items-center justify-center p-10 text-white">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="text-center"
+          >
+            <div className="mb-8 flex justify-center">
+              <Image
+                src="/logo.png"
+                alt="OS Atlas Logo"
+                width={240}
+                height={240}
+                className="h-40 w-40 object-contain drop-shadow-2xl"
+              />
+            </div>
+            <h1 className="mb-4 text-4xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white to-white/60">
+              Welcome Back
+            </h1>
+            <p className="max-w-md text-lg text-[#8A6FA0]">
+              Continue tracking the open source universe. Your insights await.
+            </p>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Right Side - Login Form */}
+      <div className="flex items-center justify-center py-12 bg-[#0F0B18]">
+        <motion.div
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="mx-auto grid w-[350px] gap-6"
+        >
+          <div className="grid gap-2 text-center">
+            <h1 className="text-3xl font-bold text-white">Login</h1>
+            <p className="text-balance text-white/70">
+              Enter your email below to login to your account
+            </p>
           </div>
 
-          {/* Right Column: Form */}
-          <div className="flex flex-col justify-center p-8 md:p-10">
-            <CardHeader className="space-y-1 text-left p-0 mb-8">
-              <div className="md:hidden flex justify-center mb-4">
-                <svg
-                  className="size-8 text-[#6C5DD3]"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
-                </svg>
+          <form onSubmit={handleSubmit} className="grid gap-4">
+            <div className="grid gap-2">
+              <Label htmlFor="email" className="text-white">
+                Email
+              </Label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-3 h-4 w-4 text-white/50" />
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  required
+                  value={formData.email}
+                  onChange={handleChange}
+                  className="pl-10 bg-[#1A1528]/50 border-[#271E37] text-white placeholder:text-white/50 focus:border-[#8A6FA0] focus:ring-[#8A6FA0]/20"
+                />
               </div>
-              <CardTitle className="text-3xl font-bold text-white tracking-tight">
-                Welcome Back
-              </CardTitle>
-            </CardHeader>
+            </div>
 
-            <CardContent className="space-y-6 p-0">
-              {error && (
-                <div className="animate-in fade-in slide-in-from-top-2 rounded-lg border border-red-500/50 bg-red-500/10 px-3 py-2 text-xs text-red-100 backdrop-blur-sm">
-                  {error}
-                </div>
-              )}
-
-              <form onSubmit={handleEmailLogin} className="space-y-4">
-                <FieldGroup className="-space-y-4">
-                  <Field>
-                    <Input
-                      name="email"
-                      type="email"
-                      placeholder="Email Address"
-                      value={email}
-                      onChange={(e) => {
-                        setEmail(e.target.value)
-                        setError(null)
-                      }}
-                      required
-                      className="bg-white/5 border-white/10 text-white placeholder:text-white/40 focus:border-white/20 focus:ring-1 focus:ring-white/20 rounded-full h-12 px-6 transition-all"
-                    />
-                  </Field>
-                  <Field>
-                    <div className="relative">
-                      <Input
-                        name="password"
-                        type={showPassword ? "text" : "password"}
-                        placeholder="Password"
-                        value={password}
-                        onChange={(e) => {
-                          setPassword(e.target.value)
-                          setError(null)
-                        }}
-                        required
-                        className="bg-white/5 border-white/10 text-white placeholder:text-white/40 focus:border-white/20 focus:ring-1 focus:ring-white/20 rounded-full h-12 px-6 pr-12 transition-all"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors"
-                      >
-                        {showPassword ? (
-                          <EyeOff className="size-5" />
-                        ) : (
-                          <Eye className="size-5" />
-                        )}
-                      </button>
-                    </div>
-                  </Field>
-                </FieldGroup>
-                <div className="flex justify-end mt-2">
-                  <a
-                    href="/forgot-password"
-                    className="text-xs text-white/50 hover:text-white transition-colors"
-                  >
-                    Forgot Password?
-                  </a>
-                </div>
-
-                <Button
-                  type="submit"
-                  className="w-full bg-white text-black hover:bg-white/90 font-medium shadow-lg hover:shadow-xl transition-all duration-200 h-12 rounded-full mt-4"
-                  disabled={emailLoading || githubLoading || googleLoading}
+            <div className="grid gap-2">
+              <div className="flex items-center">
+                <Label htmlFor="password" className="text-white">
+                  Password
+                </Label>
+              </div>
+              <div className="relative">
+                <Lock className="absolute left-3 top-3 h-4 w-4 text-white/50" />
+                <Input
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  value={formData.password}
+                  onChange={handleChange}
+                  className="pl-10 pr-10 bg-[#1A1528]/50 border-[#271E37] text-white placeholder:text-white/50 focus:border-[#8A6FA0] focus:ring-[#8A6FA0]/20"
+                />
+                <Link
+                  href="/forgot-password"
+                  className="mt-2 block text-sm text-[#B899D6] hover:text-[#8A6FA0]"
                 >
-                  {emailLoading ? (
-                    <>
-                      <svg
-                        className="animate-spin -ml-1 mr-2 h-4 w-4 text-black"
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                      >
-                        <circle
-                          className="opacity-25"
-                          cx="12"
-                          cy="12"
-                          r="10"
-                          stroke="currentColor"
-                          strokeWidth="4"
-                        ></circle>
-                        <path
-                          className="opacity-75"
-                          fill="currentColor"
-                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                        ></path>
-                      </svg>
-                      Signing in...
-                    </>
+                  Forgot your password?
+                </Link>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-white/50 hover:text-white"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
                   ) : (
-                    "Continue with email"
+                    <Eye className="h-4 w-4" />
                   )}
                 </Button>
-              </form>
-
-              <div className="relative py-4">
-                <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t border-white/10" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase tracking-wider">
-                  <span className="bg-[#1E1E1E] px-2 text-white/40">
-                    or continue with
-                  </span>
-                </div>
               </div>
+            </div>
 
-              <div className="flex gap-4 flex-wrap">
-                <Button
-                  variant="outline"
-                  type="button"
-                  className="flex-1 min-w-[140px] bg-white/5 border-white/10 text-white hover:bg-white/10 hover:border-white/20 rounded-full h-12 font-normal text-sm transition-all"
-                  onClick={handleGoogleLogin}
-                  disabled={emailLoading || githubLoading || googleLoading}
+            {error && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="p-3 text-sm text-red-400 bg-red-950/30 border border-red-900/50 rounded-md"
+              >
+                {error}
+              </motion.div>
+            )}
+
+            <Button
+              type="submit"
+              className="w-full bg-[#8A6FA0] hover:bg-[#6A4F7F] text-white shadow-lg shadow-[#8A6FA0]/20 transition-all hover:scale-[1.02]"
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <>
+                  Login <ArrowRight className="ml-2 h-4 w-4" />
+                </>
+              )}
+            </Button>
+
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t border-[#271E37]" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-[#0F0B18] px-2 text-[#533F67]">
+                  Or continue with
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <Button
+                variant="outline"
+                className="bg-[#1A1528]/50 border-[#271E37] text-[#8A6FA0] hover:bg-[#271E37] hover:text-white"
+                onClick={async () => {
+                  try {
+                    const { signInWithOAuth } = await import(
+                      "@/lib/supabaseAuth"
+                    )
+                    await signInWithOAuth("github", false) // false = login, not signup
+                  } catch (err) {
+                    console.error("GitHub OAuth error:", err)
+                    setError(
+                      err instanceof Error ? err.message : "GitHub login failed"
+                    )
+                  }
+                }}
+                type="button"
+              >
+                <svg
+                  className="mr-2 h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
                 >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 48 48"
-                    className="mr-2 size-5"
-                  >
-                    <path
-                      fill="#FFC107"
-                      d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"
-                    />
-                    <path
-                      fill="#FF3D00"
-                      d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"
-                    />
-                    <path
-                      fill="#4CAF50"
-                      d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"
-                    />
-                    <path
-                      fill="#1976D2"
-                      d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"
-                    />
-                  </svg>
-                  Google
-                </Button>
+                  <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+                </svg>
+                Github
+              </Button>
+              <Button
+                variant="outline"
+                className="bg-[#1A1528]/50 border-[#271E37] text-[#8A6FA0] hover:bg-[#271E37] hover:text-white"
+                onClick={async () => {
+                  try {
+                    const { signInWithOAuth } = await import(
+                      "@/lib/supabaseAuth"
+                    )
+                    await signInWithOAuth("google", false) // false = login, not signup
+                  } catch (err) {
+                    console.error("Google OAuth error:", err)
+                    setError(
+                      err instanceof Error ? err.message : "Google login failed"
+                    )
+                  }
+                }}
+                type="button"
+              >
+                <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
+                  <path
+                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                    fill="#4285F4"
+                  />
+                  <path
+                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                    fill="#34A853"
+                  />
+                  <path
+                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                    fill="#FBBC05"
+                  />
+                  <path
+                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                    fill="#EA4335"
+                  />
+                </svg>
+                Google
+              </Button>
+            </div>
+          </form>
 
-                <Button
-                  variant="outline"
-                  type="button"
-                  className="flex-1 min-w-[140px] bg-white/5 border-white/10 text-white hover:bg-white/10 hover:border-white/20 rounded-full h-12 font-normal text-sm transition-all"
-                  onClick={handleGitHubLogin}
-                  disabled={emailLoading || githubLoading || googleLoading}
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    className="mr-2 size-5"
-                    fill="currentColor"
-                  >
-                    <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
-                  </svg>
-                  GitHub
-                </Button>
-              </div>
-
-              <div className="text-center mt-6">
-                <p className="text-white/50 text-sm font-normal">
-                  Don&apos;t have an account?{" "}
-                  <a
-                    href="/signup"
-                    className="text-white font-medium hover:underline"
-                  >
-                    Sign up
-                  </a>
-                </p>
-              </div>
-            </CardContent>
+          <div className="mt-4 text-center text-sm text-[#533F67]">
+            Don&apos;t have an account?{" "}
+            <Link
+              href="/signup"
+              className="underline hover:text-[#B899D6] transition-colors"
+            >
+              Sign up
+            </Link>
           </div>
-        </div>
-      </Card>
+        </motion.div>
+      </div>
     </div>
-  )
-}
-
-export function LoginForm(props: React.ComponentProps<"div">) {
-  return (
-    <Suspense
-      fallback={
-        <div className={cn("flex flex-col gap-6", props.className)}>
-          <div className="text-center">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
-            <p className="mt-4 text-gray-600">Loading...</p>
-          </div>
-        </div>
-      }
-    >
-      <LoginFormContent {...props} />
-    </Suspense>
   )
 }

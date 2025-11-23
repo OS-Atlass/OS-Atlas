@@ -1,570 +1,591 @@
 "use client"
 
-import { useState, useEffect, useMemo, useRef } from "react"
+import * as React from "react"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import { Eye, EyeOff } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Field, FieldGroup } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+import { motion, AnimatePresence } from "framer-motion"
 import {
-  signUpWithEmail,
-  signInWithOAuth,
-  clearRateLimitState,
-} from "@/lib/supabaseAuth"
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+  User,
+  ArrowRight,
+  CheckCircle2,
+} from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import Link from "next/link"
+import { cn } from "@/lib/utils"
 
-export function SignupForm({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+export function SignupForm() {
   const router = useRouter()
-  const [name, setName] = useState("")
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [confirmPassword, setConfirmPassword] = useState("")
-  const [showPassword, setShowPassword] = useState(false)
-  const [emailLoading, setEmailLoading] = useState(false)
-  const [githubLoading, setGithubLoading] = useState(false)
-  const [googleLoading, setGoogleLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [lastSignupAttempt, setLastSignupAttempt] = useState<number>(0)
-  const [currentTime, setCurrentTime] = useState<number>(() => Date.now())
-  const [blockedUntil, setBlockedUntil] = useState<number | null>(null)
+  const [isLoading, setIsLoading] = React.useState(false)
+  const [showPassword, setShowPassword] = React.useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = React.useState(false)
+  const [error, setError] = React.useState<string | null>(null)
+  const [otpSent, setOtpSent] = React.useState(false)
+  const [otp, setOtp] = React.useState("")
+  const [formData, setFormData] = React.useState({
+    username: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  })
 
-  // Cooldown constant - matches MIN_REQUEST_INTERVAL in supabaseAuth.ts (5 seconds)
-  const COOLDOWN_INTERVAL_MS = 5000
+  // Calculate password strength
+  const strength = React.useMemo(() => {
+    const p = formData.password
+    if (!p) return 0
+    let s = 0
+    if (p.length >= 8) s += 20
+    if (/[A-Z]/.test(p)) s += 20
+    if (/[a-z]/.test(p)) s += 20
+    if (/[0-9]/.test(p)) s += 20
+    if (/[^A-Za-z0-9]/.test(p)) s += 20
+    return s
+  }, [formData.password])
 
-  // Use ref to prevent multiple simultaneous submissions (React Strict Mode protection)
-  const isSubmittingRef = useRef(false)
-  const lastAttemptedEmailRef = useRef<string>("")
+  const getStrengthColor = (s: number) => {
+    if (s <= 20) return "bg-red-500"
+    if (s <= 40) return "bg-orange-500"
+    if (s <= 60) return "bg-yellow-500"
+    if (s <= 80) return "bg-blue-500"
+    return "bg-green-500"
+  }
 
-  // Check for persistent rate limit state from localStorage
-  useEffect(() => {
-    const checkRateLimit = () => {
-      try {
-        const stored = localStorage.getItem("supabase_auth_rate_limit")
-        if (stored) {
-          const state = JSON.parse(stored)
-          if (state.blockedUntil && state.blockedUntil > Date.now()) {
-            setBlockedUntil(state.blockedUntil)
-            const waitTime = Math.ceil((state.blockedUntil - Date.now()) / 1000)
-            setError(
-              `Too many signup attempts. Please wait ${waitTime} seconds before trying again.`
-            )
-          } else {
-            setBlockedUntil(null)
-          }
-        }
-      } catch {
-        // Ignore parse errors
-      }
-    }
+  const getStrengthLabel = (s: number) => {
+    if (s === 0) return ""
+    if (s <= 20) return "Very Weak"
+    if (s <= 40) return "Weak"
+    if (s <= 60) return "Medium"
+    if (s <= 80) return "Strong"
+    return "Very Strong"
+  }
 
-    checkRateLimit()
-    const interval = setInterval(checkRateLimit, 1000) // Check every second
-    return () => clearInterval(interval)
-  }, [])
-
-  // Update current time periodically to check cooldown status
-  useEffect(() => {
-    if (lastSignupAttempt > 0 || blockedUntil) {
-      const interval = setInterval(() => {
-        const now = Date.now()
-        setCurrentTime(now)
-
-        // Check if block has expired
-        if (blockedUntil && blockedUntil <= now) {
-          setBlockedUntil(null)
-          if (error?.includes("wait")) {
-            setError(null)
-          }
-        }
-
-        // Clear error if cooldown period has passed (5 seconds to match rate limiting)
-        if (
-          lastSignupAttempt > 0 &&
-          now - lastSignupAttempt >= COOLDOWN_INTERVAL_MS &&
-          error?.includes("wait") &&
-          !blockedUntil
-        ) {
-          setError(null)
-        }
-      }, 100) // Update every 100ms for smooth cooldown tracking
-
-      return () => {
-        clearInterval(interval)
-      }
-    }
-  }, [lastSignupAttempt, error, currentTime, blockedUntil])
-
-  // Calculate cooldown status based on lastSignupAttempt and blockedUntil
-  const isCooldownActive = useMemo(() => {
-    // Use currentTime state instead of Date.now() to avoid impure function calls
-    const now = currentTime
-    // 5 seconds to match MIN_REQUEST_INTERVAL in supabaseAuth.ts
-    const basicCooldown =
-      lastSignupAttempt > 0 && now - lastSignupAttempt < COOLDOWN_INTERVAL_MS
-    const rateLimitBlock = blockedUntil && blockedUntil > now
-    return basicCooldown || rateLimitBlock || false
-  }, [lastSignupAttempt, blockedUntil, currentTime])
-
-  // Debounce function to prevent rapid submissions
-  const handleEmailSignup = async (e: React.FormEvent) => {
-    e.preventDefault()
-    e.stopPropagation() // Prevent event bubbling
-
-    // Prevent multiple simultaneous submissions (React Strict Mode + double clicks)
-    if (isSubmittingRef.current) {
-      return
-    }
-
-    // Prevent if already loading or blocked
-    if (emailLoading || githubLoading || googleLoading || isCooldownActive) {
-      return
-    }
-
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target
+    setFormData((prev) => ({ ...prev, [name]: value }))
     setError(null)
+  }
 
-    // Check for persistent rate limit block
+  const handleSignup = async () => {
+    if (formData.password !== formData.confirmPassword) {
+      setError("Passwords do not match")
+      setIsLoading(false)
+      return
+    }
+
     try {
-      const stored = localStorage.getItem("supabase_auth_rate_limit")
-      if (stored) {
-        const state = JSON.parse(stored)
-        if (state.blockedUntil && state.blockedUntil > Date.now()) {
-          const waitTime = Math.ceil((state.blockedUntil - Date.now()) / 1000)
-          setError(
-            `Too many signup attempts. Please wait ${waitTime} seconds before trying again.`
-          )
-          setBlockedUntil(state.blockedUntil)
-          return
+      const { confirmPassword, ...submitData } = formData
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/auth/signup`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(submitData),
         }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || "Signup failed")
       }
-    } catch {
-      // Ignore parse errors
-    }
 
-    // Prevent multiple rapid submissions (rate limiting protection)
-    // 5 seconds to match MIN_REQUEST_INTERVAL in supabaseAuth.ts
-    const now = Date.now()
-    const timeSinceLastAttempt = now - lastSignupAttempt
-    if (timeSinceLastAttempt < COOLDOWN_INTERVAL_MS) {
-      const remainingTime = (
-        (COOLDOWN_INTERVAL_MS - timeSinceLastAttempt) /
-        1000
-      ).toFixed(1)
-      setError(`Please wait ${remainingTime} seconds before trying again.`)
-      return
-    }
-
-    // Validate passwords match
-    if (password !== confirmPassword) {
-      setError("Passwords don't match!")
-      return
-    }
-
-    // Validate password requirements
-    const passwordErrors: string[] = []
-    if (password.length < 8) {
-      passwordErrors.push("Password must be at least 8 characters long")
-    }
-    if (!/[A-Z]/.test(password)) {
-      passwordErrors.push("Password must contain at least one uppercase letter")
-    }
-    if (!/[a-z]/.test(password)) {
-      passwordErrors.push("Password must contain at least one lowercase letter")
-    }
-    if (!/[0-9]/.test(password)) {
-      passwordErrors.push("Password must contain at least one number")
-    }
-    if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(password)) {
-      passwordErrors.push(
-        "Password must contain at least one special character"
-      )
-    }
-
-    if (passwordErrors.length > 0) {
-      setError("Password requirements:\n" + passwordErrors.join("\n"))
-      return
-    }
-
-    // Generate username from name (remove spaces, lowercase, keep only alphanumeric, underscore, hyphen)
-    let username = name.trim().toLowerCase().replace(/\s+/g, "")
-    // Remove any special characters except underscore and hyphen
-    username = username.replace(/[^a-z0-9_-]/g, "")
-
-    if (!username || username.length < 3) {
-      setError(
-        "Name must be at least 3 characters long and contain only letters, numbers, spaces, underscores, or hyphens"
-      )
-      return
-    }
-
-    if (username.length > 30) {
-      setError(
-        "Name is too long. Please use a shorter name (max 30 characters)."
-      )
-      return
-    }
-
-    // Clear rate limit state only if email is different from last signup attempt
-    const trimmedEmail = email.trim()
-    if (
-      lastAttemptedEmailRef.current &&
-      lastAttemptedEmailRef.current !== trimmedEmail
-    ) {
-      // User is trying to sign up with a different email - clear rate limit state
-      clearRateLimitState()
-      setBlockedUntil(null)
+      setOtpSent(true)
       setError(null)
-      setLastSignupAttempt(0)
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message)
+      } else {
+        setError("An unexpected error occurred")
+      }
+    } finally {
+      setIsLoading(false)
     }
+  }
 
-    // Mark as submitting to prevent duplicate submissions
-    isSubmittingRef.current = true
-    setEmailLoading(true)
-    setError(null)
-    setLastSignupAttempt(now)
-    lastAttemptedEmailRef.current = trimmedEmail // Track the email used in signup attempt
-
+  const handleVerify = async () => {
     try {
-      await signUpWithEmail(trimmedEmail, password, username)
-
-      // Dispatch event to notify AuthContext
-      window.dispatchEvent(
-        new CustomEvent("auth-token-stored", { detail: { isNewLogin: true } })
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/auth/verify-email`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include", // Important: allows cookies to be sent/received
+          body: JSON.stringify({
+            email: formData.email,
+            otp,
+          }),
+        }
       )
 
-      // Redirect to dashboard
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || "Verification failed")
+      }
+
+      // Tokens are now in HttpOnly cookies
+      // Only store minimal non-sensitive flag
+      localStorage.setItem("isAuthenticated", "true")
+
+      // Redirect
       router.push("/dashboard")
     } catch (err) {
-      console.error("Signup error:", err)
-
-      const errorMessage =
-        err instanceof Error ? err.message : "Signup failed. Please try again."
-
-      // Handle rate limiting errors
-      if (
-        errorMessage.includes("2 seconds") ||
-        errorMessage.includes("rate limit") ||
-        errorMessage.includes("Too Many Requests") ||
-        errorMessage.includes("security purposes") ||
-        errorMessage.includes("wait")
-      ) {
-        setError(errorMessage)
-        setEmailLoading(false)
-        isSubmittingRef.current = false // Reset on error
-
-        // Update blockedUntil from localStorage if available
-        try {
-          const stored = localStorage.getItem("supabase_auth_rate_limit")
-          if (stored) {
-            const state = JSON.parse(stored)
-            if (state.blockedUntil) {
-              setBlockedUntil(state.blockedUntil)
-            }
-          }
-        } catch {
-          // Ignore parse errors
-        }
-
-        // Set a longer cooldown for rate limit errors
-        setLastSignupAttempt(Date.now())
-        return
+      if (err instanceof Error) {
+        setError(err.message)
+      } else {
+        setError("An unexpected error occurred")
       }
-
-      // If account already exists and auto-signin failed, show error
-      if (
-        errorMessage.includes("already exists") ||
-        errorMessage.includes("already registered") ||
-        errorMessage.includes("use the login page")
-      ) {
-        setError(
-          errorMessage ||
-            "An account with this email already exists. Please use the login page to sign in."
-        )
-        // Don't redirect automatically - let user decide
-        setEmailLoading(false)
-        isSubmittingRef.current = false // Reset on error
-        return
-      }
-
-      setError(errorMessage)
-      setEmailLoading(false)
-      isSubmittingRef.current = false // Reset on error
-    }
-    // Note: No finally block needed - all error paths reset isSubmittingRef immediately,
-    // and on success we redirect (router.push) so the component may unmount.
-    // The cooldown logic (isCooldownActive, lastSignupAttempt) already prevents rapid re-submissions.
-  }
-
-  const handleGitHubSignup = async (e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    setGithubLoading(true)
-    setError(null)
-    try {
-      // Store redirect URL before OAuth redirect (default to dashboard)
-      localStorage.setItem("auth_redirect", "/dashboard")
-      await signInWithOAuth("github", true) // true indicates this is signup
-      // Note: signInWithOAuth redirects, so we don't need to set loading to false
-    } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "GitHub signup failed"
-      setError(errorMessage)
-      setGithubLoading(false)
+    } finally {
+      setIsLoading(false)
     }
   }
 
-  const handleGoogleSignup = async (e: React.MouseEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    e.stopPropagation()
-    setGoogleLoading(true)
+    setIsLoading(true)
     setError(null)
-    try {
-      // Store redirect URL before OAuth redirect (default to dashboard)
-      localStorage.setItem("auth_redirect", "/dashboard")
-      await signInWithOAuth("google", true) // true indicates this is signup
-      // Note: signInWithOAuth redirects, so we don't need to set loading to false
-    } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Google signup failed"
-      setError(errorMessage)
-      setGoogleLoading(false)
+
+    if (otpSent) {
+      await handleVerify()
+    } else {
+      await handleSignup()
     }
   }
 
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card className="backdrop-blur-3xl bg-gradient-to-b from-white/10 to-black/20 border-white/10 shadow-2xl rounded-[32px] overflow-hidden max-w-5xl w-full mx-auto ring-1 ring-white/5">
-        <div className="grid grid-cols-1 md:grid-cols-2">
-          {/* Left Column: Image */}
-          <div className="relative hidden md:block h-full min-h-[600px]">
-            <Image
-              src="/logo.png"
-              alt="OS Atlas Logo"
-              fill
-              className="object-contain p-20"
-            />
+    <div className="w-full lg:grid lg:min-h-[600px] lg:grid-cols-2 xl:min-h-[800px] rounded-xl overflow-hidden border border-[#271E37] shadow-2xl">
+      {/* Left Side - Cosmic Visual */}
+      <div className="hidden bg-[#0F0B18] lg:block relative overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-[#271E37]/40 via-[#0F0B18] to-[#0F0B18]" />
+        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-soft-light" />
+
+        {/* Animated Orbs */}
+        <motion.div
+          animate={{
+            scale: [1, 1.3, 1],
+            opacity: [0.3, 0.6, 0.3],
+          }}
+          transition={{
+            duration: 12,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          className="absolute top-1/3 right-1/4 h-80 w-80 rounded-full bg-[#8A6FA0]/20 blur-3xl"
+        />
+        <motion.div
+          animate={{
+            scale: [1, 1.4, 1],
+            opacity: [0.2, 0.5, 0.2],
+          }}
+          transition={{
+            duration: 15,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: 2,
+          }}
+          className="absolute bottom-1/4 left-1/4 h-72 w-72 rounded-full bg-[#533F67]/20 blur-3xl"
+        />
+
+        <div className="relative z-10 flex h-full flex-col items-center justify-center p-10 text-white">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="text-center"
+          >
+            <div className="mb-8 flex justify-center">
+              <Image
+                src="/logo.png"
+                alt="OS Atlas Logo"
+                width={240}
+                height={240}
+                className="h-40 w-40 object-contain drop-shadow-2xl"
+              />
+            </div>
+            <h1 className="mb-4 text-4xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white to-white/60">
+              Join the Atlas
+            </h1>
+            <p className="max-w-md text-lg text-[#8A6FA0]">
+              Start tracking the open source ecosystem. Discover projects,
+              analyze trends, and contribute.
+            </p>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Right Side - Signup Form */}
+      <div className="flex items-center justify-center py-12 bg-[#0F0B18]">
+        <motion.div
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="mx-auto grid w-[350px] gap-6"
+        >
+          <div className="grid gap-2 text-center">
+            <h1 className="text-3xl font-bold text-white">
+              {otpSent ? "Verify Email" : "Sign Up"}
+            </h1>
+            <p className="text-balance text-white/70">
+              {otpSent
+                ? `We've sent a verification code to ${formData.email}`
+                : "Enter your information to create an account"}
+            </p>
           </div>
 
-          {/* Right Column: Form */}
-          <div className="flex flex-col justify-center p-8 md:p-10">
-            <CardHeader className="space-y-1 text-left p-0 mb-8">
-              <div className="md:hidden flex justify-center mb-4">
-                <svg
-                  className="size-8 text-[#6C5DD3]"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
+          <form onSubmit={handleSubmit} className="grid gap-4">
+            <AnimatePresence mode="wait">
+              {!otpSent ? (
+                <motion.div
+                  key="signup-fields"
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  className="grid gap-4"
                 >
-                  <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
-                </svg>
-              </div>
-              <CardTitle className="text-3xl font-bold text-white tracking-tight">
-                Create an Account
-              </CardTitle>
-            </CardHeader>
+                  <div className="grid gap-2">
+                    <Label htmlFor="username" className="text-white">
+                      Username
+                    </Label>
+                    <div className="relative">
+                      <User className="absolute left-3 top-3 h-4 w-4 text-white/50" />
+                      <Input
+                        id="username"
+                        name="username"
+                        type="text"
+                        required
+                        value={formData.username}
+                        onChange={handleChange}
+                        className="pl-10 bg-[#1A1528]/50 border-[#271E37] text-white placeholder:text-white/50 focus:border-[#8A6FA0] focus:ring-[#8A6FA0]/20"
+                      />
+                    </div>
+                  </div>
 
-            <CardContent className="space-y-6 p-0">
-              {error && (
-                <div className="animate-in fade-in slide-in-from-top-2 rounded-lg border border-red-500/50 bg-red-500/10 px-3 py-2 text-xs text-red-100 backdrop-blur-sm whitespace-pre-line">
-                  {error}
-                </div>
-              )}
+                  <div className="grid gap-2">
+                    <Label htmlFor="email" className="text-white">
+                      Email
+                    </Label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-3 h-4 w-4 text-white/50" />
+                      <Input
+                        id="email"
+                        name="email"
+                        type="email"
+                        required
+                        value={formData.email}
+                        onChange={handleChange}
+                        className="pl-10 bg-[#1A1528]/50 border-[#271E37] text-white placeholder:text-white/50 focus:border-[#8A6FA0] focus:ring-[#8A6FA0]/20"
+                      />
+                    </div>
+                  </div>
 
-              <form onSubmit={handleEmailSignup} className="space-y-4">
-                <FieldGroup className="-space-y-4">
-                  <Field>
-                    <Input
-                      id="name"
-                      type="text"
-                      placeholder="Full Name"
-                      value={name}
-                      onChange={(e) => {
-                        setName(e.target.value)
-                        setError(null)
-                      }}
-                      required
-                      minLength={3}
-                      className="bg-white/5 border-white/10 text-white placeholder:text-white/40 focus:border-white/20 focus:ring-1 focus:ring-white/20 rounded-full h-12 px-6 transition-all"
-                    />
-                  </Field>
-                  <Field>
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="Email Address"
-                      value={email}
-                      onChange={(e) => {
-                        setEmail(e.target.value)
-                        setError(null)
-                      }}
-                      required
-                      className="bg-white/5 border-white/10 text-white placeholder:text-white/40 focus:border-white/20 focus:ring-1 focus:ring-white/20 rounded-full h-12 px-6 transition-all"
-                    />
-                  </Field>
+                  <div className="grid gap-2">
+                    <Label htmlFor="password" className="text-white">
+                      Password
+                    </Label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-3 h-4 w-4 text-white/50" />
+                      <Input
+                        id="password"
+                        name="password"
+                        type={showPassword ? "text" : "password"}
+                        required
+                        value={formData.password}
+                        onChange={handleChange}
+                        className="pl-10 pr-10 bg-[#1A1528]/50 border-[#271E37] text-white placeholder:text-white/50 focus:border-[#8A6FA0] focus:ring-[#8A6FA0]/20"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-white/50 hover:text-white"
+                        onClick={() => setShowPassword(!showPassword)}
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
+                      </Button>
+                    </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <Field>
-                      <div className="relative">
-                        <Input
-                          id="password"
-                          type={showPassword ? "text" : "password"}
-                          placeholder="Password"
-                          value={password}
-                          onChange={(e) => {
-                            setPassword(e.target.value)
-                            setError(null)
-                          }}
-                          required
-                          minLength={8}
-                          className="bg-white/5 border-white/10 text-white placeholder:text-white/40 focus:border-white/20 focus:ring-1 focus:ring-white/20 rounded-full h-12 px-6 pr-12 transition-all"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors"
-                        >
-                          {showPassword ? (
-                            <EyeOff className="size-5" />
-                          ) : (
-                            <Eye className="size-5" />
-                          )}
-                        </button>
+                    {/* Password Strength Indicator */}
+                    {formData.password && (
+                      <div className="space-y-2">
+                        <div className="flex justify-between text-xs">
+                          <span className="text-white/70">
+                            Password strength
+                          </span>
+                          <span
+                            className={cn(
+                              "font-medium",
+                              getStrengthColor(strength).replace("bg-", "text-")
+                            )}
+                          >
+                            {getStrengthLabel(strength)}
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#1A1528]">
+                          <motion.div
+                            className={cn("h-full", getStrengthColor(strength))}
+                            initial={{ width: 0 }}
+                            animate={{ width: `${strength}%` }}
+                            transition={{ duration: 0.3 }}
+                          />
+                        </div>
                       </div>
-                    </Field>
+                    )}
+                  </div>
 
-                    <Field>
+                  <div className="grid gap-2">
+                    <Label htmlFor="confirmPassword" className="text-white">
+                      Confirm Password
+                    </Label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-3 h-4 w-4 text-white/50" />
                       <Input
                         id="confirmPassword"
-                        type="password"
-                        placeholder="Confirm Password"
-                        value={confirmPassword}
-                        onChange={(e) => {
-                          setConfirmPassword(e.target.value)
-                          setError(null)
-                        }}
+                        name="confirmPassword"
+                        type={showConfirmPassword ? "text" : "password"}
                         required
-                        minLength={8}
-                        className="bg-white/5 border-white/10 text-white placeholder:text-white/40 focus:border-white/20 focus:ring-1 focus:ring-white/20 rounded-full h-12 px-6 transition-all"
+                        value={formData.confirmPassword}
+                        onChange={handleChange}
+                        className="pl-10 pr-10 bg-[#1A1528]/50 border-[#271E37] text-white placeholder:text-white/50 focus:border-[#8A6FA0] focus:ring-[#8A6FA0]/20"
                       />
-                    </Field>
-                  </div>
-                </FieldGroup>
-
-                <Button
-                  type="submit"
-                  className="w-full bg-white text-black hover:bg-white/90 rounded-full h-12 font-medium text-base transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
-                  disabled={emailLoading || githubLoading || googleLoading}
-                >
-                  {emailLoading ? (
-                    <div className="flex items-center justify-center gap-2">
-                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent" />
-                      Creating Account...
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-white/50 hover:text-white"
+                        onClick={() =>
+                          setShowConfirmPassword(!showConfirmPassword)
+                        }
+                      >
+                        {showConfirmPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
+                      </Button>
                     </div>
-                  ) : (
-                    "Create Account"
-                  )}
-                </Button>
-
-                <div className="flex items-center space-x-2 mt-4">
-                  <input
-                    type="checkbox"
-                    id="terms"
-                    className="rounded border-white/10 bg-white/5 text-[#6C5DD3] focus:ring-[#6C5DD3]"
-                    required
-                  />
-                  <label htmlFor="terms" className="text-xs text-white/50">
-                    I agree to the{" "}
-                    <a href="#" className="text-white font-medium underline">
-                      Terms & Conditions
-                    </a>
-                  </label>
-                </div>
-              </form>
-
-              <div className="relative py-4">
-                <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t border-white/10" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase tracking-wider">
-                  <span className="bg-[#1E1E1E] px-2 text-white/40">
-                    Or continue with
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex gap-4 w-full">
-                <Button
-                  variant="outline"
-                  className="flex-1 bg-white/5 border-white/10 text-white hover:bg-white/10 hover:text-white h-12 rounded-full transition-all"
-                  onClick={handleGoogleSignup}
-                  disabled={emailLoading || githubLoading || googleLoading}
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="otp-field"
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 20 }}
+                  className="grid gap-4"
                 >
-                  <svg
-                    className="mr-2 size-5"
-                    aria-hidden="true"
-                    focusable="false"
-                    data-prefix="fab"
-                    data-icon="google"
-                    role="img"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 48 48"
-                  >
-                    <path
-                      fill="#FFC107"
-                      d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"
-                    />
-                    <path
-                      fill="#FF3D00"
-                      d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"
-                    />
-                    <path
-                      fill="#4CAF50"
-                      d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"
-                    />
-                    <path
-                      fill="#1976D2"
-                      d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"
-                    />
-                  </svg>
-                  Google
-                </Button>
-                <Button
-                  variant="outline"
-                  className="flex-1 bg-white/5 border-white/10 text-white hover:bg-white/10 hover:text-white h-12 rounded-full transition-all"
-                  onClick={handleGitHubSignup}
-                  disabled={emailLoading || githubLoading || googleLoading}
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    className="mr-2 size-5"
-                    fill="currentColor"
-                  >
-                    <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
-                  </svg>
-                  GitHub
-                </Button>
-              </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="otp" className="text-white">
+                      Verification Code
+                    </Label>
+                    <div className="relative">
+                      <CheckCircle2 className="absolute left-3 top-3 h-4 w-4 text-white/50" />
+                      <Input
+                        id="otp"
+                        name="otp"
+                        type="text"
+                        required
+                        value={otp}
+                        onChange={(e) => setOtp(e.target.value)}
+                        maxLength={6}
+                        className="pl-10 bg-[#1A1528]/50 border-[#271E37] text-white placeholder:text-white/50 focus:border-[#8A6FA0] focus:ring-[#8A6FA0]/20 tracking-widest text-lg"
+                      />
+                    </div>
+                    <p className="text-xs text-white/50">
+                      Check your email for the verification code.
+                    </p>
+                  </div>
 
-              <div className="text-center mt-6">
-                <p className="text-white/50 text-sm font-normal">
-                  Already have an account?{" "}
-                  <a
-                    href="/login"
-                    className="text-white font-medium hover:underline"
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      variant="link"
+                      className="text-[#8A6FA0] hover:text-[#B899D6] p-0 h-auto justify-start"
+                      onClick={() => setOtpSent(false)}
+                    >
+                      Change email
+                    </Button>
+                    <span className="text-white/30">•</span>
+                    <Button
+                      type="button"
+                      variant="link"
+                      className="text-[#8A6FA0] hover:text-[#B899D6] p-0 h-auto justify-start"
+                      disabled={isLoading}
+                      onClick={async () => {
+                        setIsLoading(true)
+                        setError(null)
+                        try {
+                          const response = await fetch(
+                            `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/auth/resend-otp`,
+                            {
+                              method: "POST",
+                              headers: {
+                                "Content-Type": "application/json",
+                              },
+                              body: JSON.stringify({ email: formData.email }),
+                            }
+                          )
+                          const data = await response.json()
+                          if (!response.ok) {
+                            throw new Error(
+                              data.error || "Failed to resend code"
+                            )
+                          }
+                          // Show success message (you could add a success state)
+                          setError(null)
+                        } catch (err) {
+                          if (err instanceof Error) {
+                            setError(err.message)
+                          }
+                        } finally {
+                          setIsLoading(false)
+                        }
+                      }}
+                    >
+                      {isLoading ? "Sending..." : "Resend code"}
+                    </Button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {error && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="p-3 text-sm text-red-400 bg-red-950/30 border border-red-900/50 rounded-md"
+              >
+                {error}
+              </motion.div>
+            )}
+
+            <Button
+              type="submit"
+              className="w-full bg-[#8A6FA0] hover:bg-[#6A4F7F] text-white shadow-lg shadow-[#8A6FA0]/20 transition-all hover:scale-[1.02]"
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <>
+                  {otpSent ? "Verify Email" : "Create Account"}
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </>
+              )}
+            </Button>
+
+            {!otpSent && (
+              <>
+                <div className="relative">
+                  <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t border-[#271E37]" />
+                  </div>
+                  <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-[#0F0B18] px-2 text-[#533F67]">
+                      Or continue with
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <Button
+                    variant="outline"
+                    className="bg-[#1A1528]/50 border-[#271E37] text-[#8A6FA0] hover:bg-[#271E37] hover:text-white"
+                    onClick={async () => {
+                      try {
+                        const { signInWithOAuth } = await import(
+                          "@/lib/supabaseAuth"
+                        )
+                        await signInWithOAuth("github", true) // true = signup, not login
+                      } catch (err) {
+                        console.error("GitHub OAuth error:", err)
+                        setError(
+                          err instanceof Error
+                            ? err.message
+                            : "GitHub signup failed"
+                        )
+                      }
+                    }}
+                    type="button"
                   >
-                    Log in
-                  </a>
-                </p>
-              </div>
-            </CardContent>
+                    <svg
+                      className="mr-2 h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                    >
+                      <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+                    </svg>
+                    Github
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="bg-[#1A1528]/50 border-[#271E37] text-[#8A6FA0] hover:bg-[#271E37] hover:text-white"
+                    onClick={async () => {
+                      try {
+                        const { signInWithOAuth } = await import(
+                          "@/lib/supabaseAuth"
+                        )
+                        await signInWithOAuth("google", true) // true = signup, not login
+                      } catch (err) {
+                        console.error("Google OAuth error:", err)
+                        setError(
+                          err instanceof Error
+                            ? err.message
+                            : "Google signup failed"
+                        )
+                      }
+                    }}
+                    type="button"
+                  >
+                    <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
+                      <path
+                        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                        fill="#4285F4"
+                      />
+                      <path
+                        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                        fill="#34A853"
+                      />
+                      <path
+                        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                        fill="#FBBC05"
+                      />
+                      <path
+                        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                        fill="#EA4335"
+                      />
+                    </svg>
+                    Google
+                  </Button>
+                </div>
+              </>
+            )}
+          </form>
+
+          <div className="mt-4 text-center text-sm text-[#533F67]">
+            Already have an account?{" "}
+            <Link
+              href="/login"
+              className="underline hover:text-[#B899D6] transition-colors"
+            >
+              Login
+            </Link>
           </div>
-        </div>
-      </Card>
+        </motion.div>
+      </div>
     </div>
   )
 }
