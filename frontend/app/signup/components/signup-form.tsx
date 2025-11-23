@@ -466,9 +466,21 @@ export function SignupForm() {
                   <Button
                     variant="outline"
                     className="bg-[#1A1528]/50 border-[#271E37] text-[#8A6FA0] hover:bg-[#271E37] hover:text-white"
-                    onClick={() =>
-                      (window.location.href = `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/auth/github`)
-                    }
+                    onClick={async () => {
+                      try {
+                        const { signInWithOAuth } = await import(
+                          "@/lib/supabaseAuth"
+                        )
+                        await signInWithOAuth("github", true) // true = signup, not login
+                      } catch (err) {
+                        console.error("GitHub OAuth error:", err)
+                        setError(
+                          err instanceof Error
+                            ? err.message
+                            : "GitHub signup failed"
+                        )
+                      }
+                    }}
                     type="button"
                   >
                     <svg
@@ -483,9 +495,21 @@ export function SignupForm() {
                   <Button
                     variant="outline"
                     className="bg-[#1A1528]/50 border-[#271E37] text-[#8A6FA0] hover:bg-[#271E37] hover:text-white"
-                    onClick={() =>
-                      (window.location.href = `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/auth/google`)
-                    }
+                    onClick={async () => {
+                      try {
+                        const { signInWithOAuth } = await import(
+                          "@/lib/supabaseAuth"
+                        )
+                        await signInWithOAuth("google", true) // true = signup, not login
+                      } catch (err) {
+                        console.error("Google OAuth error:", err)
+                        setError(
+                          err instanceof Error
+                            ? err.message
+                            : "Google signup failed"
+                        )
+                      }
+                    }}
                     type="button"
                   >
                     <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
