@@ -634,7 +634,7 @@ function OrganizationsPageContent() {
     return false
   }, [searchParams])
 
-  const [showProgramModal, setShowProgramModal] = useState(shouldShowModal)
+  const [, setShowProgramModal] = useState(shouldShowModal)
 
   // Handle redirect to last opened program
   useEffect(() => {

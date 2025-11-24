@@ -23,7 +23,7 @@ export default function WishlistPage() {
   const [wishlist, setWishlist] = useState<WishlistItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [showProgramModal, setShowProgramModal] = useState(false)
+  const [, setShowProgramModal] = useState(false)
 
   useEffect(() => {
     if (authLoading) {

@@ -22,6 +22,35 @@ declare global {
   }
 }
 
+// Helper function to safely extract submittedBy ID without using any
+function getSubmittedById(submittedBy: unknown): string | null {
+  if (!submittedBy) {
+    return null
+  }
+  
+  // If it's already a string, return it
+  if (typeof submittedBy === "string") {
+    return submittedBy
+  }
+  
+  // If it's an object, try to extract _id or id
+  if (typeof submittedBy === "object" && submittedBy !== null) {
+    const obj = submittedBy as Record<string, unknown>
+    if (typeof obj._id === "string") {
+      return obj._id
+    }
+    if (typeof obj.id === "string") {
+      return obj.id
+    }
+    // Handle ObjectId-like objects with toString method
+    if (typeof obj.toString === "function") {
+      return String(obj.toString())
+    }
+  }
+  
+  return null
+}
+
 export default function ShowcasePage() {
   const { user, token, isAuthenticated } = useAuth()
   const router = useRouter()
@@ -92,12 +121,7 @@ export default function ShowcasePage() {
           }
           
           // Extract submittedBy ID
-          let submittedById: string | null = null;
-          if (typeof project.submittedBy === "object" && project.submittedBy !== null) {
-            submittedById = (project.submittedBy as any)._id || (project.submittedBy as any).id || null;
-          } else {
-            submittedById = String(project.submittedBy);
-          }
+          const submittedById = getSubmittedById(project.submittedBy);
           
           if (!submittedById) {
             console.log(`[Showcase] Filtering out project ${project._id} - cannot determine submitter`);
@@ -536,12 +560,7 @@ export default function ShowcasePage() {
               }
               
               // Extract submittedBy ID - handle both populated object and string/ObjectId
-              let submittedById: string | null = null;
-              if (typeof project.submittedBy === "object" && project.submittedBy !== null) {
-                submittedById = (project.submittedBy as any)._id || (project.submittedBy as any).id || null;
-              } else {
-                submittedById = String(project.submittedBy);
-              }
+              const submittedById = getSubmittedById(project.submittedBy);
               
               if (!submittedById) {
                 // Can't determine submitter - don't show
