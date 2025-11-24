@@ -92,24 +92,26 @@ function FilterSection<T extends string | number>({
     <div className="space-y-3">
       <button
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full flex items-center justify-between p-3 rounded-lg bg-[#271E37]/30 hover:bg-[#271E37]/50 border border-[#8A6FA0]/20 hover:border-[#8A6FA0]/40 transition-all group"
+        className="w-full flex items-center justify-between p-3 rounded-lg bg-muted/50 dark:bg-[#271E37]/30 hover:bg-muted dark:hover:bg-[#271E37]/50 border border-border dark:border-[#8A6FA0]/20 hover:border-accent dark:hover:border-[#8A6FA0]/40 transition-all group"
       >
         <div className="flex items-center gap-3">
-          <div className="text-[#B899D6] group-hover:text-[#B899D6] transition-colors">
+          <div className="text-accent dark:text-[#B899D6] group-hover:text-accent dark:group-hover:text-[#B899D6] transition-colors">
             {icon}
           </div>
-          <span className="font-semibold text-white text-sm">{title}</span>
+          <span className="font-semibold text-foreground dark:text-white text-sm">
+            {title}
+          </span>
           {hasSelection && (
             <Badge
               variant="secondary"
-              className="bg-[#8A6FA0]/30 text-[#B899D6] border-[#8A6FA0]/50 text-xs"
+              className="bg-accent/20 dark:bg-[#8A6FA0]/30 text-accent dark:text-[#B899D6] border-accent/50 dark:border-[#8A6FA0]/50 text-xs"
             >
               {selectedItems.length}
             </Badge>
           )}
         </div>
         <ChevronDown
-          className={`w-4 h-4 text-white/60 transition-transform ${
+          className={`w-4 h-4 text-muted-foreground dark:text-white/60 transition-transform ${
             isExpanded ? "rotate-180" : ""
           }`}
         />
@@ -119,20 +121,20 @@ function FilterSection<T extends string | number>({
         <div className="space-y-3 pl-2">
           {showSearch && (
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground dark:text-white/50" />
               <Input
                 type="text"
                 value={searchValue}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search..."
-                className="pl-9 h-9 bg-[#271E37]/40 border-[#8A6FA0]/30 text-white placeholder:text-white/50 focus:border-[#8A6FA0]/50"
+                className="pl-9 h-9 bg-card/50 dark:bg-[#271E37]/40 border-border dark:border-[#8A6FA0]/30 text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-white/50 focus:border-accent dark:focus:border-[#8A6FA0]/50"
               />
             </div>
           )}
 
           <div className="space-y-1.5 max-h-64 overflow-y-auto pr-2 scrollbar-hide">
             {filteredItems.length === 0 ? (
-              <p className="text-sm text-white/50 italic py-2">
+              <p className="text-sm text-muted-foreground dark:text-white/50 italic py-2">
                 {emptyMessage}
               </p>
             ) : (
@@ -143,17 +145,17 @@ function FilterSection<T extends string | number>({
                     key={item}
                     className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-all ${
                       isSelected
-                        ? "bg-[#8A6FA0]/20 border border-[#8A6FA0]/40"
-                        : "hover:bg-[#271E37]/40 border border-transparent"
+                        ? "bg-accent/20 dark:bg-[#8A6FA0]/20 border border-accent/50 dark:border-[#8A6FA0]/40"
+                        : "hover:bg-muted/50 dark:hover:bg-[#271E37]/40 border border-transparent"
                     }`}
                   >
                     <Checkbox
                       checked={isSelected}
                       onCheckedChange={() => onToggle(item)}
-                      className="border-[#8A6FA0]/50 data-[state=checked]:bg-[#8A6FA0] data-[state=checked]:border-[#8A6FA0] flex-shrink-0"
+                      className="border-accent/50 dark:border-[#8A6FA0]/50 data-[state=checked]:bg-accent dark:data-[state=checked]:bg-[#8A6FA0] data-[state=checked]:border-accent dark:data-[state=checked]:border-[#8A6FA0] flex-shrink-0"
                     />
                     <span
-                      className="text-sm text-white/90 flex-1 truncate"
+                      className="text-sm text-foreground dark:text-white/90 flex-1 truncate"
                       title={
                         renderItem
                           ? String(renderItem(item) ?? item)
@@ -239,24 +241,28 @@ export default function FilterSidebar({
   ])
 
   return (
-    <div className="bg-[#271E37]/40 backdrop-blur-md rounded-2xl border border-[#8A6FA0]/30 p-6 shadow-lg flex flex-col w-full">
+    <div className="bg-card/50 dark:bg-[#271E37]/40 backdrop-blur-md rounded-2xl border border-border dark:border-[#8A6FA0]/30 p-6 shadow-lg flex flex-col w-full">
       {/* Header */}
       <div className="mb-6 flex-shrink-0">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <Filter className="w-5 h-5 text-[#B899D6]" />
-            <h2 className="text-xl font-bold text-white">Filters</h2>
+            <Filter className="w-5 h-5 text-accent dark:text-[#B899D6]" />
+            <h2 className="text-xl font-bold text-foreground dark:text-white">
+              Filters
+            </h2>
           </div>
           {activeFilterCount > 0 && (
             <Badge
               variant="secondary"
-              className="bg-[#8A6FA0]/30 text-[#B899D6] border-[#8A6FA0]/50"
+              className="bg-accent/20 dark:bg-[#8A6FA0]/30 text-accent dark:text-[#B899D6] border-accent/50 dark:border-[#8A6FA0]/50"
             >
               {activeFilterCount}
             </Badge>
           )}
         </div>
-        <p className="text-sm text-white/70">Refine your search</p>
+        <p className="text-sm text-muted-foreground dark:text-white/70">
+          Refine your search
+        </p>
       </div>
 
       {/* Clear all button */}
@@ -264,7 +270,7 @@ export default function FilterSidebar({
         <Button
           onClick={onClearAll}
           variant="outline"
-          className="w-full mb-6 bg-[#533F67]/30 hover:bg-[#533F67]/50 border-[#8A6FA0]/30 text-white hover:text-white flex-shrink-0"
+          className="w-full mb-6 bg-muted/50 dark:bg-[#533F67]/30 hover:bg-muted dark:hover:bg-[#533F67]/50 border-border dark:border-[#8A6FA0]/30 text-foreground dark:text-white hover:text-foreground dark:hover:text-white flex-shrink-0"
         >
           <X className="w-4 h-4" />
           Clear all filters

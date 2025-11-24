@@ -15,7 +15,7 @@ export default function Hero() {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="text-5xl sm:text-6xl lg:text-7xl font-extrabold mb-6 leading-tight"
           >
-            <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent drop-shadow-sm">
+            <span className="bg-gradient-to-r from-foreground via-[#8A6FA0] to-foreground dark:from-white dark:via-[#B899D6] dark:to-white bg-clip-text text-transparent drop-shadow-sm">
               Explore and Track Every
             </span>
             <br />
@@ -29,11 +29,11 @@ export default function Hero() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.4 }}
-            className="text-xl sm:text-2xl text-white/80 mb-12 max-w-3xl mx-auto leading-relaxed font-medium"
+            className="text-xl sm:text-2xl text-foreground/80 dark:text-white/80 mb-12 max-w-3xl mx-auto leading-relaxed font-medium"
           >
             Personalized dashboard powered by GitHub — discover organizations,
             track deadlines, and prepare smarter for{" "}
-            <span className="font-bold text-[#B899D6]">
+            <span className="font-bold text-[#8A6FA0] dark:text-[#B899D6]">
               GSoC, LFX, SoB, and ESoC
             </span>
           </motion.p>
