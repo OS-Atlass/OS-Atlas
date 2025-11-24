@@ -479,6 +479,7 @@ export async function fetchStatistics(params?: {
   program?: string
   year?: number
   technology?: string
+  limit?: number
 }): Promise<StatisticsResponse> {
   const queryParams = new URLSearchParams()
   if (params?.program) {
@@ -489,6 +490,9 @@ export async function fetchStatistics(params?: {
   }
   if (params?.technology) {
     queryParams.append("technology", params.technology)
+  }
+  if (params?.limit) {
+    queryParams.append("limit", params.limit.toString())
   }
 
   const url = `${API_BASE_URL}/api/statistics${queryParams.toString() ? `?${queryParams.toString()}` : ""}`

@@ -554,4 +554,46 @@ router.put("/:id", authMiddleware, async (req: Request, res: Response) => {
   }
 });
 
+// DELETE project (user only, can only delete draft or changes_requested)
+router.delete("/:id", authMiddleware, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.id;
+    const project = await ShowcaseProject.findOne({
+      _id: req.params.id,
+      submittedBy: userId,
+    });
+
+    if (!project) {
+      return res.status(404).json({ error: "Project not found" });
+    }
+
+    // Only allow deletion of draft or changes_requested projects
+    if (project.status !== "draft" && project.status !== "changes_requested") {
+      return res.status(400).json({
+        error: "Cannot delete project",
+        message: "Only draft or changes_requested projects can be deleted",
+      });
+    }
+
+    await ShowcaseProject.findByIdAndDelete(req.params.id);
+
+    // Log activity
+    await Activity.create({
+      user: userId,
+      action: "project_deleted",
+      details: `Deleted project: ${project.projectName}`,
+      ipAddress: req.ip,
+    });
+
+    // Invalidate cache
+    cache.clear();
+
+    res.json({ message: "Project deleted successfully" });
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
+    console.error("Error deleting showcase project:", error);
+    res.status(500).json({ error: "Failed to delete project", message: errorMessage });
+  }
+});
+
 export default router;

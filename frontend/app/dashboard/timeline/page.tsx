@@ -1,64 +1,46 @@
 "use client"
 
-import { useState, useEffect, useMemo, Suspense, memo } from "react"
-import { useSearchParams } from "next/navigation"
-import { Calendar, ExternalLink } from "lucide-react"
+import { useState, useEffect, useMemo, Suspense, memo, useRef } from "react"
+import { useSearchParams, useRouter } from "next/navigation"
+import { Calendar, ExternalLink, ChevronRight, Clock, AlertCircle } from "lucide-react"
 import { fetchTimelines, ProgramTimeline, Phase } from "@/lib/api"
 
-// Program colors - Purple theme with glassmorphism (all programs use purple theme)
+// Theme configuration matching Analytics & Statistics pages
+const THEME = {
+  primary: "#b026ff", // Neon Purple
+  secondary: "#26efff", // Neon Cyan
+  success: "#22c55e", // Emerald
+  danger: "#ef4444", // Red
+  warning: "#f59e0b", // Amber
+  dark: "#0A0416", // Background
+  card: "#1A1528", // Card BG
+  glass: "bg-[#1A1528]/60 backdrop-blur-xl border border-white/5",
+}
+
+// Program colors with neon accents
 const getProgramColor = (program: string) => {
-  // All programs use the same purple theme glassmorphism for consistency
-  const purpleGlass = "bg-[#8A6FA0]/30 backdrop-blur-md"
-  const purpleBorder = "border-[#8A6FA0]/50"
-  const purpleText = "text-white"
-  // All programs use purple for active phase bars
-  const purpleSolid = "bg-[#8A6FA0]"
+  const baseStyle = {
+    bg: "bg-[#1A1528]/60 backdrop-blur-xl",
+    border: "border-white/10",
+    text: "text-white",
+    accent: THEME.primary,
+  }
 
   switch (program) {
     case "GSoC":
-      return {
-        bg: purpleGlass,
-        text: purpleText,
-        border: purpleBorder,
-        solid: purpleSolid,
-        glass: `${purpleGlass} ${purpleBorder}`,
-      }
+      return { ...baseStyle, accent: "#4285F4", gradient: "from-[#4285F4] to-[#34A853]" }
     case "LFX":
-      return {
-        bg: purpleGlass,
-        text: purpleText,
-        border: purpleBorder,
-        solid: purpleSolid,
-        glass: `${purpleGlass} ${purpleBorder}`,
-      }
+      return { ...baseStyle, accent: "#00A3E0", gradient: "from-[#00A3E0] to-[#26efff]" }
     case "SoB":
-      return {
-        bg: purpleGlass,
-        text: purpleText,
-        border: purpleBorder,
-        solid: purpleSolid,
-        glass: `${purpleGlass} ${purpleBorder}`,
-      }
+      return { ...baseStyle, accent: "#F7931A", gradient: "from-[#F7931A] to-[#f59e0b]" }
     case "ESoC":
-      return {
-        bg: purpleGlass,
-        text: purpleText,
-        border: purpleBorder,
-        solid: purpleSolid,
-        glass: `${purpleGlass} ${purpleBorder}`,
-      }
+      return { ...baseStyle, accent: "#8B5CF6", gradient: "from-[#8B5CF6] to-[#b026ff]" }
     default:
-      return {
-        bg: purpleGlass,
-        text: purpleText,
-        border: purpleBorder,
-        solid: purpleSolid,
-        glass: `${purpleGlass} ${purpleBorder}`,
-      }
+      return { ...baseStyle, accent: THEME.primary, gradient: "from-[#b026ff] to-[#7c3aed]" }
   }
 }
 
-// Calculate days between dates (preserving direction)
+// Calculate days between dates
 function daysBetween(date1: Date, date2: Date): number {
   const oneDay = 24 * 60 * 60 * 1000
   return Math.round((date2.getTime() - date1.getTime()) / oneDay)
@@ -70,10 +52,9 @@ function getPhaseStatus(phase: Phase): "upcoming" | "active" | "past" {
   const start = new Date(phase.start_date)
   const end = new Date(phase.end_date)
 
-  // Normalize dates to start of day for accurate comparison
   now.setHours(0, 0, 0, 0)
   start.setHours(0, 0, 0, 0)
-  end.setHours(23, 59, 59, 999) // End of day for end date
+  end.setHours(23, 59, 59, 999)
 
   if (now < start) return "upcoming"
   if (now >= start && now <= end) return "active"
@@ -85,452 +66,232 @@ function isTimelineActive(timeline: ProgramTimeline): boolean {
   return timeline.phases.some((phase) => getPhaseStatus(phase) === "active")
 }
 
-// Gantt Chart Component (memoized for performance)
-const GanttChart = memo(function GanttChart({
-  timelines,
-}: {
+import { CalendarView } from "@/components/timeline/CalendarView"
+import { GanttView } from "@/components/timeline/GanttView"
+
+// Cache for timeline data
+let allTimelinesCache: {
   timelines: ProgramTimeline[]
-}) {
-  const currentYear = new Date().getFullYear()
-  const [selectedYear, setSelectedYear] = useState<number>(currentYear)
+  timestamp: number
+} | null = null
 
-  // Get all unique years from timelines
-  const years = useMemo(() => {
-    const yearSet = new Set<number>()
-    timelines.forEach((timeline) => yearSet.add(timeline.year))
-    return Array.from(yearSet).sort((a, b) => b - a)
-  }, [timelines])
+let isPreFetchingTimelines = false
+let preFetchTimelinesPromise: Promise<void> | null = null
 
-  // Filter timelines by selected year
-  const filteredTimelines = useMemo(() => {
-    return timelines.filter((t) => t.year === selectedYear)
-  }, [timelines, selectedYear])
+const TIMELINE_CACHE_DURATION = 30 * 60 * 1000 // 30 minutes
+const TIMELINE_CACHE_KEY = "timelines_cache"
 
-  // Calculate date range for the chart
-  const dateRange = useMemo(() => {
-    if (filteredTimelines.length === 0) {
-      const start = new Date(selectedYear, 0, 1)
-      const end = new Date(selectedYear, 11, 31)
-      return { start, end, totalDays: 365 }
-    }
+// Load timeline cache from localStorage
+const loadTimelineCacheFromStorage = (): void => {
+  if (typeof window === "undefined") return
 
-    let earliest = new Date(
-      filteredTimelines[0].phases[0]?.start_date || `${selectedYear}-01-01`
-    )
-    let latest = new Date(
-      filteredTimelines[0].phases[0]?.end_date || `${selectedYear}-12-31`
-    )
+  try {
+    const stored = localStorage.getItem(TIMELINE_CACHE_KEY)
+    if (stored) {
+      const parsed = JSON.parse(stored) as {
+        timelines: ProgramTimeline[]
+        timestamp: number
+      }
+      const now = Date.now()
 
-    filteredTimelines.forEach((timeline) => {
-      timeline.phases.forEach((phase) => {
-        const start = new Date(phase.start_date)
-        const end = new Date(phase.end_date)
-        if (start < earliest) earliest = start
-        if (end > latest) latest = end
-      })
-    })
-
-    // Always ensure we include the current date (November) in the range
-    const today = new Date()
-    const currentYear = today.getFullYear()
-    const currentMonth = today.getMonth()
-
-    // If viewing current year, ensure range extends to at least end of current month
-    if (selectedYear === currentYear) {
-      const endOfCurrentMonth = new Date(currentYear, currentMonth + 1, 0) // Last day of current month
-      if (endOfCurrentMonth > latest) {
-        latest = endOfCurrentMonth
+      // Only load if still valid
+      if (now - parsed.timestamp < TIMELINE_CACHE_DURATION) {
+        allTimelinesCache = parsed
       }
     }
+  } catch (error) {
+    console.error("Failed to load timeline cache from localStorage:", error)
+  }
+}
 
-    // Add minimal padding (reduced from 7 days to 3 days)
-    earliest.setDate(earliest.getDate() - 3)
-    latest.setDate(latest.getDate() + 3)
+// Save timeline cache to localStorage
+const saveTimelineCacheToStorage = (): void => {
+  if (typeof window === "undefined" || !allTimelinesCache) return
 
-    const totalDays = daysBetween(earliest, latest)
-    return { start: earliest, end: latest, totalDays }
-  }, [filteredTimelines, selectedYear])
+  try {
+    localStorage.setItem(TIMELINE_CACHE_KEY, JSON.stringify(allTimelinesCache))
+  } catch (error) {
+    console.error("Failed to save timeline cache to localStorage:", error)
+  }
+}
 
-  // Calculate position and width for a phase
-  const getPhaseStyle = (phase: Phase) => {
-    const phaseStart = new Date(phase.start_date)
-    const phaseEnd = new Date(phase.end_date)
+// Pre-fetch all timelines
+const preFetchAllTimelines = async (): Promise<void> => {
+  // If already fetching, wait for it
+  if (preFetchTimelinesPromise) {
+    return preFetchTimelinesPromise
+  }
 
-    const daysFromStart = daysBetween(dateRange.start, phaseStart)
-    const phaseDuration = daysBetween(phaseStart, phaseEnd)
-
-    const leftPercent = (daysFromStart / dateRange.totalDays) * 100
-    const widthPercent = (phaseDuration / dateRange.totalDays) * 100
-
-    return {
-      left: `${Math.max(0, leftPercent)}%`,
-      width: `${Math.min(100, widthPercent)}%`,
+  // If cache is still valid, don't fetch
+  if (allTimelinesCache) {
+    const cacheAge = Date.now() - allTimelinesCache.timestamp
+    if (cacheAge < TIMELINE_CACHE_DURATION) {
+      return Promise.resolve()
     }
   }
 
-  // Format date for display
-  const formatDate = (date: Date) => {
-    return date.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    })
+  // If already fetching, return the promise
+  if (isPreFetchingTimelines) {
+    return preFetchTimelinesPromise || Promise.resolve()
   }
 
-  // Generate month markers - more frequent for better visibility
-  const monthMarkers = useMemo(() => {
-    const markers: Array<{ month: string; position: number; year?: number }> =
-      []
-    const current = new Date(dateRange.start)
-    const end = new Date(dateRange.end)
+  isPreFetchingTimelines = true
+  preFetchTimelinesPromise = (async () => {
+    try {
+      console.log("Pre-fetching all timelines...")
+      const response = await fetchTimelines() // Fetch all timelines without filters
 
-    // Set to first day of month for cleaner markers
-    current.setDate(1)
-    end.setDate(1)
+      allTimelinesCache = {
+        timelines: response.timelines || [],
+        timestamp: Date.now(),
+      }
 
-    while (current <= end) {
-      const daysFromStart = daysBetween(dateRange.start, current)
-      const position = (daysFromStart / dateRange.totalDays) * 100
-
-      const monthName = current.toLocaleDateString("en-US", { month: "short" })
-      const year = current.getFullYear()
-
-      // Add year if it's January or if it's a new year
-      const displayMonth =
-        markers.length === 0 || current.getMonth() === 0
-          ? `${monthName} ${year}`
-          : monthName
-
-      markers.push({
-        month: displayMonth,
-        position: Math.max(0, Math.min(100, position)),
-      })
-
-      current.setMonth(current.getMonth() + 1)
+      saveTimelineCacheToStorage()
+      console.log("✅ Pre-fetched all timelines:", response.timelines?.length || 0)
+    } catch (error) {
+      console.error("Failed to pre-fetch timelines:", error)
+    } finally {
+      isPreFetchingTimelines = false
+      preFetchTimelinesPromise = null
     }
+  })()
 
-    return markers
-  }, [dateRange])
+  return preFetchTimelinesPromise
+}
 
-  return (
-    <div className="space-y-6">
-      {/* Year Selector */}
-      <div className="flex flex-wrap gap-2">
-        {years.map((year) => (
-          <button
-            key={year}
-            onClick={() => setSelectedYear(year)}
-            className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-              selectedYear === year
-                ? "bg-[#8A6FA0] text-white shadow-md"
-                : "bg-[#271E37]/60 text-white/70 hover:bg-[#533F67]/60 border border-[#8A6FA0]/30"
-            }`}
-          >
-            {year}
-          </button>
-        ))}
-      </div>
-
-      {filteredTimelines.length === 0 ? (
-        <div className="text-center py-12 bg-[#271E37]/40 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg">
-          <p className="text-white/70">
-            No timeline data available for {selectedYear}
-          </p>
-        </div>
-      ) : (
-        <div className="bg-[#271E37]/40 backdrop-blur-sm border border-[#8A6FA0]/30 rounded-lg p-6">
-          {/* Timeline bars */}
-          <div className="space-y-10">
-            {filteredTimelines.map((timeline) => {
-              const colors = getProgramColor(timeline.program)
-              return (
-                <div
-                  key={`${timeline.program}-${timeline.year}`}
-                  className="space-y-6 pb-8 border-b-2 border-[#8A6FA0]/30 last:border-b-0"
-                >
-                  {/* Program Header */}
-                  <div className="flex items-center gap-4 flex-wrap">
-                    <div
-                      className={`px-5 py-2.5 rounded-full text-base font-bold ${colors.glass} ${colors.text} ${colors.border} border-2 shadow-lg hover:shadow-xl transition-all duration-300`}
-                    >
-                      {timeline.program} {timeline.year}
-                    </div>
-                    {(timeline.is_active || isTimelineActive(timeline)) && (
-                      <span className="px-4 py-1.5 bg-[#8A6FA0]/30 backdrop-blur-md text-white text-sm rounded-full font-semibold shadow-lg border border-[#8A6FA0]/50 hover:bg-[#8A6FA0]/40 transition-all duration-300">
-                        ● Active
-                      </span>
-                    )}
-                    {timeline.application_url && (
-                      <a
-                        href={timeline.application_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-4 py-1.5 text-sm text-white hover:text-white bg-[#8A6FA0]/30 backdrop-blur-md hover:bg-[#8A6FA0]/40 rounded-lg transition-all duration-300 flex items-center gap-2 border border-[#8A6FA0]/50 font-medium shadow-lg hover:shadow-xl"
-                      >
-                        Apply <ExternalLink className="w-4 h-4" />
-                      </a>
-                    )}
-                  </div>
-
-                  {/* Gantt Chart with Swimlanes - Matching Reference Design */}
-                  <div className="relative bg-[#1A1528]/80 backdrop-blur-sm rounded-lg border-2 border-[#8A6FA0]/40 shadow-xl overflow-hidden">
-                    {/* Timeline Header */}
-                    <div className="relative bg-[#271E37]/60 border-b-2 border-[#8A6FA0]/40">
-                      <div className="flex overflow-x-auto">
-                        {/* Empty space for swimlane labels */}
-                        <div className="w-56 flex-shrink-0 border-r-2 border-[#8A6FA0]/40 bg-[#271E37]/60 sticky left-0 z-20"></div>
-                        {/* Month markers - Scrollable */}
-                        <div
-                          className="flex-1 relative h-12 bg-[#1A1528]/60"
-                          style={{ minWidth: `${dateRange.totalDays * 2}px` }}
-                        >
-                          {monthMarkers.map((marker, idx) => (
-                            <div
-                              key={idx}
-                              className="absolute top-0 bottom-0 border-l-2 border-[#8A6FA0]/30"
-                              style={{
-                                left: `${marker.position}%`,
-                                minWidth: "60px",
-                              }}
-                            >
-                              <div className="absolute top-1.5 left-1 text-[10px] font-bold text-white/80 whitespace-nowrap px-1">
-                                {marker.month}
-                              </div>
-                            </div>
-                          ))}
-                          {/* Today marker - Red triangle pointing down */}
-                          {(() => {
-                            const today = new Date()
-                            // Normalize to start of day
-                            const todayNormalized = new Date(
-                              today.getFullYear(),
-                              today.getMonth(),
-                              today.getDate()
-                            )
-                            const rangeStart = new Date(dateRange.start)
-                            rangeStart.setHours(0, 0, 0, 0)
-                            const rangeEnd = new Date(dateRange.end)
-                            rangeEnd.setHours(23, 59, 59, 999)
-
-                            // Always show today marker if it's in the year range
-                            const isInRange =
-                              todayNormalized >= rangeStart &&
-                              todayNormalized <= rangeEnd
-
-                            if (isInRange) {
-                              // Calculate position more accurately
-                              const daysFromStart = daysBetween(
-                                rangeStart,
-                                todayNormalized
-                              )
-                              const todayPosition = Math.max(
-                                0,
-                                Math.min(
-                                  100,
-                                  (daysFromStart / dateRange.totalDays) * 100
-                                )
-                              )
-
-                              return (
-                                <div
-                                  className="absolute top-0 bottom-0 w-0.5 bg-red-600 z-30"
-                                  style={{ left: `${todayPosition}%` }}
-                                >
-                                  {/* Red triangle pointing down */}
-                                  <div className="absolute -top-1.5 left-1/2 transform -translate-x-1/2">
-                                    <div className="w-0 h-0 border-l-[4px] border-r-[4px] border-t-[6px] border-transparent border-t-red-600"></div>
-                                  </div>
-                                  {/* "Today" label */}
-                                  <div className="absolute top-4 left-1/2 transform -translate-x-1/2 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded whitespace-nowrap shadow-md">
-                                    Today
-                                  </div>
-                                </div>
-                              )
-                            }
-                            return null
-                          })()}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Swimlanes - Each phase is a swimlane */}
-                    <div className="divide-y divide-[#8A6FA0]/30 overflow-x-auto">
-                      {timeline.phases.map((phase, phaseIdx) => {
-                        const status = getPhaseStatus(phase)
-                        const style = getPhaseStyle(phase)
-                        const isActive = status === "active"
-                        const isPast = status === "past"
-                        const widthPercent = parseFloat(
-                          style.width.replace("%", "")
-                        )
-                        const minWidth = Math.max(widthPercent, 1.5) // Minimum width
-
-                        // Determine bar color based on phase type and status
-                        let barColor = ""
-                        if (isActive) {
-                          // Use program color for active phases
-                          barColor = colors.solid
-                        } else if (isPast) {
-                          // Past phases - darker purple
-                          barColor = "bg-[#533F67]"
-                        } else {
-                          // Upcoming phases - lighter purple
-                          barColor = "bg-[#271E37]"
-                        }
-
-                        return (
-                          <div
-                            key={phaseIdx}
-                            className="relative h-12 flex items-center hover:bg-[#271E37]/40 transition-colors bg-[#1A1528]/40"
-                          >
-                            {/* Swimlane Label with Colored Box (like reference) */}
-                            <div className="w-56 flex-shrink-0 border-r-2 border-[#8A6FA0]/40 bg-[#271E37]/40 px-2 py-1.5 h-full flex items-center sticky left-0 z-10">
-                              <div
-                                className={`w-2.5 h-8 rounded mr-2 flex-shrink-0 ${
-                                  isActive ? "bg-[#8A6FA0]" : "bg-[#533F67]"
-                                }`}
-                              ></div>
-                              <div className="flex-1 min-w-0">
-                                <div className="font-semibold text-[10px] text-white leading-tight">
-                                  {phase.name}
-                                </div>
-                                <div className="text-[9px] text-white/70 mt-0.5">
-                                  {formatDate(new Date(phase.start_date))} -{" "}
-                                  {formatDate(new Date(phase.end_date))}
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* Timeline Bar Area */}
-                            <div
-                              className="flex-1 relative h-full bg-[#1A1528]/40"
-                              style={{
-                                minWidth: `${dateRange.totalDays * 2}px`,
-                              }}
-                            >
-                              {/* Background grid lines */}
-                              {monthMarkers.map((marker, idx) => (
-                                <div
-                                  key={idx}
-                                  className="absolute top-0 bottom-0 border-l border-[#8A6FA0]/20"
-                                  style={{ left: `${marker.position}%` }}
-                                />
-                              ))}
-
-                              {/* Phase Bar - Very compact with tiny text to show full name */}
-                              <div
-                                className={`absolute top-1.5 bottom-1.5 rounded flex items-center justify-center px-0.5 text-[8px] font-medium text-white transition-all cursor-pointer hover:shadow-lg ${
-                                  isActive
-                                    ? `${colors.solid} shadow-md z-10`
-                                    : isPast
-                                      ? `${barColor} opacity-80`
-                                      : `${barColor}`
-                                }`}
-                                style={{
-                                  left: style.left,
-                                  width: `${minWidth}%`,
-                                  minWidth: "40px",
-                                }}
-                                title={`${phase.name}: ${formatDate(new Date(phase.start_date))} - ${formatDate(new Date(phase.end_date))}${phase.description ? `\n${phase.description}` : ""}`}
-                              >
-                                <span className="whitespace-nowrap overflow-hidden text-ellipsis block w-full text-center leading-[1.1]">
-                                  {phase.name}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        )
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Phase details - Collapsible */}
-                  <details className="mt-6">
-                    <summary className="cursor-pointer text-sm font-semibold text-white/70 hover:text-white transition-colors mb-4 py-2 px-3 rounded-md hover:bg-[#271E37]/60 border border-[#8A6FA0]/30 inline-block">
-                      ▼ View detailed phase information (
-                      {timeline.phases.length} phases)
-                    </summary>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-                      {timeline.phases.map((phase, phaseIdx) => {
-                        const status = getPhaseStatus(phase)
-                        return (
-                          <div
-                            key={phaseIdx}
-                            className={`p-4 rounded-lg border-2 transition-all hover:shadow-md ${
-                              status === "active"
-                                ? `${colors.border} ${colors.bg} border-2 shadow-md`
-                                : "border-[#8A6FA0]/30 bg-[#271E37]/40 hover:border-[#8A6FA0]/50"
-                            }`}
-                          >
-                            <div className="font-bold text-white text-sm mb-2 flex items-center gap-2">
-                              {phase.name}
-                              {status === "active" && (
-                                <span className="px-2 py-0.5 bg-[#8A6FA0]/30 backdrop-blur-sm text-white text-xs rounded-full font-semibold border border-[#8A6FA0]/40">
-                                  Active
-                                </span>
-                              )}
-                            </div>
-                            <div className="text-white/70 text-xs mb-3 font-medium">
-                              📅 {formatDate(new Date(phase.start_date))} -{" "}
-                              {formatDate(new Date(phase.end_date))}
-                            </div>
-                            {phase.description && (
-                              <div className="text-white/70 text-xs leading-relaxed">
-                                {phase.description}
-                              </div>
-                            )}
-                          </div>
-                        )
-                      })}
-                    </div>
-                  </details>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      )}
-    </div>
-  )
-})
+// Initialize cache from localStorage
+if (typeof window !== "undefined") {
+  loadTimelineCacheFromStorage()
+}
 
 function TimelinePageContent() {
   const searchParams = useSearchParams()
+  const router = useRouter()
   const [timelines, setTimelines] = useState<ProgramTimeline[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [viewMode, setViewMode] = useState<"gantt" | "calendar">("gantt")
+
+  const selectedProgram = searchParams.get("program") || "all"
+  const handledSynchronouslyRef = useRef(false)
+
+  const handleProgramFilter = (program: string) => {
+    // IMMEDIATELY filter from cache if available - INSTANT display
+    if (allTimelinesCache) {
+      let filtered: ProgramTimeline[] = []
+      
+      if (program === "all") {
+        filtered = allTimelinesCache.timelines
+      } else {
+        filtered = allTimelinesCache.timelines.filter(
+          (timeline) => timeline.program === program
+        )
+      }
+
+      // Update state immediately - synchronous, no delay
+      setTimelines(filtered)
+      setLoading(false)
+      handledSynchronouslyRef.current = true
+
+      // Refresh in background if cache is stale
+      const cacheAge = Date.now() - allTimelinesCache.timestamp
+      if (cacheAge > TIMELINE_CACHE_DURATION) {
+        preFetchAllTimelines().catch(console.error)
+      }
+
+      // Reset flag after a tick
+      setTimeout(() => {
+        handledSynchronouslyRef.current = false
+      }, 0)
+    }
+
+    const params = new URLSearchParams(searchParams.toString())
+    if (program === "all") {
+      params.delete("program")
+    } else {
+      params.set("program", program)
+    }
+    router.push(`?${params.toString()}`)
+  }
+
+  // Pre-fetch all timelines on mount
+  useEffect(() => {
+    preFetchAllTimelines().catch(console.error)
+  }, [])
 
   useEffect(() => {
+    // Skip if we already handled it synchronously in handleProgramFilter
+    if (handledSynchronouslyRef.current) {
+      return
+    }
+
     const loadTimelines = async () => {
       try {
+        // Check cache first - show instantly if available
+        if (allTimelinesCache) {
+          const yearParam = searchParams.get("year")
+          const programParam = searchParams.get("program") || "all"
+
+          let filtered = allTimelinesCache.timelines
+
+          if (programParam !== "all") {
+            filtered = filtered.filter(
+              (timeline) => timeline.program === programParam
+            )
+          }
+
+          if (yearParam) {
+            const year = parseInt(yearParam)
+            if (!isNaN(year)) {
+              filtered = filtered.filter((timeline) =>
+                timeline.year === year
+              )
+            }
+          }
+
+          // Show cached data instantly - no loading
+          setTimelines(filtered)
+          setLoading(false)
+          setError(null)
+
+          // Refresh in background if cache is stale
+          const cacheAge = Date.now() - allTimelinesCache.timestamp
+          if (cacheAge > TIMELINE_CACHE_DURATION) {
+            preFetchAllTimelines().catch(console.error)
+          }
+
+          return // Exit early - data shown from cache
+        }
+
+        // If no cache, fetch from API
         setLoading(true)
         setError(null)
         const yearParam = searchParams.get("year")
         const programParam = searchParams.get("program")
 
-        const params: {
-          year?: number
-          program?: "GSoC" | "LFX" | "SoB" | "ESoC"
-        } = {}
+        const params: { year?: number; program?: "GSoC" | "LFX" | "SoB" | "ESoC" } = {}
         if (yearParam) {
           const year = parseInt(yearParam)
           if (!isNaN(year)) params.year = year
         }
-        if (
-          programParam &&
-          ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)
-        ) {
+        if (programParam && ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)) {
           params.program = programParam as "GSoC" | "LFX" | "SoB" | "ESoC"
         }
 
         const data = await fetchTimelines(params)
-        console.log("Timeline data loaded:", data.timelines.length, "timelines")
         setTimelines(data.timelines || [])
+        
+        // Update cache with all timelines (for future instant filtering)
+        if (!allTimelinesCache) {
+          const allData = await fetchTimelines() // Fetch all without filters
+          allTimelinesCache = {
+            timelines: allData.timelines || [],
+            timestamp: Date.now(),
+          }
+          saveTimelineCacheToStorage()
+        }
       } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Failed to load timelines"
-        setError(errorMessage)
-        console.error("Error loading timelines:", err)
+        setError(err instanceof Error ? err.message : "Failed to load timelines")
         setTimelines([])
       } finally {
         setLoading(false)
@@ -541,34 +302,104 @@ function TimelinePageContent() {
   }, [searchParams])
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2 flex items-center gap-2">
-          <Calendar className="w-8 h-8 text-[#B899D6]" />
-          <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-            Program Timeline
-          </span>
-        </h1>
-        <p className="text-white/70">
-          View application periods, proposal deadlines, and coding phases for
-          all mentorship programs
-        </p>
+    <div className="min-h-screen bg-[#0A0416] p-4 md:p-6 lg:p-8 font-sans text-white selection:bg-[#b026ff]/30 overflow-x-hidden">
+      <div className="max-w-[1800px] mx-auto space-y-6 md:space-y-8">
+
+        {/* Header Section */}
+        <div className="relative mb-8 md:mb-12">
+          <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 md:gap-6">
+            <div className="flex-1">
+              <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-3">
+                <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                  Program Timeline
+                </span>
+              </h1>
+              <p className="text-white/70 text-sm md:text-base max-w-2xl leading-relaxed">
+                Track application periods, proposal deadlines, and coding phases for all mentorship programs in one place.
+              </p>
+            </div>
+
+            {/* View Switcher */}
+            <div className="flex items-center gap-1 bg-[#1A1528]/60 backdrop-blur-xl p-1 rounded-xl border border-[#b026ff]/20 shadow-lg shadow-[#b026ff]/10">
+              <button
+                onClick={() => setViewMode("gantt")}
+                className={`px-4 md:px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${
+                  viewMode === "gantt"
+                    ? "bg-[#8b5cf6] text-white border border-[#b026ff]/50 shadow-md shadow-[#8b5cf6]/20"
+                    : "text-white/50 hover:text-white/70 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
+                }`}
+              >
+                Timeline View
+              </button>
+              <button
+                onClick={() => setViewMode("calendar")}
+                className={`px-4 md:px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${
+                  viewMode === "calendar"
+                    ? "bg-[#8b5cf6] text-white border border-[#b026ff]/50 shadow-md shadow-[#8b5cf6]/20"
+                    : "text-white/50 hover:text-white/70 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
+                }`}
+              >
+                Calendar View
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Program Filter */}
+        <div className="bg-[#1A1528]/40 backdrop-blur-sm rounded-xl border border-[#c084fc]/30 p-4 md:p-5 shadow-lg shadow-[#c084fc]/10">
+          <div className="flex flex-wrap items-center gap-4 md:gap-5">
+            <div className="flex items-center gap-3">
+              <div className="w-0.5 h-7 bg-gradient-to-b from-[#c084fc] via-[#d8b4fe] to-[#c084fc] rounded-full shadow-[0_0_8px_rgba(192,132,252,0.5)]"></div>
+              <span className="text-white/80 text-sm md:text-base font-semibold tracking-wide">Filter by Program:</span>
+            </div>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <button
+                onClick={() => handleProgramFilter("all")}
+                className={`px-4 md:px-5 py-2 md:py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${
+                  selectedProgram === "all"
+                    ? "bg-[#8b5cf6] text-white shadow-lg shadow-[#8b5cf6]/30 border border-[#b026ff]/40 scale-105"
+                    : "bg-[#1A1528]/80 backdrop-blur-sm text-white/60 border border-white/20 hover:text-white hover:border-white/40 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
+                }`}
+              >
+                All Programs
+              </button>
+              {(["GSoC", "LFX", "SoB", "ESoC"] as const).map((program) => (
+                <button
+                  key={program}
+                  onClick={() => handleProgramFilter(program)}
+                  className={`px-4 md:px-5 py-2 md:py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${
+                    selectedProgram === program
+                      ? "bg-[#8b5cf6] text-white shadow-lg shadow-[#8b5cf6]/30 border border-[#b026ff]/40 scale-105"
+                      : "bg-[#1A1528]/80 backdrop-blur-sm text-white/60 border border-white/20 hover:text-white hover:border-white/40 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
+                  }`}
+                >
+                  {program}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {error && (
+          <div className="p-4 md:p-5 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center gap-3 text-red-400 animate-in fade-in slide-in-from-top-2 max-w-2xl mx-auto backdrop-blur-sm shadow-lg">
+            <AlertCircle className="w-5 h-5 flex-shrink-0" />
+            <p className="text-sm md:text-base">{error}</p>
+          </div>
+        )}
+
+        {loading ? (
+          <div className="flex flex-col items-center justify-center py-20 md:py-32">
+            <div className="w-12 h-12 border-2 border-white/20 border-t-[#8b5cf6] rounded-full animate-spin mb-4 shadow-lg shadow-[#8b5cf6]/20" />
+            <p className="text-white/60 text-sm md:text-base font-medium">Loading timelines...</p>
+          </div>
+        ) : (
+          viewMode === "calendar" ? (
+            <CalendarView timelines={timelines} />
+          ) : (
+            <GanttView timelines={timelines} />
+          )
+        )}
       </div>
-
-      {error && (
-        <div className="mb-6 p-4 bg-red-900/20 backdrop-blur-sm border border-red-800/50 rounded-lg text-red-200">
-          {error}
-        </div>
-      )}
-
-      {loading ? (
-        <div className="text-center py-12">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#8A6FA0]"></div>
-          <p className="mt-4 text-white/70">Loading timelines...</p>
-        </div>
-      ) : (
-        <GanttChart timelines={timelines} />
-      )}
     </div>
   )
 }
@@ -577,11 +408,8 @@ export default function TimelinePage() {
   return (
     <Suspense
       fallback={
-        <div className="max-w-7xl mx-auto px-4 py-8">
-          <div className="text-center py-12">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#8A6FA0]"></div>
-            <p className="mt-4 text-white/70">Loading timelines...</p>
-          </div>
+        <div className="min-h-screen bg-[#0A0416] flex items-center justify-center">
+          <div className="w-12 h-12 border-2 border-white/20 border-t-white/40 rounded-full animate-spin" />
         </div>
       }
     >
