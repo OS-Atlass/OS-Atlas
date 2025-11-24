@@ -13,6 +13,7 @@ interface OrganizationCardProps {
   onCompareToggle?: (orgId: string, checked: boolean) => void
   isSelected?: boolean
   showWishlist?: boolean
+  priority?: boolean // For above-the-fold images
 }
 
 // Memoize program color function
@@ -51,6 +52,7 @@ const OrganizationCard = memo(function OrganizationCard({
   onCompareToggle,
   isSelected = false,
   showWishlist = true,
+  priority = false,
 }: OrganizationCardProps) {
   const pathname = usePathname()
   const router = useRouter()
@@ -127,7 +129,8 @@ const OrganizationCard = memo(function OrganizationCard({
                 alt={`${organization.name || "Organization"} logo`}
                 fill
                 className="object-contain"
-                loading="lazy"
+                loading={priority ? "eager" : "eager"}
+                priority={priority}
                 quality={90}
                 sizes="(max-width: 640px) 56px, 64px"
                 style={{
@@ -137,6 +140,7 @@ const OrganizationCard = memo(function OrganizationCard({
                 onError={(e) => {
                   e.currentTarget.style.display = "none"
                 }}
+                fetchPriority={priority ? "high" : "auto"}
               />
             </div>
           ) : (

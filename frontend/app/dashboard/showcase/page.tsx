@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
-import { Award, ExternalLink, Plus, Github, FileText, Edit } from "lucide-react"
+import { Award, ExternalLink, Plus, Github, FileText, Edit, X, Trash2 } from "lucide-react"
 import {
   fetchShowcaseProjects,
   submitShowcaseProject,
@@ -20,35 +20,6 @@ declare global {
     editingProjectId?: string | null
     isEditOnly?: boolean
   }
-}
-
-// Helper function to safely extract submittedBy ID without using any
-function getSubmittedById(submittedBy: unknown): string | null {
-  if (!submittedBy) {
-    return null
-  }
-  
-  // If it's already a string, return it
-  if (typeof submittedBy === "string") {
-    return submittedBy
-  }
-  
-  // If it's an object, try to extract _id or id
-  if (typeof submittedBy === "object" && submittedBy !== null) {
-    const obj = submittedBy as Record<string, unknown>
-    if (typeof obj._id === "string") {
-      return obj._id
-    }
-    if (typeof obj.id === "string") {
-      return obj.id
-    }
-    // Handle ObjectId-like objects with toString method
-    if (typeof obj.toString === "function") {
-      return String(obj.toString())
-    }
-  }
-  
-  return null
 }
 
 export default function ShowcasePage() {
@@ -107,48 +78,7 @@ export default function ShowcasePage() {
         token: finalToken,
       })
 
-      console.log(`[Showcase] Fetched ${data.projects.length} projects, user:`, user?._id, user?.username)
-      
-      // CRITICAL SECURITY: Apply strict filtering on frontend
-      // For authenticated users: ONLY show their own projects (all statuses)
-      // For unauthenticated users: Only show approved projects (shouldn't happen in dashboard)
-      const filteredProjects = data.projects.filter((project) => {
-        // If user is authenticated, ONLY show projects that belong to them (all statuses)
-        if (isAuthenticated && user) {
-          if (!project.submittedBy) {
-            console.log(`[Showcase] Filtering out project ${project._id} - no submittedBy`);
-            return false;
-          }
-          
-          // Extract submittedBy ID
-          const submittedById = getSubmittedById(project.submittedBy);
-          
-          if (!submittedById) {
-            console.log(`[Showcase] Filtering out project ${project._id} - cannot determine submitter`);
-            return false;
-          }
-          
-          const userMatches = String(submittedById) === String(user._id);
-          
-          if (!userMatches) {
-            console.warn(`[Showcase] SECURITY: Filtering out project ${project._id} (status: ${project.status}) - submittedBy ${submittedById} doesn't match user ${user._id}`);
-            return false;
-          }
-          
-          console.log(`[Showcase] Allowing project ${project._id} (status: ${project.status}) - belongs to current user`);
-          return true;
-        }
-        
-        // Unauthenticated: only show approved (shouldn't happen in dashboard, but safety check)
-        if (project.status === "approved") {
-          return true;
-        }
-        
-        return false;
-      });
-      
-      console.log(`[Showcase] After filtering: ${filteredProjects.length} projects visible to user`);
-      setProjects(filteredProjects)
+      setProjects(data.projects)
     } catch (err) {
       console.error("Failed to load projects:", err)
     } finally {
@@ -265,62 +195,108 @@ export default function ShowcasePage() {
     }
   }
 
+  const handleDelete = async (projectId: string) => {
+    if (!confirm("Are you sure you want to delete this project? This action cannot be undone.")) {
+      return
+    }
+
+    try {
+      const { verifyToken, getToken } = await import("@/lib/supabaseAuth")
+      const authResponse = await verifyToken()
+
+      if (!authResponse || !authResponse.valid) {
+        alert("Your session has expired. Please log in again.")
+        router.push(`/login?redirect=${SHOWCASE_REDIRECT}`)
+        return
+      }
+
+      const finalToken = getToken() || token
+      if (!finalToken) {
+        alert("No authentication token found. Please log in again.")
+        return
+      }
+
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/api/showcase/${projectId}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${finalToken}`,
+          "Content-Type": "application/json",
+        },
+      })
+
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({ error: "Failed to delete project" }))
+        throw new Error(error.error || "Failed to delete project")
+      }
+
+      // Remove from local state
+      setProjects((prev) => prev.filter((p) => p._id !== projectId))
+      alert("Project deleted successfully!")
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Failed to delete project")
+    }
+  }
+
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="text-4xl font-bold mb-3 flex items-center gap-3">
-            <Award className="w-10 h-10 text-[#B899D6]" />
-            <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-              Proposal Showcase
-            </span>
-          </h1>
-          <p className="text-lg text-white/70">
-            Explore successful projects from past participants and get inspired
-          </p>
+    <div className="w-full">
+      <div className="w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+        {/* Hero Section */}
+        <div className="mb-8 md:mb-12">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
+          <div className="flex-1">
+            <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-3 flex items-center gap-3">
+              <Award className="w-8 h-8 md:w-10 md:h-10 text-[#B899D6]" />
+              <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                Proposal Showcase
+              </span>
+            </h1>
+            <p className="text-sm md:text-base text-white/70 max-w-2xl leading-relaxed">
+              Explore successful projects from past participants and get inspired
+            </p>
+          </div>
+          {isAuthenticated && user ? (
+            <button
+              onClick={() => {
+                if (showForm) {
+                  clearEditingState()
+                }
+                setShowForm(!showForm)
+              }}
+              className="px-5 py-2.5 bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 hover:border-white/10 text-white rounded-xl transition-all flex items-center gap-2 font-medium hover:bg-[#1A1528]/80 shadow-lg hover:shadow-xl"
+            >
+              <Plus className="w-4 h-4" />
+              Submit Project
+            </button>
+          ) : (
+            <Link
+              href={`/login?redirect=${SHOWCASE_REDIRECT}`}
+              className="px-5 py-2.5 bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 hover:border-white/10 text-white rounded-xl transition-all flex items-center gap-2 font-medium hover:bg-[#1A1528]/80 shadow-lg hover:shadow-xl"
+            >
+              <Plus className="w-4 h-4" />
+              Log In to Submit
+            </Link>
+          )}
         </div>
-        {isAuthenticated && user ? (
-          <button
-            onClick={() => {
-              if (showForm) {
-                clearEditingState()
-              }
-              setShowForm(!showForm)
-            }}
-            className="px-4 py-2 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl flex items-center gap-2 font-medium"
-          >
-            <Plus className="w-4 h-4" />
-            Submit Project
-          </button>
-        ) : (
-          <Link
-            href={`/login?redirect=${SHOWCASE_REDIRECT}`}
-            className="px-4 py-2 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl flex items-center gap-2 font-medium"
-          >
-            <Plus className="w-4 h-4" />
-            Log In to Submit
-          </Link>
-        )}
       </div>
 
       {showForm && isAuthenticated && user && (
-        <div className="mb-6 p-6 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold">Submit Your Project</h2>
+        <div className="mb-8 p-6 md:p-8 bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-xl shadow-lg">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-xl md:text-2xl font-semibold text-white">Submit Your Project</h2>
             <button
               onClick={() => {
                 clearEditingState()
                 setShowForm(false)
               }}
-              className="text-muted-foreground hover:text-foreground"
+              className="text-white/60 hover:text-white transition-colors p-1 hover:bg-white/10 rounded-lg"
             >
-              <span className="text-2xl">×</span>
+              <X className="w-5 h-5" />
             </button>
           </div>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-2">
+                <label className="block text-sm font-medium mb-2 text-white/90">
                   Project Name *
                 </label>
                 <input
@@ -332,12 +308,12 @@ export default function ShowcasePage() {
                       projectName: e.target.value,
                     })
                   }
-                  className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                  className="w-full px-4 py-2.5 bg-[#1A1528]/40 border border-white/5 rounded-xl text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/10 transition-all"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">
+                <label className="block text-sm font-medium mb-2 text-white/90">
                   Your Name *
                 </label>
                 <input
@@ -349,12 +325,12 @@ export default function ShowcasePage() {
                       studentName: e.target.value,
                     })
                   }
-                  className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                  className="w-full px-4 py-2.5 bg-[#1A1528]/40 border border-white/5 rounded-xl text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/10 transition-all"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">
+                <label className="block text-sm font-medium mb-2 text-white/90">
                   Organization *
                 </label>
                 <input
@@ -367,12 +343,12 @@ export default function ShowcasePage() {
                     })
                   }
                   placeholder="Organization name"
-                  className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                  className="w-full px-4 py-2.5 bg-[#1A1528]/40 border border-white/5 rounded-xl text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/10 transition-all"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">
+                <label className="block text-sm font-medium mb-2 text-white/90">
                   Program *
                 </label>
                 <select
@@ -383,7 +359,7 @@ export default function ShowcasePage() {
                       program: e.target.value as typeof formData.program,
                     })
                   }
-                  className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                  className="w-full px-4 py-2.5 bg-[#1A1528]/40 border border-white/5 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/10 transition-all"
                 >
                   <option value="GSoC">GSoC</option>
                   <option value="LFX">LFX</option>
@@ -392,7 +368,7 @@ export default function ShowcasePage() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">Year *</label>
+                <label className="block text-sm font-medium mb-2 text-white/90">Year *</label>
                 <input
                   type="number"
                   value={isNaN(formData.year) ? "" : formData.year}
@@ -410,14 +386,14 @@ export default function ShowcasePage() {
                       }
                     }
                   }}
-                  className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                  className="w-full px-4 py-2.5 bg-[#1A1528]/40 border border-white/5 rounded-xl text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/10 transition-all"
                   required
                   min="2020"
                   max={new Date().getFullYear() + 1}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">Email</label>
+                <label className="block text-sm font-medium mb-2 text-white/90">Email</label>
                 <input
                   type="email"
                   value={formData.studentEmail}
@@ -427,12 +403,12 @@ export default function ShowcasePage() {
                       studentEmail: e.target.value,
                     })
                   }
-                  className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                  className="w-full px-4 py-2.5 bg-[#1A1528]/40 border border-white/5 rounded-xl text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/10 transition-all"
                 />
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium mb-2">
+              <label className="block text-sm font-medium mb-2 text-white/90">
                 Description *
               </label>
               <textarea
@@ -441,13 +417,13 @@ export default function ShowcasePage() {
                   setFormData({ ...formData, description: e.target.value })
                 }
                 rows={4}
-                className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                className="w-full px-4 py-2.5 bg-[#1A1528]/40 border border-white/5 rounded-xl text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/10 transition-all resize-none"
                 required
               />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-2">
+                <label className="block text-sm font-medium mb-2 text-white/90">
                   Proposal URL
                 </label>
                 <input
@@ -460,11 +436,11 @@ export default function ShowcasePage() {
                     })
                   }
                   placeholder="https://..."
-                  className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                  className="w-full px-4 py-2.5 bg-[#1A1528]/40 border border-white/5 rounded-xl text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/10 transition-all"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">
+                <label className="block text-sm font-medium mb-2 text-white/90">
                   Project URL
                 </label>
                 <input
@@ -474,11 +450,11 @@ export default function ShowcasePage() {
                     setFormData({ ...formData, projectUrl: e.target.value })
                   }
                   placeholder="https://..."
-                  className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                  className="w-full px-4 py-2.5 bg-[#1A1528]/40 border border-white/5 rounded-xl text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/10 transition-all"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">
+                <label className="block text-sm font-medium mb-2 text-white/90">
                   Code URL (GitHub)
                 </label>
                 <input
@@ -488,12 +464,12 @@ export default function ShowcasePage() {
                     setFormData({ ...formData, codeUrl: e.target.value })
                   }
                   placeholder="https://github.com/..."
-                  className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                  className="w-full px-4 py-2.5 bg-[#1A1528]/40 border border-white/5 rounded-xl text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/10 transition-all"
                 />
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium mb-2">
+              <label className="block text-sm font-medium mb-2 text-white/90">
                 Tags (comma-separated)
               </label>
               <input
@@ -503,13 +479,13 @@ export default function ShowcasePage() {
                   setFormData({ ...formData, tags: e.target.value })
                 }
                 placeholder="Python, Machine Learning, Web Development"
-                className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                className="w-full px-4 py-2.5 bg-[#1A1528]/40 border border-white/5 rounded-xl text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-white/10 transition-all"
               />
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-3">
               <button
                 type="submit"
-                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90"
+                className="px-6 py-2.5 bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 hover:border-white/10 text-white rounded-xl transition-all font-medium hover:bg-[#1A1528]/80 shadow-lg hover:shadow-xl"
               >
                 Submit
               </button>
@@ -519,7 +495,7 @@ export default function ShowcasePage() {
                   clearEditingState()
                   setShowForm(false)
                 }}
-                className="px-4 py-2 border border-border rounded-lg hover:bg-muted"
+                className="px-6 py-2.5 bg-[#1A1528]/40 backdrop-blur-xl border border-white/5 hover:border-white/10 text-white/90 rounded-xl transition-all font-medium hover:bg-[#1A1528]/60"
               >
                 Cancel
               </button>
@@ -529,159 +505,149 @@ export default function ShowcasePage() {
       )}
 
       {loading ? (
-        <div className="text-center py-12">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        <div className="flex flex-col items-center justify-center py-20 md:py-32">
+          <div className="w-12 h-12 border-2 border-white/20 border-t-[#8b5cf6] rounded-full animate-spin mb-4 shadow-lg shadow-[#8b5cf6]/20" />
+          <p className="text-white/60 text-sm md:text-base font-medium">Loading projects...</p>
         </div>
       ) : projects.length === 0 ? (
-        <div className="text-center py-12 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl">
+        <div className="text-center py-20 md:py-32 bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-xl">
           <Award className="w-12 h-12 mx-auto mb-4 text-white/50" />
-          <p className="text-white/70">No showcase projects yet</p>
+          <p className="text-white/70 text-sm md:text-base">No showcase projects yet</p>
+          {isAuthenticated && user && (
+            <button
+              onClick={() => setShowForm(true)}
+              className="mt-4 px-4 py-2 bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 hover:border-white/10 text-white rounded-xl transition-all flex items-center gap-2 font-medium hover:bg-[#1A1528]/80 mx-auto"
+            >
+              <Plus className="w-4 h-4" />
+              Submit Your First Project
+            </button>
+          )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projects
-            .filter((project) => {
-              // SECURITY: Strict filtering to ensure privacy
-              // Only approved projects are visible to everyone
-              if (project.status === "approved") {
-                return true;
-              }
-              
-              // For ALL non-approved statuses (pending, draft, changes_requested, rejected),
-              // ONLY show to the submitting user - NO ONE ELSE should see them
-              if (!isAuthenticated || !user) {
-                // Not logged in - can't see any non-approved projects
-                return false;
-              }
-              
-              if (!project.submittedBy) {
-                // No submitter info - don't show non-approved projects
-                return false;
-              }
-              
-              // Extract submittedBy ID - handle both populated object and string/ObjectId
-              const submittedById = getSubmittedById(project.submittedBy);
-              
-              if (!submittedById) {
-                // Can't determine submitter - don't show
-                return false;
-              }
-              
-              // CRITICAL: Only show if this project belongs to the current user
-              const userMatches = String(submittedById) === String(user._id);
-              
-              if (!userMatches) {
-                // This is another student's non-approved project - HIDE IT
-                return false;
-              }
-              
-              // This is the user's own project - show it
-              return true;
-            })
-            .map((project) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {projects.map((project) => (
             <div
               key={project._id}
-              className="p-6 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl hover:shadow-lg hover:border-[#8A6FA0]/50 transition-all"
+              className="relative p-6 bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-2xl hover:border-white/10 transition-all duration-300 group overflow-hidden shadow-lg hover:shadow-xl hover:shadow-white/5"
             >
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-1 text-xs font-semibold rounded-full bg-primary/10 text-primary">
-                    {project.program} {project.year}
-                  </span>
-                  {project.status === "pending" && (
-                    <span className="px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 border border-yellow-200 dark:border-yellow-700">
-                      Pending Review
+              {/* Glassmorphic gradient overlay */}
+              <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-2xl"></div>
+              
+              {/* Delete Button - Only show for draft and changes_requested */}
+              {(project.status === "draft" || project.status === "changes_requested") && (
+                <button
+                  onClick={() => handleDelete(project._id)}
+                  className="absolute top-4 right-4 z-20 p-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 hover:text-red-300 rounded-lg border border-red-500/30 hover:border-red-500/50 transition-all backdrop-blur-sm"
+                  title="Delete project"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              )}
+
+              {/* Content */}
+              <div className="relative z-10">
+                <div className="flex items-start justify-between mb-4 pr-10">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-gradient-to-r from-white/10 to-white/5 text-white/90 border border-white/20 backdrop-blur-sm">
+                      {project.program} {project.year}
                     </span>
+                    {project.status === "pending" && (
+                      <span className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-gradient-to-r from-yellow-500/20 to-yellow-500/10 text-yellow-300 border border-yellow-500/30 backdrop-blur-sm">
+                        Pending Review
+                      </span>
+                    )}
+                    {project.status === "draft" && (
+                      <span className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-gradient-to-r from-white/10 to-white/5 text-white/60 border border-white/20 backdrop-blur-sm">
+                        Draft
+                      </span>
+                    )}
+                    {project.status === "changes_requested" && (
+                      <span className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-gradient-to-r from-orange-500/20 to-orange-500/10 text-orange-300 border border-orange-500/30 backdrop-blur-sm">
+                        Changes Requested
+                      </span>
+                    )}
+                    {project.status === "approved" && (
+                      <span className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-gradient-to-r from-green-500/20 to-green-500/10 text-green-300 border border-green-500/30 backdrop-blur-sm">
+                        Approved
+                      </span>
+                    )}
+                    {project.status === "rejected" && (
+                      <span className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-gradient-to-r from-red-500/20 to-red-500/10 text-red-300 border border-red-500/30 backdrop-blur-sm">
+                        Rejected
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <h3 className="font-bold text-lg md:text-xl text-white mb-3 group-hover:text-white transition-colors leading-tight">
+                  {project.projectName}
+                </h3>
+                <div className="mb-4 space-y-1">
+                  <p className="text-sm text-white/80 font-medium">
+                    By {project.studentName}
+                  </p>
+                  <p className="text-sm text-white/60">
+                    {project.organizationName}
+                  </p>
+                </div>
+                <p className="text-sm text-white/80 mb-5 line-clamp-3 leading-relaxed">
+                  {project.description}
+                </p>
+                <div className="flex flex-wrap gap-2 mb-5">
+                  {project.tags?.map((tag, idx) => (
+                    <span
+                      key={idx}
+                      className="px-3 py-1.5 text-xs bg-gradient-to-r from-white/10 to-white/5 text-white/80 rounded-xl border border-white/10 backdrop-blur-sm font-medium"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {project.proposalUrl && (
+                    <a
+                      href={project.proposalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 text-xs bg-gradient-to-r from-white/10 to-white/5 hover:from-white/20 hover:to-white/10 text-white/90 hover:text-white rounded-xl border border-white/20 hover:border-white/30 transition-all backdrop-blur-sm font-medium"
+                    >
+                      <FileText className="w-4 h-4" />
+                      Proposal
+                    </a>
                   )}
-                  {project.status === "draft" && (
-                    <span className="px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700">
-                      Draft
-                    </span>
+                  {project.codeUrl && (
+                    <a
+                      href={project.codeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 text-xs bg-gradient-to-r from-white/10 to-white/5 hover:from-white/20 hover:to-white/10 text-white/90 hover:text-white rounded-xl border border-white/20 hover:border-white/30 transition-all backdrop-blur-sm font-medium"
+                    >
+                      <Github className="w-4 h-4" />
+                      Code
+                    </a>
                   )}
-                  {project.status === "changes_requested" && (
-                    <span className="px-2 py-1 text-xs font-semibold rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200 border border-orange-200 dark:border-orange-700">
-                      Changes Requested
-                    </span>
-                  )}
-                  {project.status === "approved" && (
-                    <span className="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 border border-green-200 dark:border-green-700">
-                      Approved
-                    </span>
-                  )}
-                  {project.status === "rejected" && (
-                    <span className="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200 border border-red-200 dark:border-red-700">
-                      Rejected
-                    </span>
+                  {project.projectUrl && (
+                    <a
+                      href={project.projectUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 text-xs bg-gradient-to-r from-white/10 to-white/5 hover:from-white/20 hover:to-white/10 text-white/90 hover:text-white rounded-xl border border-white/20 hover:border-white/30 transition-all backdrop-blur-sm font-medium"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                      Project
+                    </a>
                   )}
                 </div>
               </div>
-              <h3 className="font-semibold text-lg text-white mb-2">
-                {project.projectName}
-              </h3>
-              <p className="text-sm text-white/70 mb-2">
-                By {project.studentName}
-              </p>
-              <p className="text-sm text-white/70 mb-3">
-                {project.organizationName}
-              </p>
-              <p className="text-sm text-white mb-4 line-clamp-3">
-                {project.description}
-              </p>
-              <div className="flex flex-wrap gap-2 mb-4">
-                {project.tags?.map((tag, idx) => (
-                  <span
-                    key={idx}
-                    className="px-2 py-1 text-xs bg-muted rounded"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-              <div className="flex gap-2">
-                {project.proposalUrl && (
-                  <a
-                    href={project.proposalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-sm text-primary hover:underline"
-                  >
-                    <FileText className="w-4 h-4" />
-                    Proposal
-                  </a>
-                )}
-                {project.codeUrl && (
-                  <a
-                    href={project.codeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-sm text-primary hover:underline"
-                  >
-                    <Github className="w-4 h-4" />
-                    Code
-                  </a>
-                )}
-                {project.projectUrl && (
-                  <a
-                    href={project.projectUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-sm text-primary hover:underline"
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                    Project
-                  </a>
-                )}
-              </div>
 
               {project.status === "changes_requested" && (
-                <div className="mt-4 p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
-                  <p className="text-xs font-semibold text-yellow-400 mb-1">
+                <div className="relative z-10 mt-6 pt-5 border-t border-white/10">
+                  <p className="text-xs font-semibold text-yellow-300 mb-2">
                     Review Feedback:
                   </p>
-                  <p className="text-sm text-white/80 mb-3">
+                  <p className="text-sm text-white/80 mb-4 leading-relaxed">
                     {project.reviewNotes || "No feedback provided"}
                   </p>
-                  <div className="flex gap-2">
+                  <div className="flex gap-2.5">
                     <button
                       onClick={() => {
                         setFormData({
@@ -702,7 +668,7 @@ export default function ShowcasePage() {
                         window.isEditOnly = true // Flag to not auto-submit
                         setShowForm(true)
                       }}
-                      className="flex-1 py-2 bg-white/5 hover:bg-white/10 text-white rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 border border-white/10"
+                      className="flex-1 py-2.5 bg-gradient-to-r from-white/10 to-white/5 hover:from-white/20 hover:to-white/10 text-white rounded-lg transition-all text-sm font-medium flex items-center justify-center gap-2 border border-white/20 hover:border-white/30 backdrop-blur-sm"
                     >
                       <Edit className="w-4 h-4" />
                       Edit
@@ -730,7 +696,7 @@ export default function ShowcasePage() {
                           }
                         }
                       }}
-                      className="flex-1 py-2 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-400 rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 border border-yellow-500/30"
+                      className="flex-1 py-2.5 bg-gradient-to-r from-yellow-500/30 to-yellow-500/20 hover:from-yellow-500/40 hover:to-yellow-500/30 text-yellow-200 rounded-lg transition-all text-sm font-medium flex items-center justify-center gap-2 border border-yellow-500/40 backdrop-blur-sm"
                     >
                       Request Review
                     </button>
@@ -739,7 +705,7 @@ export default function ShowcasePage() {
               )}
 
               {project.status === "draft" && (
-                <div className="mt-4 flex gap-2">
+                <div className="relative z-10 mt-6 pt-5 border-t border-white/10 flex gap-2.5">
                   <button
                     onClick={() => {
                       setFormData({
@@ -757,10 +723,10 @@ export default function ShowcasePage() {
                         tags: project.tags?.join(", ") || "",
                       })
                       window.editingProjectId = project._id
-                      window.isEditOnly = false // Draft edits should auto-submit for review
+                      window.isEditOnly = true // Edit only, don't auto-submit for review
                       setShowForm(true)
                     }}
-                    className="flex-1 py-2 bg-white/5 hover:bg-white/10 text-white rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 border border-white/10"
+                    className="flex-1 py-2.5 bg-gradient-to-r from-white/10 to-white/5 hover:from-white/20 hover:to-white/10 text-white rounded-lg transition-all text-sm font-medium flex items-center justify-center gap-2 border border-white/20 hover:border-white/30 backdrop-blur-sm"
                   >
                     <Edit className="w-4 h-4" />
                     Edit
@@ -787,7 +753,7 @@ export default function ShowcasePage() {
                         }
                       }
                     }}
-                    className="flex-1 py-2 bg-[#b026ff]/20 hover:bg-[#b026ff]/30 text-[#b026ff] rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 border border-[#b026ff]/30"
+                    className="flex-1 py-2.5 bg-gradient-to-r from-white/10 to-white/5 hover:from-white/20 hover:to-white/10 text-white rounded-lg transition-all text-sm font-medium flex items-center justify-center gap-2 border border-white/20 hover:border-white/30 backdrop-blur-sm"
                   >
                     Request Review
                   </button>
@@ -797,6 +763,7 @@ export default function ShowcasePage() {
           ))}
         </div>
       )}
+      </div>
     </div>
   )
 }

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import React, { useState, useMemo, memo, useCallback, useDeferredValue, useEffect } from "react"
 import {
   Calendar,
   Tag,
@@ -66,7 +66,7 @@ interface FilterSectionProps<T extends string | number> {
   renderItem?: (item: T) => React.ReactNode
 }
 
-function FilterSection<T extends string | number>({
+const FilterSection = memo(function FilterSection<T extends string | number>({
   title,
   icon,
   items,
@@ -81,37 +81,81 @@ function FilterSection<T extends string | number>({
   const hasSelection = selectedItems.length > 0
   const showSearch = items.length > 5
 
+  // Use deferred value for search to prevent blocking
+  const deferredSearchValue = useDeferredValue(searchValue)
+  
   const filteredItems = useMemo(() => {
-    if (!searchValue.trim()) return items
+    if (!deferredSearchValue.trim()) return items
+    const searchLower = deferredSearchValue.toLowerCase()
     return items.filter((item) =>
-      item.toString().toLowerCase().includes(searchValue.toLowerCase())
+      item.toString().toLowerCase().includes(searchLower)
     )
-  }, [items, searchValue])
+  }, [items, deferredSearchValue])
+
+  // Make expansion instant - synchronous update
+  const handleToggle = useCallback(() => {
+    setIsExpanded((prev) => !prev)
+  }, [])
+
+  // Render items in batches for large lists - start with smaller batch for instant opening
+  const ITEMS_PER_BATCH = 50
+  const INITIAL_BATCH = 50
+  const [visibleCount, setVisibleCount] = useState(INITIAL_BATCH)
+  
+  const visibleItems = useMemo(() => {
+    // For very large lists, only render first batch initially
+    if (filteredItems.length > 200) {
+      return filteredItems.slice(0, visibleCount)
+    }
+    // For smaller lists, render all at once
+    return filteredItems
+  }, [filteredItems, visibleCount])
+
+  const hasMore = filteredItems.length > 200 && filteredItems.length > visibleCount
+
+  // Reset visible count when search changes or section opens
+  useEffect(() => {
+    if (!isExpanded) return
+    
+    // Use setTimeout to avoid synchronous setState in effect
+    const timer = setTimeout(() => {
+      if (filteredItems.length > 200) {
+        setVisibleCount(INITIAL_BATCH)
+      } else {
+        // For smaller lists, show all immediately
+        setVisibleCount(filteredItems.length)
+      }
+    }, 0)
+    
+    return () => clearTimeout(timer)
+  }, [isExpanded, deferredSearchValue, filteredItems.length])
+
+  const loadMore = useCallback(() => {
+    setVisibleCount((prev) => Math.min(prev + ITEMS_PER_BATCH, filteredItems.length))
+  }, [filteredItems.length])
 
   return (
     <div className="space-y-3">
       <button
-        onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full flex items-center justify-between p-3 rounded-lg bg-muted/50 dark:bg-[#271E37]/30 hover:bg-muted dark:hover:bg-[#271E37]/50 border border-border dark:border-[#8A6FA0]/20 hover:border-accent dark:hover:border-[#8A6FA0]/40 transition-all group"
+        onClick={handleToggle}
+        className="w-full flex items-center justify-between p-3 rounded-lg bg-[#271E37]/30 hover:bg-[#271E37]/50 border border-[#8A6FA0]/20 hover:border-[#8A6FA0]/40 transition-colors group"
       >
         <div className="flex items-center gap-3">
-          <div className="text-accent dark:text-[#B899D6] group-hover:text-accent dark:group-hover:text-[#B899D6] transition-colors">
+          <div className="text-[#B899D6] group-hover:text-[#B899D6]">
             {icon}
           </div>
-          <span className="font-semibold text-foreground dark:text-white text-sm">
-            {title}
-          </span>
+          <span className="font-semibold text-white text-sm">{title}</span>
           {hasSelection && (
             <Badge
               variant="secondary"
-              className="bg-accent/20 dark:bg-[#8A6FA0]/30 text-accent dark:text-[#B899D6] border-accent/50 dark:border-[#8A6FA0]/50 text-xs"
+              className="bg-[#8A6FA0]/30 text-[#B899D6] border-[#8A6FA0]/50 text-xs"
             >
               {selectedItems.length}
             </Badge>
           )}
         </div>
         <ChevronDown
-          className={`w-4 h-4 text-muted-foreground dark:text-white/60 transition-transform ${
+          className={`w-4 h-4 text-white/60 transition-transform duration-200 ${
             isExpanded ? "rotate-180" : ""
           }`}
         />
@@ -121,41 +165,81 @@ function FilterSection<T extends string | number>({
         <div className="space-y-3 pl-2">
           {showSearch && (
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground dark:text-white/50" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50" />
               <Input
                 type="text"
                 value={searchValue}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search..."
-                className="pl-9 h-9 bg-card/50 dark:bg-[#271E37]/40 border-border dark:border-[#8A6FA0]/30 text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-white/50 focus:border-accent dark:focus:border-[#8A6FA0]/50"
+                className="pl-9 h-9 bg-[#271E37]/40 border-[#8A6FA0]/30 text-white placeholder:text-white/50 focus:border-[#8A6FA0]/50"
               />
             </div>
           )}
 
           <div className="space-y-1.5 max-h-64 overflow-y-auto pr-2 scrollbar-hide">
             {filteredItems.length === 0 ? (
-              <p className="text-sm text-muted-foreground dark:text-white/50 italic py-2">
+              <p className="text-sm text-white/50 italic py-2">
                 {emptyMessage}
               </p>
+            ) : filteredItems.length > 200 ? (
+              <>
+                {visibleItems.map((item) => {
+                  const isSelected = selectedItems.includes(item)
+                  return (
+                    <label
+                      key={item}
+                      className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer ${
+                        isSelected
+                          ? "bg-[#8A6FA0]/20 border border-[#8A6FA0]/40"
+                          : "hover:bg-[#271E37]/40 border border-transparent"
+                      }`}
+                    >
+                      <Checkbox
+                        checked={isSelected}
+                        onCheckedChange={() => onToggle(item)}
+                        className="border-[#8A6FA0]/50 data-[state=checked]:bg-[#8A6FA0] data-[state=checked]:border-[#8A6FA0] flex-shrink-0"
+                      />
+                      <span
+                        className="text-sm text-white/90 flex-1 truncate"
+                        title={
+                          renderItem
+                            ? String(renderItem(item) ?? item)
+                            : item.toString()
+                        }
+                      >
+                        {renderItem ? renderItem(item) : item.toString()}
+                      </span>
+                    </label>
+                  )
+                })}
+                {hasMore && (
+                  <button
+                    onClick={loadMore}
+                    className="w-full text-xs text-white/60 hover:text-white/80 py-2 text-center"
+                  >
+                    Load more ({filteredItems.length - visibleCount} remaining)
+                  </button>
+                )}
+              </>
             ) : (
               filteredItems.map((item) => {
                 const isSelected = selectedItems.includes(item)
                 return (
                   <label
                     key={item}
-                    className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-all ${
+                    className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer ${
                       isSelected
-                        ? "bg-accent/20 dark:bg-[#8A6FA0]/20 border border-accent/50 dark:border-[#8A6FA0]/40"
-                        : "hover:bg-muted/50 dark:hover:bg-[#271E37]/40 border border-transparent"
+                        ? "bg-[#8A6FA0]/20 border border-[#8A6FA0]/40"
+                        : "hover:bg-[#271E37]/40 border border-transparent"
                     }`}
                   >
                     <Checkbox
                       checked={isSelected}
                       onCheckedChange={() => onToggle(item)}
-                      className="border-accent/50 dark:border-[#8A6FA0]/50 data-[state=checked]:bg-accent dark:data-[state=checked]:bg-[#8A6FA0] data-[state=checked]:border-accent dark:data-[state=checked]:border-[#8A6FA0] flex-shrink-0"
+                      className="border-[#8A6FA0]/50 data-[state=checked]:bg-[#8A6FA0] data-[state=checked]:border-[#8A6FA0] flex-shrink-0"
                     />
                     <span
-                      className="text-sm text-foreground dark:text-white/90 flex-1 truncate"
+                      className="text-sm text-white/90 flex-1 truncate"
                       title={
                         renderItem
                           ? String(renderItem(item) ?? item)
@@ -173,7 +257,9 @@ function FilterSection<T extends string | number>({
       )}
     </div>
   )
-}
+}) as <T extends string | number>(
+  props: FilterSectionProps<T>
+) => React.ReactElement
 
 export default function FilterSidebar({
   filterOptions,
@@ -241,28 +327,24 @@ export default function FilterSidebar({
   ])
 
   return (
-    <div className="bg-card/50 dark:bg-[#271E37]/40 backdrop-blur-md rounded-2xl border border-border dark:border-[#8A6FA0]/30 p-6 shadow-lg flex flex-col w-full">
+    <div className="bg-[#271E37]/40 backdrop-blur-md rounded-2xl border border-[#8A6FA0]/30 p-6 shadow-lg flex flex-col w-full">
       {/* Header */}
       <div className="mb-6 flex-shrink-0">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <Filter className="w-5 h-5 text-accent dark:text-[#B899D6]" />
-            <h2 className="text-xl font-bold text-foreground dark:text-white">
-              Filters
-            </h2>
+            <Filter className="w-5 h-5 text-[#B899D6]" />
+            <h2 className="text-xl font-bold text-white">Filters</h2>
           </div>
           {activeFilterCount > 0 && (
             <Badge
               variant="secondary"
-              className="bg-accent/20 dark:bg-[#8A6FA0]/30 text-accent dark:text-[#B899D6] border-accent/50 dark:border-[#8A6FA0]/50"
+              className="bg-[#8A6FA0]/30 text-[#B899D6] border-[#8A6FA0]/50"
             >
               {activeFilterCount}
             </Badge>
           )}
         </div>
-        <p className="text-sm text-muted-foreground dark:text-white/70">
-          Refine your search
-        </p>
+        <p className="text-sm text-white/70">Refine your search</p>
       </div>
 
       {/* Clear all button */}
@@ -270,7 +352,7 @@ export default function FilterSidebar({
         <Button
           onClick={onClearAll}
           variant="outline"
-          className="w-full mb-6 bg-muted/50 dark:bg-[#533F67]/30 hover:bg-muted dark:hover:bg-[#533F67]/50 border-border dark:border-[#8A6FA0]/30 text-foreground dark:text-white hover:text-foreground dark:hover:text-white flex-shrink-0"
+          className="w-full mb-6 bg-[#533F67]/30 hover:bg-[#533F67]/50 border-[#8A6FA0]/30 text-white hover:text-white flex-shrink-0"
         >
           <X className="w-4 h-4" />
           Clear all filters
