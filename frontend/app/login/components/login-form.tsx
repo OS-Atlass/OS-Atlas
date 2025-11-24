@@ -68,11 +68,11 @@ export function LoginForm() {
   }
 
   return (
-    <div className="w-full lg:grid lg:min-h-[600px] lg:grid-cols-2 xl:min-h-[800px] rounded-xl overflow-hidden border border-[#271E37] shadow-2xl">
+    <div className="w-full lg:grid lg:min-h-[600px] lg:grid-cols-2 xl:min-h-[800px] rounded-xl overflow-hidden border border-gray-200 shadow-2xl bg-white">
       {/* Left Side - Cosmic Visual */}
-      <div className="hidden bg-[#0F0B18] lg:block relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#271E37]/40 via-[#0F0B18] to-[#0F0B18]" />
-        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-soft-light" />
+      <div className="hidden bg-gradient-to-br from-purple-50 to-indigo-50 lg:block relative overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-100/40 via-white to-white" />
+        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-10 mix-blend-soft-light" />
 
         {/* Animated Orbs */}
         <motion.div
@@ -85,7 +85,7 @@ export function LoginForm() {
             repeat: Infinity,
             ease: "easeInOut",
           }}
-          className="absolute top-1/4 left-1/4 h-96 w-96 rounded-full bg-[#8A6FA0]/20 blur-3xl"
+          className="absolute top-1/4 left-1/4 h-96 w-96 rounded-full bg-purple-200/30 blur-3xl"
         />
         <motion.div
           animate={{
@@ -98,10 +98,10 @@ export function LoginForm() {
             ease: "easeInOut",
             delay: 1,
           }}
-          className="absolute bottom-1/4 right-1/4 h-64 w-64 rounded-full bg-[#533F67]/20 blur-3xl"
+          className="absolute bottom-1/4 right-1/4 h-64 w-64 rounded-full bg-indigo-200/30 blur-3xl"
         />
 
-        <div className="relative z-10 flex h-full flex-col items-center justify-center p-10 text-white">
+        <div className="relative z-10 flex h-full flex-col items-center justify-center p-10 text-gray-900">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -114,13 +114,13 @@ export function LoginForm() {
                 alt="OS Atlas Logo"
                 width={240}
                 height={240}
-                className="h-40 w-40 object-contain drop-shadow-2xl"
+                className="h-56 w-56 object-contain drop-shadow-2xl"
               />
             </div>
-            <h1 className="mb-4 text-4xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white to-white/60">
+            <h1 className="mb-4 text-4xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-gray-900 to-gray-700">
               Welcome Back
             </h1>
-            <p className="max-w-md text-lg text-[#8A6FA0]">
+            <p className="max-w-md text-lg text-purple-600">
               Continue tracking the open source universe. Your insights await.
             </p>
           </motion.div>
@@ -128,26 +128,26 @@ export function LoginForm() {
       </div>
 
       {/* Right Side - Login Form */}
-      <div className="flex items-center justify-center py-12 bg-[#0F0B18]">
+      <div className="flex items-center justify-center py-12 bg-white">
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           className="mx-auto grid w-[350px] gap-6"
         >
           <div className="grid gap-2 text-center">
-            <h1 className="text-3xl font-bold text-white">Login</h1>
-            <p className="text-balance text-white/70">
+            <h1 className="text-3xl font-bold text-gray-900">Login</h1>
+            <p className="text-balance text-gray-600">
               Enter your email below to login to your account
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="grid gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="email" className="text-white">
+              <Label htmlFor="email" className="text-gray-700">
                 Email
               </Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-3 h-4 w-4 text-white/50" />
+                <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input
                   id="email"
                   name="email"
@@ -155,19 +155,19 @@ export function LoginForm() {
                   required
                   value={formData.email}
                   onChange={handleChange}
-                  className="pl-10 bg-[#1A1528]/50 border-[#271E37] text-white placeholder:text-white/50 focus:border-[#8A6FA0] focus:ring-[#8A6FA0]/20"
+                  className="pl-10 bg-gray-50 border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-purple-500 focus:ring-purple-500/20"
                 />
               </div>
             </div>
 
             <div className="grid gap-2">
               <div className="flex items-center">
-                <Label htmlFor="password" className="text-white">
+                <Label htmlFor="password" className="text-gray-700">
                   Password
                 </Label>
               </div>
               <div className="relative">
-                <Lock className="absolute left-3 top-3 h-4 w-4 text-white/50" />
+                <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                 <Input
                   id="password"
                   name="password"
@@ -175,11 +175,11 @@ export function LoginForm() {
                   required
                   value={formData.password}
                   onChange={handleChange}
-                  className="pl-10 pr-10 bg-[#1A1528]/50 border-[#271E37] text-white placeholder:text-white/50 focus:border-[#8A6FA0] focus:ring-[#8A6FA0]/20"
+                  className="pl-10 pr-10 bg-gray-50 border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-purple-500 focus:ring-purple-500/20"
                 />
                 <Link
                   href="/forgot-password"
-                  className="mt-2 block text-sm text-[#B899D6] hover:text-[#8A6FA0]"
+                  className="mt-2 block text-sm text-purple-600 hover:text-purple-700"
                 >
                   Forgot your password?
                 </Link>
@@ -187,7 +187,7 @@ export function LoginForm() {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-white/50 hover:text-white"
+                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-gray-400 hover:text-gray-600"
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? (
@@ -203,7 +203,7 @@ export function LoginForm() {
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-3 text-sm text-red-400 bg-red-950/30 border border-red-900/50 rounded-md"
+                className="p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-md"
               >
                 {error}
               </motion.div>
@@ -211,7 +211,7 @@ export function LoginForm() {
 
             <Button
               type="submit"
-              className="w-full bg-[#8A6FA0] hover:bg-[#6A4F7F] text-white shadow-lg shadow-[#8A6FA0]/20 transition-all hover:scale-[1.02]"
+              className="w-full bg-purple-600 hover:bg-purple-700 text-white shadow-lg shadow-purple-500/20 transition-all hover:scale-[1.02]"
               disabled={isLoading}
             >
               {isLoading ? (
@@ -225,10 +225,10 @@ export function LoginForm() {
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-[#271E37]" />
+                <span className="w-full border-t border-gray-300" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-[#0F0B18] px-2 text-[#533F67]">
+                <span className="bg-white px-2 text-gray-500">
                   Or continue with
                 </span>
               </div>
@@ -237,7 +237,7 @@ export function LoginForm() {
             <div className="grid grid-cols-2 gap-4">
               <Button
                 variant="outline"
-                className="bg-[#1A1528]/50 border-[#271E37] text-[#8A6FA0] hover:bg-[#271E37] hover:text-white"
+                className="bg-white border-gray-300 text-gray-700 hover:bg-gray-50 hover:text-gray-900"
                 onClick={async () => {
                   try {
                     const { signInWithOAuth } = await import(
@@ -264,7 +264,7 @@ export function LoginForm() {
               </Button>
               <Button
                 variant="outline"
-                className="bg-[#1A1528]/50 border-[#271E37] text-[#8A6FA0] hover:bg-[#271E37] hover:text-white"
+                className="bg-white border-gray-300 text-gray-700 hover:bg-gray-50 hover:text-gray-900"
                 onClick={async () => {
                   try {
                     const { signInWithOAuth } = await import(
@@ -303,11 +303,11 @@ export function LoginForm() {
             </div>
           </form>
 
-          <div className="mt-4 text-center text-sm text-[#533F67]">
+          <div className="mt-4 text-center text-sm text-gray-600">
             Don&apos;t have an account?{" "}
             <Link
               href="/signup"
-              className="underline hover:text-[#B899D6] transition-colors"
+              className="underline hover:text-purple-600 transition-colors"
             >
               Sign up
             </Link>

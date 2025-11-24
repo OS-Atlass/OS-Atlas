@@ -50,15 +50,15 @@ function extractGitHubUrl(url: string): string | null {
 function getProgramColor(program: string) {
   switch (program) {
     case "GSoC":
-      return "bg-blue-500/20 text-blue-300 border-blue-500/50"
+      return "bg-blue-500/20 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 border-blue-500/50 dark:border-blue-500/50"
     case "LFX":
-      return "bg-purple-500/20 text-purple-300 border-purple-500/50"
+      return "bg-purple-500/20 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border-purple-500/50 dark:border-purple-500/50"
     case "SoB":
-      return "bg-orange-500/20 text-orange-300 border-orange-500/50"
+      return "bg-orange-500/20 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 border-orange-500/50 dark:border-orange-500/50"
     case "ESoC":
-      return "bg-green-500/20 text-green-300 border-green-500/50"
+      return "bg-green-500/20 dark:bg-green-500/20 text-green-700 dark:text-green-300 border-green-500/50 dark:border-green-500/50"
     default:
-      return "bg-[#8A6FA0]/20 text-white/70 border-[#8A6FA0]/30"
+      return "bg-[#8A6FA0]/20 dark:bg-[#8A6FA0]/20 text-[#6B4F7F] dark:text-white/70 border-[#8A6FA0]/30 dark:border-[#8A6FA0]/30"
   }
 }
 
@@ -188,14 +188,16 @@ function ProjectsChart({ organization }: { organization: Organization }) {
               dataKey="year"
               tickLine={false}
               axisLine={false}
-              tick={{ fill: "rgba(255, 255, 255, 0.7)", fontSize: 12 }}
+              tick={{ fill: "rgb(107, 114, 128)", fontSize: 12 }}
               tickMargin={8}
+              className="[&_text]:fill-gray-500 dark:[&_text]:fill-white/70"
             />
             <YAxis
               tickLine={false}
               axisLine={false}
-              tick={{ fill: "rgba(255, 255, 255, 0.7)", fontSize: 12 }}
+              tick={{ fill: "rgb(107, 114, 128)", fontSize: 12 }}
               tickMargin={8}
+              className="[&_text]:fill-gray-500 dark:[&_text]:fill-white/70"
             />
             <ChartTooltip
               content={({ active, payload, label }) => {
@@ -271,14 +273,16 @@ function ProjectsChart({ organization }: { organization: Organization }) {
               dataKey="year"
               tickLine={false}
               axisLine={false}
-              tick={{ fill: "rgba(255, 255, 255, 0.7)", fontSize: 12 }}
+              tick={{ fill: "rgb(107, 114, 128)", fontSize: 12 }}
               tickMargin={8}
+              className="[&_text]:fill-gray-500 dark:[&_text]:fill-white/70"
             />
             <YAxis
               tickLine={false}
               axisLine={false}
-              tick={{ fill: "rgba(255, 255, 255, 0.7)", fontSize: 12 }}
+              tick={{ fill: "rgb(107, 114, 128)", fontSize: 12 }}
               tickMargin={8}
+              className="[&_text]:fill-gray-500 dark:[&_text]:fill-white/70"
             />
             <ChartTooltip
               content={({ active, payload, label }) => {
@@ -361,10 +365,10 @@ function ProjectCard({
   organization: Organization
 }) {
   const programColors = {
-    GSoC: "bg-blue-500/20 text-blue-300 border-blue-500/50",
-    LFX: "bg-purple-500/20 text-purple-300 border-purple-500/50",
-    SoB: "bg-orange-500/20 text-orange-300 border-orange-500/50",
-    ESoC: "bg-green-500/20 text-green-300 border-green-500/50",
+    GSoC: "bg-blue-500/20 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 border-blue-500/50 dark:border-blue-500/50",
+    LFX: "bg-purple-500/20 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border-purple-500/50 dark:border-purple-500/50",
+    SoB: "bg-orange-500/20 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 border-orange-500/50 dark:border-orange-500/50",
+    ESoC: "bg-green-500/20 dark:bg-green-500/20 text-green-700 dark:text-green-300 border-green-500/50 dark:border-green-500/50",
   }
 
   return (
@@ -394,22 +398,22 @@ function ProjectCard({
           <div className="flex flex-wrap gap-2">
             {organization.project_scope?.sizes &&
               organization.project_scope.sizes.length > 0 && (
-                <span className="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 rounded border border-blue-500/50">
+                <span className="text-xs px-2 py-1 bg-blue-500/20 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 rounded border border-blue-500/50 dark:border-blue-500/50 font-medium">
                   📏 {organization.project_scope.sizes.join(", ")}
                 </span>
               )}
             {organization.project_scope?.difficulty && (
-              <span className="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 rounded border border-blue-500/50">
+              <span className="text-xs px-2 py-1 bg-blue-500/20 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 rounded border border-blue-500/50 dark:border-blue-500/50 font-medium">
                 ⚡ {organization.project_scope.difficulty}
               </span>
             )}
             {project.project_size && (
-              <span className="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 rounded border border-blue-500/50">
+              <span className="text-xs px-2 py-1 bg-blue-500/20 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 rounded border border-blue-500/50 dark:border-blue-500/50 font-medium">
                 ⏱️ {project.project_size}
               </span>
             )}
             {project.difficulty && (
-              <span className="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 rounded border border-blue-500/50">
+              <span className="text-xs px-2 py-1 bg-blue-500/20 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 rounded border border-blue-500/50 dark:border-blue-500/50 font-medium">
                 📊 {project.difficulty}
               </span>
             )}
@@ -420,12 +424,12 @@ function ProjectCard({
         {program === "SoB" && (
           <div className="flex flex-wrap gap-2">
             {project.track && (
-              <span className="text-xs px-2 py-1 bg-orange-500/20 text-orange-300 rounded border border-orange-500/50">
+              <span className="text-xs px-2 py-1 bg-orange-500/20 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 rounded border border-orange-500/50 dark:border-orange-500/50 font-medium">
                 🎯 Track: {project.track}
               </span>
             )}
             {project.mentor_name && (
-              <span className="text-xs px-2 py-1 bg-orange-500/20 text-orange-300 rounded border border-orange-500/50">
+              <span className="text-xs px-2 py-1 bg-orange-500/20 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 rounded border border-orange-500/50 dark:border-orange-500/50 font-medium">
                 👤 Mentor: {project.mentor_name}
               </span>
             )}
@@ -449,12 +453,12 @@ function ProjectCard({
         {program === "ESoC" && (
           <div className="flex flex-wrap gap-2">
             {project.sponsor && (
-              <span className="text-xs px-2 py-1 bg-green-500/20 text-green-300 rounded border border-green-500/50">
+              <span className="text-xs px-2 py-1 bg-green-500/20 dark:bg-green-500/20 text-green-700 dark:text-green-300 rounded border border-green-500/50 dark:border-green-500/50 font-medium">
                 💰 Sponsor: {project.sponsor}
               </span>
             )}
             {project.hub && (
-              <span className="text-xs px-2 py-1 bg-green-500/20 text-green-300 rounded border border-green-500/50">
+              <span className="text-xs px-2 py-1 bg-green-500/20 dark:bg-green-500/20 text-green-700 dark:text-green-300 rounded border border-green-500/50 dark:border-green-500/50 font-medium">
                 🏢 Hub: {project.hub}
               </span>
             )}
@@ -472,7 +476,7 @@ function ProjectCard({
                 {project.skills.map((skill, idx) => (
                   <span
                     key={idx}
-                    className="text-xs px-2 py-1 bg-purple-500/20 text-purple-300 rounded border border-purple-500/50"
+                    className="text-xs px-2 py-1 bg-purple-500/20 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 rounded border border-purple-500/50 dark:border-purple-500/50 font-medium"
                   >
                     {skill}
                   </span>
@@ -513,7 +517,7 @@ function ProjectCard({
             href={project.code_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs px-3 py-1 bg-[#8A6FA0]/20 text-[#B899D6] rounded-full hover:bg-[#8A6FA0]/30 transition-colors border border-[#8A6FA0]/30"
+            className="text-xs px-3 py-1 bg-[#8A6FA0]/20 dark:bg-[#8A6FA0]/20 text-[#6B4F7F] dark:text-[#B899D6] rounded-full hover:bg-[#8A6FA0]/30 dark:hover:bg-[#8A6FA0]/30 transition-colors border border-[#8A6FA0]/30 dark:border-[#8A6FA0]/30 font-medium"
           >
             View Code
           </a>
@@ -523,7 +527,7 @@ function ProjectCard({
             href={project.project_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs px-3 py-1 bg-teal-600/20 text-teal-300 rounded-full hover:bg-teal-600/30 transition-colors border border-teal-600/50"
+            className="text-xs px-3 py-1 bg-teal-600/20 dark:bg-teal-600/20 text-teal-700 dark:text-teal-300 rounded-full hover:bg-teal-600/30 dark:hover:bg-teal-600/30 transition-colors border border-teal-600/50 dark:border-teal-600/50 font-medium"
           >
             Project Details
           </a>
@@ -788,7 +792,7 @@ export default function OrganizationDetailPage() {
               {/* Category */}
               {organization.category && (
                 <div className="mb-4">
-                  <span className="px-3 py-1 text-sm font-medium rounded-full bg-[#8A6FA0]/20 text-[#B899D6] border border-[#8A6FA0]/30">
+                  <span className="px-3 py-1 text-sm font-medium rounded-full bg-[#8A6FA0]/20 dark:bg-[#8A6FA0]/20 text-[#6B4F7F] dark:text-[#B899D6] border border-[#8A6FA0]/30 dark:border-[#8A6FA0]/30">
                     {normalizeCategoryName(organization.category)}
                   </span>
                 </div>
@@ -905,7 +909,7 @@ export default function OrganizationDetailPage() {
                     href={organization.ideas_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs px-3 py-1 bg-[#8A6FA0]/20 text-[#B899D6] rounded-full border border-[#8A6FA0]/30 hover:bg-[#8A6FA0]/30 transition-colors"
+                    className="text-xs px-3 py-1 bg-[#8A6FA0]/20 dark:bg-[#8A6FA0]/20 text-[#6B4F7F] dark:text-[#B899D6] rounded-full border border-[#8A6FA0]/30 dark:border-[#8A6FA0]/30 hover:bg-[#8A6FA0]/30 dark:hover:bg-[#8A6FA0]/30 transition-colors font-medium"
                   >
                     View Ideas List
                   </a>
@@ -915,7 +919,7 @@ export default function OrganizationDetailPage() {
                     href={organization.guide_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs px-3 py-1 bg-[#8A6FA0]/20 text-[#B899D6] rounded-full border border-[#8A6FA0]/30 hover:bg-[#8A6FA0]/30 transition-colors"
+                    className="text-xs px-3 py-1 bg-[#8A6FA0]/20 dark:bg-[#8A6FA0]/20 text-[#6B4F7F] dark:text-[#B899D6] rounded-full border border-[#8A6FA0]/30 dark:border-[#8A6FA0]/30 hover:bg-[#8A6FA0]/30 dark:hover:bg-[#8A6FA0]/30 transition-colors font-medium"
                   >
                     Contribution Guidelines
                   </a>
@@ -929,7 +933,7 @@ export default function OrganizationDetailPage() {
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => setSelectedYear(null)}
-                    className={`px-3 py-1 text-sm rounded-full border transition-colors ${
+                    className={`px-3 py-1 text-sm rounded-full border transition-colors font-medium ${
                       selectedYear === null
                         ? "bg-teal-600 text-white border-teal-600 shadow-lg"
                         : "bg-muted/50 dark:bg-[#271E37]/60 text-foreground dark:text-white/70 border-border dark:border-[#8A6FA0]/30 hover:bg-muted dark:hover:bg-[#8A6FA0]/20 hover:text-foreground dark:hover:text-white"
@@ -941,7 +945,7 @@ export default function OrganizationDetailPage() {
                     <button
                       key={year}
                       onClick={() => setSelectedYear(year)}
-                      className={`px-3 py-1 text-sm rounded-full border transition-colors ${
+                      className={`px-3 py-1 text-sm rounded-full border transition-colors font-medium ${
                         selectedYear === year
                           ? "bg-teal-600 text-white border-teal-600 shadow-lg"
                           : "bg-muted/50 dark:bg-[#271E37]/60 text-foreground dark:text-white/70 border-border dark:border-[#8A6FA0]/30 hover:bg-muted dark:hover:bg-[#8A6FA0]/20 hover:text-foreground dark:hover:text-white"
@@ -969,7 +973,7 @@ export default function OrganizationDetailPage() {
                       return (
                         <span
                           key={index}
-                          className="px-3 py-1 text-xs font-medium rounded-full bg-[#8A6FA0]/20 text-[#B899D6] border border-[#8A6FA0]/30 flex items-center gap-1.5"
+                          className="px-3 py-1 text-xs font-medium rounded-full bg-[#8A6FA0]/20 dark:bg-[#8A6FA0]/20 text-[#6B4F7F] dark:text-[#B899D6] border border-[#8A6FA0]/30 dark:border-[#8A6FA0]/30 flex items-center gap-1.5"
                           title={tech}
                         >
                           {logoUrl && (
@@ -1007,7 +1011,7 @@ export default function OrganizationDetailPage() {
                     return (
                       <span
                         key={index}
-                        className="px-3 py-1 text-xs font-medium rounded-full bg-[#8A6FA0]/20 text-[#B899D6] border border-[#8A6FA0]/30"
+                        className="px-3 py-1 text-xs font-medium rounded-full bg-[#8A6FA0]/20 dark:bg-[#8A6FA0]/20 text-[#6B4F7F] dark:text-[#B899D6] border border-[#8A6FA0]/30 dark:border-[#8A6FA0]/30"
                         title={topic}
                       >
                         {normalizedTopic}
