@@ -161,18 +161,9 @@ function AuthCallbackContent() {
           }
 
           if (data.user && data.accessToken) {
-            // Check if this is signup and user already exists
-            const isSignup = searchParams.get("signup") === "true"
-            // Backend sets isNewUser to false if user exists, true if new user
-            const isNewUser = data.isNewUser !== false // Defaults to true if not specified (new user)
-
-            if (isSignup && isNewUser === false) {
-              // User tried to sign up but account already exists
-              router.push(
-                `/signup?error=account_exists&message=${encodeURIComponent("An account with this email already exists. Please use the login page to sign in.")}`
-              )
-              return
-            }
+            // For OAuth flows, if user already exists, just log them in
+            // OAuth providers don't distinguish between signup and login
+            // Both new and existing users should be authenticated successfully
 
             // Store our backend token
             setToken(data.accessToken)

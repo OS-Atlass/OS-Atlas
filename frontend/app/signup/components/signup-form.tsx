@@ -79,7 +79,11 @@ export function SignupForm() {
     }
 
     try {
-      const { confirmPassword, ...submitData } = formData
+      const submitData = {
+        username: formData.username,
+        email: formData.email,
+        password: formData.password,
+      }
 
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/auth/signup`,
@@ -229,9 +233,9 @@ export function SignupForm() {
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
-          className="mx-auto grid w-[350px] gap-6"
+          className="mx-auto grid w-[350px] gap-8"
         >
-          <div className="grid gap-2 text-center">
+          <div className="grid gap-3 text-center">
             <h1 className="text-3xl font-bold text-white">
               {otpSent ? "Verify Email" : "Sign Up"}
             </h1>
@@ -242,7 +246,7 @@ export function SignupForm() {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="grid gap-4">
+          <form onSubmit={handleSubmit} className="grid gap-6">
             <AnimatePresence mode="wait">
               {!otpSent ? (
                 <motion.div
@@ -252,12 +256,12 @@ export function SignupForm() {
                   exit={{ opacity: 0, x: -20 }}
                   className="grid gap-4"
                 >
-                  <div className="grid gap-2">
+                  <div className="grid gap-3">
                     <Label htmlFor="username" className="text-white">
                       Username
                     </Label>
                     <div className="relative">
-                      <User className="absolute left-3 top-3 h-4 w-4 text-white/50" />
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50 pointer-events-none" />
                       <Input
                         id="username"
                         name="username"
@@ -265,17 +269,17 @@ export function SignupForm() {
                         required
                         value={formData.username}
                         onChange={handleChange}
-                        className="pl-10 bg-[#1A1528]/50 border-[#271E37] text-white placeholder:text-white/50 focus:border-[#8A6FA0] focus:ring-[#8A6FA0]/20"
+                        className="pl-10 rounded-xl bg-[#1A1528]/50 border-[#271E37] text-white placeholder:text-white/50 focus:border-[#8A6FA0] focus:ring-[#8A6FA0]/20"
                       />
                     </div>
                   </div>
 
-                  <div className="grid gap-2">
+                  <div className="grid gap-3">
                     <Label htmlFor="email" className="text-white">
                       Email
                     </Label>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-3 h-4 w-4 text-white/50" />
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50 pointer-events-none" />
                       <Input
                         id="email"
                         name="email"
@@ -283,17 +287,17 @@ export function SignupForm() {
                         required
                         value={formData.email}
                         onChange={handleChange}
-                        className="pl-10 bg-[#1A1528]/50 border-[#271E37] text-white placeholder:text-white/50 focus:border-[#8A6FA0] focus:ring-[#8A6FA0]/20"
+                        className="pl-10 rounded-xl bg-[#1A1528]/50 border-[#271E37] text-white placeholder:text-white/50 focus:border-[#8A6FA0] focus:ring-[#8A6FA0]/20"
                       />
                     </div>
                   </div>
 
-                  <div className="grid gap-2">
+                  <div className="grid gap-3">
                     <Label htmlFor="password" className="text-white">
                       Password
                     </Label>
                     <div className="relative">
-                      <Lock className="absolute left-3 top-3 h-4 w-4 text-white/50" />
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50 pointer-events-none" />
                       <Input
                         id="password"
                         name="password"
@@ -301,7 +305,7 @@ export function SignupForm() {
                         required
                         value={formData.password}
                         onChange={handleChange}
-                        className="pl-10 pr-10 bg-[#1A1528]/50 border-[#271E37] text-white placeholder:text-white/50 focus:border-[#8A6FA0] focus:ring-[#8A6FA0]/20"
+                        className="pl-10 pr-10 rounded-xl bg-[#1A1528]/50 border-[#271E37] text-white placeholder:text-white/50 focus:border-[#8A6FA0] focus:ring-[#8A6FA0]/20"
                       />
                       <Button
                         type="button"
@@ -346,12 +350,12 @@ export function SignupForm() {
                     )}
                   </div>
 
-                  <div className="grid gap-2">
+                  <div className="grid gap-3">
                     <Label htmlFor="confirmPassword" className="text-white">
                       Confirm Password
                     </Label>
                     <div className="relative">
-                      <Lock className="absolute left-3 top-3 h-4 w-4 text-white/50" />
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50 pointer-events-none" />
                       <Input
                         id="confirmPassword"
                         name="confirmPassword"
@@ -359,7 +363,7 @@ export function SignupForm() {
                         required
                         value={formData.confirmPassword}
                         onChange={handleChange}
-                        className="pl-10 pr-10 bg-[#1A1528]/50 border-[#271E37] text-white placeholder:text-white/50 focus:border-[#8A6FA0] focus:ring-[#8A6FA0]/20"
+                        className="pl-10 pr-10 rounded-xl bg-[#1A1528]/50 border-[#271E37] text-white placeholder:text-white/50 focus:border-[#8A6FA0] focus:ring-[#8A6FA0]/20"
                       />
                       <Button
                         type="button"
@@ -387,12 +391,12 @@ export function SignupForm() {
                   exit={{ opacity: 0, x: 20 }}
                   className="grid gap-4"
                 >
-                  <div className="grid gap-2">
+                  <div className="grid gap-3">
                     <Label htmlFor="otp" className="text-white">
                       Verification Code
                     </Label>
                     <div className="relative">
-                      <CheckCircle2 className="absolute left-3 top-3 h-4 w-4 text-white/50" />
+                      <CheckCircle2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50 pointer-events-none" />
                       <Input
                         id="otp"
                         name="otp"
@@ -401,7 +405,7 @@ export function SignupForm() {
                         value={otp}
                         onChange={(e) => setOtp(e.target.value)}
                         maxLength={6}
-                        className="pl-10 bg-[#1A1528]/50 border-[#271E37] text-white placeholder:text-white/50 focus:border-[#8A6FA0] focus:ring-[#8A6FA0]/20 tracking-widest text-lg"
+                        className="pl-10 rounded-xl bg-[#1A1528]/50 border-[#271E37] text-white placeholder:text-white/50 focus:border-[#8A6FA0] focus:ring-[#8A6FA0]/20 tracking-widest text-lg"
                       />
                     </div>
                     <p className="text-xs text-white/50">
@@ -474,7 +478,7 @@ export function SignupForm() {
 
             <Button
               type="submit"
-              className="w-full bg-[#8A6FA0] hover:bg-[#6A4F7F] text-white shadow-lg shadow-[#8A6FA0]/20 transition-all hover:scale-[1.02]"
+              className="w-full mt-2 bg-[#8A6FA0] hover:bg-[#6A4F7F] text-white shadow-lg shadow-[#8A6FA0]/20 transition-all hover:scale-[1.02]"
               disabled={isLoading}
             >
               {isLoading ? (
@@ -489,7 +493,7 @@ export function SignupForm() {
 
             {!otpSent && (
               <>
-                <div className="relative">
+                <div className="relative mt-2">
                   <div className="absolute inset-0 flex items-center">
                     <span className="w-full border-t border-[#271E37]" />
                   </div>
@@ -500,7 +504,7 @@ export function SignupForm() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-4 mt-2">
                   <Button
                     variant="outline"
                     className="bg-[#1A1528]/50 border-[#271E37] text-[#8A6FA0] hover:bg-[#271E37] hover:text-white"
@@ -522,7 +526,7 @@ export function SignupForm() {
                     type="button"
                   >
                     <svg
-                      className="mr-2 h-4 w-4"
+                      className="mr-2 h-5 w-5"
                       viewBox="0 0 24 24"
                       fill="currentColor"
                     >
@@ -550,7 +554,7 @@ export function SignupForm() {
                     }}
                     type="button"
                   >
-                    <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
+                    <svg className="mr-2 h-5 w-5" viewBox="0 0 24 24">
                       <path
                         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
                         fill="#4285F4"

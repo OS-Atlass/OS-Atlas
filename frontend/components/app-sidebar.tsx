@@ -44,7 +44,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     },
     {
       title: "Programs",
-      url: "/dashboard/programs/compare",
+      url: "/dashboard/programs",
       icon: GitCompare,
     },
     {

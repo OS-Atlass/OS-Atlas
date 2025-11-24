@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect, Suspense } from "react"
-import { useSearchParams } from "next/navigation"
+import { useSearchParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import { Organization } from "@/lib/api"
 
@@ -19,6 +19,7 @@ import {
   Globe,
   Layers,
   ExternalLink,
+  FolderOpen,
 } from "lucide-react"
 
 const API_BASE_URL =
@@ -28,6 +29,7 @@ const API_BASE_URL =
 
 function CompareContent() {
   const searchParams = useSearchParams()
+  const router = useRouter()
   const [organizations, setOrganizations] = useState<Organization[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -41,8 +43,8 @@ function CompareContent() {
     }
 
     const slugs = orgsParam.split(",").filter(Boolean)
-    if (slugs.length < 2) {
-      setError("Please select at least 2 organizations to compare")
+    if (slugs.length === 0) {
+      setError("No organizations selected for comparison")
       setLoading(false)
       return
     }
@@ -57,6 +59,45 @@ function CompareContent() {
       return `/dashboard/organizations?compare=${orgsParam}`
     }
     return "/dashboard/organizations"
+  }
+
+  // Remove an organization from comparison
+  const handleRemoveOrg = (orgSlug: string) => {
+    // Find the organization being removed to get its ID
+    const orgToRemove = organizations.find((org) => org.slug === orgSlug)
+
+    // Update state immediately for better UX
+    const remainingOrgs = organizations.filter((org) => org.slug !== orgSlug)
+
+    // Update state
+    setOrganizations(remainingOrgs)
+
+    // Update localStorage to sync with organizations page
+    if (typeof window !== "undefined") {
+      try {
+        const saved = localStorage.getItem("compareSelection")
+        if (saved && orgToRemove) {
+          const ids = JSON.parse(saved) as string[]
+          const updatedIds = ids.filter((id) => id !== orgToRemove._id)
+
+          if (updatedIds.length > 0) {
+            localStorage.setItem("compareSelection", JSON.stringify(updatedIds))
+          } else {
+            // Clear localStorage if no organizations remain
+            localStorage.removeItem("compareSelection")
+          }
+        }
+      } catch (error) {
+        console.error(
+          "Failed to update compare selection in localStorage:",
+          error
+        )
+      }
+    }
+
+    // Update URL with remaining organizations
+    const updatedSlugs = remainingOrgs.map((org) => org.slug)
+    router.replace(`/dashboard/compare?orgs=${updatedSlugs.join(",")}`)
   }
 
   const fetchOrganizations = async (slugs: string[]) => {
@@ -113,7 +154,7 @@ function CompareContent() {
             {error || "No organizations found"}
           </h2>
           <p className="text-gray-400 mb-6">
-            Please select at least 2 organizations to compare
+            Please select organizations to compare
           </p>
           <Link
             href="/dashboard/organizations"
@@ -141,6 +182,18 @@ function CompareContent() {
     }
   }
 
+  const getTotalProjects = (org: Organization): number => {
+    let total = 0
+    org.participation.forEach((participation) => {
+      if (participation.yearData) {
+        Object.values(participation.yearData).forEach((yearData) => {
+          total += yearData.num_projects || 0
+        })
+      }
+    })
+    return total
+  }
+
   return (
     <div className="p-6 lg:p-8 max-w-[1800px] mx-auto space-y-8">
       {/* Header */}
@@ -163,9 +216,11 @@ function CompareContent() {
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b border-white/10">
-                <th className="text-left p-4 bg-black/40 font-semibold text-gray-300 sticky left-0 z-20 min-w-[200px] backdrop-blur-xl border-r border-white/10">
-                  <div className="flex items-center gap-2 text-purple-400">
-                    <Layers className="w-4 h-4" />
+                <th className="p-4 bg-black/40 font-semibold text-gray-300 sticky left-0 z-20 min-w-[200px] backdrop-blur-xl border-r border-white/10 align-middle">
+                  <div className="flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg bg-purple-500/10 text-purple-400">
+                      <Layers className="w-4 h-4" />
+                    </div>
                     <span>Feature</span>
                   </div>
                 </th>
@@ -175,6 +230,15 @@ function CompareContent() {
                     className="p-4 text-center min-w-[260px] border-r border-white/5 last:border-r-0 relative group"
                   >
                     <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    {/* Remove button */}
+                    <button
+                      onClick={() => handleRemoveOrg(org.slug)}
+                      className="absolute top-2 right-2 z-30 p-1.5 rounded-full bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 hover:text-red-300 transition-all hover:scale-110"
+                      title="Remove from comparison"
+                      aria-label={`Remove ${org.name} from comparison`}
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
                     <div className="relative flex flex-col items-center gap-4">
                       <div className="relative">
                         <div className="absolute -inset-4 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
@@ -295,6 +359,31 @@ function CompareContent() {
                     </div>
                   </td>
                 ))}
+              </tr>
+
+              {/* Number of Projects */}
+              <tr className="group hover:bg-white/[0.02] transition-colors">
+                <td className="p-4 font-medium text-gray-300 sticky left-0 bg-black/40 backdrop-blur-xl border-r border-white/10 z-10 group-hover:bg-black/50 transition-colors">
+                  <div className="flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg bg-yellow-500/10 text-yellow-400">
+                      <FolderOpen className="w-4 h-4" />
+                    </div>
+                    Number of Projects
+                  </div>
+                </td>
+                {organizations.map((org) => {
+                  const totalProjects = getTotalProjects(org)
+                  return (
+                    <td
+                      key={org._id}
+                      className="p-4 text-center border-r border-white/5 last:border-r-0 align-middle"
+                    >
+                      <div className="text-gray-400">
+                        {totalProjects.toLocaleString()}
+                      </div>
+                    </td>
+                  )
+                })}
               </tr>
 
               {/* Category */}

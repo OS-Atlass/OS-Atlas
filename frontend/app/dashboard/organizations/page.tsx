@@ -9,7 +9,7 @@ import {
   Suspense,
 } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
-import { GitCompare, X, Filter } from "lucide-react"
+import { GitCompare, Filter } from "lucide-react"
 import Image from "next/image"
 import { fetchOrganizations, Organization } from "@/lib/api"
 import FilterSidebar from "@/components/FilterSidebar"
@@ -35,6 +35,54 @@ const getProgramLogo = (program: ProgramName): string => {
       return "https://www.esoc.dev/logo.png"
     default:
       return ""
+  }
+}
+
+// Program theme colors
+const getProgramTheme = (
+  program: ProgramName
+): {
+  bg: string
+  border: string
+  hoverBorder: string
+  focusRing: string
+} => {
+  switch (program) {
+    case "GSoC":
+      return {
+        bg: "bg-[#F4B400]/20", // Yellow
+        border: "border-[#F4B400]/40",
+        hoverBorder: "hover:border-[#F4B400]/40",
+        focusRing: "focus:ring-[#F4B400]/50",
+      }
+    case "LFX":
+      return {
+        bg: "bg-[#0066CC]/20", // Blue
+        border: "border-[#0066CC]/40",
+        hoverBorder: "hover:border-[#0066CC]/40",
+        focusRing: "focus:ring-[#0066CC]/50",
+      }
+    case "SoB":
+      return {
+        bg: "bg-[#FF9800]/20", // Orange
+        border: "border-[#FF9800]/40",
+        hoverBorder: "hover:border-[#FF9800]/40",
+        focusRing: "focus:ring-[#FF9800]/50",
+      }
+    case "ESoC":
+      return {
+        bg: "bg-[#1976D2]/20", // Dark blue
+        border: "border-[#1976D2]/40",
+        hoverBorder: "hover:border-[#1976D2]/40",
+        focusRing: "focus:ring-[#1976D2]/50",
+      }
+    default:
+      return {
+        bg: "bg-[#8A6FA0]/20",
+        border: "border-[#8A6FA0]/40",
+        hoverBorder: "hover:border-[#8A6FA0]/40",
+        focusRing: "focus:ring-[#8A6FA0]/50",
+      }
   }
 }
 
@@ -278,7 +326,8 @@ function OrganizationsPageContent() {
     if (programParam && ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)) {
       return [programParam as ProgramName]
     }
-    return []
+    // Default to GSoC if no program is specified
+    return ["GSoC"]
   }, [searchParams])
 
   // Initialize selectedPrograms directly from URL to prevent flash
@@ -670,9 +719,9 @@ function OrganizationsPageContent() {
         }
       }
 
-      // No last program found, show modal
-      setShowProgramModal(true)
+      // No last program found, default to GSoC
       hasRedirectedRef.current = true
+      router.replace(`/dashboard/organizations?program=GSoC`)
     }
   }, [searchParams, router])
 
@@ -1261,38 +1310,23 @@ function OrganizationsPageContent() {
       {/* Filter by Program Section - Above search bar */}
       <div className="w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 pb-4">
         <div className="bg-[#271E37]/40 backdrop-blur-md rounded-xl border border-[#8A6FA0]/30 p-4 shadow-lg">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center mb-4">
             <div className="flex items-center gap-2">
               <Filter className="w-5 h-5 text-[#B899D6]" />
               <h3 className="text-lg font-semibold text-white">
                 Select Program
               </h3>
             </div>
-            {selectedPrograms.length > 0 && (
-              <button
-                onClick={() => setSelectedPrograms([])}
-                className="flex items-center gap-2 px-3 py-1.5 text-sm text-[#B899D6] hover:text-white hover:bg-[#8A6FA0]/20 rounded-lg transition-colors"
-                title="Clear selection"
-              >
-                <X className="w-4 h-4" />
-                Clear
-              </button>
-            )}
           </div>
-          <div
-            className="flex flex-wrap gap-3"
-            role="radiogroup"
-            aria-label="Select program"
-          >
+          <div className="flex flex-wrap gap-3" aria-label="Select program">
             {(["GSoC", "LFX", "SoB", "ESoC"] as ProgramName[]).map(
               (program) => {
                 const isSelected = selectedPrograms.includes(program)
+                const theme = getProgramTheme(program)
                 return (
                   <button
                     key={program}
                     type="button"
-                    role="radio"
-                    aria-checked={isSelected}
                     aria-label={`Select ${program} program`}
                     onClick={() => handleProgramToggle(program)}
                     onKeyDown={(e) => {
@@ -1301,24 +1335,12 @@ function OrganizationsPageContent() {
                         handleProgramToggle(program)
                       }
                     }}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg cursor-pointer transition-all border focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:ring-offset-2 focus:ring-offset-[#271E37] ${
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg cursor-pointer transition-all border focus:outline-none focus:ring-2 ${theme.focusRing} focus:ring-offset-2 focus:ring-offset-[#271E37] ${
                       isSelected
-                        ? "bg-[#8A6FA0]/20 border-[#8A6FA0]/40 text-white"
-                        : "bg-[#271E37]/30 border-[#8A6FA0]/20 hover:border-[#8A6FA0]/40 hover:bg-[#271E37]/50 text-white/70"
+                        ? `${theme.bg} ${theme.border} text-white`
+                        : `bg-[#271E37]/30 border-[#8A6FA0]/20 ${theme.hoverBorder} hover:bg-[#271E37]/50 text-white/70`
                     }`}
                   >
-                    <div
-                      className={`w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
-                        isSelected
-                          ? "border-[#8A6FA0] bg-[#8A6FA0]"
-                          : "border-[#8A6FA0]/50 bg-transparent"
-                      }`}
-                      aria-hidden="true"
-                    >
-                      {isSelected && (
-                        <div className="w-2 h-2 rounded-full bg-white" />
-                      )}
-                    </div>
                     <div className="flex-shrink-0 w-5 h-5 relative">
                       <Image
                         src={getProgramLogo(program)}
