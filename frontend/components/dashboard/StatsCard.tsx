@@ -60,10 +60,11 @@ export function StatsCard({
                 {value}
               </span>
               <div
-                className={`flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${isPositive
-                  ? "bg-emerald-500/10 text-emerald-400"
-                  : "bg-rose-500/10 text-rose-400"
-                  }`}
+                className={`flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${
+                  isPositive
+                    ? "bg-emerald-500/10 text-emerald-400"
+                    : "bg-rose-500/10 text-rose-400"
+                }`}
               >
                 {isPositive ? (
                   <ArrowUpRight className="h-3 w-3" />
@@ -80,7 +81,10 @@ export function StatsCard({
         <div className="h-16 mt-4 -mx-2">
           {loading ? (
             <div className="h-full w-full flex items-center justify-center">
-              <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2" style={{ borderColor: color }}></div>
+              <div
+                className="inline-block animate-spin rounded-full h-6 w-6 border-b-2"
+                style={{ borderColor: color }}
+              ></div>
             </div>
           ) : (
             <ResponsiveContainer width="100%" height="100%">

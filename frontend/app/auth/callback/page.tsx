@@ -117,7 +117,7 @@ function AuthCallbackContent() {
         try {
           console.log("Sending verify-session request with isLogin:", isLogin)
           console.log("API_BASE_URL:", API_BASE_URL)
-          
+
           const response = await fetch(
             `${API_BASE_URL}/api/supabase-auth/verify-session`,
             {
@@ -139,7 +139,9 @@ function AuthCallbackContent() {
             try {
               errorData = await response.json()
             } catch {
-              errorData = { message: `HTTP ${response.status}: ${response.statusText}` }
+              errorData = {
+                message: `HTTP ${response.status}: ${response.statusText}`,
+              }
             }
 
             console.error("Backend verification failed:", errorData)
@@ -209,26 +211,29 @@ function AuthCallbackContent() {
           }
         } catch (err) {
           let errorMessage = "verification_failed"
-          
+
           if (err instanceof Error) {
             // Handle network errors specifically
             if (err.message === "Failed to fetch" || err.name === "TypeError") {
               errorMessage = "backend_connection_failed"
-              console.error("Failed to connect to backend server. Is the backend running?", {
-                API_BASE_URL,
-                error: err.message
-              })
+              console.error(
+                "Failed to connect to backend server. Is the backend running?",
+                {
+                  API_BASE_URL,
+                  error: err.message,
+                }
+              )
             } else {
               errorMessage = err.message
             }
           } else {
             errorMessage = String(err)
           }
-          
+
           console.error("Error verifying session:", err)
           router.push(
             `/login?error=${encodeURIComponent(errorMessage)}&message=${encodeURIComponent(
-              errorMessage === "backend_connection_failed" 
+              errorMessage === "backend_connection_failed"
                 ? "Unable to connect to the server. Please ensure the backend is running."
                 : "An error occurred during authentication."
             )}`

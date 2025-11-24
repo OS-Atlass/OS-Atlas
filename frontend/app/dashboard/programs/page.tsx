@@ -233,22 +233,16 @@ const programData: ProgramComparison[] = [
 export default function CompareProgramsPage() {
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set())
 
-  const toggleRow = () => {
+  const toggleRow = (program: string) => {
     setExpandedRows((prev) => {
-      // Generate all row keys
-      const allRowKeys = programData.map(
-        (program) => `app-process-${program.program}`
-      )
-
-      // Check if all rows are currently expanded
-      const allExpanded = allRowKeys.every((key) => prev.has(key))
-
-      // If all are expanded, collapse all; otherwise expand all
-      if (allExpanded) {
-        return new Set<string>()
+      const rowKey = `app-process-${program}`
+      const newSet = new Set(prev)
+      if (newSet.has(rowKey)) {
+        newSet.delete(rowKey)
       } else {
-        return new Set(allRowKeys)
+        newSet.add(rowKey)
       }
+      return newSet
     })
   }
 
@@ -407,20 +401,13 @@ export default function CompareProgramsPage() {
                 {programData.map((program) => {
                   const rowKey = `app-process-${program.program}`
                   const isExpanded = expandedRows.has(rowKey)
-                  // Check if all rows are expanded
-                  const allRowKeys = programData.map(
-                    (p) => `app-process-${p.program}`
-                  )
-                  const allExpanded = allRowKeys.every((key) =>
-                    expandedRows.has(key)
-                  )
                   return (
                     <td
                       key={program.program}
                       className="p-4 border-l border-[#8A6FA0]/30"
                     >
                       <button
-                        onClick={toggleRow}
+                        onClick={() => toggleRow(program.program)}
                         className="w-full text-left flex items-center justify-between group mb-2"
                       >
                         <span className="font-medium text-white group-hover:text-[#B899D6] transition-colors">
@@ -428,7 +415,7 @@ export default function CompareProgramsPage() {
                         </span>
                         <ChevronDown
                           className={`w-4 h-4 text-white/70 transition-transform duration-300 ${
-                            allExpanded ? "rotate-180" : ""
+                            isExpanded ? "rotate-180" : ""
                           }`}
                         />
                       </button>
@@ -562,7 +549,7 @@ export default function CompareProgramsPage() {
             </div>
           </div>
           <Link
-            href="/timeline"
+            href="/dashboard/timeline"
             className="mt-4 inline-flex items-center gap-2 text-[#B899D6] hover:text-[#8A6FA0] hover:underline text-sm font-medium transition-colors"
           >
             View detailed timeline →
