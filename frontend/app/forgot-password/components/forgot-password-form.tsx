@@ -22,7 +22,10 @@ type Step = "email" | "otp" | "password"
 export function ForgotPasswordForm({
   className,
   initialEmail = "",
+  ..._props
 }: React.ComponentProps<"div"> & { initialEmail?: string }) {
+  // Suppress unused variable warning - props spread for extensibility
+  void _props
   const router = useRouter()
   const [mounted, setMounted] = useState(false)
   const [step, setStep] = useState<Step>("email")

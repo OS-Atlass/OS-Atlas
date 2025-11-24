@@ -1,4 +1,5 @@
 import express, { Request, Response } from "express";
+import mongoose from "mongoose";
 import Organization from "../models/Organization.js";
 import { normalizeCategory, getPossibleCategoryValues } from "../utils/categoryNormalizer.js";
 import { normalizeTopic } from "../utils/topicNormalizer.js";
@@ -452,6 +453,29 @@ router.get("/", async (req: Request, res: Response) => {
   } catch (error: any) {
     console.error("Error fetching organizations:", error);
     res.status(500).json({ error: "Failed to fetch organizations" });
+  }
+});
+
+// GET single organization by ID (for activity details)
+router.get("/id/:id", async (req: Request, res: Response) => {
+  try {
+    // Validate ObjectId format
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ error: "Invalid organization ID format" });
+    }
+    
+    const organization = await Organization.findById(
+      new mongoose.Types.ObjectId(req.params.id)
+    ).select("name").lean();
+
+    if (!organization) {
+      return res.status(404).json({ error: "Organization not found" });
+    }
+
+    res.json({ name: organization.name });
+  } catch (error: any) {
+    console.error("Error fetching organization by ID:", error);
+    res.status(500).json({ error: "Failed to fetch organization" });
   }
 });
 

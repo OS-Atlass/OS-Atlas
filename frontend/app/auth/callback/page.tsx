@@ -116,6 +116,8 @@ function AuthCallbackContent() {
         // Exchange Supabase token for our backend token
         try {
           console.log("Sending verify-session request with isLogin:", isLogin)
+          console.log("API_BASE_URL:", API_BASE_URL)
+          
           const response = await fetch(
             `${API_BASE_URL}/api/supabase-auth/verify-session`,
             {
@@ -131,10 +133,16 @@ function AuthCallbackContent() {
             }
           )
 
-          const data = await response.json()
-
           if (!response.ok) {
-            console.error("Backend verification failed:", data)
+            // Try to parse error response
+            let errorData
+            try {
+              errorData = await response.json()
+            } catch {
+              errorData = { message: `HTTP ${response.status}: ${response.statusText}` }
+            }
+
+            console.error("Backend verification failed:", errorData)
 
             // If user not found during login, redirect with specific error
             if (response.status === 404 && isLogin) {
@@ -149,16 +157,19 @@ function AuthCallbackContent() {
               }
 
               router.push(
-                `/login?error=user_not_found&message=${encodeURIComponent(data.message || `No account found with this ${providerName} account. Please sign up first.`)}`
+                `/login?error=user_not_found&message=${encodeURIComponent(errorData.message || `No account found with this ${providerName} account. Please sign up first.`)}`
               )
               return
             }
 
             router.push(
-              `/login?error=${encodeURIComponent(data.error || data.message || "verification_failed")}`
+              `/login?error=${encodeURIComponent(errorData.error || errorData.message || "verification_failed")}`
             )
             return
           }
+
+          // Response is ok, parse the JSON data
+          const data = await response.json()
 
           if (data.user && data.accessToken) {
             // For OAuth flows, if user already exists, just log them in
@@ -197,10 +208,30 @@ function AuthCallbackContent() {
             return
           }
         } catch (err) {
-          const errorMessage = err instanceof Error ? err.message : String(err)
+          let errorMessage = "verification_failed"
+          
+          if (err instanceof Error) {
+            // Handle network errors specifically
+            if (err.message === "Failed to fetch" || err.name === "TypeError") {
+              errorMessage = "backend_connection_failed"
+              console.error("Failed to connect to backend server. Is the backend running?", {
+                API_BASE_URL,
+                error: err.message
+              })
+            } else {
+              errorMessage = err.message
+            }
+          } else {
+            errorMessage = String(err)
+          }
+          
           console.error("Error verifying session:", err)
           router.push(
-            `/login?error=${encodeURIComponent(errorMessage || "verification_failed")}`
+            `/login?error=${encodeURIComponent(errorMessage)}&message=${encodeURIComponent(
+              errorMessage === "backend_connection_failed" 
+                ? "Unable to connect to the server. Please ensure the backend is running."
+                : "An error occurred during authentication."
+            )}`
           )
           return
         }

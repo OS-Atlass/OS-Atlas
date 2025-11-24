@@ -105,7 +105,8 @@ await connectToMongoDB();
 app.use("/", healthRoutes);
 app.use("/api/auth", authRoutes); // Keep old routes for backward compatibility
 app.use("/api/supabase-auth", supabaseAuthRoutes); // New Supabase auth routes
-app.use("/user", userRoutes);
+app.use("/user", userRoutes); // User routes (profile, heartbeat, activities)
+app.use("/api/user", userRoutes); // Also mount under /api/user for consistency
 app.use("/api/organizations", organizationRoutes);
 app.use("/api/wishlist", wishlistRoutes);
 app.use("/api/timeline", timelineRoutes);
