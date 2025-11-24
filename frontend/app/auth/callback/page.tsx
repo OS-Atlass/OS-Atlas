@@ -174,10 +174,25 @@ function AuthCallbackContent() {
           const data = await response.json()
 
           if (data.user && data.accessToken) {
-            // For OAuth flows, if user already exists, just log them in
-            // OAuth providers don't distinguish between signup and login
-            // Both new and existing users should be authenticated successfully
+            // For OAuth flows, if user already exists and intent was signup, notify user
+            const authIntent = localStorage.getItem("auth_intent");
+            // Remove intent after use
+            localStorage.removeItem("auth_intent");
 
+            if (authIntent === "signup" && data.user?.createdAt !== data.user?.updatedAt) {
+              // User already existed, so this was not a new signup
+              // Redirect to login with error message
+              const provider =
+                session?.user?.app_metadata?.provider ||
+                session?.user?.identities?.[0]?.provider ||
+                "OAuth";
+              router.push(
+                `/login?error=account_exists&message=${encodeURIComponent(
+                  `An account with this ${provider} already exists. Please log in instead.`
+                )}`
+              );
+              return;
+            }
             // Store our backend token
             setToken(data.accessToken)
             if (accessToken) {
