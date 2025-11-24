@@ -825,7 +825,7 @@ function OrganizationsPageContent() {
           {/* Program Selector - Always Visible */}
           <div className="mb-6">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-sm font-medium text-muted-foreground dark:text-white/70">
+              <span className="text-sm font-medium text-foreground/80 dark:text-white/70">
                 Filter by program:
               </span>
               {[
@@ -851,35 +851,35 @@ function OrganizationsPageContent() {
                   switch (prog) {
                     case "GSoC":
                       return {
-                        bg: "bg-yellow-500/20 hover:bg-yellow-500/30",
+                        bg: "bg-yellow-500/20 dark:bg-yellow-500/20 hover:bg-yellow-500/30 dark:hover:bg-yellow-500/30",
                         border: isSelected
-                          ? "border-yellow-400 border-2"
-                          : "border-yellow-400/50",
-                        text: "text-yellow-300",
+                          ? "border-yellow-500 dark:border-yellow-400 border-2"
+                          : "border-yellow-500/50 dark:border-yellow-400/50",
+                        text: "text-yellow-700 dark:text-yellow-300",
                       }
                     case "LFX":
                       return {
-                        bg: "bg-blue-600/20 hover:bg-blue-600/30",
+                        bg: "bg-blue-600/20 dark:bg-blue-600/20 hover:bg-blue-600/30 dark:hover:bg-blue-600/30",
                         border: isSelected
-                          ? "border-blue-500 border-2"
-                          : "border-blue-500/50",
-                        text: "text-blue-300",
+                          ? "border-blue-600 dark:border-blue-500 border-2"
+                          : "border-blue-600/50 dark:border-blue-500/50",
+                        text: "text-blue-700 dark:text-blue-300",
                       }
                     case "SoB":
                       return {
-                        bg: "bg-orange-600/20 hover:bg-orange-600/30",
+                        bg: "bg-orange-600/20 dark:bg-orange-600/20 hover:bg-orange-600/30 dark:hover:bg-orange-600/30",
                         border: isSelected
-                          ? "border-orange-500 border-2"
-                          : "border-orange-500/50",
-                        text: "text-orange-300",
+                          ? "border-orange-600 dark:border-orange-500 border-2"
+                          : "border-orange-600/50 dark:border-orange-500/50",
+                        text: "text-orange-700 dark:text-orange-300",
                       }
                     case "ESoC":
                       return {
-                        bg: "bg-blue-800/20 hover:bg-blue-800/30",
+                        bg: "bg-blue-800/20 dark:bg-blue-800/20 hover:bg-blue-800/30 dark:hover:bg-blue-800/30",
                         border: isSelected
-                          ? "border-blue-700 border-2"
-                          : "border-blue-700/50",
-                        text: "text-blue-300",
+                          ? "border-blue-800 dark:border-blue-700 border-2"
+                          : "border-blue-800/50 dark:border-blue-700/50",
+                        text: "text-blue-900 dark:text-blue-300",
                       }
                   }
                 }
@@ -951,7 +951,7 @@ function OrganizationsPageContent() {
                       localStorage.removeItem("lastOpenedProgram")
                     }
                   }}
-                  className="px-3 py-2 text-sm text-muted-foreground dark:text-white/70 hover:text-foreground dark:hover:text-white border border-border dark:border-white/20 hover:border-foreground/50 dark:hover:border-white/40 rounded-lg transition-all"
+                  className="px-3 py-2 text-sm text-foreground/80 dark:text-white/70 hover:text-foreground dark:hover:text-white border border-border dark:border-white/20 hover:border-foreground/50 dark:hover:border-white/40 rounded-lg transition-all font-medium"
                 >
                   Clear All
                 </button>
