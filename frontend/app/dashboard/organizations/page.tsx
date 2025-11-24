@@ -719,9 +719,8 @@ function OrganizationsPageContent() {
         }
       }
 
-      // No last program found, default to GSoC
-      hasRedirectedRef.current = true
-      router.replace(`/dashboard/organizations?program=GSoC`)
+      // No last program found, show program selection modal
+      setShowProgramModal(true)
     }
   }, [searchParams, router])
 
