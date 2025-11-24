@@ -254,18 +254,18 @@ function CompareProgramsPageContent() {
 
   return (
     <div className="relative w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
-      {/* Header */}
+        {/* Header */}
       <div className="mb-8">
         <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-3">
-          <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
             Compare Open Source Programs
-          </span>
-        </h1>
+            </span>
+          </h1>
         <p className="text-sm md:text-base text-white/70">
           Find the perfect program for you by comparing eligibility, stipends,
           focus areas, and application processes
-        </p>
-      </div>
+          </p>
+        </div>
 
       {/* Comparison Table */}
       <div className="bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-xl shadow-lg overflow-hidden mb-8">
@@ -301,11 +301,11 @@ function CompareProgramsPageContent() {
                         className={`px-4 py-2 rounded-full font-bold text-sm ${program.color.solid} text-white`}
                       >
                         {program.program}
-                      </div>
+              </div>
                       <div className="text-xs font-medium text-white/70">
                         {program.name}
-                      </div>
-                    </div>
+            </div>
+          </div>
                   </th>
                 ))}
               </tr>
@@ -317,7 +317,7 @@ function CompareProgramsPageContent() {
                   <div className="flex items-center gap-2">
                     <Info className="w-4 h-4 text-white/70" />
                     Eligibility
-                  </div>
+        </div>
                 </td>
                 {programData.map((program) => (
                   <td
@@ -342,10 +342,10 @@ function CompareProgramsPageContent() {
               {/* Stipend Amount Row */}
               <tr className="border-b border-white/5 hover:bg-[#1A1528]/40 transition-colors">
                 <td className="p-4 font-semibold text-white sticky left-0 bg-[#1A1528]/60 z-10">
-                  <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2">
                     <Info className="w-4 h-4 text-white/70" />
                     Stipend Amount
-                  </div>
+                </div>
                 </td>
                 {programData.map((program) => (
                   <td
@@ -402,7 +402,7 @@ function CompareProgramsPageContent() {
                   <div className="flex items-center gap-2">
                     <Info className="w-4 h-4 text-white/70" />
                     Application Process
-                  </div>
+              </div>
                 </td>
                 {programData.map((program) => {
                   const rowKey = `app-process-${program.program}`
@@ -425,7 +425,7 @@ function CompareProgramsPageContent() {
                       >
                         <span className="font-medium text-white group-hover:text-[#B899D6] transition-colors">
                           View Details
-                        </span>
+                      </span>
                         <ChevronDown
                           className={`w-4 h-4 text-white/70 transition-transform duration-300 ${
                             allExpanded ? "rotate-180" : ""
@@ -481,7 +481,7 @@ function CompareProgramsPageContent() {
                             Visit Official Site
                             <ExternalLink className="w-4 h-4" />
                           </a>
-                        </div>
+            </div>
                       )}
                     </td>
                   )
@@ -489,8 +489,8 @@ function CompareProgramsPageContent() {
               </tr>
             </tbody>
           </table>
-        </div>
-      </div>
+              </div>
+          </div>
 
       {/* Additional Information */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -548,8 +548,8 @@ function CompareProgramsPageContent() {
               <div className="font-semibold text-white">LFX</div>
               <div className="text-white/70">
                 Three terms: Spring (Jan), Summer (Apr), Fall (Jul)
-              </div>
             </div>
+          </div>
             <div>
               <div className="font-semibold text-white">SoB</div>
               <div className="text-white/70">

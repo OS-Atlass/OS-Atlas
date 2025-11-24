@@ -6,15 +6,12 @@ import {
   TrendingUp,
   BarChart3,
   Code,
-  Calendar,
   Download,
   PieChart as PieChartIcon,
   Activity,
-  Filter,
   ChevronDown,
   Search,
   X,
-  ArrowRight,
 } from "lucide-react"
 import {
   LineChart,
@@ -133,7 +130,7 @@ const filterStatistics = (
   year?: number | null,
   technology?: string
 ): StatisticsResponse => {
-  let filtered = { ...stats }
+  const filtered = { ...stats }
 
   // Filter by program
   if (program) {
@@ -177,19 +174,19 @@ if (typeof window !== "undefined") {
   loadStatsCacheFromStorage()
 }
 
-// Vibrant theme colors matching Analytics page
-const THEME = {
-  primary: "#b026ff", // Neon Purple
-  secondary: "#26efff", // Neon Cyan
-  success: "#22c55e", // Emerald
-  danger: "#ef4444", // Red
-  warning: "#f59e0b", // Amber
-  info: "#3b82f6", // Blue
-  dark: "#0A0416", // Background
-  card: "#1A1528", // Card BG
-  text: "#ffffff",
-  muted: "rgba(255,255,255,0.4)",
-}
+// Vibrant theme colors matching Analytics page (kept for future use)
+// const THEME = {
+//   primary: "#b026ff", // Neon Purple
+//   secondary: "#26efff", // Neon Cyan
+//   success: "#22c55e", // Emerald
+//   danger: "#ef4444", // Red
+//   warning: "#f59e0b", // Amber
+//   info: "#3b82f6", // Blue
+//   dark: "#0A0416", // Background
+//   card: "#1A1528", // Card BG
+//   text: "#ffffff",
+//   muted: "rgba(255,255,255,0.4)",
+// }
 
 // Chart color palette
 const CHART_COLORS = {
@@ -235,7 +232,6 @@ export default function StatisticsPage() {
   const [chartType, setChartType] = useState<"line" | "area">("area")
   const [techChartType, setTechChartType] = useState<"pie" | "treemap">("pie")
   const [drillDownTech, setDrillDownTech] = useState<string | null>(null)
-  const [isFilterOpen, setIsFilterOpen] = useState(false)
 
   const [stats, setStats] = useState<StatisticsResponse | null>(null)
   const [loading, setLoading] = useState(true)
@@ -433,7 +429,7 @@ export default function StatisticsPage() {
 
   // Download CSV function
   const downloadCSV = useCallback(
-    (data: any[], filename: string) => {
+    (data: Record<string, unknown>[], filename: string) => {
       if (!data || data.length === 0) return
 
       const headers = Object.keys(data[0])
@@ -466,7 +462,7 @@ export default function StatisticsPage() {
 
   // Handle chart click to filter
   const handleChartClick = useCallback(
-    (data: any) => {
+    (data: { activePayload?: Array<{ payload?: { year?: string | number } }> } | null) => {
       if (data?.activePayload?.[0]?.payload) {
         const payload = data.activePayload[0].payload
         if (payload.year) {
@@ -479,7 +475,7 @@ export default function StatisticsPage() {
 
   // Handle technology click to filter
   const handleTechClick = useCallback(
-    (data: any) => {
+    (data: { name?: string } | null) => {
       if (data?.name) {
         setSelectedTechnology(data.name)
         updateURLParams({
@@ -702,7 +698,7 @@ export default function StatisticsPage() {
                   ) : (
                     <TreemapChart
                       data={techTreemapData}
-                      onItemClick={(item: any) => {
+                      onItemClick={(item: { name: string }) => {
                         setDrillDownTech(item.name)
                         setSelectedTechnology(item.name)
                         updateURLParams({ program: selectedProgram, year: selectedYear, tech: item.name })

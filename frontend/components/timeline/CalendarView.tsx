@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, X, Clock, ExternalLink, Search, Plus } from "lucide-react"
+import { ChevronLeft, ChevronRight, X, Plus, ExternalLink } from "lucide-react"
 import { ProgramTimeline, Phase } from "@/lib/api"
 
 // Program colors
@@ -25,7 +25,7 @@ export function CalendarView({ timelines }: CalendarViewProps) {
     const [isModalOpen, setIsModalOpen] = useState(false)
 
     // Calendar Logic
-    const { days, monthLabel } = useMemo(() => {
+    const { days } = useMemo(() => {
         const year = currentDate.getFullYear()
         const month = currentDate.getMonth()
 
@@ -61,8 +61,7 @@ export function CalendarView({ timelines }: CalendarViewProps) {
         }
 
         return {
-            days,
-            monthLabel: firstDay.toLocaleDateString("en-US", { month: "long", year: "numeric" })
+            days
         }
     }, [currentDate])
 
@@ -70,7 +69,7 @@ export function CalendarView({ timelines }: CalendarViewProps) {
     const getPhasesForDate = (date: Date) => {
         if (!date) return []
 
-        const phases: { program: string, phase: Phase, color: any, timeline: ProgramTimeline }[] = []
+        const phases: { program: string, phase: Phase, color: { bg: string, text: string, border: string, gradient: string }, timeline: ProgramTimeline }[] = []
 
         timelines.forEach(timeline => {
             timeline.phases.forEach(phase => {
@@ -105,20 +104,6 @@ export function CalendarView({ timelines }: CalendarViewProps) {
         setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1))
     }
 
-    const goToToday = () => {
-        const today = new Date()
-        setCurrentDate(today)
-        // Also select today if we jump to it
-        handleDateClick(today)
-    }
-
-    const isToday = (date: Date | null) => {
-        if (!date) return false
-        const today = new Date()
-        return date.getDate() === today.getDate() &&
-            date.getMonth() === today.getMonth() &&
-            date.getFullYear() === today.getFullYear()
-    }
 
     const handleDateClick = (date: Date) => {
         setSelectedDate(date)

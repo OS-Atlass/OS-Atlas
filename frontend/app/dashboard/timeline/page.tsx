@@ -1,70 +1,10 @@
 "use client"
 
-import { useState, useEffect, useMemo, Suspense, memo, useRef } from "react"
+import { useState, useEffect, Suspense, useRef } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
-import { Calendar, ExternalLink, ChevronRight, Clock, AlertCircle } from "lucide-react"
-import { fetchTimelines, ProgramTimeline, Phase } from "@/lib/api"
+import { AlertCircle } from "lucide-react"
+import { fetchTimelines, ProgramTimeline } from "@/lib/api"
 
-// Theme configuration matching Analytics & Statistics pages
-const THEME = {
-  primary: "#b026ff", // Neon Purple
-  secondary: "#26efff", // Neon Cyan
-  success: "#22c55e", // Emerald
-  danger: "#ef4444", // Red
-  warning: "#f59e0b", // Amber
-  dark: "#0A0416", // Background
-  card: "#1A1528", // Card BG
-  glass: "bg-[#1A1528]/60 backdrop-blur-xl border border-white/5",
-}
-
-// Program colors with neon accents
-const getProgramColor = (program: string) => {
-  const baseStyle = {
-    bg: "bg-[#1A1528]/60 backdrop-blur-xl",
-    border: "border-white/10",
-    text: "text-white",
-    accent: THEME.primary,
-  }
-
-  switch (program) {
-    case "GSoC":
-      return { ...baseStyle, accent: "#4285F4", gradient: "from-[#4285F4] to-[#34A853]" }
-    case "LFX":
-      return { ...baseStyle, accent: "#00A3E0", gradient: "from-[#00A3E0] to-[#26efff]" }
-    case "SoB":
-      return { ...baseStyle, accent: "#F7931A", gradient: "from-[#F7931A] to-[#f59e0b]" }
-    case "ESoC":
-      return { ...baseStyle, accent: "#8B5CF6", gradient: "from-[#8B5CF6] to-[#b026ff]" }
-    default:
-      return { ...baseStyle, accent: THEME.primary, gradient: "from-[#b026ff] to-[#7c3aed]" }
-  }
-}
-
-// Calculate days between dates
-function daysBetween(date1: Date, date2: Date): number {
-  const oneDay = 24 * 60 * 60 * 1000
-  return Math.round((date2.getTime() - date1.getTime()) / oneDay)
-}
-
-// Get phase status
-function getPhaseStatus(phase: Phase): "upcoming" | "active" | "past" {
-  const now = new Date()
-  const start = new Date(phase.start_date)
-  const end = new Date(phase.end_date)
-
-  now.setHours(0, 0, 0, 0)
-  start.setHours(0, 0, 0, 0)
-  end.setHours(23, 59, 59, 999)
-
-  if (now < start) return "upcoming"
-  if (now >= start && now <= end) return "active"
-  return "past"
-}
-
-// Check if timeline has any currently active phase
-function isTimelineActive(timeline: ProgramTimeline): boolean {
-  return timeline.phases.some((phase) => getPhaseStatus(phase) === "active")
-}
 
 import { CalendarView } from "@/components/timeline/CalendarView"
 import { GanttView } from "@/components/timeline/GanttView"
@@ -337,7 +277,7 @@ function TimelinePageContent() {
                   viewMode === "calendar"
                     ? "bg-[#8b5cf6] text-white border border-[#b026ff]/50 shadow-md shadow-[#8b5cf6]/20"
                     : "text-white/50 hover:text-white/70 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
-                }`}
+                  }`}
               >
                 Calendar View
               </button>

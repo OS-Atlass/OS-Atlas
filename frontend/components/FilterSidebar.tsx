@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useMemo, memo, useCallback, startTransition, useDeferredValue, useEffect } from "react"
+import React, { useState, useMemo, memo, useCallback, useDeferredValue, useEffect } from "react"
 import {
   Calendar,
   Tag,
@@ -115,12 +115,19 @@ const FilterSection = memo(function FilterSection<T extends string | number>({
 
   // Reset visible count when search changes or section opens
   useEffect(() => {
-    if (isExpanded && filteredItems.length > 200) {
-      setVisibleCount(INITIAL_BATCH)
-    } else if (isExpanded) {
-      // For smaller lists, show all immediately
-      setVisibleCount(filteredItems.length)
-    }
+    if (!isExpanded) return
+    
+    // Use setTimeout to avoid synchronous setState in effect
+    const timer = setTimeout(() => {
+      if (filteredItems.length > 200) {
+        setVisibleCount(INITIAL_BATCH)
+      } else {
+        // For smaller lists, show all immediately
+        setVisibleCount(filteredItems.length)
+      }
+    }, 0)
+    
+    return () => clearTimeout(timer)
   }, [isExpanded, deferredSearchValue, filteredItems.length])
 
   const loadMore = useCallback(() => {

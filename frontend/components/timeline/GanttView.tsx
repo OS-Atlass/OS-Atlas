@@ -66,7 +66,7 @@ export const GanttView = memo(function GanttView({
 
     const filteredTimelines = useMemo(() => {
         return timelines.filter((t) => t.year === currentYear)
-    }, [timelines])
+    }, [timelines, currentYear])
 
     const dateRange = useMemo(() => {
         const start = new Date(currentYear, 0, 1)

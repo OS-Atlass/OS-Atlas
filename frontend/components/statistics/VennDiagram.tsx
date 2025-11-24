@@ -239,7 +239,7 @@ export function VennDiagram({
     <div className="w-full h-full flex items-center justify-center">
       <svg width={width} height={height} className="w-full h-full">
         {/* Draw circles with blend mode for intersections */}
-        {vennData.circles.map((circle, index) => (
+        {vennData.circles.map((circle) => (
           <g key={circle.program}>
             <circle
               cx={circle.cx}

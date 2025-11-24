@@ -41,10 +41,9 @@ function squarify(
   const nodes: TreemapNode[] = []
   let row: TreemapData[] = []
   let rowArea = 0
-  let currentX = x
+  const currentX = x
   let currentY = y
-  let remainingWidth = width
-  let remainingHeight = height
+  const remainingWidth = width
 
   for (const item of sorted) {
     const itemArea = (item.value / total) * area
@@ -96,7 +95,6 @@ function squarify(
         itemX += itemWidth
       }
       currentY += rowHeight
-      remainingHeight -= rowHeight
       row = [item]
       rowArea = itemArea
     }

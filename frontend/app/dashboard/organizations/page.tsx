@@ -9,7 +9,7 @@ import {
   Suspense,
 } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
-import { GitCompare, Filter } from "lucide-react"
+import { GitCompare } from "lucide-react"
 import Image from "next/image"
 import { fetchOrganizations, Organization } from "@/lib/api"
 import FilterSidebar from "@/components/FilterSidebar"
@@ -17,7 +17,6 @@ import MobileFilterDrawer from "@/components/MobileFilterDrawer"
 import OrganizationGrid from "@/components/OrganizationGrid"
 import CompareOrganizations from "@/components/CompareOrganizations"
 import { useSidebar } from "@/components/ui/sidebar"
-import { useAuth } from "@/contexts/AuthContext"
 
 type ProgramName = "GSoC" | "LFX" | "SoB" | "ESoC"
 
@@ -84,7 +83,7 @@ let allOrganizationsCache: {
 } | null = null
 
 // Pre-indexed organizations by program for instant filtering
-let organizationsByProgram: Map<ProgramName, Organization[]> = new Map()
+const organizationsByProgram: Map<ProgramName, Organization[]> = new Map()
 
 let isPreFetchingAllOrgs = false
 let preFetchPromise: Promise<void> | null = null
@@ -388,7 +387,6 @@ function OrganizationsPageContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const { state: sidebarState } = useSidebar()
-  const { isAuthenticated } = useAuth()
   const isFetchingRef = useRef(false)
   const abortControllerRef = useRef<AbortController | null>(null)
   const hasRedirectedRef = useRef(false)
@@ -1218,7 +1216,6 @@ function OrganizationsPageContent() {
         link.rel = "preload"
         link.as = "image"
         link.href = url
-        // @ts-ignore - fetchPriority is supported in modern browsers
         link.fetchPriority = "high"
         document.head.appendChild(link)
       })

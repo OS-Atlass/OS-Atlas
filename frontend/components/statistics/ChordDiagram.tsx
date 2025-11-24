@@ -68,9 +68,12 @@ function calculateChordData(data: CrossProgramData[]) {
 // Calculate positions for chord segments
 function calculateChordPositions(
   programTotals: Record<string, number>,
-  radius: number,
-  centerX: number,
-  centerY: number
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _radius: number,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _centerX: number,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _centerY: number
 ) {
   const total = Object.values(programTotals).reduce((sum, val) => sum + val, 1)
   const segments: Array<{
@@ -244,7 +247,7 @@ export function ChordDiagram({
         </g>
 
         {/* Draw segments (program arcs) - on top */}
-        {segments.map((segment, index) => {
+        {segments.map((segment) => {
           const program = segment.program
           const largeArc = segment.endAngle - segment.startAngle > Math.PI ? 1 : 0
           const startX = centerX + Math.cos(segment.startAngle) * radius
