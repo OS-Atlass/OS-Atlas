@@ -1,0 +1,25 @@
+# Dependencies
+node_modules
+package-lock.json
+
+# Build outputs
+.next
+out
+build
+dist
+
+# Environment files
+.env
+
+# Cache
+.cache
+
+# Misc
+*.log
+.DS_Store
+coverage
+.turbo
+
+# Config
+next-env.d.ts
+

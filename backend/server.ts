@@ -1,0 +1,125 @@
+import dotenv from "dotenv";
+import express, { Express } from "express";
+import mongoose from "mongoose";
+import session from "express-session";
+import cors from "cors";
+import compression from "compression";
+import cookieParser from "cookie-parser";
+
+// Load environment variables first
+dotenv.config();
+
+// Dynamic imports to ensure env vars are loaded
+const passport = (await import("./config/passport.js")).default;
+const healthRoutes = (await import("./routes/healthRoutes.js")).default;
+const authRoutes = (await import("./routes/authRoutes.js")).default;
+const supabaseAuthRoutes = (await import("./routes/supabaseAuthRoutes.js")).default;
+const userRoutes = (await import("./routes/userRoutes.js")).default;
+const organizationRoutes = (await import("./routes/organizationRoutes.js")).default;
+const wishlistRoutes = (await import("./routes/wishlistRoutes.js")).default;
+const timelineRoutes = (await import("./routes/timelineRoutes.js")).default;
+const statisticsRoutes = (await import("./routes/statisticsRoutes.js")).default;
+const emailAlertRoutes = (await import("./routes/emailAlertRoutes.js")).default;
+const showcaseRoutes = (await import("./routes/showcaseRoutes.js")).default;
+const communitySuggestionRoutes = (await import("./routes/communitySuggestionRoutes.js")).default;
+const analyticsRoutes = (await import("./routes/analyticsRoutes.js")).default;
+const adminRoutes = (await import("./routes/adminRoutes.js")).default;
+const adminAuthRoutes = (await import("./routes/adminAuthRoutes.js")).default;
+
+const app: Express = express();
+
+// Enable compression for all responses
+app.use(compression());
+
+// CORS configuration - allow credentials for cookie-based auth
+const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
+app.use(
+  cors({
+    origin: FRONTEND_URL,
+    credentials: true, // Allow cookies to be sent
+  })
+);
+
+// Body parser
+app.use(express.json());
+
+// Cookie parser for reading cookies
+app.use(cookieParser());
+
+// Ensure SESSION_SECRET is set
+if (!process.env.SESSION_SECRET) {
+  throw new Error("SESSION_SECRET environment variable is not set.");
+}
+
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: true,
+  })
+);
+app.use(passport.initialize());
+app.use(passport.session());
+
+// Connect to MongoDB before starting the server
+const connectToMongoDB = async () => {
+  const mongoUri = process.env.MONGO_URI;
+
+  if (!mongoUri) {
+    console.error("❌ MONGO_URI environment variable is not set!");
+    console.error("Please set MONGO_URI in your .env file");
+    process.exit(1);
+  }
+
+  try {
+    console.log("🔄 Attempting to connect to MongoDB...");
+    await mongoose.connect(mongoUri, {
+      serverSelectionTimeoutMS: 10000, // Increased timeout to 10 seconds
+      socketTimeoutMS: 45000,
+    });
+    console.log("✅ MongoDB Connected Successfully");
+  } catch (err: any) {
+    console.error("❌ MongoDB Connection Failed:", err.message);
+    console.error("\n📋 Troubleshooting Steps:");
+    console.error("  1. Check your MongoDB URI in .env file");
+    console.error("  2. For MongoDB Atlas:");
+    console.error(
+      "     - Verify your IP address is whitelisted: https://www.mongodb.com/docs/atlas/security-whitelist/"
+    );
+    console.error("     - Check your database user credentials");
+    console.error("     - Ensure your cluster is running");
+    console.error("  3. For local MongoDB:");
+    console.error("     - Ensure MongoDB is running: brew services start mongodb-community (Mac)");
+    console.error("     - Use: mongodb://localhost:27017/your-database-name");
+    console.error("  4. Check your network connection");
+    console.error(
+      "\n💡 Tip: You can whitelist all IPs (0.0.0.0/0) in Atlas for development (not recommended for production)"
+    );
+    process.exit(1);
+  }
+};
+
+await connectToMongoDB();
+
+// Routes
+app.use("/", healthRoutes);
+app.use("/api/auth", authRoutes); // Keep old routes for backward compatibility
+app.use("/api/supabase-auth", supabaseAuthRoutes); // New Supabase auth routes
+app.use("/user", userRoutes); // User routes (profile, heartbeat, activities)
+app.use("/api/user", userRoutes); // Also mount under /api/user for consistency
+app.use("/api/organizations", organizationRoutes);
+app.use("/api/wishlist", wishlistRoutes);
+app.use("/api/timeline", timelineRoutes);
+app.use("/api/statistics", statisticsRoutes);
+app.use("/api/email-alerts", emailAlertRoutes);
+app.use("/api/showcase", showcaseRoutes);
+app.use("/api/community-suggestions", communitySuggestionRoutes);
+app.use("/api/analytics", analyticsRoutes);
+app.use("/api/admin-auth", adminAuthRoutes);
+app.use("/api/admin", adminRoutes);
+
+const PORT = process.env.PORT || 4000;
+
+app.listen(PORT, () => {
+  console.log(`🚀 Server is running on http://localhost:${PORT}`);
+});
