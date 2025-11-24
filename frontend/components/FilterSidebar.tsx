@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo, memo, useCallback, startTransition, useDeferredValue, useEffect } from "react"
+import React, { useState, useMemo, memo, useCallback, startTransition, useDeferredValue, useEffect } from "react"
 import {
   Calendar,
   Tag,
@@ -252,7 +252,7 @@ const FilterSection = memo(function FilterSection<T extends string | number>({
   )
 }) as <T extends string | number>(
   props: FilterSectionProps<T>
-) => JSX.Element
+) => React.ReactElement
 
 export default function FilterSidebar({
   filterOptions,
