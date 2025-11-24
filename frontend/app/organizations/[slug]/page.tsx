@@ -50,15 +50,15 @@ function extractGitHubUrl(url: string): string | null {
 function getProgramColor(program: string) {
   switch (program) {
     case "GSoC":
-      return "bg-blue-500/20 text-blue-300 border-blue-500/50"
+      return "bg-blue-500/20 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 border-blue-500/50 dark:border-blue-500/50"
     case "LFX":
-      return "bg-purple-500/20 text-purple-300 border-purple-500/50"
+      return "bg-purple-500/20 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border-purple-500/50 dark:border-purple-500/50"
     case "SoB":
-      return "bg-orange-500/20 text-orange-300 border-orange-500/50"
+      return "bg-orange-500/20 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 border-orange-500/50 dark:border-orange-500/50"
     case "ESoC":
-      return "bg-green-500/20 text-green-300 border-green-500/50"
+      return "bg-green-500/20 dark:bg-green-500/20 text-green-700 dark:text-green-300 border-green-500/50 dark:border-green-500/50"
     default:
-      return "bg-[#8A6FA0]/20 text-white/70 border-[#8A6FA0]/30"
+      return "bg-[#8A6FA0]/20 dark:bg-[#8A6FA0]/20 text-[#6B4F7F] dark:text-white/70 border-[#8A6FA0]/30 dark:border-[#8A6FA0]/30"
   }
 }
 
@@ -132,7 +132,7 @@ function ProjectsChart({ organization }: { organization: Organization }) {
 
   if (chartData.length === 0) {
     return (
-      <div className="text-center py-8 text-white/50">
+      <div className="text-center py-8 text-muted-foreground dark:text-white/50">
         <p>No project data available yet.</p>
       </div>
     )
@@ -141,7 +141,7 @@ function ProjectsChart({ organization }: { organization: Organization }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">
+        <h3 className="text-lg font-semibold text-foreground dark:text-white">
           Completed Projects Over Time
         </h3>
         <div className="flex gap-2">
@@ -150,7 +150,7 @@ function ProjectsChart({ organization }: { organization: Organization }) {
             className={`px-2 py-1 text-xs rounded transition-colors ${
               chartType === "bar"
                 ? "bg-teal-600 text-white"
-                : "bg-[#271E37]/60 text-white/70 hover:text-white hover:bg-[#8A6FA0]/20"
+                : "bg-muted/50 dark:bg-[#271E37]/60 text-foreground dark:text-white/70 hover:text-foreground dark:hover:text-white hover:bg-muted dark:hover:bg-[#8A6FA0]/20"
             }`}
           >
             Bar
@@ -160,7 +160,7 @@ function ProjectsChart({ organization }: { organization: Organization }) {
             className={`px-2 py-1 text-xs rounded transition-colors ${
               chartType === "area"
                 ? "bg-teal-600 text-white"
-                : "bg-[#271E37]/60 text-white/70 hover:text-white hover:bg-[#8A6FA0]/20"
+                : "bg-muted/50 dark:bg-[#271E37]/60 text-foreground dark:text-white/70 hover:text-foreground dark:hover:text-white hover:bg-muted dark:hover:bg-[#8A6FA0]/20"
             }`}
           >
             Area
@@ -188,21 +188,23 @@ function ProjectsChart({ organization }: { organization: Organization }) {
               dataKey="year"
               tickLine={false}
               axisLine={false}
-              tick={{ fill: "rgba(255, 255, 255, 0.7)", fontSize: 12 }}
+              tick={{ fill: "rgb(107, 114, 128)", fontSize: 12 }}
               tickMargin={8}
+              className="[&_text]:fill-gray-500 dark:[&_text]:fill-white/70"
             />
             <YAxis
               tickLine={false}
               axisLine={false}
-              tick={{ fill: "rgba(255, 255, 255, 0.7)", fontSize: 12 }}
+              tick={{ fill: "rgb(107, 114, 128)", fontSize: 12 }}
               tickMargin={8}
+              className="[&_text]:fill-gray-500 dark:[&_text]:fill-white/70"
             />
             <ChartTooltip
               content={({ active, payload, label }) => {
                 if (!active || !payload?.length) return null
                 return (
-                  <div className="rounded-lg border border-[#8A6FA0]/30 bg-[#271E37]/95 backdrop-blur-md p-3 shadow-lg">
-                    <p className="text-sm font-semibold text-white mb-2">
+                  <div className="rounded-lg border border-border dark:border-[#8A6FA0]/30 bg-card dark:bg-[#271E37]/95 backdrop-blur-md p-3 shadow-lg">
+                    <p className="text-sm font-semibold text-foreground dark:text-white mb-2">
                       {label}
                     </p>
                     {payload.map((entry, index) => (
@@ -215,7 +217,7 @@ function ProjectsChart({ organization }: { organization: Organization }) {
                           className="w-2 h-2 rounded-full"
                           style={{ backgroundColor: entry.color }}
                         />
-                        <span className="text-white/70">
+                        <span className="text-muted-foreground dark:text-white/70">
                           {entry.name === "total"
                             ? "Total"
                             : entry.name === "GSoC"
@@ -227,7 +229,7 @@ function ProjectsChart({ organization }: { organization: Organization }) {
                                   : "ESoC"}
                           :
                         </span>
-                        <span className="font-semibold text-white">
+                        <span className="font-semibold text-foreground dark:text-white">
                           {entry.value}
                         </span>
                       </div>
@@ -271,21 +273,23 @@ function ProjectsChart({ organization }: { organization: Organization }) {
               dataKey="year"
               tickLine={false}
               axisLine={false}
-              tick={{ fill: "rgba(255, 255, 255, 0.7)", fontSize: 12 }}
+              tick={{ fill: "rgb(107, 114, 128)", fontSize: 12 }}
               tickMargin={8}
+              className="[&_text]:fill-gray-500 dark:[&_text]:fill-white/70"
             />
             <YAxis
               tickLine={false}
               axisLine={false}
-              tick={{ fill: "rgba(255, 255, 255, 0.7)", fontSize: 12 }}
+              tick={{ fill: "rgb(107, 114, 128)", fontSize: 12 }}
               tickMargin={8}
+              className="[&_text]:fill-gray-500 dark:[&_text]:fill-white/70"
             />
             <ChartTooltip
               content={({ active, payload, label }) => {
                 if (!active || !payload?.length) return null
                 return (
-                  <div className="rounded-lg border border-[#8A6FA0]/30 bg-[#271E37]/95 backdrop-blur-md p-3 shadow-lg">
-                    <p className="text-sm font-semibold text-white mb-2">
+                  <div className="rounded-lg border border-border dark:border-[#8A6FA0]/30 bg-card dark:bg-[#271E37]/95 backdrop-blur-md p-3 shadow-lg">
+                    <p className="text-sm font-semibold text-foreground dark:text-white mb-2">
                       {label}
                     </p>
                     {payload.map((entry, index) => (
@@ -298,7 +302,7 @@ function ProjectsChart({ organization }: { organization: Organization }) {
                           className="w-2 h-2 rounded-full"
                           style={{ backgroundColor: entry.color }}
                         />
-                        <span className="text-white/70">
+                        <span className="text-muted-foreground dark:text-white/70">
                           {entry.name === "total"
                             ? "Total"
                             : entry.name === "GSoC"
@@ -310,7 +314,7 @@ function ProjectsChart({ organization }: { organization: Organization }) {
                                   : "ESoC"}
                           :
                         </span>
-                        <span className="font-semibold text-white">
+                        <span className="font-semibold text-foreground dark:text-white">
                           {entry.value}
                         </span>
                       </div>
@@ -361,14 +365,14 @@ function ProjectCard({
   organization: Organization
 }) {
   const programColors = {
-    GSoC: "bg-blue-500/20 text-blue-300 border-blue-500/50",
-    LFX: "bg-purple-500/20 text-purple-300 border-purple-500/50",
-    SoB: "bg-orange-500/20 text-orange-300 border-orange-500/50",
-    ESoC: "bg-green-500/20 text-green-300 border-green-500/50",
+    GSoC: "bg-blue-500/20 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 border-blue-500/50 dark:border-blue-500/50",
+    LFX: "bg-purple-500/20 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border-purple-500/50 dark:border-purple-500/50",
+    SoB: "bg-orange-500/20 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 border-orange-500/50 dark:border-orange-500/50",
+    ESoC: "bg-green-500/20 dark:bg-green-500/20 text-green-700 dark:text-green-300 border-green-500/50 dark:border-green-500/50",
   }
 
   return (
-    <div className="bg-[#271E37]/60 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-4 hover:shadow-lg hover:border-[#8A6FA0]/50 transition-all">
+    <div className="bg-card/50 dark:bg-[#271E37]/60 backdrop-blur-md border border-border dark:border-[#8A6FA0]/30 rounded-xl p-4 hover:shadow-lg hover:border-[#8A6FA0]/50 transition-all">
       {/* Program Badge */}
       <div className="flex items-center justify-between mb-2">
         <span
@@ -378,9 +382,13 @@ function ProjectCard({
         </span>
       </div>
 
-      <h4 className="font-semibold text-white mb-2">{project.title}</h4>
+      <h4 className="font-semibold text-foreground dark:text-white mb-2">
+        {project.title}
+      </h4>
       {project.student_name && (
-        <p className="text-sm text-white/70 mb-2">By {project.student_name}</p>
+        <p className="text-sm text-muted-foreground dark:text-white/70 mb-2">
+          By {project.student_name}
+        </p>
       )}
 
       {/* Program-Specific Details */}
@@ -390,22 +398,22 @@ function ProjectCard({
           <div className="flex flex-wrap gap-2">
             {organization.project_scope?.sizes &&
               organization.project_scope.sizes.length > 0 && (
-                <span className="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 rounded border border-blue-500/50">
+                <span className="text-xs px-2 py-1 bg-blue-500/20 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 rounded border border-blue-500/50 dark:border-blue-500/50 font-medium">
                   📏 {organization.project_scope.sizes.join(", ")}
                 </span>
               )}
             {organization.project_scope?.difficulty && (
-              <span className="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 rounded border border-blue-500/50">
+              <span className="text-xs px-2 py-1 bg-blue-500/20 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 rounded border border-blue-500/50 dark:border-blue-500/50 font-medium">
                 ⚡ {organization.project_scope.difficulty}
               </span>
             )}
             {project.project_size && (
-              <span className="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 rounded border border-blue-500/50">
+              <span className="text-xs px-2 py-1 bg-blue-500/20 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 rounded border border-blue-500/50 dark:border-blue-500/50 font-medium">
                 ⏱️ {project.project_size}
               </span>
             )}
             {project.difficulty && (
-              <span className="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 rounded border border-blue-500/50">
+              <span className="text-xs px-2 py-1 bg-blue-500/20 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 rounded border border-blue-500/50 dark:border-blue-500/50 font-medium">
                 📊 {project.difficulty}
               </span>
             )}
@@ -416,17 +424,17 @@ function ProjectCard({
         {program === "SoB" && (
           <div className="flex flex-wrap gap-2">
             {project.track && (
-              <span className="text-xs px-2 py-1 bg-orange-500/20 text-orange-300 rounded border border-orange-500/50">
+              <span className="text-xs px-2 py-1 bg-orange-500/20 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 rounded border border-orange-500/50 dark:border-orange-500/50 font-medium">
                 🎯 Track: {project.track}
               </span>
             )}
             {project.mentor_name && (
-              <span className="text-xs px-2 py-1 bg-orange-500/20 text-orange-300 rounded border border-orange-500/50">
+              <span className="text-xs px-2 py-1 bg-orange-500/20 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 rounded border border-orange-500/50 dark:border-orange-500/50 font-medium">
                 👤 Mentor: {project.mentor_name}
               </span>
             )}
             {organization.mentor_profile && (
-              <div className="text-xs text-white/60">
+              <div className="text-xs text-muted-foreground dark:text-white/60">
                 {organization.mentor_profile.timezone && (
                   <span>🌍 {organization.mentor_profile.timezone}</span>
                 )}
@@ -445,12 +453,12 @@ function ProjectCard({
         {program === "ESoC" && (
           <div className="flex flex-wrap gap-2">
             {project.sponsor && (
-              <span className="text-xs px-2 py-1 bg-green-500/20 text-green-300 rounded border border-green-500/50">
+              <span className="text-xs px-2 py-1 bg-green-500/20 dark:bg-green-500/20 text-green-700 dark:text-green-300 rounded border border-green-500/50 dark:border-green-500/50 font-medium">
                 💰 Sponsor: {project.sponsor}
               </span>
             )}
             {project.hub && (
-              <span className="text-xs px-2 py-1 bg-green-500/20 text-green-300 rounded border border-green-500/50">
+              <span className="text-xs px-2 py-1 bg-green-500/20 dark:bg-green-500/20 text-green-700 dark:text-green-300 rounded border border-green-500/50 dark:border-green-500/50 font-medium">
                 🏢 Hub: {project.hub}
               </span>
             )}
@@ -462,13 +470,13 @@ function ProjectCard({
           <div className="space-y-1">
             {project.skills && project.skills.length > 0 && (
               <div className="flex flex-wrap gap-1">
-                <span className="text-xs font-medium text-white/70">
+                <span className="text-xs font-medium text-muted-foreground dark:text-white/70">
                   Skills:
                 </span>
                 {project.skills.map((skill, idx) => (
                   <span
                     key={idx}
-                    className="text-xs px-2 py-1 bg-purple-500/20 text-purple-300 rounded border border-purple-500/50"
+                    className="text-xs px-2 py-1 bg-purple-500/20 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 rounded border border-purple-500/50 dark:border-purple-500/50 font-medium"
                   >
                     {skill}
                   </span>
@@ -476,12 +484,12 @@ function ProjectCard({
               </div>
             )}
             {project.mentor_name && (
-              <div className="text-xs text-white/60">
+              <div className="text-xs text-muted-foreground dark:text-white/60">
                 👤 Mentor: {project.mentor_name}
               </div>
             )}
             {organization.mentor_profile && (
-              <div className="text-xs text-white/60">
+              <div className="text-xs text-muted-foreground dark:text-white/60">
                 {organization.mentor_profile.timezone && (
                   <span>🌍 {organization.mentor_profile.timezone}</span>
                 )}
@@ -498,7 +506,7 @@ function ProjectCard({
       </div>
 
       {(project.short_description || project.description) && (
-        <p className="text-sm text-white/70 mb-3 line-clamp-3">
+        <p className="text-sm text-muted-foreground dark:text-white/70 mb-3 line-clamp-3">
           {project.short_description || project.description}
         </p>
       )}
@@ -509,7 +517,7 @@ function ProjectCard({
             href={project.code_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs px-3 py-1 bg-[#8A6FA0]/20 text-[#B899D6] rounded-full hover:bg-[#8A6FA0]/30 transition-colors border border-[#8A6FA0]/30"
+            className="text-xs px-3 py-1 bg-[#8A6FA0]/20 dark:bg-[#8A6FA0]/20 text-[#6B4F7F] dark:text-[#B899D6] rounded-full hover:bg-[#8A6FA0]/30 dark:hover:bg-[#8A6FA0]/30 transition-colors border border-[#8A6FA0]/30 dark:border-[#8A6FA0]/30 font-medium"
           >
             View Code
           </a>
@@ -519,13 +527,13 @@ function ProjectCard({
             href={project.project_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs px-3 py-1 bg-teal-600/20 text-teal-300 rounded-full hover:bg-teal-600/30 transition-colors border border-teal-600/50"
+            className="text-xs px-3 py-1 bg-teal-600/20 dark:bg-teal-600/20 text-teal-700 dark:text-teal-300 rounded-full hover:bg-teal-600/30 dark:hover:bg-teal-600/30 transition-colors border border-teal-600/50 dark:border-teal-600/50 font-medium"
           >
             Project Details
           </a>
         )}
         {project.proposal_id && (
-          <span className="text-xs px-3 py-1 bg-[#271E37]/60 text-white/70 rounded-full border border-[#8A6FA0]/30">
+          <span className="text-xs px-3 py-1 bg-muted/50 dark:bg-[#271E37]/60 text-muted-foreground dark:text-white/70 rounded-full border border-border dark:border-[#8A6FA0]/30">
             Proposal #{project.proposal_id}
           </span>
         )}
@@ -683,10 +691,12 @@ export default function OrganizationDetailPage() {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <div className="relative">
-            <div className="w-12 h-12 border-3 border-white/20 rounded-full"></div>
+            <div className="w-12 h-12 border-3 border-border dark:border-white/20 rounded-full"></div>
             <div className="absolute top-0 left-0 w-12 h-12 border-3 border-[#8A6FA0] border-t-transparent rounded-full animate-spin"></div>
           </div>
-          <p className="mt-4 text-white/70">Loading organization...</p>
+          <p className="mt-4 text-muted-foreground dark:text-white/70">
+            Loading organization...
+          </p>
         </div>
       </div>
     )
@@ -697,11 +707,11 @@ export default function OrganizationDetailPage() {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-bold mb-4">
-            <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-foreground via-[#8A6FA0] to-foreground dark:from-white dark:via-[#B899D6] dark:to-white bg-clip-text text-transparent">
               Organization Not Found
             </span>
           </h1>
-          <p className="text-white/70 mb-6">
+          <p className="text-muted-foreground dark:text-white/70 mb-6">
             {error || "The organization you're looking for doesn't exist."}
           </p>
           <Link
@@ -722,7 +732,7 @@ export default function OrganizationDetailPage() {
         <div className="mb-6">
           <button
             onClick={handleBack}
-            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white/70 hover:text-white bg-[#271E37]/40 hover:bg-[#271E37]/60 rounded-lg border border-[#8A6FA0]/30 hover:border-[#8A6FA0]/50 transition-all duration-200"
+            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-muted-foreground dark:text-white/70 hover:text-foreground dark:hover:text-white bg-card/50 dark:bg-[#271E37]/40 hover:bg-muted dark:hover:bg-[#271E37]/60 rounded-lg border border-border dark:border-[#8A6FA0]/30 hover:border-accent dark:hover:border-[#8A6FA0]/50 transition-all duration-200"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Organizations</span>
@@ -732,11 +742,11 @@ export default function OrganizationDetailPage() {
           {/* Left Column - Organization Info */}
           <div className="lg:col-span-2 space-y-6">
             {/* Organization Header */}
-            <div className="bg-[#271E37]/40 backdrop-blur-md rounded-xl p-6 border border-[#8A6FA0]/30 shadow-lg">
+            <div className="bg-card/50 dark:bg-[#271E37]/40 backdrop-blur-md rounded-xl p-6 border border-border dark:border-[#8A6FA0]/30 shadow-lg">
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-start gap-4 flex-1">
                   {organization.image_url ? (
-                    <div className="flex-shrink-0 w-20 h-20 relative rounded-lg overflow-hidden bg-[#271E37]/60">
+                    <div className="flex-shrink-0 w-20 h-20 relative rounded-lg overflow-hidden bg-muted/50 dark:bg-[#271E37]/60">
                       <Image
                         src={organization.image_url}
                         alt={`${organization.name} logo`}
@@ -753,17 +763,19 @@ export default function OrganizationDetailPage() {
                       />
                     </div>
                   ) : (
-                    <div className="flex-shrink-0 w-20 h-20 bg-gradient-to-br from-[#533F67]/30 to-[#8A6FA0]/30 rounded-lg flex items-center justify-center text-white text-xl font-semibold border border-[#8A6FA0]/30">
+                    <div className="flex-shrink-0 w-20 h-20 bg-gradient-to-br from-accent/20 to-primary/20 dark:from-[#533F67]/30 dark:to-[#8A6FA0]/30 rounded-lg flex items-center justify-center text-foreground dark:text-white text-xl font-semibold border border-border dark:border-[#8A6FA0]/30">
                       {organization.name.substring(0, 2).toUpperCase()}
                     </div>
                   )}
                   <div className="flex-1">
                     <h2 className="text-2xl font-bold mb-2">
-                      <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                      <span className="bg-gradient-to-r from-foreground via-[#8A6FA0] to-foreground dark:from-white dark:via-[#B899D6] dark:to-white bg-clip-text text-transparent">
                         {organization.name}
                       </span>
                     </h2>
-                    <p className="text-white/70">{organization.description}</p>
+                    <p className="text-muted-foreground dark:text-white/70">
+                      {organization.description}
+                    </p>
                   </div>
                 </div>
                 <div className="flex-shrink-0 flex items-center gap-2">
@@ -771,7 +783,7 @@ export default function OrganizationDetailPage() {
                     organizationId={organization._id}
                     organizationName={organization.name}
                     variant="icon"
-                    className="text-white/70 hover:text-[#8A6FA0]"
+                    className="text-muted-foreground dark:text-white/70 hover:text-accent dark:hover:text-[#8A6FA0]"
                   />
                   <SuggestEditButton organization={organization} />
                 </div>
@@ -780,7 +792,7 @@ export default function OrganizationDetailPage() {
               {/* Category */}
               {organization.category && (
                 <div className="mb-4">
-                  <span className="px-3 py-1 text-sm font-medium rounded-full bg-[#8A6FA0]/20 text-[#B899D6] border border-[#8A6FA0]/30">
+                  <span className="px-3 py-1 text-sm font-medium rounded-full bg-[#8A6FA0]/20 dark:bg-[#8A6FA0]/20 text-[#6B4F7F] dark:text-[#B899D6] border border-[#8A6FA0]/30 dark:border-[#8A6FA0]/30">
                     {normalizeCategoryName(organization.category)}
                   </span>
                 </div>
@@ -801,7 +813,7 @@ export default function OrganizationDetailPage() {
                     href={githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3 py-1.5 bg-[#271E37]/60 hover:bg-[#271E37]/80 text-white rounded-lg transition-colors text-sm font-medium flex items-center gap-2 border border-[#8A6FA0]/30 shadow-lg hover:shadow-xl"
+                    className="px-3 py-1.5 bg-muted/50 dark:bg-[#271E37]/60 hover:bg-muted dark:hover:bg-[#271E37]/80 text-foreground dark:text-white rounded-lg transition-colors text-sm font-medium flex items-center gap-2 border border-border dark:border-[#8A6FA0]/30 shadow-lg hover:shadow-xl"
                   >
                     <svg
                       className="w-5 h-5"
@@ -814,7 +826,7 @@ export default function OrganizationDetailPage() {
                   </a>
                 ) : (
                   <div
-                    className="px-3 py-1.5 bg-[#271E37]/40 text-white/50 rounded-lg text-sm font-medium flex items-center gap-2 border border-[#8A6FA0]/20 cursor-not-allowed"
+                    className="px-3 py-1.5 bg-muted/30 dark:bg-[#271E37]/40 text-muted-foreground/50 dark:text-white/50 rounded-lg text-sm font-medium flex items-center gap-2 border border-border/50 dark:border-[#8A6FA0]/20 cursor-not-allowed"
                     title="GitHub link not available"
                   >
                     <svg
@@ -836,7 +848,7 @@ export default function OrganizationDetailPage() {
                     href={organization.twitter_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-white/70 hover:text-white transition-colors p-2 hover:bg-[#8A6FA0]/20 rounded-lg"
+                    className="text-muted-foreground dark:text-white/70 hover:text-foreground dark:hover:text-white transition-colors p-2 hover:bg-muted/50 dark:hover:bg-[#8A6FA0]/20 rounded-lg"
                     title="Twitter"
                   >
                     <svg
@@ -851,7 +863,7 @@ export default function OrganizationDetailPage() {
                 {organization.contact_email && (
                   <a
                     href={`mailto:${organization.contact_email}`}
-                    className="text-white/70 hover:text-white transition-colors p-2 hover:bg-[#8A6FA0]/20 rounded-lg"
+                    className="text-muted-foreground dark:text-white/70 hover:text-foreground dark:hover:text-white transition-colors p-2 hover:bg-muted/50 dark:hover:bg-[#8A6FA0]/20 rounded-lg"
                     title="Email"
                   >
                     <svg
@@ -874,7 +886,7 @@ export default function OrganizationDetailPage() {
                     href={organization.blog_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-white/70 hover:text-white transition-colors p-2 hover:bg-[#8A6FA0]/20 rounded-lg"
+                    className="text-muted-foreground dark:text-white/70 hover:text-foreground dark:hover:text-white transition-colors p-2 hover:bg-muted/50 dark:hover:bg-[#8A6FA0]/20 rounded-lg"
                     title="Blog"
                   >
                     <svg
@@ -897,7 +909,7 @@ export default function OrganizationDetailPage() {
                     href={organization.ideas_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs px-3 py-1 bg-[#8A6FA0]/20 text-[#B899D6] rounded-full border border-[#8A6FA0]/30 hover:bg-[#8A6FA0]/30 transition-colors"
+                    className="text-xs px-3 py-1 bg-[#8A6FA0]/20 dark:bg-[#8A6FA0]/20 text-[#6B4F7F] dark:text-[#B899D6] rounded-full border border-[#8A6FA0]/30 dark:border-[#8A6FA0]/30 hover:bg-[#8A6FA0]/30 dark:hover:bg-[#8A6FA0]/30 transition-colors font-medium"
                   >
                     View Ideas List
                   </a>
@@ -907,7 +919,7 @@ export default function OrganizationDetailPage() {
                     href={organization.guide_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs px-3 py-1 bg-[#8A6FA0]/20 text-[#B899D6] rounded-full border border-[#8A6FA0]/30 hover:bg-[#8A6FA0]/30 transition-colors"
+                    className="text-xs px-3 py-1 bg-[#8A6FA0]/20 dark:bg-[#8A6FA0]/20 text-[#6B4F7F] dark:text-[#B899D6] rounded-full border border-[#8A6FA0]/30 dark:border-[#8A6FA0]/30 hover:bg-[#8A6FA0]/30 dark:hover:bg-[#8A6FA0]/30 transition-colors font-medium"
                   >
                     Contribution Guidelines
                   </a>
@@ -917,14 +929,14 @@ export default function OrganizationDetailPage() {
 
             {/* Years Filter */}
             {allYears.length > 0 && (
-              <div className="bg-[#271E37]/40 backdrop-blur-md rounded-xl p-4 border border-[#8A6FA0]/30 shadow-lg">
+              <div className="bg-card/50 dark:bg-[#271E37]/40 backdrop-blur-md rounded-xl p-4 border border-border dark:border-[#8A6FA0]/30 shadow-lg">
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => setSelectedYear(null)}
-                    className={`px-3 py-1 text-sm rounded-full border transition-colors ${
+                    className={`px-3 py-1 text-sm rounded-full border transition-colors font-medium ${
                       selectedYear === null
                         ? "bg-teal-600 text-white border-teal-600 shadow-lg"
-                        : "bg-[#271E37]/60 text-white/70 border-[#8A6FA0]/30 hover:bg-[#8A6FA0]/20 hover:text-white"
+                        : "bg-muted/50 dark:bg-[#271E37]/60 text-foreground dark:text-white/70 border-border dark:border-[#8A6FA0]/30 hover:bg-muted dark:hover:bg-[#8A6FA0]/20 hover:text-foreground dark:hover:text-white"
                     }`}
                   >
                     All Years
@@ -933,10 +945,10 @@ export default function OrganizationDetailPage() {
                     <button
                       key={year}
                       onClick={() => setSelectedYear(year)}
-                      className={`px-3 py-1 text-sm rounded-full border transition-colors ${
+                      className={`px-3 py-1 text-sm rounded-full border transition-colors font-medium ${
                         selectedYear === year
                           ? "bg-teal-600 text-white border-teal-600 shadow-lg"
-                          : "bg-[#271E37]/60 text-white/70 border-[#8A6FA0]/30 hover:bg-[#8A6FA0]/20 hover:text-white"
+                          : "bg-muted/50 dark:bg-[#271E37]/60 text-foreground dark:text-white/70 border-border dark:border-[#8A6FA0]/30 hover:bg-muted dark:hover:bg-[#8A6FA0]/20 hover:text-foreground dark:hover:text-white"
                       }`}
                     >
                       {year}
@@ -949,8 +961,8 @@ export default function OrganizationDetailPage() {
             {/* Technologies */}
             {organization.technologies &&
               organization.technologies.length > 0 && (
-                <div className="bg-[#271E37]/40 backdrop-blur-md rounded-xl p-4 border border-[#8A6FA0]/30 shadow-lg">
-                  <h3 className="text-sm font-semibold text-white mb-3">
+                <div className="bg-card/50 dark:bg-[#271E37]/40 backdrop-blur-md rounded-xl p-4 border border-border dark:border-[#8A6FA0]/30 shadow-lg">
+                  <h3 className="text-sm font-semibold text-foreground dark:text-white mb-3">
                     Technologies
                   </h3>
                   <div className="flex flex-wrap gap-2">
@@ -961,7 +973,7 @@ export default function OrganizationDetailPage() {
                       return (
                         <span
                           key={index}
-                          className="px-3 py-1 text-xs font-medium rounded-full bg-[#8A6FA0]/20 text-[#B899D6] border border-[#8A6FA0]/30 flex items-center gap-1.5"
+                          className="px-3 py-1 text-xs font-medium rounded-full bg-[#8A6FA0]/20 dark:bg-[#8A6FA0]/20 text-[#6B4F7F] dark:text-[#B899D6] border border-[#8A6FA0]/30 dark:border-[#8A6FA0]/30 flex items-center gap-1.5"
                           title={tech}
                         >
                           {logoUrl && (
@@ -988,8 +1000,8 @@ export default function OrganizationDetailPage() {
 
             {/* Topics */}
             {organization.topics && organization.topics.length > 0 && (
-              <div className="bg-[#271E37]/40 backdrop-blur-md rounded-xl p-4 border border-[#8A6FA0]/30 shadow-lg">
-                <h3 className="text-sm font-semibold text-white mb-3">
+              <div className="bg-card/50 dark:bg-[#271E37]/40 backdrop-blur-md rounded-xl p-4 border border-border dark:border-[#8A6FA0]/30 shadow-lg">
+                <h3 className="text-sm font-semibold text-foreground dark:text-white mb-3">
                   Topics
                 </h3>
                 <div className="flex flex-wrap gap-2">
@@ -999,7 +1011,7 @@ export default function OrganizationDetailPage() {
                     return (
                       <span
                         key={index}
-                        className="px-3 py-1 text-xs font-medium rounded-full bg-[#8A6FA0]/20 text-[#B899D6] border border-[#8A6FA0]/30"
+                        className="px-3 py-1 text-xs font-medium rounded-full bg-[#8A6FA0]/20 dark:bg-[#8A6FA0]/20 text-[#6B4F7F] dark:text-[#B899D6] border border-[#8A6FA0]/30 dark:border-[#8A6FA0]/30"
                         title={topic}
                       >
                         {normalizedTopic}
@@ -1011,9 +1023,9 @@ export default function OrganizationDetailPage() {
             )}
 
             {/* Past Projects */}
-            <div className="bg-[#271E37]/40 backdrop-blur-md rounded-xl p-6 border border-[#8A6FA0]/30 shadow-lg">
+            <div className="bg-card/50 dark:bg-[#271E37]/40 backdrop-blur-md rounded-xl p-6 border border-border dark:border-[#8A6FA0]/30 shadow-lg">
               <h3 className="text-xl font-semibold mb-4">
-                <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-foreground via-[#8A6FA0] to-foreground dark:from-white dark:via-[#B899D6] dark:to-white bg-clip-text text-transparent">
                   Past Projects
                 </span>
               </h3>
@@ -1029,7 +1041,7 @@ export default function OrganizationDetailPage() {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8 text-white/50">
+                <div className="text-center py-8 text-muted-foreground dark:text-white/50">
                   <p>No projects available for the selected year.</p>
                 </div>
               )}
@@ -1038,12 +1050,12 @@ export default function OrganizationDetailPage() {
 
           {/* Right Column - Chart */}
           <div className="lg:col-span-1">
-            <div className="bg-[#271E37]/40 backdrop-blur-md rounded-xl p-6 border border-[#8A6FA0]/30 shadow-lg sticky top-20">
+            <div className="bg-card/50 dark:bg-[#271E37]/40 backdrop-blur-md rounded-xl p-6 border border-border dark:border-[#8A6FA0]/30 shadow-lg sticky top-20">
               <ProjectsChart organization={organization} />
 
               {/* Participation Programs */}
-              <div className="mt-6 pt-6 border-t border-[#8A6FA0]/30">
-                <h3 className="text-sm font-semibold text-white mb-3">
+              <div className="mt-6 pt-6 border-t border-border dark:border-[#8A6FA0]/30">
+                <h3 className="text-sm font-semibold text-foreground dark:text-white mb-3">
                   Programs
                 </h3>
                 <div className="space-y-2">
@@ -1056,7 +1068,7 @@ export default function OrganizationDetailPage() {
                       >
                         {participation.program}
                       </span>
-                      <span className="text-xs text-white/70">
+                      <span className="text-xs text-muted-foreground dark:text-white/70">
                         {participation.years.length} year
                         {participation.years.length !== 1 ? "s" : ""}
                       </span>
@@ -1067,8 +1079,8 @@ export default function OrganizationDetailPage() {
 
               {/* Discover More */}
               {relatedOrgs.length > 0 && (
-                <div className="mt-6 pt-6 border-t border-[#8A6FA0]/30">
-                  <h3 className="text-sm font-semibold text-white mb-3">
+                <div className="mt-6 pt-6 border-t border-border dark:border-[#8A6FA0]/30">
+                  <h3 className="text-sm font-semibold text-foreground dark:text-white mb-3">
                     Discover More
                   </h3>
                   <div className="space-y-2">
@@ -1076,11 +1088,11 @@ export default function OrganizationDetailPage() {
                       <Link
                         key={org._id}
                         href={`/organizations/${org.slug}`}
-                        className="block p-2 rounded-lg hover:bg-[#8A6FA0]/20 transition-colors"
+                        className="block p-2 rounded-lg hover:bg-muted/50 dark:hover:bg-[#8A6FA0]/20 transition-colors"
                       >
                         <div className="flex items-center gap-2">
                           {org.image_url ? (
-                            <div className="flex-shrink-0 w-8 h-8 relative rounded-lg overflow-hidden bg-[#271E37]/60">
+                            <div className="flex-shrink-0 w-8 h-8 relative rounded-lg overflow-hidden bg-muted/50 dark:bg-[#271E37]/60">
                               <Image
                                 src={org.image_url}
                                 alt={org.name}
@@ -1096,11 +1108,11 @@ export default function OrganizationDetailPage() {
                               />
                             </div>
                           ) : (
-                            <div className="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-[#533F67]/30 to-[#8A6FA0]/30 rounded-lg flex items-center justify-center text-white text-xs font-semibold border border-[#8A6FA0]/30">
+                            <div className="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-accent/20 to-primary/20 dark:from-[#533F67]/30 dark:to-[#8A6FA0]/30 rounded-lg flex items-center justify-center text-foreground dark:text-white text-xs font-semibold border border-border dark:border-[#8A6FA0]/30">
                               {org.name.substring(0, 2).toUpperCase()}
                             </div>
                           )}
-                          <span className="text-sm text-white/70 hover:text-white transition-colors truncate">
+                          <span className="text-sm text-muted-foreground dark:text-white/70 hover:text-foreground dark:hover:text-white transition-colors truncate">
                             {org.name}
                           </span>
                         </div>
