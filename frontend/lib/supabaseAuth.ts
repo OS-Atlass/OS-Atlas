@@ -145,6 +145,7 @@ function recordSuccess(): void {
 }
 
 export interface User {
+  isMentor?: boolean
   _id: string
   supabaseId?: string
   githubId?: string

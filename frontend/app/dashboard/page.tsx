@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import { useAuth } from "@/contexts/AuthContext"
 import Link from "next/link"
 import {
@@ -29,6 +30,7 @@ interface DashboardStats {
 
 export default function DashboardPage() {
   const { user, isAuthenticated, loading: authLoading } = useAuth()
+  const router = useRouter()
   const [stats, setStats] = useState<DashboardStats>({
     wishlistCount: 0,
     alertsCount: 0,
@@ -40,12 +42,32 @@ export default function DashboardPage() {
       return
     }
 
-    if (isAuthenticated) {
+    // Check if user is a mentor and redirect to mentor portal
+    if (isAuthenticated && user) {
+      // Check both user object and localStorage for isMentor flag
+      let isMentor = user.isMentor || false
+      if (!isMentor) {
+        const storedUser = localStorage.getItem("user")
+        if (storedUser) {
+          try {
+            const parsedUser = JSON.parse(storedUser)
+            isMentor = parsedUser.isMentor || false
+          } catch (e) {
+            console.error("Failed to parse stored user:", e)
+          }
+        }
+      }
+      
+      if (isMentor) {
+        console.log("✅ Dashboard: User is mentor, redirecting to /mentor-portal")
+        router.push("/mentor-portal")
+        return
+      }
       fetchDashboardStats()
     } else {
       setLoading(false)
     }
-  }, [isAuthenticated, authLoading])
+  }, [isAuthenticated, authLoading, user, router])
 
   const fetchDashboardStats = async () => {
     setLoading(true)

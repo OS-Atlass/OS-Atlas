@@ -32,33 +32,132 @@ export function LoginForm() {
     setError(null)
 
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/auth/login`,
+      const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000"
+      
+      // Try Supabase auth first (for mentors and Supabase users)
+      let response = await fetch(
+        `${API_BASE_URL}/api/supabase-auth/login`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
-          credentials: "include", // Important: allows cookies to be sent/received
+          credentials: "include",
           body: JSON.stringify(formData),
         }
       )
 
-      const data = await response.json()
+      let data = await response.json()
 
+      // If Supabase login fails, try the old MongoDB auth route (for legacy users)
       if (!response.ok) {
-        throw new Error(data.error || "Login failed")
+        response = await fetch(
+          `${API_BASE_URL}/api/auth/login`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
+            body: JSON.stringify(formData),
+          }
+        )
+
+        data = await response.json()
       }
 
-      // Tokens are now in HttpOnly cookies
-      // Only store minimal non-sensitive flag
-      localStorage.setItem("isAuthenticated", "true")
+      if (!response.ok) {
+        throw new Error(data.error || "Invalid email or password")
+      }
 
-      // Redirect
-      router.push("/dashboard")
+      // Store tokens if provided - use auth_token key for compatibility with getToken()
+      if (data.accessToken) {
+        localStorage.setItem("auth_token", data.accessToken) // Use auth_token key
+        localStorage.setItem("access_token", data.accessToken) // Also store as access_token for compatibility
+        if (data.refreshToken) {
+          localStorage.setItem("refresh_token", data.refreshToken)
+        }
+        if (data.supabaseSession?.access_token) {
+          localStorage.setItem("supabase_session", data.supabaseSession.access_token)
+        }
+      }
+
+      // Store minimal auth flag
+      localStorage.setItem("isAuthenticated", "true")
+      localStorage.setItem("authProvider", "local")
+
+      // Store user data
+      if (data.user) {
+        // Ensure isMentor is set (check both user object and separate field for backward compatibility)
+        if (data.isMentor !== undefined && !data.user.isMentor) {
+          data.user.isMentor = data.isMentor
+        }
+        // Make sure isMentor is explicitly set
+        data.user.isMentor = data.user.isMentor || data.isMentor || false
+        
+        console.log("🔍 Login - Raw user data from backend:", data.user)
+        console.log("🔍 Login - isMentor flag:", data.user.isMentor)
+        
+        localStorage.setItem("user", JSON.stringify(data.user))
+        
+        // If isMentor is false, double-check with backend API
+        let isMentor = data.user.isMentor || false
+        const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000"
+        if (!isMentor && data.accessToken) {
+          // Check mentor status from backend
+          try {
+            const statusResponse = await fetch(`${API_BASE}/api/mentor/check-status`, {
+              headers: {
+                Authorization: `Bearer ${data.accessToken}`,
+              },
+            })
+            if (statusResponse.ok) {
+              const statusData = await statusResponse.json()
+              isMentor = statusData.isMentor || false
+              if (isMentor) {
+                // Update user object with correct isMentor flag
+                data.user.isMentor = true
+                localStorage.setItem("user", JSON.stringify(data.user))
+                console.log("✅ Updated user isMentor flag to true from backend check")
+              } else {
+                console.log("⚠️ User is not marked as mentor in database. Please contact admin to set isMentor: true")
+              }
+            }
+          } catch (err) {
+            console.error("Error checking mentor status:", err)
+          }
+        }
+        
+        console.log("🔍 Login - Final isMentor:", isMentor, "User data:", data.user)
+        
+        // Trigger AuthContext update
+        window.dispatchEvent(
+          new CustomEvent("auth-token-stored", {
+            detail: { isNewLogin: true, forceVerify: true },
+          })
+        )
+        
+        // Redirect immediately based on isMentor flag
+        if (isMentor) {
+          console.log("✅ Redirecting mentor to /mentor-portal")
+          // Use replace to prevent back button issues
+          router.replace("/mentor-portal")
+        } else {
+          console.log("✅ Redirecting user to /dashboard")
+          router.replace("/dashboard")
+        }
+      } else {
+        router.push("/dashboard")
+      }
     } catch (err) {
+      console.error("Login error:", err)
       if (err instanceof Error) {
-        setError(err.message)
+        // Check if it's a connection error
+        if (err.message.includes("Failed to fetch") || err.message.includes("ERR_CONNECTION_REFUSED")) {
+          setError("Cannot connect to server. Please make sure the backend server is running on port 4000.")
+        } else {
+          setError(err.message)
+        }
       } else {
         setError("An unexpected error occurred")
       }

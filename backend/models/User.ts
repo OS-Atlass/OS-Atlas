@@ -22,6 +22,7 @@ export interface IUser extends Document {
   emailVerificationOTP?: string;
   emailVerificationOTPExpires?: Date;
   totalActiveTime?: number; // in seconds
+  isMentor?: boolean; // True if user is an approved mentor
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -101,6 +102,10 @@ const userSchema = new Schema<IUser>(
     totalActiveTime: {
       type: Number,
       default: 0, // in seconds
+    },
+    isMentor: {
+      type: Boolean,
+      default: false,
     },
   },
   {

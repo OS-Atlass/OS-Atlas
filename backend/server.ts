@@ -25,6 +25,10 @@ const communitySuggestionRoutes = (await import("./routes/communitySuggestionRou
 const analyticsRoutes = (await import("./routes/analyticsRoutes.js")).default;
 const adminRoutes = (await import("./routes/adminRoutes.js")).default;
 const adminAuthRoutes = (await import("./routes/adminAuthRoutes.js")).default;
+const mentorRoutes = (await import("./routes/mentorRoutes.js")).default;
+const sessionRoutes = (await import("./routes/sessionRoutes.js")).default;
+const uploadRoutes = (await import("./routes/uploadRoutes.js")).default;
+const mentorSlotRoutes = (await import("./routes/mentorSlotRoutes.js")).default;
 
 const app: Express = express();
 
@@ -117,6 +121,12 @@ app.use("/api/community-suggestions", communitySuggestionRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/admin-auth", adminAuthRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/mentor", mentorRoutes);
+app.use("/api/sessions", sessionRoutes);
+app.use("/api/upload", uploadRoutes);
+app.use("/api/mentor-slots", mentorSlotRoutes);
+// Serve uploaded files
+app.use("/uploads", express.static("uploads"));
 
 const PORT = process.env.PORT || 4000;
 

@@ -1,16 +1,75 @@
 "use client"
 
-import { ReactNode, CSSProperties } from "react"
+import { ReactNode, CSSProperties, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import { AppSidebar } from "@/components/app-sidebar"
 import { SiteHeader } from "@/components/site-header"
 import { ProtectedRoute } from "@/components/ProtectedRoute"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
+import { useAuth } from "@/contexts/AuthContext"
 
 interface DashboardLayoutProps {
   children: ReactNode
 }
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
+  const { user, isAuthenticated, loading } = useAuth()
+  const router = useRouter()
+
+  useEffect(() => {
+    // Redirect mentors to mentor portal if they somehow land on student dashboard
+    if (!loading && isAuthenticated && user) {
+      let isMentor = user.isMentor || false
+      if (!isMentor) {
+        const storedUser = localStorage.getItem("user")
+        if (storedUser) {
+          try {
+            const parsedUser = JSON.parse(storedUser)
+            isMentor = parsedUser.isMentor || false
+          } catch (e) {
+            console.error("Failed to parse stored user:", e)
+          }
+        }
+      }
+      
+      if (isMentor) {
+        console.log("✅ Dashboard Layout: User is mentor, redirecting to /mentor-portal")
+        router.replace("/mentor-portal")
+      }
+    }
+  }, [user, isAuthenticated, loading, router])
+
+  // Show loading while checking
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#8A6FA0] mb-4"></div>
+          <p className="text-white/70">Loading...</p>
+        </div>
+      </div>
+    )
+  }
+
+  // Don't render student dashboard if user is a mentor
+  if (isAuthenticated && user) {
+    let isMentor = user.isMentor || false
+    if (!isMentor) {
+      const storedUser = localStorage.getItem("user")
+      if (storedUser) {
+        try {
+          const parsedUser = JSON.parse(storedUser)
+          isMentor = parsedUser.isMentor || false
+        } catch (e) {
+          // Ignore
+        }
+      }
+    }
+    if (isMentor) {
+      return null // Will redirect
+    }
+  }
+
   return (
     <ProtectedRoute>
       <SidebarProvider

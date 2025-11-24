@@ -343,6 +343,21 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
       });
     }
 
+    // Check if user has an approved mentor application and set isMentor flag
+    if (!user.isMentor) {
+      const MentorApplication = (await import("../models/MentorApplication.js")).default;
+      const approvedApplication = await MentorApplication.findOne({
+        email: user.email.toLowerCase(),
+        status: "APPROVED",
+      });
+      
+      if (approvedApplication) {
+        user.isMentor = true;
+        await user.save();
+        console.log(`✅ Auto-set isMentor=true for user ${user.email} based on approved application`);
+      }
+    }
+
     const { accessToken, refreshToken } = generateTokenPair((user._id as any).toString());
 
     user.refreshToken = refreshToken;
@@ -351,6 +366,9 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
     const userResponse = user.toObject();
     delete userResponse.password;
     delete userResponse.refreshToken;
+    
+    // Ensure isMentor is included in user object
+    userResponse.isMentor = user.isMentor || false;
 
     // Log activity
     await Activity.create({
@@ -619,7 +637,11 @@ router.get("/verify", verifyLimiter, async (req: Request, res: Response) => {
       return res.status(401).json({ error: "User not found" });
     }
 
-    res.json({ user, valid: true });
+    const userResponse = user.toObject();
+    // Ensure isMentor is included in user object
+    userResponse.isMentor = user.isMentor || false;
+
+    res.json({ user: userResponse, valid: true });
   } catch (error: any) {
     res.status(401).json({ error: "Invalid token", message: error.message });
   }
