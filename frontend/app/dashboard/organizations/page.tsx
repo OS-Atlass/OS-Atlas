@@ -326,8 +326,8 @@ function OrganizationsPageContent() {
     if (programParam && ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)) {
       return [programParam as ProgramName]
     }
-    // Default to GSoC if no program is specified
-    return ["GSoC"]
+    // Return empty array when no program is specified - modal will be shown
+    return []
   }, [searchParams])
 
   // Initialize selectedPrograms directly from URL to prevent flash
