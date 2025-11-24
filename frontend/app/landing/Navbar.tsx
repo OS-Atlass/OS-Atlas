@@ -2,14 +2,13 @@
 
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { Menu, X } from "lucide-react"
+import { Menu, X, LogOut } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
 import { useAuth } from "@/contexts/AuthContext"
-import { ThemeSwitcher } from "@/components/theme-switcher"
 
 export default function Navbar() {
-  const { user, isAuthenticated, loading } = useAuth()
+  const { user, isAuthenticated, loading, logout } = useAuth()
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
@@ -122,6 +121,19 @@ export default function Navbar() {
                     Dashboard
                   </Link>
                 </motion.div>
+                {/* Logout button */}
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <button
+                    onClick={logout}
+                    className="p-2.5 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-xl text-white transition-all duration-300 shadow-lg hover:shadow-xl border border-white/20 hover:border-white/30"
+                    aria-label="Logout"
+                  >
+                    <LogOut className="w-5 h-5" />
+                  </button>
+                </motion.div>
               </div>
             ) : (
               <>
@@ -144,7 +156,6 @@ export default function Navbar() {
                 </motion.div>
               </>
             )}
-            <ThemeSwitcher />
           </div>
 
           {/* Mobile Menu Button */}
@@ -224,6 +235,17 @@ export default function Navbar() {
                 >
                   Dashboard
                 </Link>
+                <button
+                  onClick={() => {
+                    setIsMobileMenuOpen(false)
+                    logout()
+                  }}
+                  className="flex items-center justify-center gap-2 w-full px-4 py-2 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg text-white transition-all font-medium border border-white/20 hover:border-white/30"
+                  aria-label="Logout"
+                >
+                  <LogOut className="w-5 h-5" />
+                  <span>Logout</span>
+                </button>
               </>
             ) : (
               <>
@@ -243,11 +265,6 @@ export default function Navbar() {
                 </Link>
               </>
             )}
-            <div className="pt-4 border-t border-border dark:border-[#8A6FA0]/30 mt-4">
-              <div className="flex items-center justify-center">
-                <ThemeSwitcher />
-              </div>
-            </div>
           </motion.div>
         )}
       </div>
