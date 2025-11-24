@@ -14,7 +14,6 @@ import { Scale } from "lucide-react"
 import { fetchOrganizations, Organization } from "@/lib/api"
 import FilterSidebar from "@/components/FilterSidebar"
 import OrganizationGrid from "@/components/OrganizationGrid"
-import ProgramSelectionModal from "@/components/ProgramSelectionModal"
 
 type ProgramName = "GSoC" | "LFX" | "SoB" | "ESoC"
 
@@ -327,7 +326,7 @@ function OrganizationsPageContent() {
     return false
   }, [searchParams])
 
-  const [showProgramModal, setShowProgramModal] = useState(shouldShowModal)
+  const [, setShowProgramModal] = useState(shouldShowModal)
 
   // Handle redirect to last opened program (only on initial load, optional)
   useEffect(() => {
@@ -778,14 +777,6 @@ function OrganizationsPageContent() {
 
   return (
     <>
-      {/* Program Selection Modal - Only show if no program selected and modal explicitly requested */}
-      {showProgramModal && selectedPrograms.length === 0 && (
-        <ProgramSelectionModal
-          isOpen={showProgramModal}
-          onClose={() => setShowProgramModal(false)}
-        />
-      )}
-
       {/* Hero Section */}
       <div className="relative border-b border-[#8A6FA0]/30">
         <div className="relative w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
