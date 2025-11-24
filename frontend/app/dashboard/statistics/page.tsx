@@ -466,7 +466,8 @@ export default function StatisticsPage() {
       if (data?.activePayload?.[0]?.payload) {
         const payload = data.activePayload[0].payload
         if (payload.year) {
-          setSelectedYear(parseInt(payload.year))
+          const yearValue = typeof payload.year === 'number' ? payload.year : parseInt(payload.year)
+          setSelectedYear(yearValue)
         }
       }
     },
