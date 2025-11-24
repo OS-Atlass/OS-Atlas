@@ -45,7 +45,7 @@ const programs = [
         alt="Linux Foundation Mentorship"
         width={80}
         height={80}
-        className="w-20 h-20 object-contain brightness-0 invert"
+        className="w-20 h-20 object-contain dark:brightness-0 dark:invert"
         unoptimized
       />
     ),
@@ -103,7 +103,7 @@ export default function ProgramCards() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.8 }}
-        className="text-sm text-white/70 mb-8 font-semibold uppercase tracking-wide text-center"
+        className="text-sm text-muted-foreground dark:text-white/70 mb-8 font-semibold uppercase tracking-wide text-center"
       >
         Explore Organizations by Program
       </motion.p>
@@ -119,44 +119,51 @@ export default function ProgramCards() {
           >
             <Link href={program.href} className="group relative block h-full">
               <div
-                className={`relative h-full p-8 bg-gradient-to-br ${program.bgGradient} backdrop-blur-md border-2 ${program.borderColor} ${program.hoverBorderColor} rounded-2xl transition-all duration-300 hover:shadow-2xl ${program.shadowColor} overflow-hidden`}
+                className={`relative h-full p-8 bg-card dark:bg-transparent backdrop-blur-md border-2 ${program.borderColor} ${program.hoverBorderColor} rounded-2xl transition-all duration-300 hover:shadow-2xl ${program.shadowColor} overflow-hidden shadow-lg dark:shadow-none`}
               >
-                {/* Shine effect on hover */}
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
+                {/* Gradient overlay - more visible in light mode, full in dark mode */}
+                <div
+                  className={`absolute inset-0 bg-gradient-to-br ${program.bgGradient} opacity-[0.35] dark:opacity-100 pointer-events-none rounded-2xl`}
+                />
+                {/* Content wrapper with z-index */}
+                <div className="relative z-10">
+                  {/* Shine effect on hover */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 dark:via-white/10 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 rounded-2xl" />
 
-                {/* Logo Container */}
-                <div className="flex justify-center mb-6">
-                  <div className="relative">
-                    <div
-                      className={`absolute inset-0 bg-gradient-to-br ${program.glowGradient} rounded-full blur-xl opacity-50 group-hover:opacity-75 transition-opacity`}
-                    />
-                    <div className="relative group-hover:scale-110 transition-transform duration-300">
-                      {program.logo}
+                  {/* Logo Container */}
+                  <div className="flex justify-center mb-6">
+                    <div className="relative">
+                      <div
+                        className={`absolute inset-0 bg-gradient-to-br ${program.glowGradient} rounded-full blur-xl opacity-40 dark:opacity-50 group-hover:opacity-60 dark:group-hover:opacity-75 transition-opacity`}
+                      />
+                      <div className="relative group-hover:scale-110 transition-transform duration-300">
+                        {program.logo}
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Program Name */}
-                <h3
-                  className={`text-2xl font-bold text-white mb-2 text-center ${program.hoverTextColor} transition-colors`}
-                >
-                  {program.name}
-                </h3>
-
-                {/* Full Name */}
-                <p className="text-sm text-white/70 text-center mb-4 group-hover:text-white/90 transition-colors">
-                  {program.fullName}
-                </p>
-
-                {/* Arrow Icon */}
-                <div className="flex justify-center">
-                  <div
-                    className={`flex items-center gap-2 text-white/60 ${program.hoverTextColor} transition-colors`}
+                  {/* Program Name */}
+                  <h3
+                    className={`text-2xl font-bold text-foreground dark:text-white mb-2 text-center ${program.hoverTextColor} transition-colors`}
                   >
-                    <span className="text-sm font-medium">
-                      Explore all organizations
-                    </span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    {program.name}
+                  </h3>
+
+                  {/* Full Name */}
+                  <p className="text-sm text-muted-foreground dark:text-white/70 text-center mb-4 group-hover:text-foreground/90 dark:group-hover:text-white/90 transition-colors">
+                    {program.fullName}
+                  </p>
+
+                  {/* Arrow Icon */}
+                  <div className="flex justify-center">
+                    <div
+                      className={`flex items-center gap-2 text-muted-foreground dark:text-white/60 ${program.hoverTextColor} transition-colors`}
+                    >
+                      <span className="text-sm font-medium">
+                        Explore all organizations
+                      </span>
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    </div>
                   </div>
                 </div>
               </div>

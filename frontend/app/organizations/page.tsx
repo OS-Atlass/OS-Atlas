@@ -778,7 +778,7 @@ function OrganizationsPageContent() {
   return (
     <>
       {/* Hero Section */}
-      <div className="relative border-b border-[#8A6FA0]/30">
+      <div className="relative border-b border-border dark:border-[#8A6FA0]/30">
         <div className="relative w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Title and Description */}
           <div className="mb-6">
@@ -789,17 +789,17 @@ function OrganizationsPageContent() {
                     loading && !initialLoad ? "opacity-70" : ""
                   }`}
                 >
-                  <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-foreground via-[#8A6FA0] to-foreground dark:from-white dark:via-[#B899D6] dark:to-white bg-clip-text text-transparent">
                     {selectedPrograms[0]} Organizations
                     {loading && !initialLoad && (
                       <span className="ml-3 inline-block">
-                        <div className="w-5 h-5 border-2 border-[#B899D6]/50 border-t-[#B899D6] rounded-full animate-spin"></div>
+                        <div className="w-5 h-5 border-2 border-accent/50 dark:border-[#B899D6]/50 border-t-accent dark:border-t-[#B899D6] rounded-full animate-spin"></div>
                       </span>
                     )}
                   </span>
                 </h1>
                 <p
-                  className={`text-white/70 text-base transition-opacity ${
+                  className={`text-muted-foreground dark:text-white/70 text-base transition-opacity ${
                     loading && !initialLoad ? "opacity-60" : ""
                   }`}
                 >
@@ -810,11 +810,11 @@ function OrganizationsPageContent() {
             ) : (
               <>
                 <h1 className="text-3xl font-bold mb-2">
-                  <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-foreground via-[#8A6FA0] to-foreground dark:from-white dark:via-[#B899D6] dark:to-white bg-clip-text text-transparent">
                     Explore Organizations
                   </span>
                 </h1>
-                <p className="text-white/70 text-base">
+                <p className="text-muted-foreground dark:text-white/70 text-base">
                   Find the perfect open source organization for your mentorship
                   journey
                 </p>
@@ -825,7 +825,7 @@ function OrganizationsPageContent() {
           {/* Program Selector - Always Visible */}
           <div className="mb-6">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-sm font-medium text-white/70">
+              <span className="text-sm font-medium text-muted-foreground dark:text-white/70">
                 Filter by program:
               </span>
               {[
@@ -951,7 +951,7 @@ function OrganizationsPageContent() {
                       localStorage.removeItem("lastOpenedProgram")
                     }
                   }}
-                  className="px-3 py-2 text-sm text-white/70 hover:text-white border border-white/20 hover:border-white/40 rounded-lg transition-all"
+                  className="px-3 py-2 text-sm text-muted-foreground dark:text-white/70 hover:text-foreground dark:hover:text-white border border-border dark:border-white/20 hover:border-foreground/50 dark:hover:border-white/40 rounded-lg transition-all"
                 >
                   Clear All
                 </button>
@@ -980,10 +980,10 @@ function OrganizationsPageContent() {
                       loadOrganizations()
                     }
                   }}
-                  className="w-full px-5 py-3 pl-12 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 text-white placeholder:text-white/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:border-[#8A6FA0]/50 transition-all shadow-lg"
+                  className="w-full px-5 py-3 pl-12 bg-card/50 dark:bg-[#271E37]/40 backdrop-blur-md border border-border dark:border-[#8A6FA0]/30 text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-white/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:border-[#8A6FA0]/50 transition-all shadow-lg"
                 />
                 <svg
-                  className="absolute left-4 top-3.5 w-5 h-5 text-white/70"
+                  className="absolute left-4 top-3.5 w-5 h-5 text-muted-foreground dark:text-white/70"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -1017,12 +1017,12 @@ function OrganizationsPageContent() {
 
             {/* Results Count */}
             {loading && initialLoad ? (
-              <div className="px-5 py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white/70 text-sm font-medium whitespace-nowrap">
+              <div className="px-5 py-3 bg-muted/50 dark:bg-[#533F67]/50 border border-border dark:border-[#8A6FA0]/30 rounded-xl text-muted-foreground dark:text-white/70 text-sm font-medium whitespace-nowrap">
                 Loading...
               </div>
             ) : (
               <div
-                className={`px-5 py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white text-sm font-semibold whitespace-nowrap shadow-lg transition-opacity ${
+                className={`px-5 py-3 bg-muted/50 dark:bg-[#533F67]/50 border border-border dark:border-[#8A6FA0]/30 rounded-xl text-foreground dark:text-white text-sm font-semibold whitespace-nowrap shadow-lg transition-opacity ${
                   loading && !initialLoad ? "opacity-50" : ""
                 }`}
               >
@@ -1063,7 +1063,7 @@ function OrganizationsPageContent() {
 
           {/* Mobile Filter Button */}
           <div className="lg:hidden">
-            <button className="w-full px-4 py-3 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl font-medium text-white hover:bg-[#271E37]/60 transition-colors shadow-lg">
+            <button className="w-full px-4 py-3 bg-card/50 dark:bg-[#271E37]/40 backdrop-blur-md border border-border dark:border-[#8A6FA0]/30 rounded-xl font-medium text-foreground dark:text-white hover:bg-muted dark:hover:bg-[#271E37]/60 transition-colors shadow-lg">
               <span className="flex items-center justify-center gap-2">
                 <svg
                   className="w-5 h-5"
@@ -1112,10 +1112,10 @@ function OrganizationsPageContent() {
               <div className="text-center py-20">
                 <div className="inline-flex flex-col items-center gap-4">
                   <div className="relative">
-                    <div className="w-12 h-12 border-3 border-white/20 rounded-full"></div>
+                    <div className="w-12 h-12 border-3 border-border dark:border-white/20 rounded-full"></div>
                     <div className="absolute top-0 left-0 w-12 h-12 border-3 border-[#8A6FA0] border-t-transparent rounded-full animate-spin"></div>
                   </div>
-                  <p className="text-white/70 font-medium">
+                  <p className="text-muted-foreground dark:text-white/70 font-medium">
                     Loading organizations...
                   </p>
                 </div>
@@ -1124,10 +1124,10 @@ function OrganizationsPageContent() {
               <div className="text-center py-20">
                 <div className="inline-flex flex-col items-center gap-4">
                   <div className="relative">
-                    <div className="w-12 h-12 border-3 border-white/20 rounded-full"></div>
+                    <div className="w-12 h-12 border-3 border-border dark:border-white/20 rounded-full"></div>
                     <div className="absolute top-0 left-0 w-12 h-12 border-3 border-[#8A6FA0] border-t-transparent rounded-full animate-spin"></div>
                   </div>
-                  <p className="text-white/70 font-medium">
+                  <p className="text-muted-foreground dark:text-white/70 font-medium">
                     Loading {selectedPrograms[0]} organizations...
                   </p>
                 </div>

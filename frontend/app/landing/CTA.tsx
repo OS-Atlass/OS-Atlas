@@ -55,7 +55,7 @@ export default function CTA() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8 }}
-          className="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 text-white rounded-full text-sm font-semibold mb-6 shadow-lg"
+          className="inline-flex items-center space-x-2 px-5 py-2.5 bg-muted/50 dark:bg-[#271E37]/40 backdrop-blur-md border border-border dark:border-[#8A6FA0]/30 text-foreground dark:text-white rounded-full text-sm font-semibold mb-6 shadow-lg"
         >
           <Users className="w-4 h-4" />
           <span>
@@ -76,7 +76,7 @@ export default function CTA() {
           transition={{ duration: 0.8, delay: 0.2 }}
           className="text-4xl sm:text-5xl lg:text-6xl font-extrabold mb-6 leading-tight"
         >
-          <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent drop-shadow-sm">
+          <span className="bg-gradient-to-r from-foreground via-[#8A6FA0] to-foreground dark:from-white dark:via-[#B899D6] dark:to-white bg-clip-text text-transparent drop-shadow-sm">
             Ready to Start Your
           </span>
           <br />
@@ -90,7 +90,7 @@ export default function CTA() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, delay: 0.4 }}
-          className="text-xl text-white/90 mb-10 max-w-2xl mx-auto leading-relaxed font-medium"
+          className="text-xl text-foreground/90 dark:text-white/90 mb-10 max-w-2xl mx-auto leading-relaxed font-medium"
         >
           Discover thousands of organizations, filter by technologies and
           programs, and find the perfect open-source opportunity for your
