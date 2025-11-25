@@ -5,7 +5,6 @@ import { useSearchParams, useRouter } from "next/navigation"
 import { AlertCircle } from "lucide-react"
 import { fetchTimelines, ProgramTimeline } from "@/lib/api"
 
-
 import { CalendarView } from "@/components/timeline/CalendarView"
 import { GanttView } from "@/components/timeline/GanttView"
 
@@ -87,7 +86,10 @@ const preFetchAllTimelines = async (): Promise<void> => {
       }
 
       saveTimelineCacheToStorage()
-      console.log("✅ Pre-fetched all timelines:", response.timelines?.length || 0)
+      console.log(
+        "✅ Pre-fetched all timelines:",
+        response.timelines?.length || 0
+      )
     } catch (error) {
       console.error("Failed to pre-fetch timelines:", error)
     } finally {
@@ -119,7 +121,7 @@ function TimelinePageContent() {
     // IMMEDIATELY filter from cache if available - INSTANT display
     if (allTimelinesCache) {
       let filtered: ProgramTimeline[] = []
-      
+
       if (program === "all") {
         filtered = allTimelinesCache.timelines
       } else {
@@ -183,9 +185,7 @@ function TimelinePageContent() {
           if (yearParam) {
             const year = parseInt(yearParam)
             if (!isNaN(year)) {
-              filtered = filtered.filter((timeline) =>
-                timeline.year === year
-              )
+              filtered = filtered.filter((timeline) => timeline.year === year)
             }
           }
 
@@ -209,18 +209,24 @@ function TimelinePageContent() {
         const yearParam = searchParams.get("year")
         const programParam = searchParams.get("program")
 
-        const params: { year?: number; program?: "GSoC" | "LFX" | "SoB" | "ESoC" } = {}
+        const params: {
+          year?: number
+          program?: "GSoC" | "LFX" | "SoB" | "ESoC"
+        } = {}
         if (yearParam) {
           const year = parseInt(yearParam)
           if (!isNaN(year)) params.year = year
         }
-        if (programParam && ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)) {
+        if (
+          programParam &&
+          ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)
+        ) {
           params.program = programParam as "GSoC" | "LFX" | "SoB" | "ESoC"
         }
 
         const data = await fetchTimelines(params)
         setTimelines(data.timelines || [])
-        
+
         // Update cache with all timelines (for future instant filtering)
         if (!allTimelinesCache) {
           const allData = await fetchTimelines() // Fetch all without filters
@@ -231,7 +237,9 @@ function TimelinePageContent() {
           saveTimelineCacheToStorage()
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load timelines")
+        setError(
+          err instanceof Error ? err.message : "Failed to load timelines"
+        )
         setTimelines([])
       } finally {
         setLoading(false)
@@ -244,7 +252,6 @@ function TimelinePageContent() {
   return (
     <div className="min-h-screen bg-[#0A0416] p-4 md:p-6 lg:p-8 font-sans text-white selection:bg-[#b026ff]/30 overflow-x-hidden">
       <div className="max-w-[1800px] mx-auto space-y-6 md:space-y-8">
-
         {/* Header Section */}
         <div className="relative mb-8 md:mb-12">
           <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 md:gap-6">
@@ -255,7 +262,8 @@ function TimelinePageContent() {
                 </span>
               </h1>
               <p className="text-white/70 text-sm md:text-base max-w-2xl leading-relaxed">
-                Track application periods, proposal deadlines, and coding phases for all mentorship programs in one place.
+                Track application periods, proposal deadlines, and coding phases
+                for all mentorship programs in one place.
               </p>
             </div>
 
@@ -277,7 +285,7 @@ function TimelinePageContent() {
                   viewMode === "calendar"
                     ? "bg-[#8b5cf6] text-white border border-[#b026ff]/50 shadow-md shadow-[#8b5cf6]/20"
                     : "text-white/50 hover:text-white/70 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
-                  }`}
+                }`}
               >
                 Calendar View
               </button>
@@ -290,7 +298,9 @@ function TimelinePageContent() {
           <div className="flex flex-wrap items-center gap-4 md:gap-5">
             <div className="flex items-center gap-3">
               <div className="w-0.5 h-7 bg-gradient-to-b from-[#c084fc] via-[#d8b4fe] to-[#c084fc] rounded-full shadow-[0_0_8px_rgba(192,132,252,0.5)]"></div>
-              <span className="text-white/80 text-sm md:text-base font-semibold tracking-wide">Filter by Program:</span>
+              <span className="text-white/80 text-sm md:text-base font-semibold tracking-wide">
+                Filter by Program:
+              </span>
             </div>
             <div className="flex items-center gap-2.5 flex-wrap">
               <button
@@ -330,14 +340,14 @@ function TimelinePageContent() {
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 md:py-32">
             <div className="w-12 h-12 border-2 border-white/20 border-t-[#8b5cf6] rounded-full animate-spin mb-4 shadow-lg shadow-[#8b5cf6]/20" />
-            <p className="text-white/60 text-sm md:text-base font-medium">Loading timelines...</p>
+            <p className="text-white/60 text-sm md:text-base font-medium">
+              Loading timelines...
+            </p>
           </div>
+        ) : viewMode === "calendar" ? (
+          <CalendarView timelines={timelines} />
         ) : (
-          viewMode === "calendar" ? (
-            <CalendarView timelines={timelines} />
-          ) : (
-            <GanttView timelines={timelines} />
-          )
+          <GanttView timelines={timelines} />
         )}
       </div>
     </div>

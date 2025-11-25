@@ -1,6 +1,6 @@
 import express, { Request, Response } from "express";
 import { supabaseAdmin } from "../config/supabase.js";
-import { authLimiter, verifyLimiter } from "../middleware/rateLimiter.js";
+import { authLimiter } from "../middleware/rateLimiter.js";
 import { generateTokenPair } from "../utils/tokenUtils.js";
 import User from "../models/User.js";
 import { sendEmail, emailTemplates } from "../utils/emailService.js";
@@ -668,7 +668,7 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
 });
 
 // Verify Supabase session and return user
-router.post("/verify-session", verifyLimiter, async (req: Request, res: Response) => {
+router.post("/verify-session", authLimiter, async (req: Request, res: Response) => {
   try {
     const { access_token, isLogin } = req.body; // isLogin indicates if this is a login attempt (true) or signup (false)
 

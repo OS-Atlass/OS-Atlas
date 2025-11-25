@@ -69,7 +69,10 @@ function squarify(
             ...row.map((i) => {
               const iArea = (i.value / total) * area
               const iWidth = iArea / currentRowHeight
-              return Math.max(iWidth / currentRowHeight, currentRowHeight / iWidth)
+              return Math.max(
+                iWidth / currentRowHeight,
+                currentRowHeight / iWidth
+              )
             })
           )
         : Infinity
@@ -156,7 +159,12 @@ export function TreemapChart({
     const baseColor = colors[index % colors.length]
     // Adjust opacity based on value
     const opacity = 0.3 + intensity * 0.7
-    return baseColor + Math.round(opacity * 255).toString(16).padStart(2, "0")
+    return (
+      baseColor +
+      Math.round(opacity * 255)
+        .toString(16)
+        .padStart(2, "0")
+    )
   }
 
   if (data.length === 0) {
@@ -226,5 +234,3 @@ export function TreemapChart({
     </div>
   )
 }
-
-

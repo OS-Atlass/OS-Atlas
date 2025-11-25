@@ -141,7 +141,7 @@ router.post("/add", authMiddleware, async (req: AuthRequest, res: Response) => {
     } catch (err) {
       console.error("Failed to fetch organization name for activity:", err);
     }
-    
+
     await Activity.create({
       user: userId,
       action: "wishlist_add",

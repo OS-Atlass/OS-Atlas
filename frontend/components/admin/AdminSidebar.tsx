@@ -13,11 +13,13 @@ interface AdminUser {
 interface AdminSidebarProps {
   pendingCount?: number
   pendingShowcaseCount?: number
+  pendingBugReportsCount?: number
 }
 
 export const AdminSidebar = memo(function AdminSidebar({
   pendingCount = 0,
   pendingShowcaseCount = 0,
+  pendingBugReportsCount = 0,
 }: AdminSidebarProps) {
   const router = useRouter()
   const pathname = usePathname()
@@ -161,6 +163,37 @@ export const AdminSidebar = memo(function AdminSidebar({
           {pendingShowcaseCount > 0 && (
             <span className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-red-500 to-red-600 text-[10px] font-semibold text-white shadow-lg shadow-red-500/50">
               {pendingShowcaseCount}
+            </span>
+          )}
+        </div>
+
+        <div className="relative">
+          <button
+            onClick={() => router.push("/pgpnsn/bug-reports")}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+              isActive("/pgpnsn/bug-reports")
+                ? "bg-[#b026ff]/10 text-[#b026ff] border border-[#b026ff]/20"
+                : "text-white/60 hover:bg-white/5 hover:text-white"
+            }`}
+          >
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
+              />
+            </svg>
+            <span className="text-sm font-medium">Bug Reports</span>
+          </button>
+          {pendingBugReportsCount > 0 && (
+            <span className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-red-500 to-red-600 text-[10px] font-semibold text-white shadow-lg shadow-red-500/50">
+              {pendingBugReportsCount}
             </span>
           )}
         </div>

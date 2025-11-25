@@ -1,7 +1,5 @@
 "use client"
 
-import { useEffect } from "react"
-import { useRouter } from "next/navigation"
 import { motion } from "framer-motion"
 import Navbar from "./landing/Navbar"
 import Footer from "./landing/Footer"
@@ -14,35 +12,6 @@ import Features from "./landing/Features"
 import LandingCTA from "./landing/CTA"
 
 export default function Home() {
-  const router = useRouter()
-
-  // Handle OAuth callback redirects from root path
-  useEffect(() => {
-    if (typeof window === "undefined") return
-
-    // Check if there's an OAuth callback in the hash (Supabase redirects to root with hash)
-    const hash = window.location.hash
-    
-    // If there's any hash (even empty #), redirect to callback page
-    // This handles cases where Supabase redirects to root with hash
-    if (hash) {
-      // Extract query params if any, and preserve them
-      const searchParams = new URLSearchParams(window.location.search)
-      
-      // Build redirect URL to /auth/callback with hash and any existing query params
-      const redirectUrl = `/auth/callback${searchParams.toString() ? `?${searchParams.toString()}` : ""}${hash}`
-      router.replace(redirectUrl)
-      return
-    }
-    
-    // Also check if we're coming from an OAuth flow (check for OAuth-related query params)
-    const searchParams = new URLSearchParams(window.location.search)
-    if (searchParams.has("code") || searchParams.has("error") || searchParams.has("error_description")) {
-      const redirectUrl = `/auth/callback?${searchParams.toString()}`
-      router.replace(redirectUrl)
-      return
-    }
-  }, [router])
   return (
     <div className="relative min-h-screen overflow-hidden">
       {/* Starry Night Background */}

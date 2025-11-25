@@ -1720,3 +1720,566 @@ export const fetchUserActivities = async (
     throw new Error("Failed to fetch user activities: Unknown error")
   }
 }
+
+// ==================== Account Management API Functions ====================
+
+export interface UserProfile {
+  _id: string
+  username: string
+  email: string
+  avatar: string
+  provider: "github" | "google" | "local"
+  isEmailVerified?: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+/**
+ * Fetch user profile
+ */
+export const fetchUserProfile = async (token: string): Promise<UserProfile> => {
+  const response = await fetch(`${API_BASE_URL}/api/user/profile`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}))
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthError(
+        error.message || "Authentication failed",
+        response.status
+      )
+    }
+    throw new Error(error.message || "Failed to fetch user profile")
+  }
+
+  return response.json()
+}
+
+/**
+ * Update user profile (username, email, avatar)
+ */
+export const updateUserProfile = async (
+  token: string,
+  data: {
+    username?: string
+    email?: string
+    avatar?: string
+  }
+): Promise<{ message: string; user: UserProfile }> => {
+  const response = await fetch(`${API_BASE_URL}/api/user/profile`, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}))
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthError(
+        error.message || "Authentication failed",
+        response.status
+      )
+    }
+    if (response.status === 409) {
+      throw new Error(
+        error.error || error.message || "Conflict: Value already exists"
+      )
+    }
+    throw new Error(error.error || error.message || "Failed to update profile")
+  }
+
+  return response.json()
+}
+
+/**
+ * Change password (for local accounts)
+ */
+export const changePassword = async (
+  token: string,
+  data: {
+    currentPassword: string
+    newPassword: string
+  }
+): Promise<{
+  message: string
+  accessToken?: string
+  refreshToken?: string
+}> => {
+  const response = await fetch(`${API_BASE_URL}/api/auth/change-password`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}))
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthError(
+        error.message || "Authentication failed",
+        response.status
+      )
+    }
+    throw new Error(error.error || error.message || "Failed to change password")
+  }
+
+  return response.json()
+}
+
+/**
+ * Resend email verification OTP
+ */
+export const resendVerificationEmail = async (
+  email: string
+): Promise<{ message: string }> => {
+  const response = await fetch(`${API_BASE_URL}/api/auth/resend-otp`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ email }),
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}))
+    throw new Error(
+      error.error || error.message || "Failed to resend verification email"
+    )
+  }
+
+  return response.json()
+}
+
+// ==================== Bug Report API Functions ====================
+
+export interface BugReport {
+  _id: string
+  title: string
+  description: string
+  stepsToReproduce?: string
+  expectedBehavior?: string
+  actualBehavior?: string
+  browserInfo: string
+  deviceInfo: string
+  additionalInfo?: string
+  attachments?: Array<{
+    url: string
+    label: string
+    type: "image" | "video"
+  }>
+  url?: string
+  status: "pending" | "in_progress" | "resolved" | "rejected"
+  priority?: "low" | "medium" | "high" | "critical"
+  submittedBy?: {
+    _id: string
+    username: string
+    email: string
+    avatar?: string
+  }
+  reviewedBy?: {
+    _id: string
+    username: string
+    email: string
+  }
+  reviewedAt?: string
+  reviewNotes?: string
+  resolutionNotes?: string
+  createdAt: string
+  updatedAt: string
+}
+
+/**
+ * Submit a bug report
+ */
+export const submitBugReport = async (
+  token: string,
+  data: {
+    title: string
+    description: string
+    stepsToReproduce?: string
+    expectedBehavior?: string
+    actualBehavior?: string
+    browserInfo: string
+    deviceInfo: string
+    additionalInfo?: string
+    attachments?: Array<{
+      url: string
+      label: string
+      type: "image" | "video"
+    }>
+    url?: string
+  }
+): Promise<{ bugReport: BugReport; message: string }> => {
+  const response = await fetch(`${API_BASE_URL}/api/bug-reports`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}))
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthError(
+        error.message || "Authentication failed",
+        response.status
+      )
+    }
+    throw new Error(
+      error.error || error.message || "Failed to submit bug report"
+    )
+  }
+
+  return response.json()
+}
+
+/**
+ * Notification types
+ */
+export interface Notification {
+  _id: string
+  user: string
+  type:
+    | "alert"
+    | "upcoming_program"
+    | "pr_merged"
+    | "pr_opened"
+    | "pr_closed"
+    | "issue_opened"
+    | "issue_closed"
+    | "issue_assigned"
+    | "program_announcement"
+    | "application_reminder"
+    | "system"
+    | "other"
+  title: string
+  message: string
+  link?: string
+  metadata?: {
+    program?: "GSoC" | "LFX" | "SoB" | "ESoC"
+    year?: number
+    prNumber?: number
+    repoName?: string
+    orgName?: string
+    issueNumber?: number
+    [key: string]: unknown
+  }
+  isRead: boolean
+  readAt?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface NotificationsResponse {
+  notifications: Notification[]
+  total: number
+  unreadCount: number
+  limit: number
+  offset: number
+}
+
+export interface UnreadNotificationsResponse {
+  count: number
+  recent: Notification[]
+}
+
+/**
+ * Fetch all notifications
+ */
+export async function fetchNotifications(
+  token: string,
+  params?: {
+    type?: string
+    unread?: boolean
+    limit?: number
+    offset?: number
+  }
+): Promise<NotificationsResponse> {
+  const queryParams = new URLSearchParams()
+  if (params?.type) queryParams.append("type", params.type)
+  if (params?.unread !== undefined)
+    queryParams.append("unread", String(params.unread))
+  if (params?.limit) queryParams.append("limit", String(params.limit))
+  if (params?.offset) queryParams.append("offset", String(params.offset))
+
+  const url = `${API_BASE_URL}/api/notifications${queryParams.toString() ? `?${queryParams.toString()}` : ""}`
+  const response = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}))
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthError(
+        error.message || "Authentication failed",
+        response.status
+      )
+    }
+    throw new Error(
+      error.error || error.message || "Failed to fetch notifications"
+    )
+  }
+
+  return response.json()
+}
+
+/**
+ * Fetch unread notifications count and recent
+ */
+export async function fetchUnreadNotifications(
+  token: string
+): Promise<UnreadNotificationsResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/notifications/unread`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}))
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthError(
+        error.message || "Authentication failed",
+        response.status
+      )
+    }
+    throw new Error(
+      error.error || error.message || "Failed to fetch unread notifications"
+    )
+  }
+
+  return response.json()
+}
+
+/**
+ * Mark notification as read
+ */
+export async function markNotificationAsRead(
+  token: string,
+  notificationId: string
+): Promise<{ message: string; notification: Notification }> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/notifications/${notificationId}/read`,
+    {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  )
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}))
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthError(
+        error.message || "Authentication failed",
+        response.status
+      )
+    }
+    throw new Error(
+      error.error || error.message || "Failed to mark notification as read"
+    )
+  }
+
+  return response.json()
+}
+
+/**
+ * Mark all notifications as read
+ */
+export async function markAllNotificationsAsRead(
+  token: string
+): Promise<{ message: string; updatedCount: number }> {
+  const response = await fetch(`${API_BASE_URL}/api/notifications/read-all`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}))
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthError(
+        error.message || "Authentication failed",
+        response.status
+      )
+    }
+    throw new Error(
+      error.error || error.message || "Failed to mark all notifications as read"
+    )
+  }
+
+  return response.json()
+}
+
+/**
+ * Delete notification
+ */
+export async function deleteNotification(
+  token: string,
+  notificationId: string
+): Promise<{ message: string }> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/notifications/${notificationId}`,
+    {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  )
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}))
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthError(
+        error.message || "Authentication failed",
+        response.status
+      )
+    }
+    throw new Error(
+      error.error || error.message || "Failed to delete notification"
+    )
+  }
+
+  return response.json()
+}
+
+/**
+ * Fetch assigned issues
+ */
+export async function fetchAssignedIssues(
+  token: string,
+  params?: {
+    limit?: number
+    refresh?: boolean
+  }
+): Promise<{ assignedIssues: GitHubIssue[]; total: number }> {
+  const queryParams = new URLSearchParams()
+  if (params?.limit) queryParams.append("limit", String(params.limit))
+  if (params?.refresh) queryParams.append("refresh", "true")
+
+  const url = `${API_BASE_URL}/api/notifications/assigned-issues${queryParams.toString() ? `?${queryParams.toString()}` : ""}`
+  const response = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}))
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthError(
+        error.message || "Authentication failed",
+        response.status
+      )
+    }
+    throw new Error(
+      error.error || error.message || "Failed to fetch assigned issues"
+    )
+  }
+
+  return response.json()
+}
+
+/**
+ * Fetch admin bug reports
+ */
+export const fetchAdminBugReports = async (
+  token: string,
+  params?: {
+    status?: string
+    priority?: string
+    page?: number
+    limit?: number
+  }
+): Promise<{
+  bugReports: BugReport[]
+  pagination: {
+    page: number
+    limit: number
+    total: number
+    pages: number
+  }
+}> => {
+  const queryParams = new URLSearchParams()
+  if (params?.status) queryParams.append("status", params.status)
+  if (params?.priority) queryParams.append("priority", params.priority)
+  if (params?.page) queryParams.append("page", params.page.toString())
+  if (params?.limit) queryParams.append("limit", params.limit.toString())
+
+  const url = `${API_BASE_URL}/api/admin/bug-reports${queryParams.toString() ? `?${queryParams.toString()}` : ""}`
+
+  const response = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}))
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthError(
+        error.message || "Authentication failed",
+        response.status
+      )
+    }
+    throw new Error(error.message || "Failed to fetch bug reports")
+  }
+
+  return response.json()
+}
+
+/**
+ * Update bug report status (admin only)
+ */
+export const updateBugReportStatus = async (
+  token: string,
+  bugReportId: string,
+  data: {
+    status?: "pending" | "in_progress" | "resolved" | "rejected"
+    priority?: "low" | "medium" | "high" | "critical"
+    reviewNotes?: string
+    resolutionNotes?: string
+  }
+): Promise<{ bugReport: BugReport; message: string }> => {
+  const response = await fetch(
+    `${API_BASE_URL}/api/admin/bug-reports/${bugReportId}/status`,
+    {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    }
+  )
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}))
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthError(
+        error.message || "Authentication failed",
+        response.status
+      )
+    }
+    throw new Error(error.message || "Failed to update bug report")
+  }
+
+  return response.json()
+}

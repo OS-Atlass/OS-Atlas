@@ -130,8 +130,10 @@ function calculateChords(
         const value = matrix[i][j]
 
         // Use midpoint angles for connections
-        const sourceAngle = (sourceSegment.startAngle + sourceSegment.endAngle) / 2
-        const targetAngle = (targetSegment.startAngle + targetSegment.endAngle) / 2
+        const sourceAngle =
+          (sourceSegment.startAngle + sourceSegment.endAngle) / 2
+        const targetAngle =
+          (targetSegment.startAngle + targetSegment.endAngle) / 2
 
         // Calculate ribbon path (curved connection)
         const innerRadius = radius * 0.7
@@ -212,11 +214,26 @@ export function ChordDiagram({
             const sourceColor = PROGRAM_COLORS[chord.source] || "#B899D6"
             const targetColor = PROGRAM_COLORS[chord.target] || "#B899D6"
             const gradientId = `gradient-${chord.source}-${chord.target}-${index}`
-            
+
             return (
-              <linearGradient key={gradientId} id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor={sourceColor} stopOpacity={opacity} />
-                <stop offset="100%" stopColor={targetColor} stopOpacity={opacity} />
+              <linearGradient
+                key={gradientId}
+                id={gradientId}
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="0%"
+              >
+                <stop
+                  offset="0%"
+                  stopColor={sourceColor}
+                  stopOpacity={opacity}
+                />
+                <stop
+                  offset="100%"
+                  stopColor={targetColor}
+                  stopOpacity={opacity}
+                />
               </linearGradient>
             )
           })}
@@ -226,7 +243,7 @@ export function ChordDiagram({
         <g className="chords">
           {chords.map((chord, index) => {
             const gradientId = `gradient-${chord.source}-${chord.target}-${index}`
-            
+
             return (
               <path
                 key={`chord-${chord.source}-${chord.target}-${index}`}
@@ -249,7 +266,8 @@ export function ChordDiagram({
         {/* Draw segments (program arcs) - on top */}
         {segments.map((segment) => {
           const program = segment.program
-          const largeArc = segment.endAngle - segment.startAngle > Math.PI ? 1 : 0
+          const largeArc =
+            segment.endAngle - segment.startAngle > Math.PI ? 1 : 0
           const startX = centerX + Math.cos(segment.startAngle) * radius
           const startY = centerY + Math.sin(segment.startAngle) * radius
           const endX = centerX + Math.cos(segment.endAngle) * radius
@@ -340,4 +358,3 @@ export function ChordDiagram({
     </div>
   )
 }
-

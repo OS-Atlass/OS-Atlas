@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useRouter } from "next/navigation"
 import Image from "next/image"
 import { motion, AnimatePresence } from "framer-motion"
 import {
@@ -22,7 +22,6 @@ import { cn } from "@/lib/utils"
 
 export function SignupForm() {
   const router = useRouter()
-  const searchParams = useSearchParams()
   const [isLoading, setIsLoading] = React.useState(false)
   const [showPassword, setShowPassword] = React.useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false)
@@ -350,7 +349,10 @@ export function SignupForm() {
                   </div>
 
                   <div className="grid gap-2">
-                    <Label htmlFor="confirmPassword" className="text-foreground">
+                    <Label
+                      htmlFor="confirmPassword"
+                      className="text-foreground"
+                    >
                       Confirm Password
                     </Label>
                     <div className="relative">
@@ -509,15 +511,6 @@ export function SignupForm() {
                     className="bg-card border-border text-foreground hover:bg-muted hover:text-foreground"
                     onClick={async () => {
                       try {
-                        // Store redirect URL before OAuth
-                        const redirectParam = searchParams.get("redirect")
-                        if (redirectParam) {
-                          localStorage.setItem("auth_redirect", redirectParam)
-                        } else {
-                          // Default to dashboard if no redirect specified
-                          localStorage.setItem("auth_redirect", "/dashboard")
-                        }
-                        
                         const { signInWithOAuth } = await import(
                           "@/lib/supabaseAuth"
                         )
@@ -547,15 +540,6 @@ export function SignupForm() {
                     className="bg-card border-border text-foreground hover:bg-muted hover:text-foreground"
                     onClick={async () => {
                       try {
-                        // Store redirect URL before OAuth
-                        const redirectParam = searchParams.get("redirect")
-                        if (redirectParam) {
-                          localStorage.setItem("auth_redirect", redirectParam)
-                        } else {
-                          // Default to dashboard if no redirect specified
-                          localStorage.setItem("auth_redirect", "/dashboard")
-                        }
-                        
                         const { signInWithOAuth } = await import(
                           "@/lib/supabaseAuth"
                         )
