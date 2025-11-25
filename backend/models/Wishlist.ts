@@ -38,8 +38,7 @@ const WishlistSchema = new Schema<IWishlist>(
   }
 );
 
-// Create indexes
-WishlistSchema.index({ user_id: 1 });
+// Create indexes (user_id index is automatically created by unique: true)
 WishlistSchema.index({ "items.organization_id": 1 });
 
 export default mongoose.model<IWishlist>("Wishlist", WishlistSchema);

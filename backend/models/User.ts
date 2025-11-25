@@ -108,12 +108,7 @@ const userSchema = new Schema<IUser>(
   }
 );
 
-// Create compound indexes
-userSchema.index({ supabaseId: 1 }, { unique: true, sparse: true });
-userSchema.index({ githubId: 1 }, { unique: true, sparse: true });
-userSchema.index({ googleId: 1 }, { unique: true, sparse: true });
-userSchema.index({ email: 1 }, { unique: true });
-userSchema.index({ username: 1 }, { unique: true });
+// Indexes are automatically created by the unique: true option in the schema definition above
 
 // Encryption/Decryption helpers for GitHub access token
 const ENCRYPTION_ALGORITHM = "aes-256-gcm";

@@ -55,15 +55,10 @@ export function LoginForm() {
       // Only store minimal non-sensitive flag
       localStorage.setItem("isAuthenticated", "true")
 
-<<<<<<< HEAD
-      // Redirect
-      router.push("/dashboard")
-=======
       // Redirect to specified path or default to dashboard
       const redirectParam = searchParams.get("redirect")
       const redirectPath = redirectParam || "/dashboard"
       router.push(redirectPath)
->>>>>>> 8e9471626c5988ffb96c31c41b435256f1240d6c
     } catch (err) {
       if (err instanceof Error) {
         setError(err.message)
@@ -248,8 +243,6 @@ export function LoginForm() {
                 className="bg-card border-border text-foreground hover:bg-muted hover:text-foreground"
                 onClick={async () => {
                   try {
-<<<<<<< HEAD
-=======
                     // Store redirect URL before OAuth
                     const redirectParam = searchParams.get("redirect")
                     if (redirectParam) {
@@ -259,7 +252,6 @@ export function LoginForm() {
                       localStorage.setItem("auth_redirect", "/dashboard")
                     }
                     
->>>>>>> 8e9471626c5988ffb96c31c41b435256f1240d6c
                     const { signInWithOAuth } = await import(
                       "@/lib/supabaseAuth"
                     )
@@ -287,8 +279,6 @@ export function LoginForm() {
                 className="bg-card border-border text-foreground hover:bg-muted hover:text-foreground"
                 onClick={async () => {
                   try {
-<<<<<<< HEAD
-=======
                     // Store redirect URL before OAuth
                     const redirectParam = searchParams.get("redirect")
                     if (redirectParam) {
@@ -298,7 +288,6 @@ export function LoginForm() {
                       localStorage.setItem("auth_redirect", "/dashboard")
                     }
                     
->>>>>>> 8e9471626c5988ffb96c31c41b435256f1240d6c
                     const { signInWithOAuth } = await import(
                       "@/lib/supabaseAuth"
                     )

@@ -40,6 +40,14 @@ import {
   fetchUserActivities,
   type UserActivity,
 } from "@/lib/api"
+import {
+  getCachedAnalytics,
+  saveAnalyticsCache,
+  getCachedUserActivities,
+  saveUserActivitiesCache,
+  loadAnalyticsCache,
+  loadUserActivitiesCache
+} from "@/lib/analyticsPrefetch"
 import { useAuth } from "@/contexts/AuthContext"
 import { DistributionPieChart } from "@/components/DistributionPieChart"
 import { StatsCard } from "@/components/dashboard/StatsCard"
@@ -137,8 +145,36 @@ export default function AnalyticsPage() {
           setProgramAnalytics(null)
         }
 
+        // Try to load from cache first (unless refreshing)
+        if (!showRefreshing) {
+          const cachedData = getCachedAnalytics(program)
+          if (cachedData) {
+            console.log(`📊 Loading analytics from cache for ${program}`)
+            setProgramAnalytics(cachedData)
+            setLoading(false)
+            
+            // Start background refresh if cache is getting stale
+            const cacheAge = Date.now() - (loadAnalyticsCache()[program]?.timestamp || 0)
+            if (cacheAge > 7.5 * 60 * 1000) { // 7.5 minutes
+              console.log(`🔄 Background refreshing analytics for ${program}`)
+              fetchProgramAnalytics(token, program, false)
+                .then(freshData => {
+                  saveAnalyticsCache(program, freshData)
+                  if (loadingProgramRef.current === program) {
+                    setProgramAnalytics(freshData)
+                  }
+                })
+                .catch(err => console.warn("Background refresh failed:", err))
+            }
+            return
+          }
+        }
+
         // Pass refresh flag to bypass cache when refreshing
         const programData = await fetchProgramAnalytics(token, program, showRefreshing)
+
+        // Save to cache
+        saveAnalyticsCache(program, programData)
 
         // Only set data if this is still the program we're loading (prevent race conditions)
         if (loadingProgramRef.current === program) {
@@ -235,6 +271,66 @@ export default function AnalyticsPage() {
     try {
       loadingActivitiesRef.current = true
       setLoadingActivities(true)
+      
+      // Try to load from cache first
+      const cachedActivities = getCachedUserActivities()
+      if (cachedActivities) {
+        console.log("📊 Loading user activities from cache")
+        setRecentActivities(cachedActivities)
+        hasLoadedRef.current = true
+        setLoadingActivities(false)
+        
+        // Start background refresh if cache is getting stale
+        const cacheAge = Date.now() - (loadUserActivitiesCache()?.timestamp || 0)
+        if (cacheAge > 5 * 60 * 1000) { // 5 minutes
+          console.log("🔄 Background refreshing user activities")
+          fetchUserActivities(token, 50)
+            .then(async (data) => {
+              const activities = data.activities || []
+              
+              // Enhance activities with organization names for old format activities
+              const enhancedActivities = await Promise.all(
+                activities.map(async (activity) => {
+                  // Check if this is a wishlist activity with an organization ID
+                  if (
+                    (activity.action === "wishlist_add" || activity.action === "wishlist_remove") &&
+                    activity.details &&
+                    activity.details.includes("organization")
+                  ) {
+                    // Check if details contains an ObjectId (24 hex characters)
+                    const orgIdMatch = activity.details.match(/organization\s+([a-f0-9]{24})(\s|$)/i);
+                    if (orgIdMatch) {
+                      const orgId = orgIdMatch[1];
+                      try {
+                        const { fetchOrganizationNameById } = await import("@/lib/api");
+                        const orgData = await fetchOrganizationNameById(orgId);
+                        // Update details with organization name
+                        return {
+                          ...activity,
+                          details: activity.details.replace(
+                            `organization ${orgId}`,
+                            `organization ${orgData.name}`
+                          ),
+                        };
+                      } catch (err) {
+                        console.warn(`Failed to fetch organization name for ${orgId}:`, err);
+                        // Return activity as-is if fetch fails
+                        return activity;
+                      }
+                    }
+                  }
+                  return activity;
+                })
+              );
+              
+              saveUserActivitiesCache(enhancedActivities)
+              setRecentActivities(enhancedActivities)
+            })
+            .catch(err => console.warn("Background activities refresh failed:", err))
+        }
+        return
+      }
+      
       const data = await fetchUserActivities(token, 50)
       const activities = data.activities || []
 
@@ -272,6 +368,9 @@ export default function AnalyticsPage() {
           return activity;
         })
       );
+
+      // Save to cache
+      saveUserActivitiesCache(enhancedActivities)
 
       setRecentActivities(enhancedActivities)
       hasLoadedRef.current = true

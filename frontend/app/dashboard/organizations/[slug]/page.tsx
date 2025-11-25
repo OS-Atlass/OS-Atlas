@@ -19,6 +19,12 @@ import {
   Organization,
   fetchOrganizations,
 } from "@/lib/api"
+import { 
+  getCachedIndividualOrg, 
+  saveIndividualOrgCache,
+  loadIndividualOrgCache,
+  backgroundPrefetchIndividualOrg
+} from "@/lib/individualOrgPrefetch"
 import SuggestEditButton from "@/components/SuggestEditButton"
 import WishlistButton from "@/components/WishlistButton"
 import { normalizeCategoryName } from "@/lib/categoryUtils"
@@ -552,6 +558,34 @@ export default function OrganizationDetailPage() {
   useEffect(() => {
     async function loadOrganization() {
       try {
+        // Load cache first
+        loadIndividualOrgCache()
+        
+        // Check if we have cached data
+        const cached = getCachedIndividualOrg(slug)
+        if (cached) {
+          console.log(`✅ Using cached data for organization: ${slug}`)
+          setOrganization(cached.organization)
+          if (cached.relatedOrgs) {
+            setRelatedOrgs(cached.relatedOrgs)
+          }
+          
+          // Set default selected year
+          if (cached.organization.participation.length > 0) {
+            const allYears = cached.organization.participation.flatMap((p) => p.years)
+            if (allYears.length > 0) {
+              setSelectedYear(Math.max(...allYears))
+            }
+          }
+          
+          setLoading(false)
+          
+          // Still fetch fresh data in background if cache is getting old
+          // This ensures data stays fresh without blocking the UI
+          backgroundPrefetchIndividualOrg(slug)
+          return
+        }
+
         setLoading(true)
         const data = await fetchOrganizationBySlug(slug)
         setOrganization(data)
@@ -565,20 +599,25 @@ export default function OrganizationDetailPage() {
         }
 
         // Load related organizations (same category or topics)
+        let relatedOrgs: Organization[] = []
         try {
           const relatedResponse = await fetchOrganizations({
             category: data.category,
             limit: 6,
           })
           // Filter out current organization
-          const related = relatedResponse.organizations
+          relatedOrgs = relatedResponse.organizations
             .filter((org) => org.slug !== data.slug)
             .slice(0, 5)
-          setRelatedOrgs(related)
+          setRelatedOrgs(relatedOrgs)
         } catch (err) {
           // Ignore errors for related orgs
           console.error("Failed to load related organizations:", err)
         }
+
+        // Save to cache for future instant loading
+        saveIndividualOrgCache(slug, data, relatedOrgs)
+        console.log(`✅ Organization data cached: ${slug}`)
       } catch (err) {
         setError(
           err instanceof Error ? err.message : "Failed to load organization"

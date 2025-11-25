@@ -4,6 +4,14 @@ import { useEffect, Suspense } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { supabase } from "@/lib/supabase"
 import { setToken } from "@/lib/auth"
+import { backgroundPrefetchStatistics } from "@/lib/statisticsPrefetch"
+import { backgroundPrefetchWishlist } from "@/lib/wishlistPrefetch"
+import { backgroundPrefetchShowcase } from "@/lib/showcasePrefetch"
+import { backgroundPrefetchOrganizations } from "@/lib/organizationsPrefetch"
+import { backgroundPrefetchAnalytics } from "@/lib/analyticsPrefetch"
+import { backgroundPrefetchAlerts } from "@/lib/alertsPrefetch"
+import { backgroundPrefetchComparisons } from "@/lib/comparisonPrefetch"
+import { backgroundPrefetchDashboardStats } from "@/lib/dashboardPrefetch"
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
@@ -146,8 +154,6 @@ function AuthCallbackContent() {
 
             console.error("Backend verification failed:", errorData)
 
-<<<<<<< HEAD
-=======
             // Handle rate limiting (429)
             if (response.status === 429) {
               const retryAfter = response.headers.get("Retry-After") || "60"
@@ -158,8 +164,6 @@ function AuthCallbackContent() {
               )
               return
             }
-
->>>>>>> 8e9471626c5988ffb96c31c41b435256f1240d6c
             // If user not found during login, redirect with specific error
             if (response.status === 404 && isLogin) {
               // Determine provider name for better error message
@@ -212,6 +216,11 @@ function AuthCallbackContent() {
               "local"
             localStorage.setItem("authProvider", provider)
 
+            // Store user data immediately in localStorage so AuthContext can use it
+            // This prevents the redirect-to-login issue
+            localStorage.setItem("user", JSON.stringify(data.user))
+            console.log("✅ Stored user data immediately:", data.user.username)
+
             // Dispatch event to notify AuthContext with force verify flag
             window.dispatchEvent(
               new CustomEvent("auth-token-stored", {
@@ -219,12 +228,67 @@ function AuthCallbackContent() {
               })
             )
 
+            // Start prefetching all dashboard data in background (don't await)
+            console.log("🚀 Starting data prefetch during login...")
+            
+            // Prefetch dashboard stats first (highest priority for dashboard loading)
+            backgroundPrefetchDashboardStats(data.accessToken)
+            
+            // Then prefetch all other data
+            backgroundPrefetchStatistics()
+            backgroundPrefetchWishlist(data.accessToken)
+            backgroundPrefetchShowcase(data.accessToken)
+            backgroundPrefetchOrganizations()
+            backgroundPrefetchAnalytics(data.accessToken)
+            backgroundPrefetchAlerts(data.accessToken)
+            backgroundPrefetchComparisons()
+
             // Get redirect URL from localStorage (stored before OAuth) or default to dashboard
             const storedRedirect = localStorage.getItem("auth_redirect")
             const redirectUrl = validateRedirectPath(storedRedirect)
             localStorage.removeItem("auth_redirect") // Clear after use
-            // Wait a bit for AuthContext to process the token before redirecting
-            await new Promise((resolve) => setTimeout(resolve, 300))
+
+            // Wait for AuthContext to process the token
+            // We store user immediately, so AuthContext should be able to use it
+            // Poll to ensure AuthContext has had time to process the event
+            let authReady = false
+            let attempts = 0
+            const maxAttempts = 30 // 3 seconds max wait (30 * 100ms)
+            
+            while (attempts < maxAttempts && !authReady) {
+              // Verify that token and user are stored
+              const token = localStorage.getItem("auth_token")
+              const user = localStorage.getItem("user")
+              
+              if (!token || !user) {
+                console.error("❌ Token or user not stored properly")
+                router.push("/login?error=storage_failed")
+                return
+              }
+              
+              // Give AuthContext time to process the event
+              // After a reasonable delay, assume auth is ready
+              if (attempts >= 5) { // After 500ms, consider auth ready
+                authReady = true
+                break
+              }
+              
+              await new Promise((resolve) => setTimeout(resolve, 100))
+              attempts++
+            }
+
+            // Final verification before redirect
+            const finalToken = localStorage.getItem("auth_token")
+            const finalUser = localStorage.getItem("user")
+            
+            if (!finalToken || !finalUser) {
+              console.error("❌ Token or user lost during wait")
+              router.push("/login?error=storage_failed")
+              return
+            }
+
+            // Redirect after auth is confirmed ready
+            console.log("✅ Auth ready, redirecting to:", redirectUrl)
             router.push(redirectUrl)
             return
           } else {
@@ -295,10 +359,29 @@ function AuthCallbackContent() {
       const storedRedirect = localStorage.getItem("auth_redirect")
       const redirectUrl = validateRedirectPath(storedRedirect)
       localStorage.removeItem("auth_redirect") // Clear after use
-      // Wait a bit for AuthContext to process the token before redirecting
-      setTimeout(() => {
+      
+      // Wait for AuthContext to process the token
+      let attempts = 0
+      const maxAttempts = 50 // 5 seconds max wait
+      const checkAuth = async () => {
+        while (attempts < maxAttempts) {
+          const storedToken = localStorage.getItem("auth_token")
+          const storedUser = localStorage.getItem("user")
+          
+          if (storedToken && storedUser) {
+            // Give AuthContext a moment to process
+            await new Promise((resolve) => setTimeout(resolve, 200))
+            router.push(redirectUrl)
+            return
+          }
+          
+          await new Promise((resolve) => setTimeout(resolve, 100))
+          attempts++
+        }
+        // Fallback: redirect even if auth isn't fully ready (shouldn't happen)
         router.push(redirectUrl)
-      }, 400)
+      }
+      checkAuth()
       return
     }
 

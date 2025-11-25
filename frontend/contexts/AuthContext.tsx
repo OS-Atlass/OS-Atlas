@@ -17,6 +17,15 @@ import {
   removeToken,
   logout as authLogout,
 } from "@/lib/supabaseAuth"
+import { backgroundPrefetchStatistics } from "@/lib/statisticsPrefetch"
+import { backgroundPrefetchWishlist } from "@/lib/wishlistPrefetch"
+import { backgroundPrefetchShowcase } from "@/lib/showcasePrefetch"
+import { backgroundPrefetchOrganizations } from "@/lib/organizationsPrefetch"
+import { prefetchPopularOrganizations } from "@/lib/individualOrgPrefetch"
+import { backgroundPrefetchAnalytics } from "@/lib/analyticsPrefetch"
+import { backgroundPrefetchAlerts } from "@/lib/alertsPrefetch"
+import { backgroundPrefetchComparisons } from "@/lib/comparisonPrefetch"
+import { backgroundPrefetchDashboardStats } from "@/lib/dashboardPrefetch"
 
 interface AuthContextType {
   user: User | null
@@ -299,6 +308,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Get token reactively
   const [token, setTokenState] = useState<string | null>(() => getToken())
+
+  // Trigger data prefetch when user becomes authenticated
+  useEffect(() => {
+    if (user && !loading && token) {
+      // Small delay to avoid blocking the UI after login
+      const timeoutId = setTimeout(() => {
+        console.log("🚀 AuthContext: Starting background data prefetch...")
+        
+        // Prefetch dashboard stats first (highest priority)
+        backgroundPrefetchDashboardStats(token)
+        
+        // Then prefetch all other dashboard data in parallel
+        backgroundPrefetchStatistics()
+        backgroundPrefetchWishlist(token)
+        backgroundPrefetchShowcase(token)
+        backgroundPrefetchOrganizations()
+        backgroundPrefetchAnalytics(token)
+        backgroundPrefetchAlerts(token)
+        backgroundPrefetchComparisons()
+        
+        // Prefetch popular individual organizations (with delay)
+        setTimeout(() => {
+          prefetchPopularOrganizations().catch(() => {
+            console.warn("Failed to prefetch popular organizations")
+          })
+        }, 5000)
+      }, 1000)
+      
+      return () => clearTimeout(timeoutId)
+    }
+  }, [user, loading, token])
 
   // Update token when it changes in storage
   useEffect(() => {
