@@ -380,7 +380,6 @@ export default function AnalyticsPage() {
           return activity
         })
       )
-
       // Save to cache
       saveUserActivitiesCache(enhancedActivities)
 

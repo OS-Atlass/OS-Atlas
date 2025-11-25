@@ -7,6 +7,7 @@ import {
   fetchAdminSuggestions,
   fetchAdminShowcaseProjects,
   fetchMentorApplications,
+  fetchAdminBugReports,
   AuthError,
 } from "@/lib/api"
 import { useAdminInactivity } from "@/hooks/useAdminInactivity"
@@ -61,6 +62,7 @@ export default function AdminDashboard() {
   const [pendingCount, setPendingCount] = useState(0)
   const [pendingShowcaseCount, setPendingShowcaseCount] = useState(0)
   const [pendingMentorCount, setPendingMentorCount] = useState(0)
+  const [pendingBugReportsCount, setPendingBugReportsCount] = useState(0)
 
   // Monitor inactivity - logout after 10 seconds of no activity
   useAdminInactivity()
@@ -79,7 +81,7 @@ export default function AdminDashboard() {
     const loadStats = async () => {
       try {
         setLoading(true)
-        const [statsData, suggestionsData, showcaseData, mentorApplicationsData] = await Promise.all([
+        const [statsData, suggestionsData, showcaseData, mentorApplicationsData, bugReportsData] = await Promise.all([
           fetchAdminStats(adminToken),
           fetchAdminSuggestions(adminToken, "pending"),
           fetchAdminShowcaseProjects(adminToken).catch((error) => {
@@ -90,6 +92,12 @@ export default function AdminDashboard() {
             console.error("Error fetching mentor applications:", error)
             return { applications: [] }
           }),
+          fetchAdminBugReports(adminToken, { status: "pending" }).catch(
+            (error) => {
+              console.error("Error fetching bug reports:", error)
+              return { bugReports: [] }
+            }
+          ),
         ])
         setStats(statsData)
         setPendingCount(suggestionsData.suggestions.length)
@@ -99,6 +107,8 @@ export default function AdminDashboard() {
         )
         setPendingShowcaseCount(pendingProjects.length)
         setPendingMentorCount(mentorApplicationsData.applications.length)
+        setPendingBugReportsCount(bugReportsData.bugReports.length)
+>>>>>>> 241af08 (feat: implemented report bug, notification and account setting)
       } catch (err: unknown) {
         console.error("Error loading admin stats:", err)
         const errorMessage =
@@ -152,6 +162,7 @@ export default function AdminDashboard() {
         pendingCount={pendingCount}
         pendingShowcaseCount={pendingShowcaseCount}
         pendingMentorCount={pendingMentorCount}
+        pendingBugReportsCount={pendingBugReportsCount}
       />
 
       <div className="flex-1 overflow-auto ml-64">

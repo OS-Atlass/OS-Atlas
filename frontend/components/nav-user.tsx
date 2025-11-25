@@ -1,6 +1,7 @@
 "use client"
 
-import { MoreVertical, LogOut, User, Bell } from "lucide-react"
+import { MoreVertical, LogOut, User, Bell, Bug } from "lucide-react"
+import Link from "next/link"
 import { useAuth } from "@/contexts/AuthContext"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
@@ -122,6 +123,12 @@ export function NavUser({
                 <Link href={notificationsPath}>
                   <Bell className="mr-2 h-4 w-4" />
                   Notifications
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/settings/Report_bug">
+                  <Bug className="mr-2 h-4 w-4" />
+                  Report a Bug
                 </Link>
               </DropdownMenuItem>
             </DropdownMenuGroup>
