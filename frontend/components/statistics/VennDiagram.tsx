@@ -75,11 +75,11 @@ function calculateVennCircles(
   if (twoProgramPairs.length > 0) {
     const pair = twoProgramPairs.sort((a, b) => b.count - a.count)[0]
     const [p1, p2] = pair.programs.sort()
-    
+
     // Get individual counts (might need to estimate)
     let count1 = programCounts[p1] || 0
     let count2 = programCounts[p2] || 0
-    
+
     // If we don't have individual counts, estimate from intersection
     if (count1 === 0 || count2 === 0) {
       const estimatedTotal = pair.count * 3 // Rough estimate
@@ -126,11 +126,11 @@ function calculateVennCircles(
   if (threeProgramGroups.length > 0) {
     const group = threeProgramGroups.sort((a, b) => b.count - a.count)[0]
     const [p1, p2, p3] = group.programs.sort()
-    
+
     let count1 = programCounts[p1] || 0
     let count2 = programCounts[p2] || 0
     let count3 = programCounts[p3] || 0
-    
+
     // Estimate if missing
     if (count1 === 0 || count2 === 0 || count3 === 0) {
       const estimatedTotal = group.count * 4
@@ -320,4 +320,3 @@ export function VennDiagram({
     </div>
   )
 }
-

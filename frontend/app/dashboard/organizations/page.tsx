@@ -224,7 +224,7 @@ const loadAllOrgsCacheFromStorage = (): void => {
       // Only load if still valid
       if (now - parsed.timestamp < LOCALSTORAGE_CACHE_DURATION) {
         allOrganizationsCache = parsed
-        
+
         // Re-index organizations by program
         organizationsByProgram.clear()
         const programs: ProgramName[] = ["GSoC", "LFX", "SoB", "ESoC"]
@@ -239,7 +239,10 @@ const loadAllOrgsCacheFromStorage = (): void => {
       }
     }
   } catch (error) {
-    console.error("Failed to load all organizations cache from localStorage:", error)
+    console.error(
+      "Failed to load all organizations cache from localStorage:",
+      error
+    )
   }
 }
 
@@ -248,9 +251,15 @@ const saveAllOrgsCacheToStorage = (): void => {
   if (typeof window === "undefined" || !allOrganizationsCache) return
 
   try {
-    localStorage.setItem(ALL_ORGS_CACHE_KEY, JSON.stringify(allOrganizationsCache))
+    localStorage.setItem(
+      ALL_ORGS_CACHE_KEY,
+      JSON.stringify(allOrganizationsCache)
+    )
   } catch (error) {
-    console.error("Failed to save all organizations cache to localStorage:", error)
+    console.error(
+      "Failed to save all organizations cache to localStorage:",
+      error
+    )
   }
 }
 
@@ -315,7 +324,10 @@ const preFetchAllOrganizations = async (): Promise<void> => {
       })
 
       saveAllOrgsCacheToStorage()
-      console.log("✅ Pre-fetched all organizations:", response.organizations.length)
+      console.log(
+        "✅ Pre-fetched all organizations:",
+        response.organizations.length
+      )
       console.log("✅ Pre-indexed by program:", {
         GSoC: organizationsByProgram.get("GSoC")?.length || 0,
         LFX: organizationsByProgram.get("LFX")?.length || 0,
@@ -853,7 +865,9 @@ function OrganizationsPageContent() {
     }
 
     // Check if program changed
-    const programChanged = JSON.stringify(previousProgramsRef.current) !== JSON.stringify(selectedPrograms)
+    const programChanged =
+      JSON.stringify(previousProgramsRef.current) !==
+      JSON.stringify(selectedPrograms)
     previousProgramsRef.current = [...selectedPrograms]
 
     // Check if we have only program filter (no other filters)
@@ -915,10 +929,12 @@ function OrganizationsPageContent() {
           categories: allOrganizationsCache.filterOptions.categories || [],
           technologies: allOrganizationsCache.filterOptions.technologies || [],
           topics: allOrganizationsCache.filterOptions.topics || [],
-          contribution_types: allOrganizationsCache.filterOptions.contribution_types || [],
+          contribution_types:
+            allOrganizationsCache.filterOptions.contribution_types || [],
           difficulties: allOrganizationsCache.filterOptions.difficulties || [],
           eligibility: allOrganizationsCache.filterOptions.eligibility || [],
-          communication_channels: allOrganizationsCache.filterOptions.communication_channels || [],
+          communication_channels:
+            allOrganizationsCache.filterOptions.communication_channels || [],
         })
       }
       setInitialLoad(false)
@@ -1022,7 +1038,10 @@ function OrganizationsPageContent() {
               ) {
                 return
               }
-              console.error("Error fetching organizations in background:", error)
+              console.error(
+                "Error fetching organizations in background:",
+                error
+              )
               isFetchingRef.current = false
               abortControllerRef.current = null
             })
@@ -1222,20 +1241,22 @@ function OrganizationsPageContent() {
     }
   }, [organizations])
 
-  const handleProgramToggle = useCallback((program: ProgramName) => {
-    const newPrograms: ProgramName[] = (() => {
-      const current = selectedPrograms
-      // If clicking the same program, deselect it
-      if (current.includes(program)) {
-        return []
-      }
-      // Otherwise, select only this program (single selection)
-      return [program]
-    })()
+  const handleProgramToggle = useCallback(
+    (program: ProgramName) => {
+      const newPrograms: ProgramName[] = (() => {
+        const current = selectedPrograms
+        // If clicking the same program, deselect it
+        if (current.includes(program)) {
+          return []
+        }
+        // Otherwise, select only this program (single selection)
+        return [program]
+      })()
 
-    // IMMEDIATELY check cache and filter synchronously before state update
-    // This ensures instant display with zero delay
-    if (newPrograms.length > 0 &&
+      // IMMEDIATELY check cache and filter synchronously before state update
+      // This ensures instant display with zero delay
+      if (
+        newPrograms.length > 0 &&
         selectedYears.length === 0 &&
         selectedCategories.length === 0 &&
         selectedTechnologies.length === 0 &&
@@ -1245,163 +1266,194 @@ function OrganizationsPageContent() {
         selectedEligibility.length === 0 &&
         selectedCommunicationChannels.length === 0 &&
         minScore === null &&
-        !debouncedSearchTerm.trim()) {
-      
-      // PRIORITY 1: Check allOrganizationsCache first - INSTANT
-      if (allOrganizationsCache && newPrograms.length === 1) {
-        // Use pre-indexed data for single program - O(1) lookup, instant!
-        const program = newPrograms[0]
-        const filtered = organizationsByProgram.get(program) || []
+        !debouncedSearchTerm.trim()
+      ) {
+        // PRIORITY 1: Check allOrganizationsCache first - INSTANT
+        if (allOrganizationsCache && newPrograms.length === 1) {
+          // Use pre-indexed data for single program - O(1) lookup, instant!
+          const program = newPrograms[0]
+          const filtered = organizationsByProgram.get(program) || []
 
-        // Update state immediately - synchronous, no delay
-        setOrganizations(filtered)
-        setTotalResults(filtered.length)
-        if (allOrganizationsCache.filterOptions) {
-          setFilterOptions({
-            programs: allOrganizationsCache.filterOptions.programs || [],
-            years: allOrganizationsCache.filterOptions.years || [],
-            categories: allOrganizationsCache.filterOptions.categories || [],
-            technologies: allOrganizationsCache.filterOptions.technologies || [],
-            topics: allOrganizationsCache.filterOptions.topics || [],
-            contribution_types: allOrganizationsCache.filterOptions.contribution_types || [],
-            difficulties: allOrganizationsCache.filterOptions.difficulties || [],
-            eligibility: allOrganizationsCache.filterOptions.eligibility || [],
-            communication_channels: allOrganizationsCache.filterOptions.communication_channels || [],
-          })
+          // Update state immediately - synchronous, no delay
+          setOrganizations(filtered)
+          setTotalResults(filtered.length)
+          if (allOrganizationsCache.filterOptions) {
+            setFilterOptions({
+              programs: allOrganizationsCache.filterOptions.programs || [],
+              years: allOrganizationsCache.filterOptions.years || [],
+              categories: allOrganizationsCache.filterOptions.categories || [],
+              technologies:
+                allOrganizationsCache.filterOptions.technologies || [],
+              topics: allOrganizationsCache.filterOptions.topics || [],
+              contribution_types:
+                allOrganizationsCache.filterOptions.contribution_types || [],
+              difficulties:
+                allOrganizationsCache.filterOptions.difficulties || [],
+              eligibility:
+                allOrganizationsCache.filterOptions.eligibility || [],
+              communication_channels:
+                allOrganizationsCache.filterOptions.communication_channels ||
+                [],
+            })
+          }
+          setInitialLoad(false)
+          setLoading(false)
+          handledSynchronouslyRef.current = true
+          setSelectedPrograms(newPrograms)
+
+          // Refresh in background if stale
+          const cacheAge = Date.now() - allOrganizationsCache.timestamp
+          if (cacheAge > CACHE_DURATION) {
+            preFetchAllOrganizations().catch(console.error)
+          }
+
+          // Reset flag after a tick to allow future updates
+          setTimeout(() => {
+            handledSynchronouslyRef.current = false
+          }, 0)
+          return // Exit early - instant display
         }
-        setInitialLoad(false)
-        setLoading(false)
-        handledSynchronouslyRef.current = true
-        setSelectedPrograms(newPrograms)
-        
-        // Refresh in background if stale
-        const cacheAge = Date.now() - allOrganizationsCache.timestamp
-        if (cacheAge > CACHE_DURATION) {
-          preFetchAllOrganizations().catch(console.error)
+
+        // PRIORITY 2: Check regular cache - INSTANT
+        const cacheKey = JSON.stringify({
+          program: newPrograms,
+          year: selectedYears,
+          category: selectedCategories,
+          technology: selectedTechnologies,
+          topic: selectedTopics,
+          contribution_type: selectedContributionTypes,
+          difficulty: selectedDifficulties,
+          eligibility: selectedEligibility,
+          communication_channel: selectedCommunicationChannels,
+          min_score: minScore,
+          search: debouncedSearchTerm.trim() || undefined,
+        })
+
+        const cached = organizationsCache.get(cacheKey)
+        if (cached) {
+          // Use cached data immediately - ZERO loading time
+          setOrganizations(cached.organizations)
+          setTotalResults(cached.totalResults)
+          if (cached.filterOptions) {
+            setFilterOptions({
+              programs: cached.filterOptions.programs || [],
+              years: cached.filterOptions.years || [],
+              categories: cached.filterOptions.categories || [],
+              technologies: cached.filterOptions.technologies || [],
+              topics: cached.filterOptions.topics || [],
+              contribution_types: cached.filterOptions.contribution_types || [],
+              difficulties: cached.filterOptions.difficulties || [],
+              eligibility: cached.filterOptions.eligibility || [],
+              communication_channels:
+                cached.filterOptions.communication_channels || [],
+            })
+          }
+          setInitialLoad(false)
+          setLoading(false)
+          handledSynchronouslyRef.current = true
+          setSelectedPrograms(newPrograms)
+
+          // Refresh in background if stale
+          const cacheAge = Date.now() - cached.timestamp
+          if (cacheAge > CACHE_DURATION) {
+            // Background refresh - don't block UI
+            isFetchingRef.current = true
+            const abortController = new AbortController()
+            abortControllerRef.current = abortController
+
+            fetchOrganizations({
+              program: newPrograms,
+              page: 1,
+              limit: 1000,
+              signal: abortController.signal,
+            })
+              .then((response) => {
+                const cacheEntry: CacheEntry = {
+                  organizations: response.organizations,
+                  totalResults: response.pagination.total,
+                  filterOptions: response.filters
+                    ? {
+                        programs: response.filters.programs || [],
+                        years: response.filters.years || [],
+                        categories: response.filters.categories || [],
+                        technologies: response.filters.technologies || [],
+                        topics: response.filters.topics || [],
+                        contribution_types:
+                          response.filters.contribution_types || [],
+                        difficulties: response.filters.difficulties || [],
+                        eligibility: response.filters.eligibility || [],
+                        communication_channels:
+                          response.filters.communication_channels || [],
+                      }
+                    : undefined,
+                  timestamp: Date.now(),
+                }
+                organizationsCache.set(cacheKey, cacheEntry)
+                saveCacheToStorage()
+
+                // Silently update UI with fresh data
+                setOrganizations(response.organizations)
+                setTotalResults(response.pagination.total)
+                if (response.filters) {
+                  setFilterOptions({
+                    programs: response.filters.programs || [],
+                    years: response.filters.years || [],
+                    categories: response.filters.categories || [],
+                    technologies: response.filters.technologies || [],
+                    topics: response.filters.topics || [],
+                    contribution_types:
+                      response.filters.contribution_types || [],
+                    difficulties: response.filters.difficulties || [],
+                    eligibility: response.filters.eligibility || [],
+                    communication_channels:
+                      response.filters.communication_channels || [],
+                  })
+                }
+                isFetchingRef.current = false
+                abortControllerRef.current = null
+              })
+              .catch((error) => {
+                if (
+                  error instanceof Error &&
+                  error.message === "Request was cancelled"
+                ) {
+                  return
+                }
+                console.error(
+                  "Error fetching organizations in background:",
+                  error
+                )
+                isFetchingRef.current = false
+                abortControllerRef.current = null
+              })
+          }
+
+          // Reset flag after a tick to allow future updates
+          setTimeout(() => {
+            handledSynchronouslyRef.current = false
+          }, 0)
+          return // Exit early - instant display
         }
-        
-        // Reset flag after a tick to allow future updates
-        setTimeout(() => {
-          handledSynchronouslyRef.current = false
-        }, 0)
-        return // Exit early - instant display
       }
 
-      // PRIORITY 2: Check regular cache - INSTANT
-      const cacheKey = JSON.stringify({
-        program: newPrograms,
-        year: selectedYears,
-        category: selectedCategories,
-        technology: selectedTechnologies,
-        topic: selectedTopics,
-        contribution_type: selectedContributionTypes,
-        difficulty: selectedDifficulties,
-        eligibility: selectedEligibility,
-        communication_channel: selectedCommunicationChannels,
-        min_score: minScore,
-        search: debouncedSearchTerm.trim() || undefined,
-      })
-      
-      const cached = organizationsCache.get(cacheKey)
-      if (cached) {
-        // Use cached data immediately - ZERO loading time
-        setOrganizations(cached.organizations)
-        setTotalResults(cached.totalResults)
-        if (cached.filterOptions) {
-          setFilterOptions({
-            programs: cached.filterOptions.programs || [],
-            years: cached.filterOptions.years || [],
-            categories: cached.filterOptions.categories || [],
-            technologies: cached.filterOptions.technologies || [],
-            topics: cached.filterOptions.topics || [],
-            contribution_types: cached.filterOptions.contribution_types || [],
-            difficulties: cached.filterOptions.difficulties || [],
-            eligibility: cached.filterOptions.eligibility || [],
-            communication_channels: cached.filterOptions.communication_channels || [],
-          })
-        }
-        setInitialLoad(false)
-        setLoading(false)
-        handledSynchronouslyRef.current = true
-        setSelectedPrograms(newPrograms)
-        
-        // Refresh in background if stale
-        const cacheAge = Date.now() - cached.timestamp
-        if (cacheAge > CACHE_DURATION) {
-          // Background refresh - don't block UI
-          isFetchingRef.current = true
-          const abortController = new AbortController()
-          abortControllerRef.current = abortController
-
-          fetchOrganizations({
-            program: newPrograms,
-            page: 1,
-            limit: 1000,
-            signal: abortController.signal,
-          })
-            .then((response) => {
-              const cacheEntry: CacheEntry = {
-                organizations: response.organizations,
-                totalResults: response.pagination.total,
-                filterOptions: response.filters
-                  ? {
-                      programs: response.filters.programs || [],
-                      years: response.filters.years || [],
-                      categories: response.filters.categories || [],
-                      technologies: response.filters.technologies || [],
-                      topics: response.filters.topics || [],
-                      contribution_types: response.filters.contribution_types || [],
-                      difficulties: response.filters.difficulties || [],
-                      eligibility: response.filters.eligibility || [],
-                      communication_channels: response.filters.communication_channels || [],
-                    }
-                  : undefined,
-                timestamp: Date.now(),
-              }
-              organizationsCache.set(cacheKey, cacheEntry)
-              saveCacheToStorage()
-
-              // Silently update UI with fresh data
-              setOrganizations(response.organizations)
-              setTotalResults(response.pagination.total)
-              if (response.filters) {
-                setFilterOptions({
-                  programs: response.filters.programs || [],
-                  years: response.filters.years || [],
-                  categories: response.filters.categories || [],
-                  technologies: response.filters.technologies || [],
-                  topics: response.filters.topics || [],
-                  contribution_types: response.filters.contribution_types || [],
-                  difficulties: response.filters.difficulties || [],
-                  eligibility: response.filters.eligibility || [],
-                  communication_channels: response.filters.communication_channels || [],
-                })
-              }
-              isFetchingRef.current = false
-              abortControllerRef.current = null
-            })
-            .catch((error) => {
-              if (error instanceof Error && error.message === "Request was cancelled") {
-                return
-              }
-              console.error("Error fetching organizations in background:", error)
-              isFetchingRef.current = false
-              abortControllerRef.current = null
-            })
-        }
-        
-        // Reset flag after a tick to allow future updates
-        setTimeout(() => {
-          handledSynchronouslyRef.current = false
-        }, 0)
-        return // Exit early - instant display
-      }
-    }
-
-    // If no cache available, update program and let loadOrganizations handle it
-    handledSynchronouslyRef.current = false
-    setSelectedPrograms(newPrograms)
-  }, [selectedPrograms, selectedYears, selectedCategories, selectedTechnologies, selectedTopics, selectedContributionTypes, selectedDifficulties, selectedEligibility, selectedCommunicationChannels, minScore, debouncedSearchTerm])
+      // If no cache available, update program and let loadOrganizations handle it
+      handledSynchronouslyRef.current = false
+      setSelectedPrograms(newPrograms)
+    },
+    [
+      selectedPrograms,
+      selectedYears,
+      selectedCategories,
+      selectedTechnologies,
+      selectedTopics,
+      selectedContributionTypes,
+      selectedDifficulties,
+      selectedEligibility,
+      selectedCommunicationChannels,
+      minScore,
+      debouncedSearchTerm,
+    ]
+  )
 
   const handleYearToggle = useCallback((year: number) => {
     setSelectedYears((prev) =>
@@ -1607,7 +1659,6 @@ function OrganizationsPageContent() {
             )}
           </div>
 
-
           {/* Mobile Filter Drawer - Moved to Hero */}
           <div className="lg:hidden mb-4">
             <MobileFilterDrawer
@@ -1644,7 +1695,9 @@ function OrganizationsPageContent() {
       <div className="w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 pb-4 md:pb-6">
         <div className="bg-[#1A1528]/60 backdrop-blur-xl rounded-xl border border-white/5 p-5 md:p-6">
           <div className="flex items-center gap-5 md:gap-6">
-            <span className="text-white/70 text-sm md:text-base font-medium whitespace-nowrap">Filter by program:</span>
+            <span className="text-white/70 text-sm md:text-base font-medium whitespace-nowrap">
+              Filter by program:
+            </span>
             <div className="flex items-center gap-2.5">
               {(["GSoC", "LFX", "SoB", "ESoC"] as ProgramName[]).map(
                 (program) => {
@@ -1674,7 +1727,9 @@ function OrganizationsPageContent() {
                           width={32}
                           height={32}
                           className={`w-full h-full object-contain transition-opacity duration-200 ${
-                            isSelected ? "opacity-100" : "opacity-75 hover:opacity-100"
+                            isSelected
+                              ? "opacity-100"
+                              : "opacity-75 hover:opacity-100"
                           } ${program === "LFX" ? "brightness-0 invert" : ""}`}
                         />
                       </div>

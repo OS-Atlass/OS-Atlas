@@ -1,6 +1,7 @@
 "use client"
 
-import { MoreVertical, LogOut, User, Bell } from "lucide-react"
+import { MoreVertical, LogOut, User, Bell, Bug } from "lucide-react"
+import Link from "next/link"
 import { useAuth } from "@/contexts/AuthContext"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -102,13 +103,23 @@ export function NavUser({
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <User className="mr-2 h-4 w-4" />
-                Account
+              <DropdownMenuItem asChild>
+                <Link href="/settings/account">
+                  <User className="mr-2 h-4 w-4" />
+                  Account
+                </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem>
-                <Bell className="mr-2 h-4 w-4" />
-                Notifications
+              <DropdownMenuItem asChild>
+                <Link href="/settings/alerts">
+                  <Bell className="mr-2 h-4 w-4" />
+                  Alerts
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/settings/Report_bug">
+                  <Bug className="mr-2 h-4 w-4" />
+                  Report a Bug
+                </Link>
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />

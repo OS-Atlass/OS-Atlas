@@ -349,7 +349,10 @@ export function SignupForm() {
                   </div>
 
                   <div className="grid gap-2">
-                    <Label htmlFor="confirmPassword" className="text-foreground">
+                    <Label
+                      htmlFor="confirmPassword"
+                      className="text-foreground"
+                    >
                       Confirm Password
                     </Label>
                     <div className="relative">

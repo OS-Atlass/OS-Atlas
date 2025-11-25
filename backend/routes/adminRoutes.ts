@@ -7,6 +7,7 @@ import Wishlist from "../models/Wishlist.js";
 import EmailAlert from "../models/EmailAlert.js";
 import DailyStat from "../models/DailyStat.js";
 import Activity from "../models/Activity.js";
+import BugReport from "../models/BugReport.js";
 
 const router = express.Router();
 
@@ -569,6 +570,154 @@ router.put("/users/:id", async (req: Request, res: Response) => {
     console.error("Error updating user:", error);
     res.status(500).json({
       error: "Error updating user",
+      message: error.message,
+    });
+  }
+});
+
+/**
+ * GET /api/admin/bug-reports
+ * Get all bug reports with filtering
+ */
+router.get("/bug-reports", async (req: Request, res: Response) => {
+  try {
+    const status = req.query.status as string | undefined;
+    const priority = req.query.priority as string | undefined;
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = parseInt(req.query.limit as string) || 50;
+
+    const query: any = {};
+    if (status) {
+      query.status = status;
+    }
+    if (priority) {
+      query.priority = priority;
+    }
+
+    const skip = (page - 1) * limit;
+
+    const [bugReports, total] = await Promise.all([
+      BugReport.find(query)
+        .populate("submittedBy", "username email avatar")
+        .populate("reviewedBy", "username email")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      BugReport.countDocuments(query),
+    ]);
+
+    res.json({
+      bugReports,
+      pagination: {
+        page,
+        limit,
+        total,
+        pages: Math.ceil(total / limit),
+      },
+    });
+  } catch (error: any) {
+    console.error("Error fetching bug reports:", error);
+    res.status(500).json({
+      error: "Error fetching bug reports",
+      message: error.message,
+    });
+  }
+});
+
+/**
+ * GET /api/admin/bug-reports/:id
+ * Get a single bug report
+ */
+router.get("/bug-reports/:id", async (req: Request, res: Response) => {
+  try {
+    const bugReport = await BugReport.findById(req.params.id)
+      .populate("submittedBy", "username email avatar")
+      .populate("reviewedBy", "username email")
+      .lean();
+
+    if (!bugReport) {
+      return res.status(404).json({
+        error: "Bug report not found",
+      });
+    }
+
+    res.json(bugReport);
+  } catch (error: any) {
+    console.error("Error fetching bug report:", error);
+    res.status(500).json({
+      error: "Error fetching bug report",
+      message: error.message,
+    });
+  }
+});
+
+/**
+ * PATCH /api/admin/bug-reports/:id/status
+ * Update bug report status
+ */
+router.patch("/bug-reports/:id/status", async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const { status, priority, reviewNotes, resolutionNotes } = req.body;
+    const adminUser = (req as any).admin?.user;
+
+    if (!adminUser) {
+      return res.status(401).json({
+        error: "Unauthorized",
+      });
+    }
+
+    const bugReport = await BugReport.findById(id);
+    if (!bugReport) {
+      return res.status(404).json({
+        error: "Bug report not found",
+      });
+    }
+
+    // Update fields
+    if (status) {
+      bugReport.status = status;
+    }
+    if (priority) {
+      bugReport.priority = priority;
+    }
+    if (reviewNotes !== undefined) {
+      bugReport.reviewNotes = reviewNotes;
+    }
+    if (resolutionNotes !== undefined) {
+      bugReport.resolutionNotes = resolutionNotes;
+    }
+
+    // Set reviewed info if status is being changed from pending
+    if (status && status !== "pending" && !bugReport.reviewedBy) {
+      bugReport.reviewedBy = adminUser._id;
+      bugReport.reviewedAt = new Date();
+    }
+
+    await bugReport.save();
+
+    // Log activity
+    await Activity.create({
+      user: adminUser._id,
+      action: `bug_report_${status}`,
+      details: `Bug report ${status}: ${bugReport.title}`,
+      ipAddress: req.ip,
+    });
+
+    const updatedBugReport = await BugReport.findById(id)
+      .populate("submittedBy", "username email avatar")
+      .populate("reviewedBy", "username email")
+      .lean();
+
+    res.json({
+      bugReport: updatedBugReport,
+      message: "Bug report updated successfully",
+    });
+  } catch (error: any) {
+    console.error("Error updating bug report:", error);
+    res.status(500).json({
+      error: "Error updating bug report",
       message: error.message,
     });
   }

@@ -136,7 +136,7 @@ async function githubRequest(
   }
 
   try {
-    const response = await axios.get(url, { 
+    const response = await axios.get(url, {
       headers,
       timeout: 30000, // 30 second timeout
     });
@@ -176,8 +176,12 @@ async function githubRequest(
     }
     if (error.response?.status === 403) {
       const rateLimitReset = error.response.headers?.["x-ratelimit-reset"];
-      const resetTime = rateLimitReset ? new Date(parseInt(rateLimitReset) * 1000).toISOString() : "unknown";
-      throw new Error(`GitHub API rate limit exceeded. Reset time: ${resetTime}. Please try again later.`);
+      const resetTime = rateLimitReset
+        ? new Date(parseInt(rateLimitReset) * 1000).toISOString()
+        : "unknown";
+      throw new Error(
+        `GitHub API rate limit exceeded. Reset time: ${resetTime}. Please try again later.`
+      );
     }
     if (error.response?.status === 401) {
       throw new Error("GitHub authentication failed. Please reconnect your GitHub account.");
@@ -418,7 +422,12 @@ router.get("/issues/opened", authMiddleware, async (req: AuthRequest, res: Respo
 
     if (userAccessToken) {
       try {
-        const userInfo = await githubRequest(`${GITHUB_API_BASE}/user`, userAccessToken, false, forceRefresh);
+        const userInfo = await githubRequest(
+          `${GITHUB_API_BASE}/user`,
+          userAccessToken,
+          false,
+          forceRefresh
+        );
         if (userInfo && userInfo.login) {
           verifiedUsername = userInfo.login;
         }
@@ -430,7 +439,12 @@ router.get("/issues/opened", authMiddleware, async (req: AuthRequest, res: Respo
     // Fetch all issues opened by the user
     const issuesUrl = `${GITHUB_API_BASE}/search/issues?q=author:${verifiedUsername}+type:issue&sort=updated&order=desc&per_page=100`;
     console.log(`Fetching opened issues for user: ${verifiedUsername}`);
-    const issuesData = await githubRequest(issuesUrl, userAccessToken || undefined, false, forceRefresh);
+    const issuesData = await githubRequest(
+      issuesUrl,
+      userAccessToken || undefined,
+      false,
+      forceRefresh
+    );
 
     if (!issuesData || !issuesData.items) {
       return res.json({ issues: [], total: 0 });
@@ -540,7 +554,12 @@ router.get("/issues/assigned", authMiddleware, async (req: AuthRequest, res: Res
     let verifiedUsername = githubUsername;
     if (userAccessToken) {
       try {
-        const userInfo = await githubRequest(`${GITHUB_API_BASE}/user`, userAccessToken, false, forceRefresh);
+        const userInfo = await githubRequest(
+          `${GITHUB_API_BASE}/user`,
+          userAccessToken,
+          false,
+          forceRefresh
+        );
         if (userInfo && userInfo.login) {
           verifiedUsername = userInfo.login;
         }
@@ -552,7 +571,12 @@ router.get("/issues/assigned", authMiddleware, async (req: AuthRequest, res: Res
     // Fetch all issues assigned to the user
     const issuesUrl = `${GITHUB_API_BASE}/search/issues?q=assignee:${verifiedUsername}+type:issue&sort=updated&order=desc&per_page=100`;
     console.log(`Fetching assigned issues for user: ${verifiedUsername}`);
-    const issuesData = await githubRequest(issuesUrl, userAccessToken || undefined, false, forceRefresh);
+    const issuesData = await githubRequest(
+      issuesUrl,
+      userAccessToken || undefined,
+      false,
+      forceRefresh
+    );
 
     if (!issuesData || !issuesData.items) {
       return res.json({ issues: [], total: 0 });
@@ -889,7 +913,7 @@ async function fetchProgramAnalyticsData(
   // Note: Don't cache user-specific requests
   // Convert null to undefined for TypeScript compatibility (consistent with codebase pattern)
   const normalizedToken = userAccessToken || undefined;
-  
+
   // Use Promise.allSettled to handle partial failures gracefully
   const [prsResult, openedIssuesResult, assignedIssuesResult] = await Promise.allSettled([
     fetchLimitedPages(prsBaseUrl, "PRs", 1, normalizedToken, forceRefresh),
@@ -900,33 +924,48 @@ async function fetchProgramAnalyticsData(
   // Extract results, handling both fulfilled and rejected promises
   const allPRs = prsResult.status === "fulfilled" ? prsResult.value : [];
   const allOpenedIssues = openedIssuesResult.status === "fulfilled" ? openedIssuesResult.value : [];
-  const allAssignedIssues = assignedIssuesResult.status === "fulfilled" ? assignedIssuesResult.value : [];
+  const allAssignedIssues =
+    assignedIssuesResult.status === "fulfilled" ? assignedIssuesResult.value : [];
 
   // Log any failures
   if (prsResult.status === "rejected") {
     console.error("[GitHub] Failed to fetch PRs:", prsResult.reason?.message || prsResult.reason);
     // If it's a rate limit or auth error, throw it
-    if (prsResult.reason?.message?.includes("rate limit") || 
-        prsResult.reason?.message?.includes("authentication")) {
+    if (
+      prsResult.reason?.message?.includes("rate limit") ||
+      prsResult.reason?.message?.includes("authentication")
+    ) {
       throw prsResult.reason;
     }
   }
   if (openedIssuesResult.status === "rejected") {
-    console.error("[GitHub] Failed to fetch opened issues:", openedIssuesResult.reason?.message || openedIssuesResult.reason);
-    if (openedIssuesResult.reason?.message?.includes("rate limit") || 
-        openedIssuesResult.reason?.message?.includes("authentication")) {
+    console.error(
+      "[GitHub] Failed to fetch opened issues:",
+      openedIssuesResult.reason?.message || openedIssuesResult.reason
+    );
+    if (
+      openedIssuesResult.reason?.message?.includes("rate limit") ||
+      openedIssuesResult.reason?.message?.includes("authentication")
+    ) {
       throw openedIssuesResult.reason;
     }
   }
   if (assignedIssuesResult.status === "rejected") {
-    console.error("[GitHub] Failed to fetch assigned issues:", assignedIssuesResult.reason?.message || assignedIssuesResult.reason);
-    if (assignedIssuesResult.reason?.message?.includes("rate limit") || 
-        assignedIssuesResult.reason?.message?.includes("authentication")) {
+    console.error(
+      "[GitHub] Failed to fetch assigned issues:",
+      assignedIssuesResult.reason?.message || assignedIssuesResult.reason
+    );
+    if (
+      assignedIssuesResult.reason?.message?.includes("rate limit") ||
+      assignedIssuesResult.reason?.message?.includes("authentication")
+    ) {
       throw assignedIssuesResult.reason;
     }
   }
 
-  console.log(`[GitHub] Fetched ${allPRs.length} PRs, ${allOpenedIssues.length} opened issues, ${allAssignedIssues.length} assigned issues`);
+  console.log(
+    `[GitHub] Fetched ${allPRs.length} PRs, ${allOpenedIssues.length} opened issues, ${allAssignedIssues.length} assigned issues`
+  );
 
   // Step 3: Filter PRs and issues to only include those from program organizations
   const filteredPRs: Array<{
@@ -1125,7 +1164,7 @@ async function fetchProgramAnalyticsData(
 
     if (pr.state === "open") {
       prOpen.push(pr);
-      
+
       // Log PR opened if recently updated
       if (wasRecentlyUpdated) {
         Activity.create({
@@ -1138,7 +1177,7 @@ async function fetchProgramAnalyticsData(
       // Use mergedAt from search API response - no need for extra API calls
       if (pr.mergedAt) {
         prMerged.push(pr);
-        
+
         // Log PR merged if recently updated
         if (wasRecentlyUpdated) {
           Activity.create({
@@ -1149,7 +1188,7 @@ async function fetchProgramAnalyticsData(
         }
       } else {
         prClosed.push(pr);
-        
+
         // Log PR closed if recently updated
         if (wasRecentlyUpdated) {
           Activity.create({
@@ -1189,18 +1228,18 @@ async function fetchProgramAnalyticsData(
       if (wasRecentlyUpdated) {
         const closedAt = issue.closedAt ? new Date(issue.closedAt) : null;
         const wasReopened = closedAt && updatedAt > closedAt;
-        
+
         Activity.create({
           user: userId,
           action: wasReopened ? "issue_reopened" : "issue_opened",
-          details: wasReopened 
+          details: wasReopened
             ? `Reopened issue #${issue.number} in ${issue.orgName}/${issue.repoName}: ${issue.title}`
             : `Opened issue #${issue.number} in ${issue.orgName}/${issue.repoName}: ${issue.title}`,
         }).catch((err) => console.error("Failed to log issue activity:", err));
       }
     } else {
       issuesClosed.push(issue);
-      
+
       // Log issue closed if recently updated
       if (wasRecentlyUpdated && issue.closedAt) {
         Activity.create({
