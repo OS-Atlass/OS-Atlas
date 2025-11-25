@@ -1808,6 +1808,46 @@ export async function getMentorApplicationStatus(
 }
 
 /**
+ * Update mentor application details
+ */
+export async function updateMentorApplication(
+  token: string,
+  data: Partial<MentorApplication> & { resume?: File; expertise?: string[] | string }
+): Promise<{ message: string; application: MentorApplication }> {
+  const formData = new FormData()
+  
+  // Add all fields to FormData
+  Object.entries(data).forEach(([key, value]) => {
+    if (key === "resume" && value instanceof File) {
+      formData.append("resume", value)
+    } else if (key !== "resume" && value !== undefined && value !== null) {
+      if (key === "expertise") {
+        // Send expertise as comma-separated string
+        const expertiseStr = Array.isArray(value) ? value.join(", ") : String(value)
+        formData.append(key, expertiseStr)
+      } else {
+        formData.append(key, String(value))
+      }
+    }
+  })
+
+  const response = await fetch(`${API_BASE_URL}/api/mentor/application/update`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: formData,
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to update application" }))
+    throw new Error(error.error || error.message || "Failed to update application")
+  }
+
+  return response.json()
+}
+
+/**
  * Create a slot (mentor only)
  */
 export async function createSlot(

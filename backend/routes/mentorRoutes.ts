@@ -227,7 +227,16 @@ router.get("/application/status", verifyToken as express.RequestHandler, async (
       return res.status(401).json({ error: "Unauthorized" });
     }
     
-    const application = await MentorApplication.findOne({ userId });
+    // Try to find by userId first, then by email as fallback
+    let application = await MentorApplication.findOne({ userId });
+    
+    if (!application) {
+      // Fallback: find by email if user exists
+      const user = await User.findById(userId);
+      if (user && user.email) {
+        application = await MentorApplication.findOne({ email: user.email.toLowerCase() });
+      }
+    }
     
     if (!application) {
       return res.status(404).json({ error: "No application found" });
@@ -238,6 +247,88 @@ router.get("/application/status", verifyToken as express.RequestHandler, async (
     console.error("Error fetching application status:", error);
     res.status(500).json({
       error: "Failed to fetch application status",
+      message: error.message,
+    });
+  }
+});
+
+/**
+ * PATCH /api/mentor/application/update
+ * Update current user's mentor application details
+ */
+router.patch("/application/update", verifyToken as express.RequestHandler, upload.single("resume"), async (req: Request, res: Response) => {
+  try {
+    const authReq = req as AuthRequest;
+    const userId = authReq.user?.id;
+    
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    
+    // Find application by userId or email
+    let application = await MentorApplication.findOne({ userId });
+    
+    if (!application) {
+      const user = await User.findById(userId);
+      if (user && user.email) {
+        application = await MentorApplication.findOne({ email: user.email.toLowerCase() });
+      }
+    }
+    
+    if (!application) {
+      return res.status(404).json({ error: "No application found" });
+    }
+    
+    // Only allow updates if application is APPROVED (mentors can update their info)
+    if (application.status !== "APPROVED") {
+      return res.status(403).json({ 
+        error: "Cannot update application",
+        message: "You can only update your application details after it has been approved."
+      });
+    }
+    
+    // Update allowed fields
+    const allowedFields = [
+      "fullName", "collegeName", "degree", "year", "major",
+      "experience", "openSourceContributions", "githubUrl", "linkedinUrl",
+      "bio", "expertise", "whyMentor", "weeklyAvailability", "additionalInfo"
+    ];
+    
+    allowedFields.forEach((field) => {
+      if (req.body[field] !== undefined && req.body[field] !== null && req.body[field] !== "") {
+        if (field === "expertise") {
+          // Handle expertise as comma-separated string
+          application[field] = req.body[field]
+            ? req.body[field].split(",").map((e: string) => e.trim()).filter(Boolean)
+            : [];
+        } else {
+          application[field] = req.body[field] || undefined;
+        }
+      }
+    });
+    
+    // Handle resume upload
+    if (req.file) {
+      // Delete old resume if exists
+      if (application.resumePath) {
+        const oldResumePath = path.join(process.cwd(), application.resumePath);
+        if (fs.existsSync(oldResumePath)) {
+          fs.unlinkSync(oldResumePath);
+        }
+      }
+      application.resumePath = `/uploads/resumes/${req.file.filename}`;
+    }
+    
+    await application.save();
+    
+    res.json({
+      message: "Application updated successfully",
+      application,
+    });
+  } catch (error: any) {
+    console.error("Error updating application:", error);
+    res.status(500).json({
+      error: "Failed to update application",
       message: error.message,
     });
   }
