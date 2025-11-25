@@ -7,6 +7,7 @@ import {
   fetchAdminUsers,
   fetchAdminUserDetail,
   updateAdminUser,
+  updateAdminUserSubscription,
   deleteAdminUser,
   AdminUser,
   fetchAdminSuggestions,
@@ -39,6 +40,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Settings,
+  Crown,
+  XCircle,
 } from "lucide-react"
 import Image from "next/image"
 import { AdminSidebar } from "@/components/admin/AdminSidebar"
@@ -66,6 +69,7 @@ export default function AdminUsersPage() {
   } | null>(null)
   const [editDialogOpen, setEditDialogOpen] = useState(false)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [subscriptionDialogOpen, setSubscriptionDialogOpen] = useState(false)
   const [deleteConfirmation, setDeleteConfirmation] = useState("")
   const [editForm, setEditForm] = useState({
     username: "",
@@ -275,6 +279,22 @@ export default function AdminUsersPage() {
     }
   }
 
+  const handleUpdateSubscription = async (action: "cancel" | "change_plan", planType?: "pro" | "premium" | "free") => {
+    if (!selectedUser || !adminToken) return
+
+    try {
+      await updateAdminUserSubscription(adminToken, selectedUser._id, action, planType)
+      setSubscriptionDialogOpen(false)
+      loadUsers()
+      alert(action === "cancel" ? "Subscription cancelled successfully" : `Subscription changed to ${planType} successfully`)
+    } catch (err: unknown) {
+      console.error("Error updating subscription:", err)
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to update subscription"
+      alert(errorMessage)
+    }
+  }
+
   return (
     <div className="flex min-h-screen bg-[#0A0416]">
       <AdminSidebar
@@ -372,6 +392,9 @@ export default function AdminUsersPage() {
                         Provider
                       </TableHead>
                       <TableHead className="text-xs font-medium text-white/40 uppercase tracking-wider">
+                        Subscription
+                      </TableHead>
+                      <TableHead className="text-xs font-medium text-white/40 uppercase tracking-wider">
                         Verified
                       </TableHead>
                       <TableHead className="text-xs font-medium text-white/40 uppercase tracking-wider">
@@ -421,6 +444,39 @@ export default function AdminUsersPage() {
                           </Badge>
                         </TableCell>
                         <TableCell>
+                          {user.subscriptionPlan ? (
+                            <div className="flex items-center gap-2">
+                              <Badge
+                                variant="secondary"
+                                className={
+                                  user.subscriptionPlan === "premium"
+                                    ? "bg-purple-500/10 text-purple-400 border-0"
+                                    : "bg-blue-500/10 text-blue-400 border-0"
+                                }
+                              >
+                                {user.subscriptionPlan === "premium" ? (
+                                  <Crown className="w-3 h-3 mr-1" />
+                                ) : null}
+                                {user.subscriptionPlan.charAt(0).toUpperCase() +
+                                  user.subscriptionPlan.slice(1)}
+                              </Badge>
+                              {user.subscriptionExpiresAt &&
+                              new Date(user.subscriptionExpiresAt) > new Date() ? (
+                                <span className="text-xs text-white/40">
+                                  {new Date(user.subscriptionExpiresAt).toLocaleDateString()}
+                                </span>
+                              ) : null}
+                            </div>
+                          ) : (
+                            <Badge
+                              variant="secondary"
+                              className="bg-gray-500/10 text-gray-400 border-0"
+                            >
+                              Free
+                            </Badge>
+                          )}
+                        </TableCell>
+                        <TableCell>
                           {user.isEmailVerified ? (
                             <Badge
                               variant="secondary"
@@ -457,6 +513,18 @@ export default function AdminUsersPage() {
                               className="h-8 w-8 text-white/40 hover:text-white hover:bg-white/10"
                             >
                               <Edit className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              onClick={() => {
+                                setSelectedUser(user)
+                                setSubscriptionDialogOpen(true)
+                              }}
+                              className="h-8 w-8 text-white/40 hover:text-purple-400 hover:bg-purple-500/10"
+                              title="Manage Subscription"
+                            >
+                              <Crown className="w-4 h-4" />
                             </Button>
                             <Button
                               size="icon"
@@ -673,6 +741,113 @@ export default function AdminUsersPage() {
                     className="bg-rose-600 hover:bg-rose-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Hard Delete
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+
+            {/* Subscription Management Dialog */}
+            <Dialog
+              open={subscriptionDialogOpen}
+              onOpenChange={setSubscriptionDialogOpen}
+            >
+              <DialogContent className="bg-[#1A1528]/90 backdrop-blur-xl border-white/10 text-white">
+                <DialogHeader>
+                  <DialogTitle>Manage Subscription</DialogTitle>
+                  <DialogDescription className="text-white/40">
+                    Manage subscription for{" "}
+                    <span className="text-white font-medium">
+                      {selectedUser?.username}
+                    </span>
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="py-4 space-y-4">
+                  <div className="bg-white/5 p-4 rounded-xl border border-white/10">
+                    <p className="text-sm text-white/60 mb-2">Current Status:</p>
+                    <div className="flex items-center gap-2">
+                      {selectedUser?.subscriptionPlan ? (
+                        <>
+                          <Badge
+                            variant="secondary"
+                            className={
+                              selectedUser.subscriptionPlan === "premium"
+                                ? "bg-purple-500/10 text-purple-400 border-0"
+                                : "bg-blue-500/10 text-blue-400 border-0"
+                            }
+                          >
+                            {selectedUser.subscriptionPlan === "premium" ? (
+                              <Crown className="w-3 h-3 mr-1" />
+                            ) : null}
+                            {selectedUser.subscriptionPlan.charAt(0).toUpperCase() +
+                              selectedUser.subscriptionPlan.slice(1)}
+                          </Badge>
+                          {selectedUser.subscriptionExpiresAt && (
+                            <span className="text-xs text-white/40">
+                              Expires: {new Date(selectedUser.subscriptionExpiresAt).toLocaleDateString()}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <Badge
+                          variant="secondary"
+                          className="bg-gray-500/10 text-gray-400 border-0"
+                        >
+                          Free
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <p className="text-sm font-medium text-white/80">Actions:</p>
+                    
+                    {selectedUser?.subscriptionPlan && (
+                      <Button
+                        onClick={() => handleUpdateSubscription("cancel")}
+                        variant="destructive"
+                        className="w-full"
+                      >
+                        <XCircle className="w-4 h-4 mr-2" />
+                        Cancel Subscription
+                      </Button>
+                    )}
+
+                    <div className="grid grid-cols-3 gap-2">
+                      <Button
+                        onClick={() => handleUpdateSubscription("change_plan", "free")}
+                        variant="outline"
+                        className="border-white/10 text-white hover:bg-white/5"
+                        disabled={!selectedUser?.subscriptionPlan}
+                      >
+                        Set to Free
+                      </Button>
+                      <Button
+                        onClick={() => handleUpdateSubscription("change_plan", "pro")}
+                        variant="outline"
+                        className="border-blue-500/30 text-blue-400 hover:bg-blue-500/10"
+                        disabled={selectedUser?.subscriptionPlan === "pro"}
+                      >
+                        Set to Pro
+                      </Button>
+                      <Button
+                        onClick={() => handleUpdateSubscription("change_plan", "premium")}
+                        variant="outline"
+                        className="border-purple-500/30 text-purple-400 hover:bg-purple-500/10"
+                        disabled={selectedUser?.subscriptionPlan === "premium"}
+                      >
+                        <Crown className="w-4 h-4 mr-1" />
+                        Set to Premium
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex gap-2 justify-end pt-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => setSubscriptionDialogOpen(false)}
+                    className="border-white/10 text-white hover:bg-white/5 bg-transparent"
+                  >
+                    Close
                   </Button>
                 </div>
               </DialogContent>

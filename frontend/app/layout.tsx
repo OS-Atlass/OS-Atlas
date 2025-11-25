@@ -115,6 +115,7 @@ export default function RootLayout({
             <ActivityTracker />
             <Toaster />
             {children}
+            <Toaster />
           </AuthProvider>
         </ThemeProvider>
       </body>

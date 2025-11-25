@@ -12,6 +12,7 @@ import {
 import { Heart, Plus, Trash2, ExternalLink } from "lucide-react"
 import { Organization } from "@/lib/api"
 import OrganizationCard from "@/components/OrganizationCard"
+import { SubscriptionLock } from "@/components/SubscriptionLock"
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
@@ -122,8 +123,13 @@ export default function WishlistPage() {
   // Don't redirect, show login prompt instead
 
   return (
-    <>
-      {/* Main Content */}
+    <SubscriptionLock
+      feature="pro"
+      featureName="Wishlist"
+      description="Save and manage your favorite organizations with a Pro subscription."
+    >
+      <>
+        {/* Main Content */}
       {!authLoading && !isAuthenticated ? (
         <div className="flex items-center justify-center min-h-[calc(100vh-120px)]">
           <div className="text-center max-w-md w-full p-8 bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-xl">
@@ -251,5 +257,6 @@ export default function WishlistPage() {
         </div>
       )}
     </>
+    </SubscriptionLock>
   )
 }

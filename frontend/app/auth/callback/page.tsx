@@ -95,24 +95,26 @@ function AuthCallbackContent() {
         let session = null
         let accessToken = hashAccessToken
 
-        if (!accessToken) {
-          const {
-            data: { session: supabaseSession },
-            error: sessionError,
-          } = await supabase.auth.getSession()
+        // Always try to get session from Supabase (handles OAuth callback)
+        const {
+          data: { session: supabaseSession },
+          error: sessionError,
+        } = await supabase.auth.getSession()
 
-          if (sessionError) {
-            console.error("Supabase getSession error:", sessionError)
-            router.push(
-              `/login?error=${encodeURIComponent(sessionError.message)}`
-            )
-            return
-          }
+        if (sessionError) {
+          console.error("Supabase getSession error:", sessionError)
+          // Don't fail immediately, try hash token first
+        }
 
-          if (supabaseSession) {
-            session = supabaseSession
-            accessToken = supabaseSession.access_token
-          }
+        if (supabaseSession) {
+          session = supabaseSession
+          // Use session token if available, otherwise use hash token
+          accessToken = supabaseSession.access_token || hashAccessToken
+          console.log("Got session from Supabase, token length:", accessToken?.length)
+        } else if (hashAccessToken) {
+          // If no session but we have hash token, try to set it
+          console.log("No session found, but hash token available")
+          accessToken = hashAccessToken
         }
 
         if (!accessToken) {
@@ -120,6 +122,8 @@ function AuthCallbackContent() {
           router.push("/login?error=no_access_token")
           return
         }
+
+        console.log("Using access token, length:", accessToken.length, "preview:", accessToken.substring(0, 30))
 
         // Exchange Supabase token for our backend token
         try {
@@ -161,11 +165,16 @@ function AuthCallbackContent() {
           if (!response.ok) {
             // Try to parse error response
             let errorData
+            const responseText = await response.text()
+            console.error("Backend verification failed - Status:", response.status)
+            console.error("Backend verification failed - Response text:", responseText)
+            
             try {
-              errorData = await response.json()
+              errorData = JSON.parse(responseText)
             } catch {
               errorData = {
                 message: `HTTP ${response.status}: ${response.statusText}`,
+                rawResponse: responseText.substring(0, 200), // First 200 chars
               }
             }
 

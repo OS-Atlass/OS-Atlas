@@ -51,6 +51,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext"
 import { DistributionPieChart } from "@/components/DistributionPieChart"
 import { StatsCard } from "@/components/dashboard/StatsCard"
+import { SubscriptionLock } from "@/components/SubscriptionLock"
 
 type Program = "GSoC" | "LFX" | "SoB" | "ESoC"
 
@@ -1104,8 +1105,13 @@ export default function AnalyticsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0416] p-6">
-      <div className="max-w-[1600px] mx-auto">
+    <SubscriptionLock
+      feature="pro"
+      featureName="Advanced Analytics"
+      description="Access detailed program analytics, PR tracking, issue management, and activity insights with a Basic subscription."
+    >
+      <div className="min-h-screen bg-[#0A0416] p-6">
+        <div className="max-w-[1600px] mx-auto">
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-6">
@@ -2171,7 +2177,8 @@ export default function AnalyticsPage() {
             </div>
           )}
         </div>
-      </div>
     </div>
+  </div>
+  </SubscriptionLock>
   )
 }

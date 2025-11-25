@@ -307,4 +307,345 @@ export const emailTemplates = {
       </div>
     `,
   }),
+
+  subscriptionActivated: (planType: "pro" | "premium", amount: number, expiryDate: Date) => {
+    const planName = planType === "pro" ? "Pro" : "Premium";
+    const features = planType === "premium" 
+      ? [
+          "Everything in Pro Plan",
+          "Proposal Showcase",
+          "Mentor Features",
+          "Priority Support"
+        ]
+      : [
+          "Access to all organizations",
+          "Timeline tracking",
+          "Program comparison",
+          "Statistics & Analytics",
+          "Wishlist features"
+        ];
+
+    return {
+      subject: `🎉 Welcome to ${planName} Plan - OS Atlas`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9fafb;">
+          <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
+            <h1 style="color: white; margin: 0; font-size: 28px;">🎉 Congratulations!</h1>
+            <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">Your ${planName} Subscription is Active</p>
+          </div>
+          <div style="background: white; padding: 30px; border-radius: 0 0 10px 10px;">
+            <p style="color: #333; font-size: 16px; line-height: 1.6;">Hello,</p>
+            <p style="color: #666; font-size: 16px; line-height: 1.6;">Thank you for subscribing to OS Atlas ${planName} Plan! We're excited to have you on board.</p>
+            
+            <div style="background-color: #f3f4f6; border-radius: 8px; padding: 20px; margin: 20px 0;">
+              <h3 style="color: #333; margin-top: 0;">Subscription Details:</h3>
+              <table style="width: 100%; border-collapse: collapse;">
+                <tr>
+                  <td style="padding: 8px 0; color: #666;">Plan:</td>
+                  <td style="padding: 8px 0; color: #333; font-weight: bold; text-align: right;">${planName}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #666;">Amount Paid:</td>
+                  <td style="padding: 8px 0; color: #333; font-weight: bold; text-align: right;">₹${amount.toFixed(2)}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #666;">Expires On:</td>
+                  <td style="padding: 8px 0; color: #333; font-weight: bold; text-align: right;">${expiryDate.toLocaleDateString()}</td>
+                </tr>
+              </table>
+            </div>
+
+            <div style="margin: 30px 0;">
+              <h3 style="color: #333; margin-bottom: 15px;">Your ${planName} Plan Features:</h3>
+              <ul style="color: #666; font-size: 15px; line-height: 1.8; padding-left: 20px;">
+                ${features.map(feature => `<li style="margin-bottom: 8px;">${feature}</li>`).join('')}
+              </ul>
+            </div>
+
+            <div style="text-align: center; margin: 30px 0;">
+              <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}/dashboard" 
+                 style="display: inline-block; padding: 14px 28px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 6px; font-weight: bold;">
+                Go to Dashboard
+              </a>
+            </div>
+
+            <p style="color: #999; font-size: 12px; margin-top: 30px; border-top: 1px solid #e5e7eb; padding-top: 20px;">
+              If you have any questions, feel free to reach out to our support team.
+            </p>
+          </div>
+        </div>
+      `,
+    };
+  },
+
+  subscriptionUpgraded: (planType: "premium", amount: number, expiryDate: Date) => {
+    return {
+      subject: `🚀 Plan Upgraded to Premium - OS Atlas`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9fafb;">
+          <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
+            <h1 style="color: white; margin: 0; font-size: 28px;">🚀 Plan Upgraded!</h1>
+            <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">You're now on Premium Plan</p>
+          </div>
+          <div style="background: white; padding: 30px; border-radius: 0 0 10px 10px;">
+            <p style="color: #333; font-size: 16px; line-height: 1.6;">Hello,</p>
+            <p style="color: #666; font-size: 16px; line-height: 1.6;">Great news! Your subscription has been upgraded to Premium Plan. Enjoy all the premium features!</p>
+            
+            <div style="background-color: #f3f4f6; border-radius: 8px; padding: 20px; margin: 20px 0;">
+              <h3 style="color: #333; margin-top: 0;">Upgrade Details:</h3>
+              <table style="width: 100%; border-collapse: collapse;">
+                <tr>
+                  <td style="padding: 8px 0; color: #666;">New Plan:</td>
+                  <td style="padding: 8px 0; color: #333; font-weight: bold; text-align: right;">Premium</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #666;">Upgrade Amount:</td>
+                  <td style="padding: 8px 0; color: #333; font-weight: bold; text-align: right;">₹${amount.toFixed(2)}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #666;">Subscription Expires:</td>
+                  <td style="padding: 8px 0; color: #333; font-weight: bold; text-align: right;">${expiryDate.toLocaleDateString()}</td>
+                </tr>
+              </table>
+            </div>
+
+            <div style="margin: 30px 0;">
+              <h3 style="color: #333; margin-bottom: 15px;">New Premium Features Unlocked:</h3>
+              <ul style="color: #666; font-size: 15px; line-height: 1.8; padding-left: 20px;">
+                <li style="margin-bottom: 8px;">Everything in Pro Plan</li>
+                <li style="margin-bottom: 8px;">Proposal Showcase</li>
+                <li style="margin-bottom: 8px;">Mentor Features</li>
+                <li style="margin-bottom: 8px;">Priority Support</li>
+              </ul>
+            </div>
+
+            <div style="text-align: center; margin: 30px 0;">
+              <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}/dashboard" 
+                 style="display: inline-block; padding: 14px 28px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; text-decoration: none; border-radius: 6px; font-weight: bold;">
+                Explore Premium Features
+              </a>
+            </div>
+
+            <p style="color: #999; font-size: 12px; margin-top: 30px; border-top: 1px solid #e5e7eb; padding-top: 20px;">
+              Thank you for upgrading! We're here to help you make the most of your Premium subscription.
+            </p>
+          </div>
+        </div>
+      `,
+    };
+  },
+
+  subscriptionChangedByAdmin: (newPlan: "pro" | "premium" | "free", previousPlan: string | null) => {
+    const isPromotion = (previousPlan === null || previousPlan === "free" || previousPlan === "pro") && (newPlan === "premium" || newPlan === "pro");
+    const isDemotion = (previousPlan === "premium" || previousPlan === "pro") && (newPlan === "free" || newPlan === "pro");
+    
+    const planName = newPlan === "free" ? "Free" : newPlan === "pro" ? "Pro" : "Premium";
+    const previousPlanName = previousPlan === "pro" ? "Pro" : previousPlan ? previousPlan.charAt(0).toUpperCase() + previousPlan.slice(1) : "Free";
+
+    return {
+      subject: isPromotion 
+        ? `🎉 Your Subscription Has Been Upgraded - OS Atlas`
+        : isDemotion
+        ? `📋 Your Subscription Plan Has Been Changed - OS Atlas`
+        : `📋 Your Subscription Plan Has Been Updated - OS Atlas`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9fafb;">
+          <div style="background: ${isPromotion ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' : 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)'}; padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
+            <h1 style="color: white; margin: 0; font-size: 28px;">${isPromotion ? '🎉 Plan Upgraded!' : '📋 Plan Changed'}</h1>
+            <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">Your subscription has been updated</p>
+          </div>
+          <div style="background: white; padding: 30px; border-radius: 0 0 10px 10px;">
+            <p style="color: #333; font-size: 16px; line-height: 1.6;">Hello,</p>
+            <p style="color: #666; font-size: 16px; line-height: 1.6;">
+              ${isPromotion 
+                ? `Great news! Your subscription has been upgraded from ${previousPlanName} to ${planName} Plan by our admin team.`
+                : isDemotion
+                ? `Your subscription plan has been changed from ${previousPlanName} to ${planName} Plan by our admin team.`
+                : `Your subscription plan has been updated from ${previousPlanName} to ${planName} Plan by our admin team.`
+              }
+            </p>
+            
+            <div style="background-color: #f3f4f6; border-radius: 8px; padding: 20px; margin: 20px 0;">
+              <h3 style="color: #333; margin-top: 0;">Plan Change Details:</h3>
+              <table style="width: 100%; border-collapse: collapse;">
+                <tr>
+                  <td style="padding: 8px 0; color: #666;">Previous Plan:</td>
+                  <td style="padding: 8px 0; color: #333; font-weight: bold; text-align: right;">${previousPlanName}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #666;">New Plan:</td>
+                  <td style="padding: 8px 0; color: #333; font-weight: bold; text-align: right;">${planName}</td>
+                </tr>
+              </table>
+            </div>
+
+            ${newPlan !== "free" ? `
+            <div style="margin: 30px 0;">
+              <h3 style="color: #333; margin-bottom: 15px;">Your ${planName} Plan Features:</h3>
+              <ul style="color: #666; font-size: 15px; line-height: 1.8; padding-left: 20px;">
+                ${newPlan === "premium" 
+                  ? `
+                    <li style="margin-bottom: 8px;">Everything in Pro Plan</li>
+                    <li style="margin-bottom: 8px;">Proposal Showcase</li>
+                    <li style="margin-bottom: 8px;">Mentor Features</li>
+                    <li style="margin-bottom: 8px;">Priority Support</li>
+                  `
+                  : `
+                    <li style="margin-bottom: 8px;">Access to all organizations</li>
+                    <li style="margin-bottom: 8px;">Timeline tracking</li>
+                    <li style="margin-bottom: 8px;">Program comparison</li>
+                    <li style="margin-bottom: 8px;">Statistics & Analytics</li>
+                    <li style="margin-bottom: 8px;">Wishlist features</li>
+                  `
+                }
+              </ul>
+            </div>
+            ` : ''}
+
+            <div style="text-align: center; margin: 30px 0;">
+              <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}/dashboard" 
+                 style="display: inline-block; padding: 14px 28px; background: ${isPromotion ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' : 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)'}; color: white; text-decoration: none; border-radius: 6px; font-weight: bold;">
+                Go to Dashboard
+              </a>
+            </div>
+
+            <p style="color: #999; font-size: 12px; margin-top: 30px; border-top: 1px solid #e5e7eb; padding-top: 20px;">
+              If you have any questions about this change, please contact our support team.
+            </p>
+          </div>
+        </div>
+      `,
+    };
+  },
+
+  subscriptionCancelled: (previousPlan: string | null) => {
+    const planName = previousPlan ? previousPlan.charAt(0).toUpperCase() + previousPlan.slice(1) : "Active";
+
+    return {
+      subject: `Subscription Cancelled - OS Atlas`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9fafb;">
+          <div style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
+            <h1 style="color: white; margin: 0; font-size: 28px;">📋 Subscription Cancelled</h1>
+            <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">Your subscription has been cancelled</p>
+          </div>
+          <div style="background: white; padding: 30px; border-radius: 0 0 10px 10px;">
+            <p style="color: #333; font-size: 16px; line-height: 1.6;">Hello,</p>
+            <p style="color: #666; font-size: 16px; line-height: 1.6;">
+              We're writing to inform you that your ${planName} Plan subscription has been cancelled by our admin team.
+            </p>
+            
+            <div style="background-color: #fef2f2; border-left: 4px solid #ef4444; border-radius: 8px; padding: 20px; margin: 20px 0;">
+              <h3 style="color: #dc2626; margin-top: 0;">What This Means:</h3>
+              <ul style="color: #666; font-size: 15px; line-height: 1.8; padding-left: 20px; margin: 0;">
+                <li style="margin-bottom: 8px;">Your subscription access has been removed</li>
+                <li style="margin-bottom: 8px;">You'll continue to have access to free features</li>
+                <li style="margin-bottom: 8px;">You can resubscribe anytime from your dashboard</li>
+              </ul>
+            </div>
+
+            <div style="text-align: center; margin: 30px 0;">
+              <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}/dashboard/subscription" 
+                 style="display: inline-block; padding: 14px 28px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 6px; font-weight: bold;">
+                View Subscription Plans
+              </a>
+            </div>
+
+            <p style="color: #999; font-size: 12px; margin-top: 30px; border-top: 1px solid #e5e7eb; padding-top: 20px;">
+              If you believe this was done in error or have any questions, please contact our support team immediately.
+            </p>
+          </div>
+        </div>
+      `,
+    };
+  },
+
+  teamMemberPromoCode: (promoCode: string, planType: "pro" | "premium", duration: "monthly" | "quarterly" | "half-yearly", buyerName?: string) => {
+    const planName = planType.charAt(0).toUpperCase() + planType.slice(1);
+    const durationText = {
+      monthly: "monthly",
+      quarterly: "quarterly",
+      "half-yearly": "half-yearly",
+    }[duration];
+
+    return {
+      subject: `🎁 Your Team Subscription Promo Code - OS Atlas`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9fafb;">
+          <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
+            <h1 style="color: white; margin: 0; font-size: 28px;">🎁 Team Subscription Gift!</h1>
+            <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">You've been invited to join a team subscription</p>
+          </div>
+          <div style="background: white; padding: 30px; border-radius: 0 0 10px 10px;">
+            <p style="color: #333; font-size: 16px; line-height: 1.6;">Hello,</p>
+            <p style="color: #666; font-size: 16px; line-height: 1.6;">
+              ${buyerName ? `${buyerName} has` : "Someone has"} purchased a team subscription and invited you to join! 
+              You've received a special promo code to activate your ${planName} Plan subscription for free.
+            </p>
+            
+            <div style="background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%); border-radius: 8px; padding: 30px; margin: 30px 0; text-align: center; border: 2px dashed #667eea;">
+              <p style="color: #666; font-size: 14px; margin: 0 0 10px 0; text-transform: uppercase; letter-spacing: 1px;">Your Promo Code</p>
+              <div style="background: white; border-radius: 6px; padding: 20px; margin: 10px 0;">
+                <p style="color: #667eea; font-size: 32px; font-weight: bold; margin: 0; letter-spacing: 3px; font-family: 'Courier New', monospace;">
+                  ${promoCode}
+                </p>
+              </div>
+              <p style="color: #666; font-size: 14px; margin: 10px 0 0 0;">
+                Use this code to get a free ${planName} ${durationText} subscription
+              </p>
+            </div>
+
+            <div style="background-color: #f0f9ff; border-left: 4px solid #3b82f6; border-radius: 8px; padding: 20px; margin: 20px 0;">
+              <h3 style="color: #1e40af; margin-top: 0;">How to Use Your Promo Code:</h3>
+              <ol style="color: #666; font-size: 15px; line-height: 1.8; padding-left: 20px; margin: 0;">
+                <li style="margin-bottom: 8px;">Visit the subscription page on OS Atlas</li>
+                <li style="margin-bottom: 8px;">Select the ${planName} Plan (${durationText})</li>
+                <li style="margin-bottom: 8px;">Enter your promo code: <strong>${promoCode}</strong></li>
+                <li style="margin-bottom: 8px;">Complete the checkout - your subscription will be free!</li>
+              </ol>
+            </div>
+
+            <div style="margin: 30px 0;">
+              <h3 style="color: #333; margin-bottom: 15px;">Your ${planName} Plan Includes:</h3>
+              <ul style="color: #666; font-size: 15px; line-height: 1.8; padding-left: 20px;">
+                ${planType === "premium"
+                  ? `
+                    <li style="margin-bottom: 8px;">Everything in Pro Plan</li>
+                    <li style="margin-bottom: 8px;">Proposal Showcase</li>
+                    <li style="margin-bottom: 8px;">Mentor Features</li>
+                    <li style="margin-bottom: 8px;">Priority Support</li>
+                  `
+                  : `
+                    <li style="margin-bottom: 8px;">Access to all organizations</li>
+                    <li style="margin-bottom: 8px;">Timeline tracking</li>
+                    <li style="margin-bottom: 8px;">Program comparison</li>
+                    <li style="margin-bottom: 8px;">Statistics & Analytics</li>
+                    <li style="margin-bottom: 8px;">Wishlist features</li>
+                  `
+                }
+              </ul>
+            </div>
+
+            <div style="text-align: center; margin: 30px 0;">
+              <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}/dashboard/subscription" 
+                 style="display: inline-block; padding: 14px 28px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 6px; font-weight: bold;">
+                Activate Your Subscription
+              </a>
+            </div>
+
+            <div style="background-color: #fef3c7; border-left: 4px solid #f59e0b; border-radius: 8px; padding: 15px; margin: 20px 0;">
+              <p style="color: #92400e; font-size: 14px; margin: 0;">
+                <strong>⏰ Important:</strong> This promo code can only be used once and expires based on your team subscription duration. 
+                Make sure to activate your subscription soon!
+              </p>
+            </div>
+
+            <p style="color: #999; font-size: 12px; margin-top: 30px; border-top: 1px solid #e5e7eb; padding-top: 20px;">
+              If you have any questions or need assistance, please don't hesitate to contact our support team.
+            </p>
+          </div>
+        </div>
+      `,
+    };
+  },
 };

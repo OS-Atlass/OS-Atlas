@@ -2289,9 +2289,149 @@ export async function rejectMentorApplication(
     const error = await response
       .json()
       .catch(() => ({ error: "Failed to reject application" }))
-    throw new Error(
-      error.error || error.message || "Failed to reject mentor application"
-    )
+  throw new Error(
+    error.error || error.message || "Failed to reject mentor application"
+  )
+}
+
+return response.json()
+}
+
+// ==================== Payment API Functions ====================
+
+export interface PaymentOrder {
+  orderId: string
+  amount: number
+  currency: string
+  paymentId: string
+}
+
+export interface Payment {
+  _id: string
+  userId: string
+  type: "subscription" | "mentor_listing" | "service"
+  razorpayOrderId: string
+  razorpayPaymentId?: string
+  amount: number
+  commission?: number
+  mentorReceives?: number
+  metadata?: {
+    mentorId?: string
+    serviceId?: string
+    planType?: "pro" | "premium"
+  }
+  status: "pending" | "success" | "failed" | "refunded"
+  createdAt: string
+  updatedAt: string
+}
+
+export interface PaymentHistoryResponse {
+  payments: Payment[]
+}
+
+/**
+ * Create a Razorpay payment order
+ */
+export const createPaymentOrder = async (
+  token: string,
+  data: {
+    type: "subscription" | "mentor_listing" | "service"
+    planType?: "pro" | "premium"
+    duration?: "monthly" | "quarterly" | "half-yearly"
+    mentorId?: string
+    serviceId?: string
+    isUpgrade?: boolean
+    promoCode?: string
+    teamSize?: number
+    teamMemberEmails?: string[]
+  }
+): Promise<PaymentOrder> => {
+  const response = await fetch(`${API_BASE_URL}/api/payments/create-order`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  })
+
+  if (!response.ok) {
+    const status = response.status
+    const statusText = response.statusText
+    let error
+    let responseText = ""
+    
+    try {
+      responseText = await response.text()
+      console.error("Payment order error - Status:", status, statusText)
+      console.error("Payment order error - Response text:", responseText)
+      
+      if (responseText) {
+        try {
+          error = JSON.parse(responseText)
+        } catch {
+          // Not JSON, use text as error
+          error = { message: responseText }
+        }
+      } else {
+        error = {}
+      }
+    } catch (e) {
+      console.error("Error reading response:", e)
+      error = {}
+    }
+    
+    console.error("Payment order error object:", error)
+    const errorMessage = error.message || error.error || statusText || `HTTP ${status}: Failed to create payment order`
+    throw new Error(errorMessage)
+  }
+
+  return response.json()
+}
+
+/**
+ * Verify payment after Razorpay checkout
+ */
+export const verifyPayment = async (
+  token: string,
+  data: {
+    razorpay_order_id: string
+    razorpay_payment_id: string
+    razorpay_signature: string
+  }
+): Promise<{ message: string; payment: Payment }> => {
+  const response = await fetch(`${API_BASE_URL}/api/payments/verify`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}))
+    throw new Error(error.message || "Failed to verify payment")
+  }
+
+  return response.json()
+}
+
+/**
+ * Get payment history
+ */
+export const fetchPaymentHistory = async (
+  token: string
+): Promise<PaymentHistoryResponse> => {
+  const response = await fetch(`${API_BASE_URL}/api/payments/history`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}))
+    throw new Error(error.message || "Failed to fetch payment history")
   }
 
   return response.json()

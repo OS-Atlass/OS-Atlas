@@ -20,6 +20,7 @@ import {
 } from "@/lib/organizationsPrefetch"
 import FilterSidebar from "@/components/FilterSidebar"
 import OrganizationGrid from "@/components/OrganizationGrid"
+import { toast } from "sonner"
 
 type ProgramName = "GSoC" | "LFX" | "SoB" | "ESoC"
 
@@ -202,9 +203,18 @@ function OrganizationsPageContent() {
   )
 
   const handleCompareToggle = useCallback((orgId: string, checked: boolean) => {
+    // Compare feature is now free - no subscription check needed
+    const maxCompare = 5 // Free users can compare up to 5 organizations
+    
     setSelectedForCompare((prev) => {
       const newSet = new Set(prev)
-      if (checked && newSet.size < 5) {
+      if (checked) {
+        if (newSet.size >= maxCompare) {
+          toast.error("Maximum organizations reached", {
+            description: `You can compare up to ${maxCompare} organizations.`,
+          })
+          return prev
+        }
         newSet.add(orgId)
       } else if (!checked) {
         newSet.delete(orgId)
