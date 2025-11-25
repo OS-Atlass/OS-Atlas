@@ -6,6 +6,7 @@ import {
   fetchAdminStats,
   fetchAdminSuggestions,
   fetchAdminShowcaseProjects,
+  fetchAdminBugReports,
   AuthError,
 } from "@/lib/api"
 import { useAdminInactivity } from "@/hooks/useAdminInactivity"
@@ -59,6 +60,7 @@ export default function AdminDashboard() {
   const [error, setError] = useState<string | null>(null)
   const [pendingCount, setPendingCount] = useState(0)
   const [pendingShowcaseCount, setPendingShowcaseCount] = useState(0)
+  const [pendingBugReportsCount, setPendingBugReportsCount] = useState(0)
 
   // Monitor inactivity - logout after 10 seconds of no activity
   useAdminInactivity()
@@ -77,14 +79,21 @@ export default function AdminDashboard() {
     const loadStats = async () => {
       try {
         setLoading(true)
-        const [statsData, suggestionsData, showcaseData] = await Promise.all([
-          fetchAdminStats(adminToken),
-          fetchAdminSuggestions(adminToken, "pending"),
-          fetchAdminShowcaseProjects(adminToken).catch((error) => {
-            console.error("Error fetching admin showcase projects:", error)
-            return { projects: [] }
-          }),
-        ])
+        const [statsData, suggestionsData, showcaseData, bugReportsData] =
+          await Promise.all([
+            fetchAdminStats(adminToken),
+            fetchAdminSuggestions(adminToken, "pending"),
+            fetchAdminShowcaseProjects(adminToken).catch((error) => {
+              console.error("Error fetching admin showcase projects:", error)
+              return { projects: [] }
+            }),
+            fetchAdminBugReports(adminToken, { status: "pending" }).catch(
+              (error) => {
+                console.error("Error fetching bug reports:", error)
+                return { bugReports: [] }
+              }
+            ),
+          ])
         setStats(statsData)
         setPendingCount(suggestionsData.suggestions.length)
         // Count only pending projects (new submissions + updated submissions)
@@ -92,6 +101,7 @@ export default function AdminDashboard() {
           (p) => p.status === "pending"
         )
         setPendingShowcaseCount(pendingProjects.length)
+        setPendingBugReportsCount(bugReportsData.bugReports.length)
       } catch (err: unknown) {
         console.error("Error loading admin stats:", err)
         const errorMessage =
@@ -144,6 +154,7 @@ export default function AdminDashboard() {
       <AdminSidebar
         pendingCount={pendingCount}
         pendingShowcaseCount={pendingShowcaseCount}
+        pendingBugReportsCount={pendingBugReportsCount}
       />
 
       <div className="flex-1 overflow-auto ml-64">

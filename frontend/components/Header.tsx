@@ -2,6 +2,7 @@
 
 import { useAuth } from "@/contexts/AuthContext"
 import { ThemeSwitcher } from "./theme-switcher"
+import { NotificationBell } from "./NotificationBell"
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname } from "next/navigation"
@@ -178,6 +179,9 @@ export default function Header() {
               <div className="text-xs opacity-75">Loading...</div>
             ) : isAuthenticated && user ? (
               <div className="flex items-center gap-2 md:gap-3">
+                {/* Notification Bell */}
+                <NotificationBell />
+
                 {/* User info */}
                 <div className="hidden md:flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-3 py-1.5 border border-white/20">
                   {user.avatar && (
