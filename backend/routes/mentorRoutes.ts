@@ -337,14 +337,14 @@ router.patch(
         if (req.body[field] !== undefined && req.body[field] !== null && req.body[field] !== "") {
           if (field === "expertise") {
             // Handle expertise as comma-separated string
-            application[field] = req.body[field]
+            (application as any)[field] = req.body[field]
               ? req.body[field]
                   .split(",")
                   .map((e: string) => e.trim())
                   .filter(Boolean)
               : [];
           } else {
-            application[field] = req.body[field] || undefined;
+            (application as any)[field] = req.body[field] || undefined;
           }
         }
       });
