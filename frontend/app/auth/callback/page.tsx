@@ -164,7 +164,6 @@ function AuthCallbackContent() {
               )
               return
             }
-
             // If user not found during login, redirect with specific error
             if (response.status === 404 && isLogin) {
               // Determine provider name for better error message

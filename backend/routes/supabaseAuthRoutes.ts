@@ -668,7 +668,11 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
 });
 
 // Verify Supabase session and return user
+<<<<<<< HEAD
+router.post("/verify-session", authLimiter, async (req: Request, res: Response) => {
+=======
 router.post("/verify-session", verifyLimiter, async (req: Request, res: Response) => {
+>>>>>>> 8e9471626c5988ffb96c31c41b435256f1240d6c
   try {
     const { access_token, isLogin } = req.body; // isLogin indicates if this is a login attempt (true) or signup (false)
 
