@@ -12,7 +12,6 @@ import {
 import {
   getCachedAlerts,
   saveAlertsCache,
-  updateAlertsCache,
   removeAlertFromCache,
   addAlertToCache,
   loadAlertsCache

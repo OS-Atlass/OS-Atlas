@@ -12,7 +12,6 @@ import { backgroundPrefetchAlerts } from "@/lib/alertsPrefetch"
 import {
   getCachedDashboardStats,
   fetchDashboardStats,
-  saveDashboardStatsCache,
   loadDashboardStatsCache
 } from "@/lib/dashboardPrefetch"
 import {
@@ -28,10 +27,6 @@ import {
   Target,
 } from "lucide-react"
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:4000"
 
 interface DashboardStats {
   wishlistCount: number

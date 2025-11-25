@@ -1,5 +1,5 @@
 // Analytics prefetching utility
-import { fetchProgramAnalytics, fetchUserActivities, ProgramAnalyticsResponse, UserActivity, UserActivitiesResponse } from "@/lib/api"
+import { fetchProgramAnalytics, fetchUserActivities, ProgramAnalyticsResponse, UserActivity } from "@/lib/api"
 import { safeSetItem } from "@/lib/cacheManager"
 
 const ANALYTICS_CACHE_KEY = "analytics_cache"
@@ -21,7 +21,7 @@ interface UserActivitiesCache {
 
 let globalAnalyticsCache: AnalyticsCache = {}
 let globalUserActivitiesCache: UserActivitiesCache | null = null
-let prefetchPromises: Map<string, Promise<void>> = new Map()
+const prefetchPromises: Map<string, Promise<void>> = new Map()
 
 // Load analytics cache from localStorage
 export const loadAnalyticsCache = (): AnalyticsCache => {
@@ -171,7 +171,7 @@ export const prefetchAnalytics = async (token: string, program: string): Promise
   const promise = (async () => {
     try {
       console.log(`📊 Prefetching analytics for program: ${program}`)
-      const data = await fetchProgramAnalytics(token, program as any)
+      const data = await fetchProgramAnalytics(token, program as "GSoC" | "LFX" | "SoB" | "ESoC")
       saveAnalyticsCache(program, data)
       console.log(`✅ Analytics prefetched for program: ${program}`)
     } catch (error) {

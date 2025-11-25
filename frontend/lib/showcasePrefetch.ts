@@ -56,7 +56,7 @@ export const saveShowcaseCache = (projects: ShowcaseProject[], pendingCount?: nu
     try {
       localStorage.setItem(SHOWCASE_CACHE_KEY, JSON.stringify(cache))
       console.log("✅ Showcase cache saved to localStorage")
-    } catch (storageError) {
+    } catch (_storageError) {
       console.warn("localStorage quota exceeded for showcase cache")
       // Clear cache on quota exceeded
       try {

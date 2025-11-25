@@ -15,7 +15,7 @@ interface IndividualOrgCache {
 }
 
 let globalIndividualOrgCache: IndividualOrgCache = {}
-let prefetchPromises: Map<string, Promise<void>> = new Map()
+const prefetchPromises: Map<string, Promise<void>> = new Map()
 
 // Load individual organization cache from localStorage
 export const loadIndividualOrgCache = (): IndividualOrgCache => {

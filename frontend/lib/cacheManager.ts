@@ -23,7 +23,7 @@ export const getStorageInfo = (): {
   }
 
   let used = 0
-  for (let key in localStorage) {
+  for (const key in localStorage) {
     if (localStorage.hasOwnProperty(key)) {
       used += localStorage.getItem(key)?.length || 0
     }
@@ -171,7 +171,7 @@ export const safeSetItem = (key: string, value: string): boolean => {
         localStorage.setItem(key, value)
         console.log("✅ Successfully saved after cleanup")
         return true
-      } catch (retryError) {
+      } catch (_retryError) {
         // If still failing, clear all caches
         console.warn("🚨 Still failing after smart cleanup, clearing all caches")
         clearAllCaches()

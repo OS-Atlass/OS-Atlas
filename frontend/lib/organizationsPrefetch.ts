@@ -1,5 +1,5 @@
 // Organizations prefetching utility
-import { fetchOrganizations, fetchFilterOptions, Organization, FilterOptions, OrganizationsResponse } from "@/lib/api"
+import { fetchOrganizations, fetchFilterOptions, Organization, FilterOptions } from "@/lib/api"
 import { safeSetItem } from "@/lib/cacheManager"
 
 const ORGANIZATIONS_CACHE_KEY = "organizations_cache"
@@ -35,7 +35,7 @@ let globalIndividualOrgCache: IndividualOrgCache = {}
 let prefetchPromise: Promise<void> | null = null
 
 // Generate cache key for filter combination
-const generateCacheKey = (params: any): string => {
+const generateCacheKey = (params: Record<string, unknown>): string => {
   const keys = ['search', 'program', 'year', 'category', 'technology', 'topic', 'contribution_type', 'difficulty', 'eligibility', 'communication_channel']
   const values = keys.map(key => {
     const value = params[key]
@@ -170,7 +170,7 @@ export const saveOrganizationsCache = (cacheKey: string, organizations: Organiza
       }
       
       console.log(`✅ Organizations cache saved for key: ${cacheKey} (${Math.round(cacheSize / 1024)}KB)`)
-    } catch (storageError) {
+    } catch (_storageError) {
       console.warn("localStorage quota exceeded, clearing cache and retrying")
       // Clear cache and try with just this entry
       globalOrganizationsCache.clear()
@@ -287,7 +287,7 @@ export const saveIndividualOrgCache = (slug: string, organization: Organization)
 }
 
 // Get cached organizations
-export const getCachedOrganizations = (params: any): OrganizationsCache | null => {
+export const getCachedOrganizations = (params: Record<string, unknown>): OrganizationsCache | null => {
   const cacheKey = generateCacheKey(params)
   
   if (globalOrganizationsCache.has(cacheKey)) {

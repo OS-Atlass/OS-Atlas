@@ -13,7 +13,7 @@ interface ComparisonCache {
 }
 
 let globalComparisonCache: ComparisonCache = {}
-let prefetchPromises: Map<string, Promise<void>> = new Map()
+const prefetchPromises: Map<string, Promise<void>> = new Map()
 
 // Generate cache key for organization slugs
 const generateComparisonCacheKey = (slugs: string[]): string => {
@@ -178,7 +178,7 @@ export const prefetchPopularComparisons = async (): Promise<void> => {
         fetchOrganizations({ program: "LFX", limit: 10 })
       ])
       
-      const allOrgs: any[] = []
+      const allOrgs: Organization[] = []
       
       if (gsocOrgs.status === 'fulfilled') {
         allOrgs.push(...gsocOrgs.value.organizations.slice(0, 5))

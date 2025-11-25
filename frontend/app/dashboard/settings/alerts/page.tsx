@@ -12,7 +12,6 @@ import {
 import {
   getCachedAlerts,
   saveAlertsCache,
-  updateAlertsCache,
   removeAlertFromCache,
   addAlertToCache,
   loadAlertsCache
@@ -239,7 +238,7 @@ export default function EmailAlertsPage() {
                     onChange={(e) =>
                       setFormData({
                         ...formData,
-                        alertType: e.target.value as any,
+                        alertType: e.target.value as "program_announcement" | "new_mentorship" | "application_reminder",
                       })
                     }
                     className="w-full px-3 py-2 bg-[#1A1528] border border-[#8A6FA0]/30 rounded-lg text-white focus:outline-none focus:border-[#8A6FA0]/50"
@@ -265,7 +264,7 @@ export default function EmailAlertsPage() {
                       onChange={(e) =>
                         setFormData({
                           ...formData,
-                          program: e.target.value as any,
+                          program: e.target.value as "GSoC" | "LFX" | "SoB" | "ESoC" | "",
                         })
                       }
                       className="w-full px-3 py-2 bg-[#1A1528] border border-[#8A6FA0]/30 rounded-lg text-white focus:outline-none focus:border-[#8A6FA0]/50"

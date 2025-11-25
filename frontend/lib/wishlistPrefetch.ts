@@ -18,9 +18,24 @@ interface WishlistItem {
     category: string
     topics: string[]
     technologies: string[]
-    participation: any
+    participation: Array<{
+      program: "GSoC" | "LFX" | "SoB" | "ESoC"
+      years: number[]
+      yearData?: Record<number, {
+        projects_url: string
+        num_projects: number
+        projects: Array<{
+          title: string
+          short_description?: string
+          technologies?: string[]
+          topics?: string[]
+          difficulty?: string
+          project_url?: string
+        }>
+      }>
+    }>
     github_url?: string
-    community_health?: any
+    community_health?: Record<string, unknown>
   }
   added_at: string
   notes?: string
@@ -76,7 +91,7 @@ export const saveWishlistCache = (wishlist: WishlistItem[]): void => {
     try {
       localStorage.setItem(WISHLIST_CACHE_KEY, JSON.stringify(cache))
       console.log("✅ Wishlist cache saved to localStorage")
-    } catch (storageError) {
+    } catch (_storageError) {
       console.warn("localStorage quota exceeded for wishlist cache")
       // Clear cache on quota exceeded
       try {

@@ -54,7 +54,7 @@ export const saveStatisticsCache = (stats: StatisticsResponse): void => {
     try {
       localStorage.setItem(STATS_CACHE_KEY, JSON.stringify(cache))
       console.log("✅ Statistics cache saved to localStorage")
-    } catch (storageError) {
+    } catch (_storageError) {
       console.warn("localStorage quota exceeded for statistics cache, clearing and retrying")
       // Import emergency cleanup
       import('./organizationsPrefetch').then(({ emergencyCacheCleanup }) => {
