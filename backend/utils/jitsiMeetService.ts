@@ -5,7 +5,11 @@ import crypto from "crypto";
  * Jitsi Meet links are simple: https://meet.jit.si/RoomName
  * RoomName can be any string (alphanumeric, hyphens, underscores)
  */
-export function generateJitsiMeetLink(sessionId: string, mentorName?: string, studentName?: string): string {
+export function generateJitsiMeetLink(
+  sessionId: string,
+  mentorName?: string,
+  studentName?: string
+): string {
   // Create a readable room name from session ID and names
   // Format: mentor-student-sessionId (sanitized)
   const sanitize = (str: string) => {
@@ -17,7 +21,7 @@ export function generateJitsiMeetLink(sessionId: string, mentorName?: string, st
   };
 
   let roomName = "";
-  
+
   if (mentorName && studentName) {
     // Create readable room name: mentor-student-sessionId
     const mentorSlug = sanitize(mentorName).substring(0, 10);
@@ -33,7 +37,7 @@ export function generateJitsiMeetLink(sessionId: string, mentorName?: string, st
   // Jitsi Meet base URL (using public instance)
   // For self-hosted Jitsi, change this to your domain
   const jitsiDomain = process.env.JITSI_MEET_DOMAIN || "meet.jit.si";
-  
+
   return `https://${jitsiDomain}/${roomName}`;
 }
 
@@ -46,4 +50,3 @@ export function generateSimpleJitsiLink(sessionId: string): string {
   const roomName = sessionId.replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
   return `https://${jitsiDomain}/${roomName}`;
 }
-

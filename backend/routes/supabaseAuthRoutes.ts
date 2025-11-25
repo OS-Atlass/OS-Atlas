@@ -222,7 +222,7 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
           email: email.toLowerCase(),
           status: "APPROVED",
         });
-        
+
         if (mentorApp) {
           // Link the application to this user and mark as mentor
           user.isMentor = true;
@@ -807,7 +807,9 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
 
         if (mentorApp) {
           // There's an approved mentor application - allow login and create account
-          console.log(`✅ Found approved mentor application for ${supabaseUser.email}, allowing OAuth login`);
+          console.log(
+            `✅ Found approved mentor application for ${supabaseUser.email}, allowing OAuth login`
+          );
           // Continue to sync which will create the user and link the application
         } else {
           // Determine which provider was used for better error message

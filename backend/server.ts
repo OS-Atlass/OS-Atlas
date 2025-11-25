@@ -53,10 +53,10 @@ app.use(
         console.log("CORS: Request with no origin, allowing");
         return callback(null, true);
       }
-      
+
       console.log(`CORS: Checking origin: ${origin}`);
       console.log(`CORS: Allowed origins:`, allowedOrigins);
-      
+
       // Check if origin is in allowed list
       if (allowedOrigins.includes(origin)) {
         console.log(`CORS: Origin ${origin} is allowed`);

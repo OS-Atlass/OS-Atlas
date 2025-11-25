@@ -70,7 +70,7 @@ export function LoginForm() {
       // Otherwise use redirect param or default to dashboard
       const redirectParam = searchParams.get("redirect")
       const redirectPath = data.redirectPath || redirectParam || "/dashboard"
-      
+
       // Use router.push - AuthContext will detect user in localStorage and verify via cookies
       router.push(redirectPath)
     } catch (err) {
@@ -265,7 +265,7 @@ export function LoginForm() {
                       // Default to dashboard if no redirect specified
                       localStorage.setItem("auth_redirect", "/dashboard")
                     }
-                    
+
                     const { signInWithOAuth } = await import(
                       "@/lib/supabaseAuth"
                     )
@@ -301,7 +301,7 @@ export function LoginForm() {
                       // Default to dashboard if no redirect specified
                       localStorage.setItem("auth_redirect", "/dashboard")
                     }
-                    
+
                     const { signInWithOAuth } = await import(
                       "@/lib/supabaseAuth"
                     )
@@ -336,11 +336,11 @@ export function LoginForm() {
                 Google
               </Button>
             </div>
-            
+
             <p className="text-xs text-center text-muted-foreground">
               Use the same email address from your mentor application.
             </p>
-            
+
             <Button
               variant="outline"
               className="w-full bg-card border-primary/20 text-foreground hover:bg-primary/10 hover:border-primary/40 hover:text-foreground"
@@ -350,10 +350,8 @@ export function LoginForm() {
                   localStorage.setItem("mentor_login_attempt", "true")
                   // Store redirect URL before OAuth - mentors should go to mentor portal
                   localStorage.setItem("auth_redirect", "/mentor-portal")
-                  
-                  const { signInWithOAuth } = await import(
-                    "@/lib/supabaseAuth"
-                  )
+
+                  const { signInWithOAuth } = await import("@/lib/supabaseAuth")
                   await signInWithOAuth("google", false) // false = login, not signup
                 } catch (err) {
                   console.error("Google OAuth error:", err)

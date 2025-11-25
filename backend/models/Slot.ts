@@ -53,4 +53,3 @@ slotSchema.pre("save", function (next) {
 });
 
 export default mongoose.model<ISlot>("Slot", slotSchema);
-

@@ -210,8 +210,9 @@ function AuthCallbackContent() {
 
           if (data.user && data.accessToken) {
             // Check if this was a mentor login attempt
-            const mentorLoginAttempt = localStorage.getItem("mentor_login_attempt") === "true"
-            
+            const mentorLoginAttempt =
+              localStorage.getItem("mentor_login_attempt") === "true"
+
             // If user clicked "Login as Mentor" but is not a mentor, redirect with error
             if (mentorLoginAttempt && !data.user.isMentor) {
               localStorage.removeItem("mentor_login_attempt")
@@ -221,7 +222,7 @@ function AuthCallbackContent() {
               )
               return
             }
-            
+
             // If user is a mentor but did NOT use "Login as Mentor" button, redirect with error
             if (!mentorLoginAttempt && data.user.isMentor) {
               localStorage.removeItem("auth_redirect")
@@ -230,12 +231,12 @@ function AuthCallbackContent() {
               )
               return
             }
-            
+
             // Clear mentor login attempt flag if set
             if (mentorLoginAttempt) {
               localStorage.removeItem("mentor_login_attempt")
             }
-            
+
             // Check if this is signup and user already exists
             const isSignup = searchParams.get("signup") === "true"
             // Backend sets isNewUser to false if user exists, true if new user
@@ -289,9 +290,12 @@ function AuthCallbackContent() {
 
             // Get redirect URL from backend response (for mentor redirect) or localStorage or default to dashboard
             const storedRedirect = localStorage.getItem("auth_redirect")
-            const redirectUrl = validateRedirectPath(data.redirectPath || storedRedirect)
+            const redirectUrl = validateRedirectPath(
+              data.redirectPath || storedRedirect
+            )
             localStorage.removeItem("auth_redirect") // Clear after use
 
+<<<<<<< HEAD
             // Wait for AuthContext to process the token
             // We store user immediately, so AuthContext should be able to use it
             // Poll to ensure AuthContext has had time to process the event
@@ -333,6 +337,17 @@ function AuthCallbackContent() {
 
             // Redirect after auth is confirmed ready
             console.log("✅ Auth ready, redirecting to:", redirectUrl)
+=======
+            // Store user data for AuthContext
+            if (data.user) {
+              localStorage.setItem("user", JSON.stringify(data.user))
+              localStorage.setItem("authProvider", provider)
+              localStorage.setItem("isAuthenticated", "true")
+            }
+
+            // Wait a bit for AuthContext to process the token before redirecting
+            await new Promise((resolve) => setTimeout(resolve, 300))
+>>>>>>> 2453fc7 (linting and formatting)
             router.push(redirectUrl)
             return
           } else {

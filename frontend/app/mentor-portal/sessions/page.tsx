@@ -10,7 +10,13 @@ import {
   cancelSession,
   type Session,
 } from "@/lib/api"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -25,7 +31,14 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
 import { toast } from "sonner"
-import { CheckCircle, XCircle, Calendar, Clock, Video, User } from "lucide-react"
+import {
+  CheckCircle,
+  XCircle,
+  Calendar,
+  Clock,
+  Video,
+  User,
+} from "lucide-react"
 
 export default function MentorSessionsPage() {
   const [sessions, setSessions] = useState<Session[]>([])
@@ -58,7 +71,8 @@ export default function MentorSessionsPage() {
       )
       setSessions(response.sessions)
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Failed to fetch sessions"
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to fetch sessions"
       toast.error(errorMessage)
     } finally {
       setLoading(false)
@@ -79,7 +93,8 @@ export default function MentorSessionsPage() {
       setMeetingLink("")
       fetchSessions()
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Failed to accept session"
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to accept session"
       toast.error(errorMessage)
     } finally {
       setProcessing(false)
@@ -100,7 +115,8 @@ export default function MentorSessionsPage() {
       setReason("")
       fetchSessions()
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Failed to reject session"
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to reject session"
       toast.error(errorMessage)
     } finally {
       setProcessing(false)
@@ -130,7 +146,8 @@ export default function MentorSessionsPage() {
       setMeetingLink("")
       fetchSessions()
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Failed to reschedule session"
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to reschedule session"
       toast.error(errorMessage)
     } finally {
       setProcessing(false)
@@ -151,7 +168,8 @@ export default function MentorSessionsPage() {
       setReason("")
       fetchSessions()
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Failed to cancel session"
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to cancel session"
       toast.error(errorMessage)
     } finally {
       setProcessing(false)
@@ -182,7 +200,9 @@ export default function MentorSessionsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold mb-2">Sessions</h1>
-          <p className="text-muted-foreground">Manage your mentoring sessions</p>
+          <p className="text-muted-foreground">
+            Manage your mentoring sessions
+          </p>
         </div>
         <div className="flex gap-2">
           <Button
@@ -269,15 +289,23 @@ export default function MentorSessionsPage() {
 
                   {session.rejectionReason && (
                     <div className="p-4 bg-red-500/10 dark:bg-red-500/20 border border-red-500/30 dark:border-red-500/40 rounded-lg text-sm">
-                      <strong className="text-red-700 dark:text-red-300 font-semibold">Rejection Reason:</strong>
-                      <p className="text-red-800 dark:text-red-200 mt-1">{session.rejectionReason}</p>
+                      <strong className="text-red-700 dark:text-red-300 font-semibold">
+                        Rejection Reason:
+                      </strong>
+                      <p className="text-red-800 dark:text-red-200 mt-1">
+                        {session.rejectionReason}
+                      </p>
                     </div>
                   )}
 
                   {session.cancellationReason && (
                     <div className="p-4 bg-gray-500/10 dark:bg-gray-500/20 border border-gray-500/30 dark:border-gray-500/40 rounded-lg text-sm">
-                      <strong className="text-gray-700 dark:text-gray-300 font-semibold">Cancellation Reason:</strong>
-                      <p className="text-gray-800 dark:text-gray-200 mt-1">{session.cancellationReason}</p>
+                      <strong className="text-gray-700 dark:text-gray-300 font-semibold">
+                        Cancellation Reason:
+                      </strong>
+                      <p className="text-gray-800 dark:text-gray-200 mt-1">
+                        {session.cancellationReason}
+                      </p>
                     </div>
                   )}
 
@@ -307,7 +335,8 @@ export default function MentorSessionsPage() {
                         </Button>
                       </>
                     )}
-                    {(session.status === "ACCEPTED" || session.status === "PENDING") && (
+                    {(session.status === "ACCEPTED" ||
+                      session.status === "PENDING") && (
                       <>
                         <Button
                           variant="outline"
@@ -341,12 +370,16 @@ export default function MentorSessionsPage() {
       )}
 
       {/* Accept Dialog */}
-      <Dialog open={actionDialog === "accept"} onOpenChange={() => setActionDialog(null)}>
+      <Dialog
+        open={actionDialog === "accept"}
+        onOpenChange={() => setActionDialog(null)}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Accept Session</DialogTitle>
             <DialogDescription>
-              Accept this booking request. A meeting link will be auto-generated if not provided.
+              Accept this booking request. A meeting link will be auto-generated
+              if not provided.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -359,17 +392,16 @@ export default function MentorSessionsPage() {
                 placeholder="https://meet.jit.si/room-name (optional)"
               />
               <p className="text-xs text-muted-foreground mt-1">
-                {meetingLink ? (
-                  "Using your provided link"
-                ) : (
-                  "Leave empty to auto-generate a Jitsi Meet link"
-                )}
+                {meetingLink
+                  ? "Using your provided link"
+                  : "Leave empty to auto-generate a Jitsi Meet link"}
               </p>
             </div>
             {!meetingLink && (
               <div className="p-3 bg-blue-50 dark:bg-blue-950 rounded-lg">
                 <p className="text-sm text-blue-900 dark:text-blue-100">
-                  <strong>Note:</strong> A Jitsi Meet link will be automatically generated if you leave this field empty.
+                  <strong>Note:</strong> A Jitsi Meet link will be automatically
+                  generated if you leave this field empty.
                   <br />
                   Jitsi Meet is free, open-source, and requires no setup!
                 </p>
@@ -388,7 +420,10 @@ export default function MentorSessionsPage() {
       </Dialog>
 
       {/* Reject Dialog */}
-      <Dialog open={actionDialog === "reject"} onOpenChange={() => setActionDialog(null)}>
+      <Dialog
+        open={actionDialog === "reject"}
+        onOpenChange={() => setActionDialog(null)}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Reject Session</DialogTitle>
@@ -411,7 +446,11 @@ export default function MentorSessionsPage() {
             <Button variant="outline" onClick={() => setActionDialog(null)}>
               Cancel
             </Button>
-            <Button variant="destructive" onClick={handleReject} disabled={processing}>
+            <Button
+              variant="destructive"
+              onClick={handleReject}
+              disabled={processing}
+            >
               {processing ? "Processing..." : "Reject"}
             </Button>
           </DialogFooter>
@@ -452,7 +491,9 @@ export default function MentorSessionsPage() {
               />
             </div>
             <div>
-              <Label htmlFor="rescheduleMeetingLink">Meeting Link (Optional)</Label>
+              <Label htmlFor="rescheduleMeetingLink">
+                Meeting Link (Optional)
+              </Label>
               <Input
                 id="rescheduleMeetingLink"
                 value={meetingLink}
@@ -476,7 +517,10 @@ export default function MentorSessionsPage() {
       </Dialog>
 
       {/* Cancel Dialog */}
-      <Dialog open={actionDialog === "cancel"} onOpenChange={() => setActionDialog(null)}>
+      <Dialog
+        open={actionDialog === "cancel"}
+        onOpenChange={() => setActionDialog(null)}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Cancel Session</DialogTitle>
@@ -499,7 +543,11 @@ export default function MentorSessionsPage() {
             <Button variant="outline" onClick={() => setActionDialog(null)}>
               Back
             </Button>
-            <Button variant="destructive" onClick={handleCancel} disabled={processing}>
+            <Button
+              variant="destructive"
+              onClick={handleCancel}
+              disabled={processing}
+            >
               {processing ? "Processing..." : "Cancel Session"}
             </Button>
           </DialogFooter>
@@ -508,4 +556,3 @@ export default function MentorSessionsPage() {
     </div>
   )
 }
-

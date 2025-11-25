@@ -75,7 +75,9 @@ router.get("/", async (req: Request, res: Response) => {
                     : String(user._id);
                 console.log(`[Showcase] User authenticated via Supabase: ${userId}`);
               } else {
-                console.warn(`[Showcase] Supabase user found but no matching User record: ${supabaseUser.email}`);
+                console.warn(
+                  `[Showcase] Supabase user found but no matching User record: ${supabaseUser.email}`
+                );
               }
             } else {
               console.warn(`[Showcase] Supabase auth failed:`, error?.message);
@@ -104,28 +106,34 @@ router.get("/", async (req: Request, res: Response) => {
           // Unauthenticated: only show approved projects (but this shouldn't happen in cache for authenticated users)
           return project.status === "approved";
         }
-        
+
         // Authenticated: ONLY show projects that belong to this user (all statuses)
         let submittedById: string | null = null;
         if (project.submittedBy) {
           if (typeof project.submittedBy === "object" && project.submittedBy._id) {
-            submittedById = project.submittedBy._id instanceof mongoose.Types.ObjectId
-              ? project.submittedBy._id.toString()
-              : String(project.submittedBy._id);
+            submittedById =
+              project.submittedBy._id instanceof mongoose.Types.ObjectId
+                ? project.submittedBy._id.toString()
+                : String(project.submittedBy._id);
           } else {
-            submittedById = project.submittedBy instanceof mongoose.Types.ObjectId
-              ? project.submittedBy.toString()
-              : String(project.submittedBy);
+            submittedById =
+              project.submittedBy instanceof mongoose.Types.ObjectId
+                ? project.submittedBy.toString()
+                : String(project.submittedBy);
           }
         }
-        
+
         const belongsToUser = submittedById === userId;
         if (!belongsToUser) {
-          console.warn(`[Showcase] CACHE SECURITY: Filtering out project ${project._id} - submittedBy ${submittedById} doesn't match userId ${userId}`);
+          console.warn(
+            `[Showcase] CACHE SECURITY: Filtering out project ${project._id} - submittedBy ${submittedById} doesn't match userId ${userId}`
+          );
         }
         return belongsToUser;
       });
-      console.log(`[Showcase] Cached: ${cachedProjects.length} -> ${safeCachedProjects.length} projects for userId: ${userId}`);
+      console.log(
+        `[Showcase] Cached: ${cachedProjects.length} -> ${safeCachedProjects.length} projects for userId: ${userId}`
+      );
       return res.json({ ...cached, projects: safeCachedProjects });
     }
 
@@ -152,7 +160,7 @@ router.get("/", async (req: Request, res: Response) => {
       .limit(parseInt(limit as string))
       .populate("submittedBy", "username avatar")
       .lean();
-    
+
     // Safety check: Filter out any non-approved projects (defensive programming)
     const filteredApprovedProjects = approvedProjects.filter(
       (project: any) => project.status === "approved"
@@ -173,7 +181,7 @@ router.get("/", async (req: Request, res: Response) => {
         } else {
           // Convert userId to ObjectId for proper comparison
           const userObjectId = new mongoose.Types.ObjectId(userId);
-          
+
           const pendingQuery: any = {
             status: { $in: ["draft", "pending", "changes_requested"] },
             submittedBy: userObjectId, // Use ObjectId for proper matching - CRITICAL: Only this user's projects
@@ -192,9 +200,11 @@ router.get("/", async (req: Request, res: Response) => {
             .sort({ createdAt: -1 })
             .populate("submittedBy", "username avatar")
             .lean();
-          
-          console.log(`[Showcase] Found ${userPendingProjects.length} pending projects for userId: ${userId}`);
-          
+
+          console.log(
+            `[Showcase] Found ${userPendingProjects.length} pending projects for userId: ${userId}`
+          );
+
           // TRIPLE-CHECK: Filter out any projects that don't match the userId (critical safety check)
           userPendingProjects = userPendingProjects.filter((project: any) => {
             // Handle both populated and non-populated submittedBy
@@ -202,25 +212,31 @@ router.get("/", async (req: Request, res: Response) => {
             if (project.submittedBy) {
               if (typeof project.submittedBy === "object" && project.submittedBy._id) {
                 // Populated object
-                submittedById = project.submittedBy._id instanceof mongoose.Types.ObjectId
-                  ? project.submittedBy._id.toString()
-                  : String(project.submittedBy._id);
+                submittedById =
+                  project.submittedBy._id instanceof mongoose.Types.ObjectId
+                    ? project.submittedBy._id.toString()
+                    : String(project.submittedBy._id);
               } else {
                 // Direct ObjectId or string
-                submittedById = project.submittedBy instanceof mongoose.Types.ObjectId
-                  ? project.submittedBy.toString()
-                  : String(project.submittedBy);
+                submittedById =
+                  project.submittedBy instanceof mongoose.Types.ObjectId
+                    ? project.submittedBy.toString()
+                    : String(project.submittedBy);
               }
             }
-            
+
             const matches = submittedById === userId;
             if (!matches) {
-              console.warn(`[Showcase] SECURITY: Filtered out project ${project._id} - submittedBy ${submittedById} doesn't match userId ${userId}`);
+              console.warn(
+                `[Showcase] SECURITY: Filtered out project ${project._id} - submittedBy ${submittedById} doesn't match userId ${userId}`
+              );
             }
             return matches;
           });
-          
-          console.log(`[Showcase] After filtering: ${userPendingProjects.length} pending projects for userId: ${userId}`);
+
+          console.log(
+            `[Showcase] After filtering: ${userPendingProjects.length} pending projects for userId: ${userId}`
+          );
         }
       } catch (error) {
         console.error("Error fetching user pending projects:", error);
@@ -240,27 +256,33 @@ router.get("/", async (req: Request, res: Response) => {
         if (project.submittedBy) {
           if (typeof project.submittedBy === "object" && project.submittedBy._id) {
             // Populated object
-            submittedById = project.submittedBy._id instanceof mongoose.Types.ObjectId
-              ? project.submittedBy._id.toString()
-              : String(project.submittedBy._id);
+            submittedById =
+              project.submittedBy._id instanceof mongoose.Types.ObjectId
+                ? project.submittedBy._id.toString()
+                : String(project.submittedBy._id);
           } else {
             // Direct ObjectId or string
-            submittedById = project.submittedBy instanceof mongoose.Types.ObjectId
-              ? project.submittedBy.toString()
-              : String(project.submittedBy);
+            submittedById =
+              project.submittedBy instanceof mongoose.Types.ObjectId
+                ? project.submittedBy.toString()
+                : String(project.submittedBy);
           }
         }
-        
+
         // Only show approved projects that belong to this user
         const belongsToUser = submittedById === userId;
         if (!belongsToUser) {
-          console.log(`[Showcase] Filtering out approved project ${project._id} - belongs to ${submittedById}, not ${userId}`);
+          console.log(
+            `[Showcase] Filtering out approved project ${project._id} - belongs to ${submittedById}, not ${userId}`
+          );
         }
         return belongsToUser;
       });
-      console.log(`[Showcase] Filtered approved projects: ${filteredApprovedProjects.length} -> ${finalApprovedProjects.length} (only user's own)`);
+      console.log(
+        `[Showcase] Filtered approved projects: ${filteredApprovedProjects.length} -> ${finalApprovedProjects.length} (only user's own)`
+      );
     }
-    
+
     // Final security check: Ensure no pending/draft/changes_requested projects from other users
     // This is a defensive measure to prevent any data leakage
     const finalProjects = [
@@ -268,37 +290,44 @@ router.get("/", async (req: Request, res: Response) => {
       ...userPendingProjects.filter((project: any) => {
         // Double-check that pending projects belong to the requesting user
         if (!userId) return false; // Shouldn't happen, but be safe
-        
+
         // Handle both populated (object with _id) and non-populated (ObjectId/string) submittedBy
         let submittedById: string | null = null;
         if (project.submittedBy) {
           if (typeof project.submittedBy === "object" && project.submittedBy._id) {
             // Populated object
-            submittedById = project.submittedBy._id instanceof mongoose.Types.ObjectId
-              ? project.submittedBy._id.toString()
-              : String(project.submittedBy._id);
+            submittedById =
+              project.submittedBy._id instanceof mongoose.Types.ObjectId
+                ? project.submittedBy._id.toString()
+                : String(project.submittedBy._id);
           } else {
             // Direct ObjectId or string
-            submittedById = project.submittedBy instanceof mongoose.Types.ObjectId
-              ? project.submittedBy.toString()
-              : String(project.submittedBy);
+            submittedById =
+              project.submittedBy instanceof mongoose.Types.ObjectId
+                ? project.submittedBy.toString()
+                : String(project.submittedBy);
           }
         }
-        
-        const matches = submittedById === userId && 
-               ["draft", "pending", "changes_requested"].includes(project.status);
+
+        const matches =
+          submittedById === userId &&
+          ["draft", "pending", "changes_requested"].includes(project.status);
         if (!matches) {
-          console.warn(`[Showcase] SECURITY: Filtering out pending project ${project._id} - submittedBy ${submittedById} doesn't match userId ${userId}`);
+          console.warn(
+            `[Showcase] SECURITY: Filtering out pending project ${project._id} - submittedBy ${submittedById} doesn't match userId ${userId}`
+          );
         }
         return matches;
-      })
+      }),
     ];
-    
+
     // Final validation: Log what we're returning for debugging
     const approvedCount = finalProjects.filter((p: any) => p.status === "approved").length;
     const pendingCount = finalProjects.filter((p: any) => p.status !== "approved").length;
-    console.log(`[Showcase] Returning ${finalProjects.length} projects (${approvedCount} approved, ${pendingCount} pending) for userId: ${userId || "public"}`);
-    
+    console.log(
+      `[Showcase] Returning ${finalProjects.length} projects (${approvedCount} approved, ${pendingCount} pending) for userId: ${userId || "public"}`
+    );
+
     const result = {
       projects: finalProjects,
       pendingCount: userPendingProjects.length,

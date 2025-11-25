@@ -3,7 +3,13 @@
 import { useEffect, useState } from "react"
 import { getToken } from "@/lib/auth"
 import { getMentorSlots, createSlot, deleteSlot, type Slot } from "@/lib/api"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -39,7 +45,8 @@ export default function MentorSlotsPage() {
       const response = await getMentorSlots(token)
       setSlots(response.slots)
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Failed to fetch slots"
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to fetch slots"
       toast.error(errorMessage)
     } finally {
       setLoading(false)
@@ -68,14 +75,18 @@ export default function MentorSlotsPage() {
       fetchSlots()
     } catch (error: unknown) {
       // Show detailed error message for overlap conflicts
-      const errorMessage = error instanceof Error ? error.message : "Failed to create slot"
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to create slot"
       if (errorMessage.includes("overlaps") || errorMessage.includes("409")) {
         const errorObj = error as { response?: { data?: { message?: string } } }
         const errorData = errorObj.response?.data || {}
         if (errorData.message) {
           toast.error(errorData.message, { duration: 6000 })
         } else {
-          toast.error("This time slot overlaps with an existing slot. Please choose a different time.", { duration: 6000 })
+          toast.error(
+            "This time slot overlaps with an existing slot. Please choose a different time.",
+            { duration: 6000 }
+          )
         }
       } else {
         toast.error(errorMessage)
@@ -96,18 +107,21 @@ export default function MentorSlotsPage() {
       toast.success("Slot deleted successfully")
       fetchSlots()
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Failed to delete slot"
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to delete slot"
       toast.error(errorMessage)
     }
   }
 
-
-  const groupedSlots = slots.reduce((acc, slot) => {
-    const date = new Date(slot.startTime).toLocaleDateString()
-    if (!acc[date]) acc[date] = []
-    acc[date].push(slot)
-    return acc
-  }, {} as Record<string, Slot[]>)
+  const groupedSlots = slots.reduce(
+    (acc, slot) => {
+      const date = new Date(slot.startTime).toLocaleDateString()
+      if (!acc[date]) acc[date] = []
+      acc[date].push(slot)
+      return acc
+    },
+    {} as Record<string, Slot[]>
+  )
 
   if (loading) {
     return (
@@ -122,7 +136,9 @@ export default function MentorSlotsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold mb-2">Time Slots</h1>
-          <p className="text-muted-foreground">Manage your available time slots</p>
+          <p className="text-muted-foreground">
+            Manage your available time slots
+          </p>
         </div>
         <Button onClick={() => setCreateDialogOpen(true)}>
           <Plus className="h-4 w-4 mr-2" />
@@ -134,7 +150,9 @@ export default function MentorSlotsPage() {
         <Card>
           <CardContent className="py-12 text-center">
             <p className="text-muted-foreground mb-4">No slots created yet</p>
-            <Button onClick={() => setCreateDialogOpen(true)}>Create Your First Slot</Button>
+            <Button onClick={() => setCreateDialogOpen(true)}>
+              Create Your First Slot
+            </Button>
           </CardContent>
         </Card>
       ) : (
@@ -179,18 +197,19 @@ export default function MentorSlotsPage() {
                               <Badge className="bg-yellow-100 text-yellow-800">
                                 Booked
                               </Badge>
-                              {typeof slot.sessionId === "object" && slot.sessionId && (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => {
-                                    setSelectedSlot(slot)
-                                    setActionDialog("accept")
-                                  }}
-                                >
-                                  Manage
-                                </Button>
-                              )}
+                              {typeof slot.sessionId === "object" &&
+                                slot.sessionId && (
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => {
+                                      setSelectedSlot(slot)
+                                      setActionDialog("accept")
+                                    }}
+                                  >
+                                    Manage
+                                  </Button>
+                                )}
                             </>
                           ) : (
                             <>
@@ -248,7 +267,10 @@ export default function MentorSlotsPage() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setCreateDialogOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setCreateDialogOpen(false)}
+            >
               Cancel
             </Button>
             <Button onClick={handleCreateSlot} disabled={processing}>
@@ -260,4 +282,3 @@ export default function MentorSlotsPage() {
     </div>
   )
 }
-

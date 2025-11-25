@@ -71,4 +71,3 @@ sessionSchema.index({ startTime: 1 });
 sessionSchema.index({ createdAt: -1 });
 
 export default mongoose.model<ISession>("Session", sessionSchema);
-

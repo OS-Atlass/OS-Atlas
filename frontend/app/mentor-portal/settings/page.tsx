@@ -1,7 +1,13 @@
 "use client"
 
 import { useAuth } from "@/contexts/AuthContext"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { CheckCircle } from "lucide-react"
 
 export default function MentorSettingsPage() {
@@ -11,7 +17,9 @@ export default function MentorSettingsPage() {
     <div className="container mx-auto p-6 space-y-6">
       <div>
         <h1 className="text-3xl font-bold mb-2">Settings</h1>
-        <p className="text-muted-foreground">Manage your mentor account settings</p>
+        <p className="text-muted-foreground">
+          Manage your mentor account settings
+        </p>
       </div>
 
       <Card>
@@ -27,14 +35,16 @@ export default function MentorSettingsPage() {
             <div>
               <div className="font-medium">Jitsi Meet Enabled</div>
               <div className="text-sm text-muted-foreground">
-                Meeting links are automatically generated when you accept sessions
+                Meeting links are automatically generated when you accept
+                sessions
               </div>
             </div>
           </div>
-          
+
           <div className="p-3 bg-blue-50 dark:bg-blue-950 rounded-lg">
             <p className="text-sm text-blue-900 dark:text-blue-100">
-              <strong>How it works:</strong> When you accept a mentoring session, a Jitsi Meet link is automatically generated.
+              <strong>How it works:</strong> When you accept a mentoring
+              session, a Jitsi Meet link is automatically generated.
               <br />
               No setup required - it works out of the box!
             </p>
@@ -68,4 +78,3 @@ export default function MentorSettingsPage() {
     </div>
   )
 }
-

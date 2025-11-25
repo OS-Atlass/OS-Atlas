@@ -2,13 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import {
-  LayoutDashboard,
-  Calendar,
-  Clock,
-  Settings,
-  Users,
-} from "lucide-react"
+import { LayoutDashboard, Calendar, Clock, Settings, Users } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
 import { NavUser } from "@/components/nav-user"
@@ -20,7 +14,9 @@ import {
   SidebarHeader,
 } from "@/components/ui/sidebar"
 
-export function MentorSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export function MentorSidebar({
+  ...props
+}: React.ComponentProps<typeof Sidebar>) {
   const { user } = useAuth()
 
   const navMain = [
@@ -61,13 +57,18 @@ export function MentorSidebar({ ...props }: React.ComponentProps<typeof Sidebar>
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
-        <Link href="/mentor-portal" className="flex items-center gap-2 px-2 py-4">
+        <Link
+          href="/mentor-portal"
+          className="flex items-center gap-2 px-2 py-4"
+        >
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Clock className="h-5 w-5" />
           </div>
           <div className="flex flex-col">
             <span className="text-sm font-semibold">Mentor Portal</span>
-            <span className="text-xs text-muted-foreground">Manage your sessions</span>
+            <span className="text-xs text-muted-foreground">
+              Manage your sessions
+            </span>
           </div>
         </Link>
       </SidebarHeader>
@@ -80,4 +81,3 @@ export function MentorSidebar({ ...props }: React.ComponentProps<typeof Sidebar>
     </Sidebar>
   )
 }
-

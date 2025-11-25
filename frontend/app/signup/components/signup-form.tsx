@@ -351,7 +351,10 @@ export function SignupForm() {
                   </div>
 
                   <div className="grid gap-2">
-                    <Label htmlFor="confirmPassword" className="text-foreground">
+                    <Label
+                      htmlFor="confirmPassword"
+                      className="text-foreground"
+                    >
                       Confirm Password
                     </Label>
                     <div className="relative">
@@ -382,7 +385,6 @@ export function SignupForm() {
                       </Button>
                     </div>
                   </div>
-
                 </motion.div>
               ) : (
                 <motion.div
@@ -519,7 +521,7 @@ export function SignupForm() {
                           // Default to dashboard if no redirect specified
                           localStorage.setItem("auth_redirect", "/dashboard")
                         }
-                        
+
                         const { signInWithOAuth } = await import(
                           "@/lib/supabaseAuth"
                         )
@@ -557,7 +559,7 @@ export function SignupForm() {
                           // Default to dashboard if no redirect specified
                           localStorage.setItem("auth_redirect", "/dashboard")
                         }
-                        
+
                         const { signInWithOAuth } = await import(
                           "@/lib/supabaseAuth"
                         )
@@ -596,7 +598,8 @@ export function SignupForm() {
                 </div>
 
                 <p className="text-xs text-center text-muted-foreground">
-                  Want to mentor students? Click below to fill out a comprehensive mentor application form.
+                  Want to mentor students? Click below to fill out a
+                  comprehensive mentor application form.
                 </p>
 
                 <Link href="/mentor/register">

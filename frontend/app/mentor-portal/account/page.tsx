@@ -1,7 +1,13 @@
 "use client"
 
 import { useAuth } from "@/contexts/AuthContext"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -21,12 +27,15 @@ import {
   Code,
   Link as LinkIcon,
   FileText,
-  Clock,
   MessageSquare,
   ExternalLink,
   Upload,
 } from "lucide-react"
-import { getMentorApplicationStatus, updateMentorApplication, type MentorApplication } from "@/lib/api"
+import {
+  getMentorApplicationStatus,
+  updateMentorApplication,
+  type MentorApplication,
+} from "@/lib/api"
 import { getToken } from "@/lib/auth"
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
@@ -39,7 +48,7 @@ export default function MentorAccountPage() {
   const [isEditing, setIsEditing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [resumeFile, setResumeFile] = useState<File | null>(null)
-  
+
   // Form state
   const [formData, setFormData] = useState({
     fullName: "",
@@ -75,7 +84,8 @@ export default function MentorAccountPage() {
             year: response.application.year || "",
             major: response.application.major || "",
             experience: response.application.experience || "",
-            openSourceContributions: response.application.openSourceContributions || "",
+            openSourceContributions:
+              response.application.openSourceContributions || "",
             githubUrl: response.application.githubUrl || "",
             linkedinUrl: response.application.linkedinUrl || "",
             bio: response.application.bio || "",
@@ -126,7 +136,10 @@ export default function MentorAccountPage() {
 
     setSaving(true)
     try {
-      const updateData: Partial<MentorApplication> & { resume?: File; expertise?: string } = {
+      const updateData: Partial<MentorApplication> & {
+        resume?: File
+        expertise?: string
+      } = {
         ...formData,
       }
 
@@ -140,7 +153,8 @@ export default function MentorAccountPage() {
       setResumeFile(null)
       toast.success("Application updated successfully")
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Failed to update application"
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to update application"
       toast.error(errorMessage)
     } finally {
       setSaving(false)
@@ -198,7 +212,9 @@ export default function MentorAccountPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold mb-2">Account</h1>
-          <p className="text-muted-foreground">Manage your mentor account information</p>
+          <p className="text-muted-foreground">
+            Manage your mentor account information
+          </p>
         </div>
         {application && application.status === "APPROVED" && (
           <div className="flex gap-2">
@@ -208,7 +224,11 @@ export default function MentorAccountPage() {
                   <Save className="mr-2 h-4 w-4" />
                   {saving ? "Saving..." : "Save Changes"}
                 </Button>
-                <Button variant="outline" onClick={handleCancel} disabled={saving}>
+                <Button
+                  variant="outline"
+                  onClick={handleCancel}
+                  disabled={saving}
+                >
                   <X className="mr-2 h-4 w-4" />
                   Cancel
                 </Button>
@@ -227,19 +247,26 @@ export default function MentorAccountPage() {
       <Card>
         <CardHeader>
           <CardTitle>Profile Information</CardTitle>
-          <CardDescription>Your account details and mentor status</CardDescription>
+          <CardDescription>
+            Your account details and mentor status
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="flex items-center gap-4">
             <Avatar className="h-20 w-20">
-              <AvatarImage src={user?.avatar || "/logo.png"} alt={user?.username || "User"} />
+              <AvatarImage
+                src={user?.avatar || "/logo.png"}
+                alt={user?.username || "User"}
+              />
               <AvatarFallback className="text-lg">
                 {user?.username ? getInitials(user.username) : "U"}
               </AvatarFallback>
             </Avatar>
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-2">
-                <h2 className="text-2xl font-bold">{user?.username || "Guest"}</h2>
+                <h2 className="text-2xl font-bold">
+                  {user?.username || "Guest"}
+                </h2>
                 {user?.isMentor && (
                   <Badge className="bg-green-500/20 text-green-300 border-green-500/30">
                     Active Mentor
@@ -268,7 +295,9 @@ export default function MentorAccountPage() {
             <div className="flex items-center gap-3">
               <Award className="h-5 w-5 text-muted-foreground" />
               <div>
-                <div className="text-sm text-muted-foreground">Mentor Status</div>
+                <div className="text-sm text-muted-foreground">
+                  Mentor Status
+                </div>
                 <div className="font-medium">
                   {user?.isMentor ? (
                     <span className="text-green-600">Active</span>
@@ -281,7 +310,9 @@ export default function MentorAccountPage() {
             <div className="flex items-center gap-3">
               <Calendar className="h-5 w-5 text-muted-foreground" />
               <div>
-                <div className="text-sm text-muted-foreground">Member Since</div>
+                <div className="text-sm text-muted-foreground">
+                  Member Since
+                </div>
                 <div className="font-medium">
                   {user?.createdAt
                     ? new Date(user.createdAt).toLocaleDateString()
@@ -336,7 +367,9 @@ export default function MentorAccountPage() {
                     disabled
                     className="bg-muted"
                   />
-                  <p className="text-xs text-muted-foreground mt-1">Email cannot be changed</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Email cannot be changed
+                  </p>
                 </div>
                 <div>
                   <Label htmlFor="fullName">Full Name {isEditing && "*"}</Label>
@@ -344,12 +377,18 @@ export default function MentorAccountPage() {
                     <Input
                       id="fullName"
                       value={formData.fullName}
-                      onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, fullName: e.target.value })
+                      }
                       placeholder="John Doe"
                     />
                   ) : (
                     <div className="font-medium mt-2">
-                      {application.fullName || <span className="text-muted-foreground">Not provided</span>}
+                      {application.fullName || (
+                        <span className="text-muted-foreground">
+                          Not provided
+                        </span>
+                      )}
                     </div>
                   )}
                 </div>
@@ -369,12 +408,21 @@ export default function MentorAccountPage() {
                     <Input
                       id="collegeName"
                       value={formData.collegeName}
-                      onChange={(e) => setFormData({ ...formData, collegeName: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          collegeName: e.target.value,
+                        })
+                      }
                       placeholder="MIT, Stanford University, etc."
                     />
                   ) : (
                     <div className="font-medium mt-2">
-                      {application.collegeName || <span className="text-muted-foreground">Not provided</span>}
+                      {application.collegeName || (
+                        <span className="text-muted-foreground">
+                          Not provided
+                        </span>
+                      )}
                     </div>
                   )}
                 </div>
@@ -384,12 +432,18 @@ export default function MentorAccountPage() {
                     <Input
                       id="degree"
                       value={formData.degree}
-                      onChange={(e) => setFormData({ ...formData, degree: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, degree: e.target.value })
+                      }
                       placeholder="B.Tech, M.S., Ph.D., etc."
                     />
                   ) : (
                     <div className="font-medium mt-2">
-                      {application.degree || <span className="text-muted-foreground">Not provided</span>}
+                      {application.degree || (
+                        <span className="text-muted-foreground">
+                          Not provided
+                        </span>
+                      )}
                     </div>
                   )}
                 </div>
@@ -399,12 +453,18 @@ export default function MentorAccountPage() {
                     <Input
                       id="year"
                       value={formData.year}
-                      onChange={(e) => setFormData({ ...formData, year: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, year: e.target.value })
+                      }
                       placeholder="2024, 3rd Year, etc."
                     />
                   ) : (
                     <div className="font-medium mt-2">
-                      {application.year || <span className="text-muted-foreground">Not provided</span>}
+                      {application.year || (
+                        <span className="text-muted-foreground">
+                          Not provided
+                        </span>
+                      )}
                     </div>
                   )}
                 </div>
@@ -414,12 +474,18 @@ export default function MentorAccountPage() {
                     <Input
                       id="major"
                       value={formData.major}
-                      onChange={(e) => setFormData({ ...formData, major: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, major: e.target.value })
+                      }
                       placeholder="Computer Science, etc."
                     />
                   ) : (
                     <div className="font-medium mt-2">
-                      {application.major || <span className="text-muted-foreground">Not provided</span>}
+                      {application.major || (
+                        <span className="text-muted-foreground">
+                          Not provided
+                        </span>
+                      )}
                     </div>
                   )}
                 </div>
@@ -433,60 +499,88 @@ export default function MentorAccountPage() {
                 Professional Information
               </h3>
               <div>
-                <Label htmlFor="experience">Experience {isEditing && "*"}</Label>
+                <Label htmlFor="experience">
+                  Experience {isEditing && "*"}
+                </Label>
                 {isEditing ? (
                   <Textarea
                     id="experience"
                     value={formData.experience}
-                    onChange={(e) => setFormData({ ...formData, experience: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, experience: e.target.value })
+                    }
                     rows={4}
                     placeholder="Describe your professional experience, projects, and achievements..."
                   />
                 ) : (
                   <div className="text-sm whitespace-pre-wrap mt-2">
-                    {application.experience || <span className="text-muted-foreground">Not provided</span>}
+                    {application.experience || (
+                      <span className="text-muted-foreground">
+                        Not provided
+                      </span>
+                    )}
                   </div>
                 )}
               </div>
               <div>
-                <Label htmlFor="openSourceContributions">Open Source Contributions</Label>
+                <Label htmlFor="openSourceContributions">
+                  Open Source Contributions
+                </Label>
                 {isEditing ? (
                   <Textarea
                     id="openSourceContributions"
                     value={formData.openSourceContributions}
-                    onChange={(e) => setFormData({ ...formData, openSourceContributions: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        openSourceContributions: e.target.value,
+                      })
+                    }
                     rows={3}
                     placeholder="Describe your open source contributions, projects you've contributed to, etc."
                   />
                 ) : (
                   <div className="text-sm whitespace-pre-wrap mt-2">
                     {application.openSourceContributions || (
-                      <span className="text-muted-foreground">Not provided</span>
+                      <span className="text-muted-foreground">
+                        Not provided
+                      </span>
                     )}
                   </div>
                 )}
               </div>
               <div>
-                <Label htmlFor="expertise">Areas of Expertise (comma-separated)</Label>
+                <Label htmlFor="expertise">
+                  Areas of Expertise (comma-separated)
+                </Label>
                 {isEditing ? (
                   <Input
                     id="expertise"
                     value={formData.expertise}
-                    onChange={(e) => setFormData({ ...formData, expertise: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, expertise: e.target.value })
+                    }
                     placeholder="React, Node.js, Python, Machine Learning, etc."
                   />
                 ) : (
                   <div className="mt-2">
-                    {application.expertise && application.expertise.length > 0 ? (
+                    {application.expertise &&
+                    application.expertise.length > 0 ? (
                       <div className="flex flex-wrap gap-2">
                         {application.expertise.map((skill, idx) => (
-                          <Badge key={idx} variant="outline" className="text-sm">
+                          <Badge
+                            key={idx}
+                            variant="outline"
+                            className="text-sm"
+                          >
                             {skill}
                           </Badge>
                         ))}
                       </div>
                     ) : (
-                      <span className="text-muted-foreground">Not provided</span>
+                      <span className="text-muted-foreground">
+                        Not provided
+                      </span>
                     )}
                   </div>
                 )}
@@ -507,7 +601,9 @@ export default function MentorAccountPage() {
                       id="githubUrl"
                       type="url"
                       value={formData.githubUrl}
-                      onChange={(e) => setFormData({ ...formData, githubUrl: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, githubUrl: e.target.value })
+                      }
                       placeholder="https://github.com/username"
                     />
                   ) : (
@@ -524,7 +620,9 @@ export default function MentorAccountPage() {
                           <ExternalLink className="h-3 w-3" />
                         </a>
                       ) : (
-                        <span className="text-muted-foreground">Not provided</span>
+                        <span className="text-muted-foreground">
+                          Not provided
+                        </span>
                       )}
                     </div>
                   )}
@@ -536,7 +634,12 @@ export default function MentorAccountPage() {
                       id="linkedinUrl"
                       type="url"
                       value={formData.linkedinUrl}
-                      onChange={(e) => setFormData({ ...formData, linkedinUrl: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          linkedinUrl: e.target.value,
+                        })
+                      }
                       placeholder="https://linkedin.com/in/username"
                     />
                   ) : (
@@ -553,22 +656,31 @@ export default function MentorAccountPage() {
                           <ExternalLink className="h-3 w-3" />
                         </a>
                       ) : (
-                        <span className="text-muted-foreground">Not provided</span>
+                        <span className="text-muted-foreground">
+                          Not provided
+                        </span>
                       )}
                     </div>
                   )}
                 </div>
                 <div>
-                  <Label htmlFor="resume">Resume (PDF, DOC, DOCX - Max 5MB)</Label>
+                  <Label htmlFor="resume">
+                    Resume (PDF, DOC, DOCX - Max 5MB)
+                  </Label>
                   {isEditing ? (
                     <div className="mt-2">
                       <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800">
                         <div className="flex flex-col items-center justify-center pt-5 pb-6">
                           <Upload className="w-8 h-8 mb-2 text-gray-400" />
                           <p className="mb-2 text-sm text-gray-500">
-                            <span className="font-semibold">Click to upload</span> or drag and drop
+                            <span className="font-semibold">
+                              Click to upload
+                            </span>{" "}
+                            or drag and drop
                           </p>
-                          <p className="text-xs text-gray-500">PDF, DOC, DOCX (MAX. 5MB)</p>
+                          <p className="text-xs text-gray-500">
+                            PDF, DOC, DOCX (MAX. 5MB)
+                          </p>
                         </div>
                         <input
                           id="resume"
@@ -612,7 +724,9 @@ export default function MentorAccountPage() {
                           <ExternalLink className="h-3 w-3" />
                         </a>
                       ) : (
-                        <span className="text-muted-foreground">Not provided</span>
+                        <span className="text-muted-foreground">
+                          Not provided
+                        </span>
                       )}
                     </div>
                   )}
@@ -632,13 +746,19 @@ export default function MentorAccountPage() {
                   <Textarea
                     id="bio"
                     value={formData.bio}
-                    onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, bio: e.target.value })
+                    }
                     rows={3}
                     placeholder="A brief introduction about yourself..."
                   />
                 ) : (
                   <div className="text-sm whitespace-pre-wrap mt-2">
-                    {application.bio || <span className="text-muted-foreground">Not provided</span>}
+                    {application.bio || (
+                      <span className="text-muted-foreground">
+                        Not provided
+                      </span>
+                    )}
                   </div>
                 )}
               </div>
@@ -648,13 +768,19 @@ export default function MentorAccountPage() {
                   <Textarea
                     id="whyMentor"
                     value={formData.whyMentor}
-                    onChange={(e) => setFormData({ ...formData, whyMentor: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, whyMentor: e.target.value })
+                    }
                     rows={3}
                     placeholder="Share your motivation for becoming a mentor..."
                   />
                 ) : (
                   <div className="text-sm whitespace-pre-wrap mt-2">
-                    {application.whyMentor || <span className="text-muted-foreground">Not provided</span>}
+                    {application.whyMentor || (
+                      <span className="text-muted-foreground">
+                        Not provided
+                      </span>
+                    )}
                   </div>
                 )}
               </div>
@@ -664,13 +790,20 @@ export default function MentorAccountPage() {
                   <Input
                     id="weeklyAvailability"
                     value={formData.weeklyAvailability}
-                    onChange={(e) => setFormData({ ...formData, weeklyAvailability: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        weeklyAvailability: e.target.value,
+                      })
+                    }
                     placeholder="e.g., Weekends, 2-3 hours per week"
                   />
                 ) : (
                   <div className="text-sm whitespace-pre-wrap mt-2">
                     {application.weeklyAvailability || (
-                      <span className="text-muted-foreground">Not provided</span>
+                      <span className="text-muted-foreground">
+                        Not provided
+                      </span>
                     )}
                   </div>
                 )}
@@ -679,20 +812,31 @@ export default function MentorAccountPage() {
 
             {/* Additional Information */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold border-b pb-2">Additional Information</h3>
+              <h3 className="text-lg font-semibold border-b pb-2">
+                Additional Information
+              </h3>
               <div>
                 <Label htmlFor="additionalInfo">Additional Information</Label>
                 {isEditing ? (
                   <Textarea
                     id="additionalInfo"
                     value={formData.additionalInfo}
-                    onChange={(e) => setFormData({ ...formData, additionalInfo: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        additionalInfo: e.target.value,
+                      })
+                    }
                     rows={3}
                     placeholder="Any other information that would help us evaluate your application..."
                   />
                 ) : (
                   <div className="text-sm whitespace-pre-wrap mt-2">
-                    {application.additionalInfo || <span className="text-muted-foreground">Not provided</span>}
+                    {application.additionalInfo || (
+                      <span className="text-muted-foreground">
+                        Not provided
+                      </span>
+                    )}
                   </div>
                 )}
               </div>
@@ -700,10 +844,14 @@ export default function MentorAccountPage() {
 
             {/* Application Metadata */}
             <div className="space-y-4 pt-4 border-t">
-              <h3 className="text-lg font-semibold border-b pb-2">Application Status</h3>
+              <h3 className="text-lg font-semibold border-b pb-2">
+                Application Status
+              </h3>
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <div className="text-sm text-muted-foreground mb-1">Submitted On</div>
+                  <div className="text-sm text-muted-foreground mb-1">
+                    Submitted On
+                  </div>
                   <div className="text-sm font-medium">
                     {application.createdAt
                       ? new Date(application.createdAt).toLocaleString()
@@ -712,7 +860,9 @@ export default function MentorAccountPage() {
                 </div>
                 {application.reviewedAt && (
                   <div>
-                    <div className="text-sm text-muted-foreground mb-1">Reviewed On</div>
+                    <div className="text-sm text-muted-foreground mb-1">
+                      Reviewed On
+                    </div>
                     <div className="text-sm font-medium">
                       {new Date(application.reviewedAt).toLocaleString()}
                     </div>
@@ -721,7 +871,9 @@ export default function MentorAccountPage() {
               </div>
               {application.reviewNotes && (
                 <div>
-                  <div className="text-sm text-muted-foreground mb-1">Review Notes</div>
+                  <div className="text-sm text-muted-foreground mb-1">
+                    Review Notes
+                  </div>
                   <div className="p-3 bg-muted rounded-lg text-sm whitespace-pre-wrap">
                     {application.reviewNotes}
                   </div>
@@ -736,8 +888,8 @@ export default function MentorAccountPage() {
             <FileText className="h-12 w-12 text-muted-foreground mb-4" />
             <h3 className="text-lg font-semibold mb-2">No Application Found</h3>
             <p className="text-muted-foreground text-center max-w-md">
-              We couldn&apos;t find your mentor application. If you&apos;re a mentor, please contact
-              support.
+              We couldn&apos;t find your mentor application. If you&apos;re a
+              mentor, please contact support.
             </p>
           </CardContent>
         </Card>

@@ -117,7 +117,7 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
       });
 
       console.log(`✅ User created successfully: ${user.email} (ID: ${user._id})`);
-      
+
       // If user wants to be a mentor, create a mentor application
       if (wantToBeMentor) {
         const MentorApplication = (await import("../models/MentorApplication.js")).default;
@@ -379,7 +379,7 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
       userId: user._id,
       status: "APPROVED",
     });
-    
+
     if (mentorApp && !user.isMentor) {
       user.isMentor = true;
       await user.save();
@@ -586,7 +586,7 @@ router.post("/change-password", authLimiter, async (req: Request, res: Response)
 
 async function handleAuthCallback(req: Request, res: Response, provider: string) {
   const user = req.user as any;
-  
+
   if (!user) {
     return res.redirect(`${FRONTEND_URL}/login?error=authentication_failed`);
   }
@@ -656,13 +656,13 @@ router.get("/verify", verifyLimiter, async (req: Request, res: Response) => {
   try {
     // Try to get token from Authorization header first
     let token = req.headers.authorization?.replace("Bearer ", "");
-    
+
     // If no token in header, try to get from cookies (for cookie-based auth)
     if (!token) {
       const { getAccessTokenFromCookies } = await import("../utils/cookieUtils.js");
       token = getAccessTokenFromCookies(req.cookies);
     }
-    
+
     if (!token) {
       return res.status(401).json({ error: "No token provided" });
     }

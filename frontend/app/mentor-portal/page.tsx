@@ -4,7 +4,13 @@ import { useEffect, useState } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { getToken } from "@/lib/auth"
 import { getSessions, getMentorSlots, type Session, type Slot } from "@/lib/api"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Calendar, Clock, CheckCircle, AlertCircle } from "lucide-react"
 import { useRouter } from "next/navigation"
 
@@ -65,18 +71,24 @@ export default function MentorPortalPage() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Pending Sessions</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              Pending Sessions
+            </CardTitle>
             <AlertCircle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{pendingSessions.length}</div>
-            <p className="text-xs text-muted-foreground">Awaiting your response</p>
+            <p className="text-xs text-muted-foreground">
+              Awaiting your response
+            </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Accepted Sessions</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              Accepted Sessions
+            </CardTitle>
             <CheckCircle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -98,7 +110,9 @@ export default function MentorPortalPage() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Available Slots</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              Available Slots
+            </CardTitle>
             <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -169,7 +183,9 @@ export default function MentorPortalPage() {
               className="w-full text-left p-3 border rounded hover:bg-accent transition-colors"
             >
               <div className="font-medium">Create New Slot</div>
-              <div className="text-sm text-muted-foreground">Add available time slots</div>
+              <div className="text-sm text-muted-foreground">
+                Add available time slots
+              </div>
             </button>
             <button
               onClick={() => router.push("/mentor-portal/sessions")}
@@ -188,4 +204,3 @@ export default function MentorPortalPage() {
     </div>
   )
 }
-

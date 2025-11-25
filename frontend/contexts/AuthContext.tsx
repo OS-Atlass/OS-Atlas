@@ -132,7 +132,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // If we have a cached user and token, and we've verified before, skip verification unless forced
       // BUT: Always verify if we don't have a user set yet (first login scenario)
       // Also skip this optimization for local auth (cookie-based) to ensure fresh verification
-      if (!force && hasVerifiedOnce.current && token && cachedUser && user && authProvider !== "local") {
+      if (
+        !force &&
+        hasVerifiedOnce.current &&
+        token &&
+        cachedUser &&
+        user &&
+        authProvider !== "local"
+      ) {
         console.log("⏸️ AuthContext: Using cached user, skipping verification")
         try {
           const parsedUser = JSON.parse(cachedUser)

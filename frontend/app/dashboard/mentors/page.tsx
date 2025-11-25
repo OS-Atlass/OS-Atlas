@@ -3,7 +3,13 @@
 import { useEffect, useState } from "react"
 import { getToken } from "@/lib/auth"
 import { getAvailableSlots, bookSlot, type Slot } from "@/lib/api"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -36,7 +42,10 @@ export default function MentorsPage() {
       const response = await getAvailableSlots()
       setSlots(response.slots)
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Failed to fetch available slots"
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Failed to fetch available slots"
       toast.error(errorMessage)
     } finally {
       setLoading(false)
@@ -59,7 +68,8 @@ export default function MentorsPage() {
       setSelectedSlot(null)
       fetchSlots()
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Failed to book slot"
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to book slot"
       toast.error(errorMessage)
     } finally {
       setBookingProcessing(false)
@@ -67,21 +77,34 @@ export default function MentorsPage() {
   }
 
   // Group slots by mentor
-  const slotsByMentor = slots.reduce((acc, slot) => {
-    const mentorId =
-      typeof slot.mentorId === "object" ? slot.mentorId._id : slot.mentorId
-    const mentor =
-      typeof slot.mentorId === "object" ? slot.mentorId : null
+  const slotsByMentor = slots.reduce(
+    (acc, slot) => {
+      const mentorId =
+        typeof slot.mentorId === "object" ? slot.mentorId._id : slot.mentorId
+      const mentor = typeof slot.mentorId === "object" ? slot.mentorId : null
 
-    if (!acc[mentorId]) {
-      acc[mentorId] = {
-        mentor,
-        slots: [],
+      if (!acc[mentorId]) {
+        acc[mentorId] = {
+          mentor,
+          slots: [],
+        }
       }
-    }
-    acc[mentorId].slots.push(slot)
-    return acc
-  }, {} as Record<string, { mentor: { _id: string; username: string; email: string; avatar?: string } | null; slots: Slot[] }>)
+      acc[mentorId].slots.push(slot)
+      return acc
+    },
+    {} as Record<
+      string,
+      {
+        mentor: {
+          _id: string
+          username: string
+          email: string
+          avatar?: string
+        } | null
+        slots: Slot[]
+      }
+    >
+  )
 
   // Filter by search query
   const filteredMentors = Object.entries(slotsByMentor).filter(([, data]) => {
@@ -158,8 +181,12 @@ export default function MentorsPage() {
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1">
-                    <CardTitle className="text-lg">{mentor?.username || "Mentor"}</CardTitle>
-                    <CardDescription className="text-xs">{mentor?.email}</CardDescription>
+                    <CardTitle className="text-lg">
+                      {mentor?.username || "Mentor"}
+                    </CardTitle>
+                    <CardDescription className="text-xs">
+                      {mentor?.email}
+                    </CardDescription>
                   </div>
                 </div>
               </CardHeader>
@@ -167,7 +194,10 @@ export default function MentorsPage() {
                 <div>
                   <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
                     <Calendar className="h-4 w-4" />
-                    <span>{mentorSlots.length} Available Slot{mentorSlots.length !== 1 ? "s" : ""}</span>
+                    <span>
+                      {mentorSlots.length} Available Slot
+                      {mentorSlots.length !== 1 ? "s" : ""}
+                    </span>
                   </div>
                 </div>
 
@@ -207,7 +237,8 @@ export default function MentorsPage() {
                   ))}
                   {mentorSlots.length > 3 && (
                     <p className="text-xs text-muted-foreground text-center">
-                      +{mentorSlots.length - 3} more slot{mentorSlots.length - 3 !== 1 ? "s" : ""}
+                      +{mentorSlots.length - 3} more slot
+                      {mentorSlots.length - 3 !== 1 ? "s" : ""}
                     </p>
                   )}
                 </div>
@@ -239,7 +270,9 @@ export default function MentorsPage() {
                   />
                   <AvatarFallback>
                     {typeof selectedSlot.mentorId === "object"
-                      ? selectedSlot.mentorId.username?.charAt(0).toUpperCase() || "M"
+                      ? selectedSlot.mentorId.username
+                          ?.charAt(0)
+                          .toUpperCase() || "M"
                       : "M"}
                   </AvatarFallback>
                 </Avatar>
@@ -280,14 +313,18 @@ export default function MentorsPage() {
 
               <div className="p-3 bg-blue-50 dark:bg-blue-950 rounded-lg">
                 <p className="text-sm text-blue-900 dark:text-blue-100">
-                  <strong>Note:</strong> After booking, the mentor will review your request. You&apos;ll
-                  receive a notification once they accept or reject it.
+                  <strong>Note:</strong> After booking, the mentor will review
+                  your request. You&apos;ll receive a notification once they
+                  accept or reject it.
                 </p>
               </div>
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setBookingDialogOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setBookingDialogOpen(false)}
+            >
               Cancel
             </Button>
             <Button onClick={handleBookSlot} disabled={bookingProcessing}>
@@ -299,4 +336,3 @@ export default function MentorsPage() {
     </div>
   )
 }
-

@@ -2,8 +2,21 @@
 
 import { useEffect, useState } from "react"
 import { getToken } from "@/lib/auth"
-import { getSessions, getAvailableSlots, bookSlot, cancelSession, type Session, type Slot } from "@/lib/api"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  getSessions,
+  getAvailableSlots,
+  bookSlot,
+  cancelSession,
+  type Session,
+  type Slot,
+} from "@/lib/api"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -48,7 +61,8 @@ export default function StudentSessionsPage() {
       setSessions(sessionsRes.sessions)
       setAvailableSlots(slotsRes.slots)
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Failed to fetch data"
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to fetch data"
       toast.error(errorMessage)
     } finally {
       setLoading(false)
@@ -68,7 +82,8 @@ export default function StudentSessionsPage() {
       setSelectedSlot(null)
       fetchData()
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Failed to book slot"
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to book slot"
       toast.error(errorMessage)
     } finally {
       setBookingProcessing(false)
@@ -82,14 +97,19 @@ export default function StudentSessionsPage() {
 
     setCancelling(true)
     try {
-      await cancelSession(token, sessionToCancel._id, cancellationReason || undefined)
+      await cancelSession(
+        token,
+        sessionToCancel._id,
+        cancellationReason || undefined
+      )
       toast.success("Session cancelled")
       setCancelDialogOpen(false)
       setSessionToCancel(null)
       setCancellationReason("")
       fetchData()
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Failed to cancel session"
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to cancel session"
       toast.error(errorMessage)
     } finally {
       setCancelling(false)
@@ -120,7 +140,9 @@ export default function StudentSessionsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold mb-2">My Sessions</h1>
-          <p className="text-muted-foreground">View and manage your mentoring sessions</p>
+          <p className="text-muted-foreground">
+            View and manage your mentoring sessions
+          </p>
         </div>
         <Link href="/dashboard/mentors">
           <Button>
@@ -151,7 +173,9 @@ export default function StudentSessionsPage() {
                         <div className="flex items-center gap-3">
                           <User className="h-5 w-5" />
                           <div>
-                            <CardTitle>{mentor?.username || "Mentor"}</CardTitle>
+                            <CardTitle>
+                              {mentor?.username || "Mentor"}
+                            </CardTitle>
                             <CardDescription>{mentor?.email}</CardDescription>
                           </div>
                         </div>
@@ -196,19 +220,28 @@ export default function StudentSessionsPage() {
 
                       {session.rejectionReason && (
                         <div className="p-4 bg-red-500/10 dark:bg-red-500/20 border border-red-500/30 dark:border-red-500/40 rounded-lg text-sm">
-                          <strong className="text-red-700 dark:text-red-300 font-semibold">Rejection Reason:</strong>
-                          <p className="text-red-800 dark:text-red-200 mt-1">{session.rejectionReason}</p>
+                          <strong className="text-red-700 dark:text-red-300 font-semibold">
+                            Rejection Reason:
+                          </strong>
+                          <p className="text-red-800 dark:text-red-200 mt-1">
+                            {session.rejectionReason}
+                          </p>
                         </div>
                       )}
 
                       {session.cancellationReason && (
                         <div className="p-4 bg-gray-500/10 dark:bg-gray-500/20 border border-gray-500/30 dark:border-gray-500/40 rounded-lg text-sm">
-                          <strong className="text-gray-700 dark:text-gray-300 font-semibold">Cancellation Reason:</strong>
-                          <p className="text-gray-800 dark:text-gray-200 mt-1">{session.cancellationReason}</p>
+                          <strong className="text-gray-700 dark:text-gray-300 font-semibold">
+                            Cancellation Reason:
+                          </strong>
+                          <p className="text-gray-800 dark:text-gray-200 mt-1">
+                            {session.cancellationReason}
+                          </p>
                         </div>
                       )}
 
-                      {(session.status === "PENDING" || session.status === "ACCEPTED") && (
+                      {(session.status === "PENDING" ||
+                        session.status === "ACCEPTED") && (
                         <Button
                           variant="destructive"
                           onClick={() => {
@@ -233,7 +266,9 @@ export default function StudentSessionsPage() {
           {availableSlots.length === 0 ? (
             <Card>
               <CardContent className="py-12 text-center">
-                <p className="text-muted-foreground">No available slots at the moment</p>
+                <p className="text-muted-foreground">
+                  No available slots at the moment
+                </p>
               </CardContent>
             </Card>
           ) : (
@@ -297,7 +332,8 @@ export default function StudentSessionsPage() {
                   : "Mentor"}
               </div>
               <div>
-                <strong>Time:</strong> {new Date(selectedSlot.startTime).toLocaleString()}
+                <strong>Time:</strong>{" "}
+                {new Date(selectedSlot.startTime).toLocaleString()}
               </div>
               <div>
                 <strong>Duration:</strong>{" "}
@@ -311,7 +347,10 @@ export default function StudentSessionsPage() {
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setBookingDialogOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setBookingDialogOpen(false)}
+            >
               Cancel
             </Button>
             <Button onClick={handleBookSlot} disabled={bookingProcessing}>
@@ -342,10 +381,17 @@ export default function StudentSessionsPage() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setCancelDialogOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setCancelDialogOpen(false)}
+            >
               Back
             </Button>
-            <Button variant="destructive" onClick={handleCancelSession} disabled={cancelling}>
+            <Button
+              variant="destructive"
+              onClick={handleCancelSession}
+              disabled={cancelling}
+            >
               {cancelling ? "Cancelling..." : "Cancel Session"}
             </Button>
           </DialogFooter>
@@ -354,4 +400,3 @@ export default function StudentSessionsPage() {
     </div>
   )
 }
-

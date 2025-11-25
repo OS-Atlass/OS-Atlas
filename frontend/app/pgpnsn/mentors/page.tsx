@@ -39,13 +39,16 @@ export default function AdminMentorsPage() {
   const [applications, setApplications] = useState<MentorApplication[]>([])
   const [loading, setLoading] = useState(true)
   const [adminToken, setAdminToken] = useState<string | null>(null)
-  const [selectedApplication, setSelectedApplication] = useState<MentorApplication | null>(null)
+  const [selectedApplication, setSelectedApplication] =
+    useState<MentorApplication | null>(null)
   const [reviewDialogOpen, setReviewDialogOpen] = useState(false)
   const [rejectDialogOpen, setRejectDialogOpen] = useState(false)
   const [reviewNotes, setReviewNotes] = useState("")
   const [processing, setProcessing] = useState(false)
 
-  const [activeTab, setActiveTab] = useState<"PENDING" | "APPROVED" | "REJECTED">("PENDING")
+  const [activeTab, setActiveTab] = useState<
+    "PENDING" | "APPROVED" | "REJECTED"
+  >("PENDING")
   const [pendingCount, setPendingCount] = useState(0)
 
   useAdminInactivity()
@@ -92,17 +95,20 @@ export default function AdminMentorsPage() {
 
   const handleApprove = async () => {
     if (!adminToken || !selectedApplication) return
-    
+
     setProcessing(true)
     try {
       await approveMentorApplication(adminToken, selectedApplication._id)
-      toast.success("Application approved successfully! Account created and credentials sent via email.")
+      toast.success(
+        "Application approved successfully! Account created and credentials sent via email."
+      )
       setReviewDialogOpen(false)
       setSelectedApplication(null)
       loadApplications()
       loadPendingCounts()
     } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : "Failed to approve application"
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to approve application"
       toast.error(errorMessage)
     } finally {
       setProcessing(false)
@@ -111,10 +117,14 @@ export default function AdminMentorsPage() {
 
   const handleReject = async () => {
     if (!adminToken || !selectedApplication) return
-    
+
     setProcessing(true)
     try {
-      await rejectMentorApplication(adminToken, selectedApplication._id, reviewNotes || undefined)
+      await rejectMentorApplication(
+        adminToken,
+        selectedApplication._id,
+        reviewNotes || undefined
+      )
       toast.success("Application rejected successfully")
       setRejectDialogOpen(false)
       setReviewNotes("")
@@ -122,7 +132,8 @@ export default function AdminMentorsPage() {
       loadApplications()
       loadPendingCounts()
     } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : "Failed to reject application"
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to reject application"
       toast.error(errorMessage)
     } finally {
       setProcessing(false)
@@ -141,11 +152,14 @@ export default function AdminMentorsPage() {
 
   const getResumeUrl = (resumePath?: string) => {
     if (!resumePath) return null
-    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000"
+    const baseUrl =
+      process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000"
     return `${baseUrl}${resumePath}`
   }
 
-  const filteredApplications = applications.filter((app) => app.status === activeTab)
+  const filteredApplications = applications.filter(
+    (app) => app.status === activeTab
+  )
 
   return (
     <div className="flex min-h-screen bg-[#0A0416]">
@@ -159,8 +173,12 @@ export default function AdminMentorsPage() {
         <div className="max-w-[1600px] mx-auto px-6 py-8">
           {/* Header */}
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-white mb-2">Mentor Applications</h1>
-            <p className="text-white/60">Review and manage mentor registration applications</p>
+            <h1 className="text-3xl font-bold text-white mb-2">
+              Mentor Applications
+            </h1>
+            <p className="text-white/60">
+              Review and manage mentor registration applications
+            </p>
           </div>
 
           {/* Tabs */}
@@ -173,7 +191,8 @@ export default function AdminMentorsPage() {
                   : "bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
               }`}
             >
-              Pending ({applications.filter((a) => a.status === "PENDING").length})
+              Pending (
+              {applications.filter((a) => a.status === "PENDING").length})
             </button>
             <button
               onClick={() => setActiveTab("APPROVED")}
@@ -183,7 +202,8 @@ export default function AdminMentorsPage() {
                   : "bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
               }`}
             >
-              Approved ({applications.filter((a) => a.status === "APPROVED").length})
+              Approved (
+              {applications.filter((a) => a.status === "APPROVED").length})
             </button>
             <button
               onClick={() => setActiveTab("REJECTED")}
@@ -193,7 +213,8 @@ export default function AdminMentorsPage() {
                   : "bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
               }`}
             >
-              Rejected ({applications.filter((a) => a.status === "REJECTED").length})
+              Rejected (
+              {applications.filter((a) => a.status === "REJECTED").length})
             </button>
           </div>
 
@@ -204,7 +225,9 @@ export default function AdminMentorsPage() {
             </div>
           ) : filteredApplications.length === 0 ? (
             <div className="backdrop-blur-xl bg-[#1A1528]/60 border border-white/10 p-8 rounded-2xl text-center">
-              <p className="text-white/60">No {activeTab.toLowerCase()} applications found</p>
+              <p className="text-white/60">
+                No {activeTab.toLowerCase()} applications found
+              </p>
             </div>
           ) : (
             <div className="grid gap-4">
@@ -216,14 +239,16 @@ export default function AdminMentorsPage() {
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-3">
-                        <h3 className="text-xl font-semibold text-white">{application.fullName}</h3>
+                        <h3 className="text-xl font-semibold text-white">
+                          {application.fullName}
+                        </h3>
                         <Badge
                           variant={
                             application.status === "APPROVED"
                               ? "default"
                               : application.status === "REJECTED"
-                              ? "destructive"
-                              : "secondary"
+                                ? "destructive"
+                                : "secondary"
                           }
                         >
                           {application.status}
@@ -292,18 +317,30 @@ export default function AdminMentorsPage() {
 
                       {application.experience && (
                         <div className="mb-3">
-                          <p className="text-sm text-white/40 mb-1">Experience:</p>
-                          <p className="text-white/80 text-sm line-clamp-2">{application.experience}</p>
+                          <p className="text-sm text-white/40 mb-1">
+                            Experience:
+                          </p>
+                          <p className="text-white/80 text-sm line-clamp-2">
+                            {application.experience}
+                          </p>
                         </div>
                       )}
 
                       <div className="flex items-center gap-2 text-xs text-white/40">
                         <Calendar className="w-3 h-3" />
-                        <span>Applied: {new Date(application.createdAt).toLocaleDateString()}</span>
+                        <span>
+                          Applied:{" "}
+                          {new Date(application.createdAt).toLocaleDateString()}
+                        </span>
                         {application.reviewedAt && (
                           <>
                             <span>•</span>
-                            <span>Reviewed: {new Date(application.reviewedAt).toLocaleDateString()}</span>
+                            <span>
+                              Reviewed:{" "}
+                              {new Date(
+                                application.reviewedAt
+                              ).toLocaleDateString()}
+                            </span>
                           </>
                         )}
                       </div>
@@ -351,7 +388,9 @@ export default function AdminMentorsPage() {
       <Dialog open={reviewDialogOpen} onOpenChange={setReviewDialogOpen}>
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto bg-[#1A1528] border-white/10 text-white">
           <DialogHeader>
-            <DialogTitle className="text-2xl">Review Mentor Application</DialogTitle>
+            <DialogTitle className="text-2xl">
+              Review Mentor Application
+            </DialogTitle>
             <DialogDescription className="text-white/60">
               Review all details before approving this application
             </DialogDescription>
@@ -378,7 +417,9 @@ export default function AdminMentorsPage() {
               </div>
 
               {/* Education */}
-              {(selectedApplication.collegeName || selectedApplication.degree || selectedApplication.major) && (
+              {(selectedApplication.collegeName ||
+                selectedApplication.degree ||
+                selectedApplication.major) && (
                 <div>
                   <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
                     <GraduationCap className="w-5 h-5" />
@@ -387,14 +428,20 @@ export default function AdminMentorsPage() {
                   <div className="grid grid-cols-2 gap-4">
                     {selectedApplication.collegeName && (
                       <div>
-                        <p className="text-sm text-white/40 mb-1">College/University</p>
-                        <p className="text-white">{selectedApplication.collegeName}</p>
+                        <p className="text-sm text-white/40 mb-1">
+                          College/University
+                        </p>
+                        <p className="text-white">
+                          {selectedApplication.collegeName}
+                        </p>
                       </div>
                     )}
                     {selectedApplication.degree && (
                       <div>
                         <p className="text-sm text-white/40 mb-1">Degree</p>
-                        <p className="text-white">{selectedApplication.degree}</p>
+                        <p className="text-white">
+                          {selectedApplication.degree}
+                        </p>
                       </div>
                     )}
                     {selectedApplication.year && (
@@ -406,7 +453,9 @@ export default function AdminMentorsPage() {
                     {selectedApplication.major && (
                       <div>
                         <p className="text-sm text-white/40 mb-1">Major</p>
-                        <p className="text-white">{selectedApplication.major}</p>
+                        <p className="text-white">
+                          {selectedApplication.major}
+                        </p>
                       </div>
                     )}
                   </div>
@@ -419,20 +468,30 @@ export default function AdminMentorsPage() {
                   <Briefcase className="w-5 h-5" />
                   Experience
                 </h3>
-                <p className="text-white whitespace-pre-wrap">{selectedApplication.experience}</p>
+                <p className="text-white whitespace-pre-wrap">
+                  {selectedApplication.experience}
+                </p>
               </div>
 
               {selectedApplication.openSourceContributions && (
                 <div>
-                  <h3 className="text-lg font-semibold mb-3">Open Source Contributions</h3>
-                  <p className="text-white whitespace-pre-wrap">{selectedApplication.openSourceContributions}</p>
+                  <h3 className="text-lg font-semibold mb-3">
+                    Open Source Contributions
+                  </h3>
+                  <p className="text-white whitespace-pre-wrap">
+                    {selectedApplication.openSourceContributions}
+                  </p>
                 </div>
               )}
 
               {/* Links */}
-              {(selectedApplication.githubUrl || selectedApplication.linkedinUrl || selectedApplication.resumePath) && (
+              {(selectedApplication.githubUrl ||
+                selectedApplication.linkedinUrl ||
+                selectedApplication.resumePath) && (
                 <div>
-                  <h3 className="text-lg font-semibold mb-3">Links & Documents</h3>
+                  <h3 className="text-lg font-semibold mb-3">
+                    Links & Documents
+                  </h3>
                   <div className="flex flex-wrap gap-4">
                     {selectedApplication.githubUrl && (
                       <a
@@ -458,7 +517,9 @@ export default function AdminMentorsPage() {
                     )}
                     {selectedApplication.resumePath && (
                       <a
-                        href={getResumeUrl(selectedApplication.resumePath) || "#"}
+                        href={
+                          getResumeUrl(selectedApplication.resumePath) || "#"
+                        }
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-[#b026ff] hover:text-[#b026ff]/80 flex items-center gap-2"
@@ -475,41 +536,56 @@ export default function AdminMentorsPage() {
               {selectedApplication.bio && (
                 <div>
                   <h3 className="text-lg font-semibold mb-3">Bio</h3>
-                  <p className="text-white whitespace-pre-wrap">{selectedApplication.bio}</p>
+                  <p className="text-white whitespace-pre-wrap">
+                    {selectedApplication.bio}
+                  </p>
                 </div>
               )}
 
-              {selectedApplication.expertise && selectedApplication.expertise.length > 0 && (
-                <div>
-                  <h3 className="text-lg font-semibold mb-3">Areas of Expertise</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedApplication.expertise.map((skill, idx) => (
-                      <Badge key={idx} variant="secondary">
-                        {skill}
-                      </Badge>
-                    ))}
+              {selectedApplication.expertise &&
+                selectedApplication.expertise.length > 0 && (
+                  <div>
+                    <h3 className="text-lg font-semibold mb-3">
+                      Areas of Expertise
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedApplication.expertise.map((skill, idx) => (
+                        <Badge key={idx} variant="secondary">
+                          {skill}
+                        </Badge>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
               {selectedApplication.whyMentor && (
                 <div>
                   <h3 className="text-lg font-semibold mb-3">Why Mentor?</h3>
-                  <p className="text-white whitespace-pre-wrap">{selectedApplication.whyMentor}</p>
+                  <p className="text-white whitespace-pre-wrap">
+                    {selectedApplication.whyMentor}
+                  </p>
                 </div>
               )}
 
               {selectedApplication.weeklyAvailability && (
                 <div>
-                  <h3 className="text-lg font-semibold mb-3">Weekly Availability</h3>
-                  <p className="text-white">{selectedApplication.weeklyAvailability}</p>
+                  <h3 className="text-lg font-semibold mb-3">
+                    Weekly Availability
+                  </h3>
+                  <p className="text-white">
+                    {selectedApplication.weeklyAvailability}
+                  </p>
                 </div>
               )}
 
               {selectedApplication.additionalInfo && (
                 <div>
-                  <h3 className="text-lg font-semibold mb-3">Additional Information</h3>
-                  <p className="text-white whitespace-pre-wrap">{selectedApplication.additionalInfo}</p>
+                  <h3 className="text-lg font-semibold mb-3">
+                    Additional Information
+                  </h3>
+                  <p className="text-white whitespace-pre-wrap">
+                    {selectedApplication.additionalInfo}
+                  </p>
                 </div>
               )}
 
@@ -541,7 +617,8 @@ export default function AdminMentorsPage() {
           <DialogHeader>
             <DialogTitle>Reject Application</DialogTitle>
             <DialogDescription className="text-white/60">
-              Provide a reason for rejection (optional). This will be sent to the applicant.
+              Provide a reason for rejection (optional). This will be sent to
+              the applicant.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -585,4 +662,3 @@ export default function AdminMentorsPage() {
     </div>
   )
 }
-

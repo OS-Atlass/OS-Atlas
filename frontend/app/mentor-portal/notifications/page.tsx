@@ -1,29 +1,43 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useAuth } from "@/contexts/AuthContext"
 import { getToken } from "@/lib/auth"
 import { getSessions, type Session } from "@/lib/api"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Bell, CheckCircle, XCircle, Calendar, Clock, User, Video } from "lucide-react"
+import {
+  Bell,
+  CheckCircle,
+  XCircle,
+  Calendar,
+  Clock,
+  Video,
+} from "lucide-react"
 import { toast } from "sonner"
 import Link from "next/link"
 // Helper function to format relative time
 const formatRelativeTime = (date: Date): string => {
   const now = new Date()
   const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000)
-  
+
   if (diffInSeconds < 60) return "just now"
-  if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} minutes ago`
-  if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} hours ago`
-  if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)} days ago`
+  if (diffInSeconds < 3600)
+    return `${Math.floor(diffInSeconds / 60)} minutes ago`
+  if (diffInSeconds < 86400)
+    return `${Math.floor(diffInSeconds / 3600)} hours ago`
+  if (diffInSeconds < 604800)
+    return `${Math.floor(diffInSeconds / 86400)} days ago`
   return date.toLocaleDateString()
 }
 
 interface Notification {
   id: string
-  type: "session_requested" | "session_accepted" | "session_rejected" | "session_cancelled" | "session_rescheduled"
+  type:
+    | "session_requested"
+    | "session_accepted"
+    | "session_rejected"
+    | "session_cancelled"
+    | "session_rescheduled"
   title: string
   message: string
   timestamp: Date
@@ -32,7 +46,6 @@ interface Notification {
 }
 
 export default function MentorNotificationsPage() {
-  const { user } = useAuth()
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -51,7 +64,8 @@ export default function MentorNotificationsPage() {
       // Convert sessions to notifications
       const sessionNotifications: Notification[] = sessions
         .map((session) => {
-          const student = typeof session.studentId === "object" ? session.studentId : null
+          const student =
+            typeof session.studentId === "object" ? session.studentId : null
           const studentName = student?.username || "A student"
 
           let notification: Notification | null = null
@@ -105,7 +119,8 @@ export default function MentorNotificationsPage() {
 
       setNotifications(sessionNotifications)
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Failed to fetch notifications"
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to fetch notifications"
       toast.error(errorMessage)
     } finally {
       setLoading(false)
@@ -173,8 +188,8 @@ export default function MentorNotificationsPage() {
             <Bell className="h-12 w-12 text-muted-foreground mb-4" />
             <h3 className="text-lg font-semibold mb-2">No notifications yet</h3>
             <p className="text-muted-foreground text-center max-w-md">
-              You&apos;ll see notifications here when students request sessions or when there are
-              updates to your mentoring activities.
+              You&apos;ll see notifications here when students request sessions
+              or when there are updates to your mentoring activities.
             </p>
             <Link href="/mentor-portal/sessions" className="mt-4">
               <button className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90">
@@ -188,11 +203,15 @@ export default function MentorNotificationsPage() {
           {notifications.map((notification) => (
             <Card
               key={notification.id}
-              className={notification.read ? "opacity-75" : "border-blue-500/30"}
+              className={
+                notification.read ? "opacity-75" : "border-blue-500/30"
+              }
             >
               <CardContent className="p-4">
                 <div className="flex items-start gap-4">
-                  <div className="mt-1">{getNotificationIcon(notification.type)}</div>
+                  <div className="mt-1">
+                    {getNotificationIcon(notification.type)}
+                  </div>
                   <div className="flex-1 space-y-2">
                     <div className="flex items-start justify-between">
                       <div>
@@ -211,19 +230,27 @@ export default function MentorNotificationsPage() {
                         <div className="flex items-center gap-2">
                           <Calendar className="h-4 w-4" />
                           <span>
-                            {new Date(notification.session.startTime).toLocaleDateString()}
+                            {new Date(
+                              notification.session.startTime
+                            ).toLocaleDateString()}
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
                           <Clock className="h-4 w-4" />
                           <span>
-                            {new Date(notification.session.startTime).toLocaleTimeString([], {
+                            {new Date(
+                              notification.session.startTime
+                            ).toLocaleTimeString([], {
                               hour: "2-digit",
                               minute: "2-digit",
                             })}
                           </span>
                         </div>
-                        <Badge className={getStatusBadge(notification.session.status)}>
+                        <Badge
+                          className={getStatusBadge(
+                            notification.session.status
+                          )}
+                        >
                           {notification.session.status}
                         </Badge>
                         {notification.session.meetingLink && (
@@ -263,4 +290,3 @@ export default function MentorNotificationsPage() {
     </div>
   )
 }
-

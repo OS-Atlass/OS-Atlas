@@ -461,16 +461,22 @@ export async function signInWithOAuth(
     // Ensure we use the current origin (localhost for local dev, production domain for prod)
     // Force localhost if running on localhost to prevent Supabase from using production Site URL
     const currentOrigin = window.location.origin
-    const isLocalhost = currentOrigin.includes("localhost") || currentOrigin.includes("127.0.0.1")
-    
+    const isLocalhost =
+      currentOrigin.includes("localhost") || currentOrigin.includes("127.0.0.1")
+
     // Use explicit localhost URL when running locally, otherwise use current origin
-    const redirectOrigin = isLocalhost 
-      ? "http://localhost:3000" 
-      : currentOrigin
-    
+    const redirectOrigin = isLocalhost ? "http://localhost:3000" : currentOrigin
+
     const redirectTo = `${redirectOrigin}/auth/callback?${isSignup ? "signup=true" : "login=true"}`
-    
-    console.log("OAuth redirectTo:", redirectTo, "Current origin:", currentOrigin, "Is localhost:", isLocalhost)
+
+    console.log(
+      "OAuth redirectTo:",
+      redirectTo,
+      "Current origin:",
+      currentOrigin,
+      "Is localhost:",
+      isLocalhost
+    )
 
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider,
@@ -586,7 +592,7 @@ export async function verifyToken(): Promise<AuthResponse | null> {
     // Check if we have user in localStorage with "local" provider
     const authProvider = localStorage.getItem("authProvider")
     const cachedUser = localStorage.getItem("user")
-    
+
     if (authProvider === "local") {
       try {
         // Try to verify using cookie-based endpoint (cookies are sent automatically)

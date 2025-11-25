@@ -9,7 +9,13 @@ import {
   getMentorApplicationStatus,
   type MentorApplication,
 } from "@/lib/api"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -88,7 +94,8 @@ export default function MentorApplyPage() {
       toast.success("Application submitted successfully!")
       router.push("/dashboard")
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Failed to submit application"
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to submit application"
       toast.error(errorMessage)
     } finally {
       setSubmitting(false)
@@ -109,7 +116,9 @@ export default function MentorApplyPage() {
         <Card>
           <CardHeader>
             <CardTitle>Mentor Application Status</CardTitle>
-            <CardDescription>Your application has been submitted</CardDescription>
+            <CardDescription>
+              Your application has been submitted
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center gap-3">
@@ -128,9 +137,12 @@ export default function MentorApplyPage() {
                 <>
                   <Clock className="h-6 w-6 text-yellow-600" />
                   <div>
-                    <div className="font-semibold text-yellow-600">Pending Review</div>
+                    <div className="font-semibold text-yellow-600">
+                      Pending Review
+                    </div>
                     <div className="text-sm text-muted-foreground">
-                      Your application is under review. We&apos;ll notify you once it&apos;s processed.
+                      Your application is under review. We&apos;ll notify you
+                      once it&apos;s processed.
                     </div>
                   </div>
                 </>
@@ -141,7 +153,8 @@ export default function MentorApplyPage() {
                   <div>
                     <div className="font-semibold text-red-600">Rejected</div>
                     <div className="text-sm text-muted-foreground">
-                      {application.reviewNotes || "Your application was not approved at this time."}
+                      {application.reviewNotes ||
+                        "Your application was not approved at this time."}
                     </div>
                   </div>
                 </>
@@ -172,7 +185,8 @@ export default function MentorApplyPage() {
         <CardHeader>
           <CardTitle>Become a Mentor</CardTitle>
           <CardDescription>
-            Apply to become a mentor and help students in their open source journey
+            Apply to become a mentor and help students in their open source
+            journey
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -182,7 +196,9 @@ export default function MentorApplyPage() {
               <Input
                 id="fullName"
                 value={formData.fullName}
-                onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, fullName: e.target.value })
+                }
                 required
               />
             </div>
@@ -192,7 +208,9 @@ export default function MentorApplyPage() {
               <Textarea
                 id="bio"
                 value={formData.bio}
-                onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, bio: e.target.value })
+                }
                 required
                 rows={3}
               />
@@ -203,7 +221,9 @@ export default function MentorApplyPage() {
               <Input
                 id="expertise"
                 value={formData.expertise}
-                onChange={(e) => setFormData({ ...formData, expertise: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, expertise: e.target.value })
+                }
                 placeholder="e.g., React, Node.js, Python"
                 required
               />
@@ -214,7 +234,9 @@ export default function MentorApplyPage() {
               <Textarea
                 id="experience"
                 value={formData.experience}
-                onChange={(e) => setFormData({ ...formData, experience: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, experience: e.target.value })
+                }
                 required
                 rows={3}
               />
@@ -226,7 +248,9 @@ export default function MentorApplyPage() {
                 id="githubUrl"
                 type="url"
                 value={formData.githubUrl}
-                onChange={(e) => setFormData({ ...formData, githubUrl: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, githubUrl: e.target.value })
+                }
                 placeholder="https://github.com/username"
               />
             </div>
@@ -237,7 +261,9 @@ export default function MentorApplyPage() {
                 id="linkedinUrl"
                 type="url"
                 value={formData.linkedinUrl}
-                onChange={(e) => setFormData({ ...formData, linkedinUrl: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, linkedinUrl: e.target.value })
+                }
                 placeholder="https://linkedin.com/in/username"
               />
             </div>
@@ -247,7 +273,9 @@ export default function MentorApplyPage() {
               <Textarea
                 id="whyMentor"
                 value={formData.whyMentor}
-                onChange={(e) => setFormData({ ...formData, whyMentor: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, whyMentor: e.target.value })
+                }
                 required
                 rows={3}
               />
@@ -259,7 +287,10 @@ export default function MentorApplyPage() {
                 id="weeklyAvailability"
                 value={formData.weeklyAvailability}
                 onChange={(e) =>
-                  setFormData({ ...formData, weeklyAvailability: e.target.value })
+                  setFormData({
+                    ...formData,
+                    weeklyAvailability: e.target.value,
+                  })
                 }
                 placeholder="e.g., Weekends, 2-3 hours per week"
                 required
@@ -275,4 +306,3 @@ export default function MentorApplyPage() {
     </div>
   )
 }
-

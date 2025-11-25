@@ -13,7 +13,9 @@ interface MentorPortalLayoutProps {
   children: ReactNode
 }
 
-export default function MentorPortalLayout({ children }: MentorPortalLayoutProps) {
+export default function MentorPortalLayout({
+  children,
+}: MentorPortalLayoutProps) {
   const { user, loading } = useAuth()
   const router = useRouter()
 
@@ -67,4 +69,3 @@ export default function MentorPortalLayout({ children }: MentorPortalLayoutProps
     </ProtectedRoute>
   )
 }
-
