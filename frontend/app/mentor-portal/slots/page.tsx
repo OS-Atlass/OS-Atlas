@@ -199,16 +199,9 @@ export default function MentorSlotsPage() {
                               </Badge>
                               {typeof slot.sessionId === "object" &&
                                 slot.sessionId && (
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => {
-                                      setSelectedSlot(slot)
-                                      setActionDialog("accept")
-                                    }}
-                                  >
-                                    Manage
-                                  </Button>
+                                  <Badge variant="outline" className="bg-blue-100 text-blue-800">
+                                    Booked
+                                  </Badge>
                                 )}
                             </>
                           ) : (

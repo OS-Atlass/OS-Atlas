@@ -333,28 +333,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Trigger data prefetch when user becomes authenticated
   useEffect(() => {
     if (user && !loading && token) {
+      // Skip analytics prefetch for mentors (they don't need GitHub PR data)
+      const isMentor = user.isMentor === true
+      
       // Small delay to avoid blocking the UI after login
       const timeoutId = setTimeout(() => {
         console.log("🚀 AuthContext: Starting background data prefetch...")
         
-        // Prefetch dashboard stats first (highest priority)
-        backgroundPrefetchDashboardStats(token)
+        // Only prefetch dashboard data for non-mentors
+        if (!isMentor) {
+          // Prefetch dashboard stats first (highest priority)
+          backgroundPrefetchDashboardStats(token)
+          
+          // Then prefetch all other dashboard data in parallel
+          backgroundPrefetchStatistics()
+          backgroundPrefetchWishlist(token)
+          backgroundPrefetchShowcase(token)
+          backgroundPrefetchAnalytics(token)
+          backgroundPrefetchAlerts(token)
+          backgroundPrefetchComparisons()
+        }
         
-        // Then prefetch all other dashboard data in parallel
-        backgroundPrefetchStatistics()
-        backgroundPrefetchWishlist(token)
-        backgroundPrefetchShowcase(token)
+        // Always prefetch organizations (used by both mentors and regular users)
         backgroundPrefetchOrganizations()
-        backgroundPrefetchAnalytics(token)
-        backgroundPrefetchAlerts(token)
-        backgroundPrefetchComparisons()
         
         // Prefetch popular individual organizations (with delay)
-        setTimeout(() => {
-          prefetchPopularOrganizations().catch(() => {
-            console.warn("Failed to prefetch popular organizations")
-          })
-        }, 5000)
+        if (!isMentor) {
+          setTimeout(() => {
+            prefetchPopularOrganizations().catch(() => {
+              console.warn("Failed to prefetch popular organizations")
+            })
+          }, 5000)
+        }
       }, 1000)
       
       return () => clearTimeout(timeoutId)

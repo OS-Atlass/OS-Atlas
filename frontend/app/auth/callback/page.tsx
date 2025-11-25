@@ -276,17 +276,25 @@ function AuthCallbackContent() {
             // Start prefetching all dashboard data in background (don't await)
             console.log("🚀 Starting data prefetch during login...")
             
-            // Prefetch dashboard stats first (highest priority for dashboard loading)
-            backgroundPrefetchDashboardStats(data.accessToken)
+            // Skip analytics for mentors (they don't need GitHub PR data)
+            const isMentor = data.user?.isMentor === true
             
-            // Then prefetch all other data
-            backgroundPrefetchStatistics()
-            backgroundPrefetchWishlist(data.accessToken)
-            backgroundPrefetchShowcase(data.accessToken)
+            // Prefetch dashboard stats first (highest priority for dashboard loading)
+            if (!isMentor) {
+              backgroundPrefetchDashboardStats(data.accessToken)
+            }
+            
+            // Then prefetch all other data (skip analytics for mentors)
+            if (!isMentor) {
+              backgroundPrefetchStatistics()
+              backgroundPrefetchWishlist(data.accessToken)
+              backgroundPrefetchShowcase(data.accessToken)
+              backgroundPrefetchAnalytics(data.accessToken)
+              backgroundPrefetchAlerts(data.accessToken)
+              backgroundPrefetchComparisons()
+            }
+            // Always prefetch organizations (used by both mentors and regular users)
             backgroundPrefetchOrganizations()
-            backgroundPrefetchAnalytics(data.accessToken)
-            backgroundPrefetchAlerts(data.accessToken)
-            backgroundPrefetchComparisons()
 
             // Get redirect URL from backend response (for mentor redirect) or localStorage or default to dashboard
             const storedRedirect = localStorage.getItem("auth_redirect")
@@ -295,7 +303,6 @@ function AuthCallbackContent() {
             )
             localStorage.removeItem("auth_redirect") // Clear after use
 
-<<<<<<< HEAD
             // Wait for AuthContext to process the token
             // We store user immediately, so AuthContext should be able to use it
             // Poll to ensure AuthContext has had time to process the event
@@ -337,17 +344,6 @@ function AuthCallbackContent() {
 
             // Redirect after auth is confirmed ready
             console.log("✅ Auth ready, redirecting to:", redirectUrl)
-=======
-            // Store user data for AuthContext
-            if (data.user) {
-              localStorage.setItem("user", JSON.stringify(data.user))
-              localStorage.setItem("authProvider", provider)
-              localStorage.setItem("isAuthenticated", "true")
-            }
-
-            // Wait a bit for AuthContext to process the token before redirecting
-            await new Promise((resolve) => setTimeout(resolve, 300))
->>>>>>> 2453fc7 (linting and formatting)
             router.push(redirectUrl)
             return
           } else {

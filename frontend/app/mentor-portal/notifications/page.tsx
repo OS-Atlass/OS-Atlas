@@ -65,7 +65,7 @@ export default function MentorNotificationsPage() {
       const sessionNotifications: Notification[] = sessions
         .map((session) => {
           const student =
-            typeof session.studentId === "object" ? session.studentId : null
+            typeof session.menteeId === "object" ? session.menteeId : null
           const studentName = student?.username || "A student"
 
           let notification: Notification | null = null

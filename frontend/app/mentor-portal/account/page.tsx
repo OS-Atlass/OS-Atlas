@@ -136,11 +136,12 @@ export default function MentorAccountPage() {
 
     setSaving(true)
     try {
-      const updateData: Partial<MentorApplication> & {
-        resume?: File
-        expertise?: string
-      } = {
-        ...formData,
+      // Prepare update data - expertise is sent as string (comma-separated)
+      const { expertise, ...restFormData } = formData
+      const updateData = {
+        ...restFormData,
+        expertise: expertise || undefined, // Keep as string for API (backend converts it)
+        resume: resumeFile || undefined,
       }
 
       if (resumeFile) {

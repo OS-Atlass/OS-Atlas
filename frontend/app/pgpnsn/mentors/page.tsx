@@ -165,7 +165,7 @@ export default function AdminMentorsPage() {
     <div className="flex min-h-screen bg-[#0A0416]">
       <AdminSidebar
         pendingCount={pendingCount}
-        pendingShowcaseCount={pendingShowcaseCount}
+        pendingShowcaseCount={0}
         pendingMentorCount={pendingCount}
       />
 

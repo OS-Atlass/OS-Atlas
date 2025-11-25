@@ -168,9 +168,9 @@ export default function MentorApplyPage() {
                 <div>
                   <strong>Bio:</strong> {application.bio}
                 </div>
-                <div>
-                  <strong>Expertise:</strong> {application.expertise.join(", ")}
-                </div>
+                 <div>
+                   <strong>Expertise:</strong> {application.expertise?.join(", ") || "Not provided"}
+                 </div>
               </div>
             </div>
           </CardContent>

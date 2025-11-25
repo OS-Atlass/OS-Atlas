@@ -1825,7 +1825,7 @@ export async function getMentorApplicationStatus(
  */
 export async function updateMentorApplication(
   token: string,
-  data: Partial<MentorApplication> & {
+  data: Omit<Partial<MentorApplication>, "expertise"> & {
     resume?: File
     expertise?: string[] | string
   }
