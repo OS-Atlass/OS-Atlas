@@ -463,10 +463,10 @@ router.get("/id/:id", async (req: Request, res: Response) => {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
       return res.status(400).json({ error: "Invalid organization ID format" });
     }
-    
-    const organization = await Organization.findById(
-      new mongoose.Types.ObjectId(req.params.id)
-    ).select("name").lean();
+
+    const organization = await Organization.findById(new mongoose.Types.ObjectId(req.params.id))
+      .select("name")
+      .lean();
 
     if (!organization) {
       return res.status(404).json({ error: "Organization not found" });

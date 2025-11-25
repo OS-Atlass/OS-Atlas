@@ -147,6 +147,7 @@ function recordSuccess(): void {
 export interface User {
   _id: string
   supabaseId?: string
+  isMentor?: boolean
   githubId?: string
   googleId?: string
   username: string
@@ -160,6 +161,7 @@ export interface User {
 export interface AuthResponse {
   user: User
   valid: boolean
+  cached?: boolean // Indicates this is unverified cached data
   accessToken?: string
   refreshToken?: string
 }
@@ -460,16 +462,22 @@ export async function signInWithOAuth(
     // Ensure we use the current origin (localhost for local dev, production domain for prod)
     // Force localhost if running on localhost to prevent Supabase from using production Site URL
     const currentOrigin = window.location.origin
-    const isLocalhost = currentOrigin.includes("localhost") || currentOrigin.includes("127.0.0.1")
-    
+    const isLocalhost =
+      currentOrigin.includes("localhost") || currentOrigin.includes("127.0.0.1")
+
     // Use explicit localhost URL when running locally, otherwise use current origin
-    const redirectOrigin = isLocalhost 
-      ? "http://localhost:3000" 
-      : currentOrigin
-    
+    const redirectOrigin = isLocalhost ? "http://localhost:3000" : currentOrigin
+
     const redirectTo = `${redirectOrigin}/auth/callback?${isSignup ? "signup=true" : "login=true"}`
-    
-    console.log("OAuth redirectTo:", redirectTo, "Current origin:", currentOrigin, "Is localhost:", isLocalhost)
+
+    console.log(
+      "OAuth redirectTo:",
+      redirectTo,
+      "Current origin:",
+      currentOrigin,
+      "Is localhost:",
+      isLocalhost
+    )
 
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider,
@@ -581,10 +589,65 @@ export async function verifyToken(): Promise<AuthResponse | null> {
       }
     }
 
-    // Last resort: Try to verify backend JWT token directly
-    // This would require a new endpoint, but for now, if we have a token but no Supabase session,
-    // we should try to get the user from the backend using the token
-    // For now, return null and let the user re-authenticate
+    // Last resort: Try to verify using cookie-based auth (for regular JWT login)
+    // Check if we have user in localStorage with "local" provider
+    const authProvider = localStorage.getItem("authProvider")
+    const cachedUser = localStorage.getItem("user")
+
+    if (authProvider === "local") {
+      try {
+        // Try to verify using cookie-based endpoint (cookies are sent automatically)
+        const response = await fetch(`${API_BASE_URL}/api/auth/verify`, {
+          method: "GET",
+          credentials: "include", // Important: send cookies
+        })
+
+        if (response.ok) {
+          const data: AuthResponse = await response.json()
+          // Update cached user if verification succeeded
+          if (data.user) {
+            localStorage.setItem("user", JSON.stringify(data.user))
+          }
+          // Cache the result
+          tokenVerificationCache = {
+            token: "cookie-based",
+            result: data,
+            expires: Date.now() + TOKEN_CACHE_TTL,
+          }
+          return data
+        } else if (cachedUser) {
+          // If verification fails and we have cached user, return with a flag
+          // indicating this is unverified cached data
+          try {
+            const parsedUser = JSON.parse(cachedUser)
+            return {
+              user: parsedUser,
+              valid: false,
+              cached: true,
+            }
+          } catch {
+            // Ignore parse errors
+          }
+        }
+      } catch (error) {
+        console.error("Cookie-based verification failed:", error)
+        // If verification fails and we have cached user, return with a flag
+        // indicating this is unverified cached data
+        if (cachedUser) {
+          try {
+            const parsedUser = JSON.parse(cachedUser)
+            return {
+              user: parsedUser,
+              valid: false,
+              cached: true,
+            }
+          } catch {
+            // Ignore parse errors
+          }
+        }
+      }
+    }
+
     return null
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error)

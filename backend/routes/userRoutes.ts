@@ -86,8 +86,8 @@ router.get(
 
       console.log("✅ User ID:", userId);
       const limit = parseInt(req.query.limit as string) || 50;
-      const activities = await Activity.find({ 
-        user: new mongoose.Types.ObjectId(userId) 
+      const activities = await Activity.find({
+        user: new mongoose.Types.ObjectId(userId),
       })
         .sort({ createdAt: -1 })
         .limit(limit)

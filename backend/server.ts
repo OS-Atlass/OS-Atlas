@@ -5,6 +5,7 @@ import session from "express-session";
 import cors from "cors";
 import compression from "compression";
 import cookieParser from "cookie-parser";
+import path from "path";
 
 // Load environment variables first
 dotenv.config();
@@ -25,6 +26,7 @@ const communitySuggestionRoutes = (await import("./routes/communitySuggestionRou
 const analyticsRoutes = (await import("./routes/analyticsRoutes.js")).default;
 const adminRoutes = (await import("./routes/adminRoutes.js")).default;
 const adminAuthRoutes = (await import("./routes/adminAuthRoutes.js")).default;
+const mentorRoutes = (await import("./routes/mentorRoutes.js")).default;
 
 const app: Express = express();
 
@@ -51,10 +53,10 @@ app.use(
         console.log("CORS: Request with no origin, allowing");
         return callback(null, true);
       }
-      
+
       console.log(`CORS: Checking origin: ${origin}`);
       console.log(`CORS: Allowed origins:`, allowedOrigins);
-      
+
       // Check if origin is in allowed list
       if (allowedOrigins.includes(origin)) {
         console.log(`CORS: Origin ${origin} is allowed`);
@@ -78,6 +80,10 @@ app.use(
 
 // Body parser
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Serve uploaded files
+app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
 // Cookie parser for reading cookies
 app.use(cookieParser());
@@ -153,6 +159,7 @@ app.use("/api/community-suggestions", communitySuggestionRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/admin-auth", adminAuthRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/mentor", mentorRoutes);
 
 const PORT = process.env.PORT || 4000;
 

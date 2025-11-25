@@ -25,6 +25,7 @@ import {
   ArrowRight,
   BookOpen,
   Target,
+  Users,
 } from "lucide-react"
 
 
@@ -185,6 +186,15 @@ export default function DashboardPage() {
       color: "from-yellow-500/20 to-yellow-600/20",
       borderColor: "border-yellow-500/30",
       hoverColor: "hover:border-yellow-500/50",
+    },
+    {
+      name: "Mentors",
+      href: "/dashboard/mentors",
+      icon: Users,
+      description: "Find and book mentoring sessions",
+      color: "from-indigo-500/20 to-indigo-600/20",
+      borderColor: "border-indigo-500/30",
+      hoverColor: "hover:border-indigo-500/50",
     },
   ]
 

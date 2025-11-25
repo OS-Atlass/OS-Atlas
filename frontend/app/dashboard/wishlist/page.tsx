@@ -159,7 +159,9 @@ export default function WishlistPage() {
                 <div className="w-12 h-12 border-2 border-white/10 rounded-full"></div>
                 <div className="absolute top-0 left-0 w-12 h-12 border-2 border-white/40 border-t-transparent rounded-full animate-spin"></div>
               </div>
-              <p className="text-white/60 font-medium">Loading your wishlist...</p>
+              <p className="text-white/60 font-medium">
+                Loading your wishlist...
+              </p>
             </div>
           </div>
         </div>

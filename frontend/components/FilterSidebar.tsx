@@ -1,6 +1,13 @@
 "use client"
 
-import React, { useState, useMemo, memo, useCallback, useDeferredValue, useEffect } from "react"
+import React, {
+  useState,
+  useMemo,
+  memo,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+} from "react"
 import {
   Calendar,
   Tag,
@@ -83,7 +90,7 @@ const FilterSection = memo(function FilterSection<T extends string | number>({
 
   // Use deferred value for search to prevent blocking
   const deferredSearchValue = useDeferredValue(searchValue)
-  
+
   const filteredItems = useMemo(() => {
     if (!deferredSearchValue.trim()) return items
     const searchLower = deferredSearchValue.toLowerCase()
@@ -101,7 +108,7 @@ const FilterSection = memo(function FilterSection<T extends string | number>({
   const ITEMS_PER_BATCH = 50
   const INITIAL_BATCH = 50
   const [visibleCount, setVisibleCount] = useState(INITIAL_BATCH)
-  
+
   const visibleItems = useMemo(() => {
     // For very large lists, only render first batch initially
     if (filteredItems.length > 200) {
@@ -111,12 +118,13 @@ const FilterSection = memo(function FilterSection<T extends string | number>({
     return filteredItems
   }, [filteredItems, visibleCount])
 
-  const hasMore = filteredItems.length > 200 && filteredItems.length > visibleCount
+  const hasMore =
+    filteredItems.length > 200 && filteredItems.length > visibleCount
 
   // Reset visible count when search changes or section opens
   useEffect(() => {
     if (!isExpanded) return
-    
+
     // Use setTimeout to avoid synchronous setState in effect
     const timer = setTimeout(() => {
       if (filteredItems.length > 200) {
@@ -126,12 +134,14 @@ const FilterSection = memo(function FilterSection<T extends string | number>({
         setVisibleCount(filteredItems.length)
       }
     }, 0)
-    
+
     return () => clearTimeout(timer)
   }, [isExpanded, deferredSearchValue, filteredItems.length])
 
   const loadMore = useCallback(() => {
-    setVisibleCount((prev) => Math.min(prev + ITEMS_PER_BATCH, filteredItems.length))
+    setVisibleCount((prev) =>
+      Math.min(prev + ITEMS_PER_BATCH, filteredItems.length)
+    )
   }, [filteredItems.length])
 
   return (

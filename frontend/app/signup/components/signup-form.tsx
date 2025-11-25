@@ -34,6 +34,7 @@ export function SignupForm() {
     email: "",
     password: "",
     confirmPassword: "",
+    wantToBeMentor: false,
   })
 
   // Calculate password strength
@@ -350,7 +351,10 @@ export function SignupForm() {
                   </div>
 
                   <div className="grid gap-2">
-                    <Label htmlFor="confirmPassword" className="text-foreground">
+                    <Label
+                      htmlFor="confirmPassword"
+                      className="text-foreground"
+                    >
                       Confirm Password
                     </Label>
                     <div className="relative">
@@ -517,7 +521,7 @@ export function SignupForm() {
                           // Default to dashboard if no redirect specified
                           localStorage.setItem("auth_redirect", "/dashboard")
                         }
-                        
+
                         const { signInWithOAuth } = await import(
                           "@/lib/supabaseAuth"
                         )
@@ -555,7 +559,7 @@ export function SignupForm() {
                           // Default to dashboard if no redirect specified
                           localStorage.setItem("auth_redirect", "/dashboard")
                         }
-                        
+
                         const { signInWithOAuth } = await import(
                           "@/lib/supabaseAuth"
                         )
@@ -592,6 +596,21 @@ export function SignupForm() {
                     Google
                   </Button>
                 </div>
+
+                <p className="text-xs text-center text-muted-foreground">
+                  Want to mentor students? Click below to fill out a
+                  comprehensive mentor application form.
+                </p>
+
+                <Link href="/mentor/register">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full bg-card border-primary/20 text-foreground hover:bg-primary/10 hover:border-primary/40 hover:text-foreground"
+                  >
+                    Become a Mentor
+                  </Button>
+                </Link>
               </>
             )}
           </form>

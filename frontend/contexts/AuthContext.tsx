@@ -27,11 +27,14 @@ import { backgroundPrefetchAlerts } from "@/lib/alertsPrefetch"
 import { backgroundPrefetchComparisons } from "@/lib/comparisonPrefetch"
 import { backgroundPrefetchDashboardStats } from "@/lib/dashboardPrefetch"
 
+export type AuthStatus = "valid" | "cached" | "invalid" | "loading"
+
 interface AuthContextType {
   user: User | null
   token: string | null
   loading: boolean
   isAuthenticated: boolean
+  authStatus: AuthStatus // Explicit status: valid (verified), cached (unverified), invalid, or loading
   login: () => void
   logout: () => Promise<void>
   refreshUser: () => Promise<void>
@@ -43,6 +46,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
+  const [authStatus, setAuthStatus] = useState<AuthStatus>("loading")
   const router = useRouter()
   const pathname = usePathname()
 
@@ -75,17 +79,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const checkAuth = useCallback(
     async (force = false) => {
       const token = getToken()
+      const authProvider = localStorage.getItem("authProvider")
+      const cachedUser = localStorage.getItem("user")
 
-      // If no token, clear user and return
-      if (!token) {
+      // For cookie-based auth (local provider), we don't need a token in localStorage
+      // Check if we have cached user with local provider first
+      if (authProvider === "local" && cachedUser && !token) {
+        try {
+          const parsedUser = JSON.parse(cachedUser)
+          setUser(parsedUser)
+          console.log("✅ AuthContext: Using cached user for local auth")
+          // Still verify in background
+          // Continue to verification below
+        } catch (e) {
+          console.error("Failed to parse cached user:", e)
+        }
+      }
+
+      // If no token and not local auth, clear user and return
+      if (!token && authProvider !== "local") {
         console.log("❌ AuthContext: No token found")
         setUser(null)
+        setAuthStatus("invalid")
         setLoading(false)
         return
       }
-
-      // Get cached user once at the start (used multiple times in this function)
-      const cachedUser = localStorage.getItem("user")
 
       // If we have a cached user, set it immediately (optimistic update)
       // This ensures UI shows user data while verification happens in background
@@ -118,7 +136,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       // If we have a cached user and token, and we've verified before, skip verification unless forced
       // BUT: Always verify if we don't have a user set yet (first login scenario)
-      if (!force && hasVerifiedOnce.current && token && cachedUser && user) {
+      // Also skip this optimization for local auth (cookie-based) to ensure fresh verification
+      if (
+        !force &&
+        hasVerifiedOnce.current &&
+        token &&
+        cachedUser &&
+        user &&
+        authProvider !== "local"
+      ) {
         console.log("⏸️ AuthContext: Using cached user, skipping verification")
         try {
           const parsedUser = JSON.parse(cachedUser)
@@ -145,9 +171,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
           // Get token again (in case it changed)
           const currentToken = getToken()
-          if (!currentToken) {
+          // For local (cookie-based) auth, we can't read the HTTP-only cookie here.
+          // Don't treat missing token as unauthenticated in that case.
+          if (!currentToken && authProvider !== "local") {
             console.log("❌ AuthContext: No token found")
             setUser(null)
+            setAuthStatus("invalid")
             setLoading(false)
             return
           }
@@ -156,18 +185,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           console.log("✅ AuthContext: Token found, verifying...")
           const response = await verifyToken()
 
-          if (response && response.valid) {
-            console.log(
-              "✅ AuthContext: Token valid, user:",
-              response.user.username
-            )
-            setUser(response.user)
-            // Store user for persistence
-            localStorage.setItem("user", JSON.stringify(response.user))
-            hasVerifiedOnce.current = true
+          if (response) {
+            if (response.valid) {
+              console.log(
+                "✅ AuthContext: Token valid, user:",
+                response.user.username
+              )
+              setUser(response.user)
+              setAuthStatus("valid")
+              // Store user for persistence
+              localStorage.setItem("user", JSON.stringify(response.user))
+              hasVerifiedOnce.current = true
+            } else if (response.cached) {
+              // Unverified cached user - use it but log warning
+              console.warn(
+                "⚠️ AuthContext: Using unverified cached user data:",
+                response.user.username
+              )
+              setUser(response.user)
+              setAuthStatus("cached")
+              // Store user for persistence (but it's unverified)
+              localStorage.setItem("user", JSON.stringify(response.user))
+              hasVerifiedOnce.current = true
+              // Note: We keep the user logged in for UX, but they should re-verify
+              // The app should handle this gracefully and retry verification
+              // Consumers can check authStatus === "cached" to handle unverified state
+            } else {
+              console.log("❌ AuthContext: Token invalid")
+              setUser(null)
+              setAuthStatus("invalid")
+              removeToken()
+              hasVerifiedOnce.current = false
+            }
           } else {
-            console.log("❌ AuthContext: Token invalid")
+            console.log("❌ AuthContext: No response from verification")
             setUser(null)
+            setAuthStatus("invalid")
             removeToken()
             hasVerifiedOnce.current = false
           }
@@ -279,6 +332,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const handleTokenRemoved = () => {
       console.log("🔔 AuthContext: Token removed, clearing user state")
       setUser(null)
+      setAuthStatus("invalid")
       hasVerifiedOnce.current = false
       setLoading(false)
     }
@@ -298,6 +352,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     console.log("🔄 AuthContext: Logging out...")
     await authLogout()
     setUser(null)
+    setAuthStatus("invalid")
     router.push("/")
   }
 
@@ -312,28 +367,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Trigger data prefetch when user becomes authenticated
   useEffect(() => {
     if (user && !loading && token) {
+      // Skip analytics prefetch for mentors (they don't need GitHub PR data)
+      const isMentor = user.isMentor === true
+      
       // Small delay to avoid blocking the UI after login
       const timeoutId = setTimeout(() => {
         console.log("🚀 AuthContext: Starting background data prefetch...")
         
-        // Prefetch dashboard stats first (highest priority)
-        backgroundPrefetchDashboardStats(token)
+        // Only prefetch dashboard data for non-mentors
+        if (!isMentor) {
+          // Prefetch dashboard stats first (highest priority)
+          backgroundPrefetchDashboardStats(token)
+          
+          // Then prefetch all other dashboard data in parallel
+          backgroundPrefetchStatistics()
+          backgroundPrefetchWishlist(token)
+          backgroundPrefetchShowcase(token)
+          backgroundPrefetchAnalytics(token)
+          backgroundPrefetchAlerts(token)
+          backgroundPrefetchComparisons()
+        }
         
-        // Then prefetch all other dashboard data in parallel
-        backgroundPrefetchStatistics()
-        backgroundPrefetchWishlist(token)
-        backgroundPrefetchShowcase(token)
+        // Always prefetch organizations (used by both mentors and regular users)
         backgroundPrefetchOrganizations()
-        backgroundPrefetchAnalytics(token)
-        backgroundPrefetchAlerts(token)
-        backgroundPrefetchComparisons()
         
         // Prefetch popular individual organizations (with delay)
-        setTimeout(() => {
-          prefetchPopularOrganizations().catch(() => {
-            console.warn("Failed to prefetch popular organizations")
-          })
-        }, 5000)
+        if (!isMentor) {
+          setTimeout(() => {
+            prefetchPopularOrganizations().catch(() => {
+              console.warn("Failed to prefetch popular organizations")
+            })
+          }, 5000)
+        }
       }, 1000)
       
       return () => clearTimeout(timeoutId)
@@ -419,6 +484,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     token,
     loading,
     isAuthenticated: !!user,
+    authStatus,
     login: () => router.push("/login"),
     logout: handleLogout,
     refreshUser: handleRefresh,

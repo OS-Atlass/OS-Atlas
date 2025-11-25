@@ -22,6 +22,11 @@ export interface IUser extends Document {
   emailVerificationOTP?: string;
   emailVerificationOTPExpires?: Date;
   totalActiveTime?: number; // in seconds
+  isMentor?: boolean;
+  mentorApplicationId?: mongoose.Types.ObjectId; // Reference to mentor application
+  googleCalendarAccessToken?: string; // Encrypted Google Calendar OAuth token
+  googleCalendarRefreshToken?: string; // Encrypted Google Calendar refresh token
+  googleCalendarConnected?: boolean;
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -101,6 +106,27 @@ const userSchema = new Schema<IUser>(
     totalActiveTime: {
       type: Number,
       default: 0, // in seconds
+    },
+    isMentor: {
+      type: Boolean,
+      default: false,
+    },
+    mentorApplicationId: {
+      type: Schema.Types.ObjectId,
+      ref: "MentorApplication",
+      sparse: true,
+    },
+    googleCalendarAccessToken: {
+      type: String,
+      select: false, // Don't return in queries by default for security
+    },
+    googleCalendarRefreshToken: {
+      type: String,
+      select: false, // Don't return in queries by default for security
+    },
+    googleCalendarConnected: {
+      type: Boolean,
+      default: false,
     },
   },
   {

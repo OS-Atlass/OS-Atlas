@@ -12,6 +12,7 @@ import {
   TrendingUp,
   Heart,
   Bell,
+  Users,
 } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
@@ -66,6 +67,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       title: "Showcase",
       url: "/dashboard/showcase",
       icon: Award,
+    },
+    {
+      title: "Mentors",
+      url: "/dashboard/mentors",
+      icon: Users,
     },
   ]
 

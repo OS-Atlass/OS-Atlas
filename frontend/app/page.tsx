@@ -22,22 +22,26 @@ export default function Home() {
 
     // Check if there's an OAuth callback in the hash (Supabase redirects to root with hash)
     const hash = window.location.hash
-    
+
     // If there's any hash (even empty #), redirect to callback page
     // This handles cases where Supabase redirects to root with hash
     if (hash) {
       // Extract query params if any, and preserve them
       const searchParams = new URLSearchParams(window.location.search)
-      
+
       // Build redirect URL to /auth/callback with hash and any existing query params
       const redirectUrl = `/auth/callback${searchParams.toString() ? `?${searchParams.toString()}` : ""}${hash}`
       router.replace(redirectUrl)
       return
     }
-    
+
     // Also check if we're coming from an OAuth flow (check for OAuth-related query params)
     const searchParams = new URLSearchParams(window.location.search)
-    if (searchParams.has("code") || searchParams.has("error") || searchParams.has("error_description")) {
+    if (
+      searchParams.has("code") ||
+      searchParams.has("error") ||
+      searchParams.has("error_description")
+    ) {
       const redirectUrl = `/auth/callback?${searchParams.toString()}`
       router.replace(redirectUrl)
       return
