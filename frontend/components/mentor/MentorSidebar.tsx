@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
 import {
   LayoutDashboard,
   Calendar,
@@ -23,7 +22,6 @@ import {
 
 export function MentorSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { user } = useAuth()
-  const pathname = usePathname()
 
   const navMain = [
     {

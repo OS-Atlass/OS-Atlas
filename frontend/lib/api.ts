@@ -1789,7 +1789,7 @@ export async function submitMentorApplication(
  */
 export async function getMentorApplicationStatus(
   token: string
-): Promise<{ application: MentorApplication }> {
+): Promise<{ application: MentorApplication | null }> {
   const response = await fetch(`${API_BASE_URL}/api/mentor/application/status`, {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -1798,7 +1798,7 @@ export async function getMentorApplicationStatus(
 
   if (!response.ok) {
     if (response.status === 404) {
-      return { application: null as any }
+      return { application: null }
     }
     const error = await response.json().catch(() => ({ error: "Failed to fetch application" }))
     throw new Error(error.error || "Failed to fetch application status")
@@ -1827,7 +1827,7 @@ export async function createSlot(
     const error = await response.json().catch(() => ({ error: "Failed to create slot" }))
     const errorObj = new Error(error.error || error.message || "Failed to create slot")
     // Attach response data for better error handling
-    ;(errorObj as any).response = { data: error }
+    ;(errorObj as Error & { response?: { data: unknown } }).response = { data: error }
     throw errorObj
   }
 
@@ -2043,7 +2043,7 @@ export async function cancelSession(
 /**
  * Register as a mentor (public route, no auth required)
  */
-export async function registerMentor(formData: FormData): Promise<{ message: string; application: any }> {
+export async function registerMentor(formData: FormData): Promise<{ message: string; application: MentorApplication }> {
   const response = await fetch(`${API_BASE_URL}/api/mentor/register`, {
     method: "POST",
     body: formData,

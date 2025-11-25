@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useAuth } from "@/contexts/AuthContext"
 import { getToken } from "@/lib/auth"
 import {
   getSessions,
@@ -29,7 +28,6 @@ import { toast } from "sonner"
 import { CheckCircle, XCircle, Calendar, Clock, Video, User } from "lucide-react"
 
 export default function MentorSessionsPage() {
-  const { user } = useAuth()
   const [sessions, setSessions] = useState<Session[]>([])
   const [loading, setLoading] = useState(true)
   const [statusFilter, setStatusFilter] = useState<string>("all")
@@ -45,6 +43,7 @@ export default function MentorSessionsPage() {
 
   useEffect(() => {
     fetchSessions()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter])
 
   const fetchSessions = async () => {
@@ -58,8 +57,9 @@ export default function MentorSessionsPage() {
         statusFilter === "all" ? undefined : statusFilter
       )
       setSessions(response.sessions)
-    } catch (error: any) {
-      toast.error(error.message || "Failed to fetch sessions")
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to fetch sessions"
+      toast.error(errorMessage)
     } finally {
       setLoading(false)
     }
@@ -78,8 +78,9 @@ export default function MentorSessionsPage() {
       setSelectedSession(null)
       setMeetingLink("")
       fetchSessions()
-    } catch (error: any) {
-      toast.error(error.message || "Failed to accept session")
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to accept session"
+      toast.error(errorMessage)
     } finally {
       setProcessing(false)
     }
@@ -98,8 +99,9 @@ export default function MentorSessionsPage() {
       setSelectedSession(null)
       setReason("")
       fetchSessions()
-    } catch (error: any) {
-      toast.error(error.message || "Failed to reject session")
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to reject session"
+      toast.error(errorMessage)
     } finally {
       setProcessing(false)
     }
@@ -127,8 +129,9 @@ export default function MentorSessionsPage() {
       setNewEndTime("")
       setMeetingLink("")
       fetchSessions()
-    } catch (error: any) {
-      toast.error(error.message || "Failed to reschedule session")
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to reschedule session"
+      toast.error(errorMessage)
     } finally {
       setProcessing(false)
     }
@@ -147,8 +150,9 @@ export default function MentorSessionsPage() {
       setSelectedSession(null)
       setReason("")
       fetchSessions()
-    } catch (error: any) {
-      toast.error(error.message || "Failed to cancel session")
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to cancel session"
+      toast.error(errorMessage)
     } finally {
       setProcessing(false)
     }

@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useAuth } from "@/contexts/AuthContext"
 import { getToken } from "@/lib/auth"
 import { getSessions, getAvailableSlots, bookSlot, cancelSession, type Session, type Slot } from "@/lib/api"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -22,7 +21,6 @@ import { Calendar, Video, User, Clock, XCircle } from "lucide-react"
 import Link from "next/link"
 
 export default function StudentSessionsPage() {
-  const { user } = useAuth()
   const [sessions, setSessions] = useState<Session[]>([])
   const [availableSlots, setAvailableSlots] = useState<Slot[]>([])
   const [loading, setLoading] = useState(true)
@@ -49,8 +47,9 @@ export default function StudentSessionsPage() {
       ])
       setSessions(sessionsRes.sessions)
       setAvailableSlots(slotsRes.slots)
-    } catch (error: any) {
-      toast.error(error.message || "Failed to fetch data")
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to fetch data"
+      toast.error(errorMessage)
     } finally {
       setLoading(false)
     }
@@ -68,8 +67,9 @@ export default function StudentSessionsPage() {
       setBookingDialogOpen(false)
       setSelectedSlot(null)
       fetchData()
-    } catch (error: any) {
-      toast.error(error.message || "Failed to book slot")
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to book slot"
+      toast.error(errorMessage)
     } finally {
       setBookingProcessing(false)
     }
@@ -88,8 +88,9 @@ export default function StudentSessionsPage() {
       setSessionToCancel(null)
       setCancellationReason("")
       fetchData()
-    } catch (error: any) {
-      toast.error(error.message || "Failed to cancel session")
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to cancel session"
+      toast.error(errorMessage)
     } finally {
       setCancelling(false)
     }

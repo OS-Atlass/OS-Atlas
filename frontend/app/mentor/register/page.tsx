@@ -90,8 +90,9 @@ export default function MentorRegisterPage() {
 
       toast.success("Registration submitted successfully! Your application will be reviewed by an admin.")
       router.push("/mentor/register/success")
-    } catch (error: any) {
-      toast.error(error.message || "Failed to submit registration")
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to submit registration"
+      toast.error(errorMessage)
     } finally {
       setSubmitting(false)
     }

@@ -2,7 +2,7 @@
 
 import { useAuth } from "@/contexts/AuthContext"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Video, CheckCircle } from "lucide-react"
+import { CheckCircle } from "lucide-react"
 
 export default function MentorSettingsPage() {
   const { user } = useAuth()

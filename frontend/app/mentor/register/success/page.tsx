@@ -29,8 +29,8 @@ export default function MentorRegisterSuccessPage() {
             <h4 className="font-semibold mb-2">What happens next?</h4>
             <ul className="list-disc list-inside space-y-1 text-sm">
               <li>Our admin team will review your application</li>
-              <li>We'll check your education, experience, and links (LinkedIn, GitHub, resume)</li>
-              <li>If approved, you'll receive an email with your login credentials</li>
+              <li>We&apos;ll check your education, experience, and links (LinkedIn, GitHub, resume)</li>
+              <li>If approved, you&apos;ll receive an email with your login credentials</li>
               <li>You can then log in and start mentoring students</li>
             </ul>
           </div>

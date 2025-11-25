@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useAuth } from "@/contexts/AuthContext"
 import { getToken } from "@/lib/auth"
 import { getAvailableSlots, bookSlot, type Slot } from "@/lib/api"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -15,14 +14,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { toast } from "sonner"
-import { Calendar, Clock, User, Search, BookOpen } from "lucide-react"
+import { Calendar, Clock, Search, BookOpen } from "lucide-react"
 import Link from "next/link"
 
 export default function MentorsPage() {
-  const { user } = useAuth()
   const [slots, setSlots] = useState<Slot[]>([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
@@ -38,8 +35,9 @@ export default function MentorsPage() {
     try {
       const response = await getAvailableSlots()
       setSlots(response.slots)
-    } catch (error: any) {
-      toast.error(error.message || "Failed to fetch available slots")
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to fetch available slots"
+      toast.error(errorMessage)
     } finally {
       setLoading(false)
     }
@@ -60,8 +58,9 @@ export default function MentorsPage() {
       setBookingDialogOpen(false)
       setSelectedSlot(null)
       fetchSlots()
-    } catch (error: any) {
-      toast.error(error.message || "Failed to book slot")
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to book slot"
+      toast.error(errorMessage)
     } finally {
       setBookingProcessing(false)
     }
@@ -82,10 +81,10 @@ export default function MentorsPage() {
     }
     acc[mentorId].slots.push(slot)
     return acc
-  }, {} as Record<string, { mentor: any; slots: Slot[] }>)
+  }, {} as Record<string, { mentor: { _id: string; username: string; email: string; avatar?: string } | null; slots: Slot[] }>)
 
   // Filter by search query
-  const filteredMentors = Object.entries(slotsByMentor).filter(([_, data]) => {
+  const filteredMentors = Object.entries(slotsByMentor).filter(([, data]) => {
     if (!searchQuery) return true
     const mentor = data.mentor
     const query = searchQuery.toLowerCase()
@@ -281,7 +280,7 @@ export default function MentorsPage() {
 
               <div className="p-3 bg-blue-50 dark:bg-blue-950 rounded-lg">
                 <p className="text-sm text-blue-900 dark:text-blue-100">
-                  <strong>Note:</strong> After booking, the mentor will review your request. You'll
+                  <strong>Note:</strong> After booking, the mentor will review your request. You&apos;ll
                   receive a notification once they accept or reject it.
                 </p>
               </div>

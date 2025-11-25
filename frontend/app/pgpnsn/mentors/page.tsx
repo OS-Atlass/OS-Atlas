@@ -24,13 +24,11 @@ import {
   Check,
   X,
   ExternalLink,
-  FileText,
   GraduationCap,
   Briefcase,
   Mail,
   User,
   Calendar,
-  MessageSquare,
   Download,
 } from "lucide-react"
 import { AdminSidebar } from "@/components/admin/AdminSidebar"
@@ -49,7 +47,6 @@ export default function AdminMentorsPage() {
 
   const [activeTab, setActiveTab] = useState<"PENDING" | "APPROVED" | "REJECTED">("PENDING")
   const [pendingCount, setPendingCount] = useState(0)
-  const [pendingShowcaseCount, setPendingShowcaseCount] = useState(0)
 
   useAdminInactivity()
 
@@ -104,8 +101,9 @@ export default function AdminMentorsPage() {
       setSelectedApplication(null)
       loadApplications()
       loadPendingCounts()
-    } catch (err: any) {
-      toast.error(err.message || "Failed to approve application")
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : "Failed to approve application"
+      toast.error(errorMessage)
     } finally {
       setProcessing(false)
     }
@@ -123,8 +121,9 @@ export default function AdminMentorsPage() {
       setSelectedApplication(null)
       loadApplications()
       loadPendingCounts()
-    } catch (err: any) {
-      toast.error(err.message || "Failed to reject application")
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : "Failed to reject application"
+      toast.error(errorMessage)
     } finally {
       setProcessing(false)
     }

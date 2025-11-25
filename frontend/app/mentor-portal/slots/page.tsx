@@ -17,8 +17,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
 import { toast } from "sonner"
-import { Calendar, Plus, Trash2, Clock, User } from "lucide-react"
-import { acceptSession, rejectSession, rescheduleSession, cancelSession } from "@/lib/api"
+import { Plus, Trash2, Clock } from "lucide-react"
 
 export default function MentorSlotsPage() {
   const [slots, setSlots] = useState<Slot[]>([])
@@ -27,14 +26,6 @@ export default function MentorSlotsPage() {
   const [startTime, setStartTime] = useState("")
   const [endTime, setEndTime] = useState("")
   const [processing, setProcessing] = useState(false)
-  const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null)
-  const [actionDialog, setActionDialog] = useState<
-    "accept" | "reject" | "reschedule" | "cancel" | null
-  >(null)
-  const [meetingLink, setMeetingLink] = useState("")
-  const [reason, setReason] = useState("")
-  const [newStartTime, setNewStartTime] = useState("")
-  const [newEndTime, setNewEndTime] = useState("")
 
   useEffect(() => {
     fetchSlots()
@@ -47,8 +38,9 @@ export default function MentorSlotsPage() {
     try {
       const response = await getMentorSlots(token)
       setSlots(response.slots)
-    } catch (error: any) {
-      toast.error(error.message || "Failed to fetch slots")
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to fetch slots"
+      toast.error(errorMessage)
     } finally {
       setLoading(false)
     }
@@ -74,17 +66,19 @@ export default function MentorSlotsPage() {
       setStartTime("")
       setEndTime("")
       fetchSlots()
-    } catch (error: any) {
+    } catch (error: unknown) {
       // Show detailed error message for overlap conflicts
-      if (error.message?.includes("overlaps") || error.message?.includes("409")) {
-        const errorData = (error as any).response?.data || {};
+      const errorMessage = error instanceof Error ? error.message : "Failed to create slot"
+      if (errorMessage.includes("overlaps") || errorMessage.includes("409")) {
+        const errorObj = error as { response?: { data?: { message?: string } } }
+        const errorData = errorObj.response?.data || {}
         if (errorData.message) {
           toast.error(errorData.message, { duration: 6000 })
         } else {
           toast.error("This time slot overlaps with an existing slot. Please choose a different time.", { duration: 6000 })
         }
       } else {
-        toast.error(error.message || "Failed to create slot")
+        toast.error(errorMessage)
       }
     } finally {
       setProcessing(false)
@@ -101,49 +95,12 @@ export default function MentorSlotsPage() {
       await deleteSlot(token, slotId)
       toast.success("Slot deleted successfully")
       fetchSlots()
-    } catch (error: any) {
-      toast.error(error.message || "Failed to delete slot")
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to delete slot"
+      toast.error(errorMessage)
     }
   }
 
-  const handleSlotAction = async (slot: Slot, action: string) => {
-    if (!slot.sessionId) return
-
-    const token = getToken()
-    if (!token) return
-
-    setProcessing(true)
-    try {
-      if (action === "accept") {
-        await acceptSession(token, slot.sessionId as string, meetingLink || undefined)
-        toast.success("Session accepted")
-      } else if (action === "reject") {
-        await rejectSession(token, slot.sessionId as string, reason || undefined)
-        toast.success("Session rejected")
-      } else if (action === "reschedule") {
-        await rescheduleSession(token, slot.sessionId as string, {
-          newStartTime,
-          newEndTime,
-          meetingLink: meetingLink || undefined,
-        })
-        toast.success("Session rescheduled")
-      } else if (action === "cancel") {
-        await cancelSession(token, slot.sessionId as string, reason || undefined)
-        toast.success("Session cancelled")
-      }
-      setActionDialog(null)
-      setSelectedSlot(null)
-      setMeetingLink("")
-      setReason("")
-      setNewStartTime("")
-      setNewEndTime("")
-      fetchSlots()
-    } catch (error: any) {
-      toast.error(error.message || `Failed to ${action} session`)
-    } finally {
-      setProcessing(false)
-    }
-  }
 
   const groupedSlots = slots.reduce((acc, slot) => {
     const date = new Date(slot.startTime).toLocaleDateString()
@@ -265,7 +222,7 @@ export default function MentorSlotsPage() {
           <DialogHeader>
             <DialogTitle>Create New Slot</DialogTitle>
             <DialogDescription>
-              Add a new time slot when you're available for mentoring.
+              Add a new time slot when you&apos;re available for mentoring.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">

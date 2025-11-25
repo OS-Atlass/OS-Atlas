@@ -18,7 +18,7 @@ import { toast } from "sonner"
 import { CheckCircle, Clock, XCircle } from "lucide-react"
 
 export default function MentorApplyPage() {
-  const { user, isAuthenticated } = useAuth()
+  const { isAuthenticated } = useAuth()
   const router = useRouter()
   const [application, setApplication] = useState<MentorApplication | null>(null)
   const [loading, setLoading] = useState(true)
@@ -49,7 +49,7 @@ export default function MentorApplyPage() {
         if (response.application) {
           setApplication(response.application)
         }
-      } catch (error) {
+      } catch {
         // Application doesn't exist yet, that's fine
       } finally {
         setLoading(false)
@@ -87,8 +87,9 @@ export default function MentorApplyPage() {
 
       toast.success("Application submitted successfully!")
       router.push("/dashboard")
-    } catch (error: any) {
-      toast.error(error.message || "Failed to submit application")
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to submit application"
+      toast.error(errorMessage)
     } finally {
       setSubmitting(false)
     }
@@ -129,7 +130,7 @@ export default function MentorApplyPage() {
                   <div>
                     <div className="font-semibold text-yellow-600">Pending Review</div>
                     <div className="text-sm text-muted-foreground">
-                      Your application is under review. We'll notify you once it's processed.
+                      Your application is under review. We&apos;ll notify you once it&apos;s processed.
                     </div>
                   </div>
                 </>

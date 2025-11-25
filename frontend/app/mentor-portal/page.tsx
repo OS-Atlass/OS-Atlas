@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext"
 import { getToken } from "@/lib/auth"
 import { getSessions, getMentorSlots, type Session, type Slot } from "@/lib/api"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Calendar, Users, Clock, CheckCircle, XCircle, AlertCircle } from "lucide-react"
+import { Calendar, Clock, CheckCircle, AlertCircle } from "lucide-react"
 import { useRouter } from "next/navigation"
 
 export default function MentorPortalPage() {
