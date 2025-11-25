@@ -9,6 +9,14 @@ import {
   deleteEmailAlert,
   EmailAlert,
 } from "@/lib/api"
+import {
+  getCachedAlerts,
+  saveAlertsCache,
+  updateAlertsCache,
+  removeAlertFromCache,
+  addAlertToCache,
+  loadAlertsCache
+} from "@/lib/alertsPrefetch"
 
 export default function EmailAlertsPage() {
   const { user, token } = useAuth()
@@ -36,27 +44,37 @@ export default function EmailAlertsPage() {
 
   const loadAlerts = async () => {
     if (!token) return
+    
     try {
+      // Try to load from cache first - this should be instant
+      const cachedAlerts = getCachedAlerts()
+      if (cachedAlerts) {
+        console.log("🔔 Loading email alerts from cache")
+        setAlerts(cachedAlerts)
+        setLoading(false)
+        
+        // Start background refresh if cache is getting stale (no await)
+        const cacheAge = Date.now() - (loadAlertsCache()?.timestamp || 0)
+        if (cacheAge > 5 * 60 * 1000) { // 5 minutes
+          console.log("🔄 Background refreshing email alerts")
+          fetchEmailAlerts(token)
+            .then(data => {
+              saveAlertsCache(data.alerts)
+              setAlerts(data.alerts)
+            })
+            .catch(err => console.warn("Background alerts refresh failed:", err))
+        }
+        return
+      }
+
+      // If no cache, show loading and fetch data
       setLoading(true)
-
-      // Verify and refresh token if needed
-      const { verifyToken, getToken } = await import("@/lib/supabaseAuth")
-      const authResponse = await verifyToken()
-
-      if (!authResponse || !authResponse.valid) {
-        setError("Your session has expired. Please log in again.")
-        return
-      }
-
-      // Get the latest token (might have been refreshed)
-      const finalToken = getToken() || token
-      if (!finalToken) {
-        setError("No authentication token found. Please log in again.")
-        return
-      }
-
-      const data = await fetchEmailAlerts(finalToken)
+      const data = await fetchEmailAlerts(token)
+      
+      // Save to cache
+      saveAlertsCache(data.alerts)
       setAlerts(data.alerts)
+      
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load alerts")
     } finally {
@@ -69,21 +87,6 @@ export default function EmailAlertsPage() {
     if (!token) return
 
     try {
-      // Verify and refresh token if needed
-      const { verifyToken, getToken } = await import("@/lib/supabaseAuth")
-      const authResponse = await verifyToken()
-
-      if (!authResponse || !authResponse.valid) {
-        setError("Your session has expired. Please log in again.")
-        return
-      }
-
-      // Get the latest token (might have been refreshed)
-      const finalToken = getToken() || token
-      if (!finalToken) {
-        setError("No authentication token found. Please log in again.")
-        return
-      }
 
       const alertData: {
         alertType:
@@ -120,7 +123,14 @@ export default function EmailAlertsPage() {
         alertData.reminderDaysBefore = formData.reminderDaysBefore
       }
 
-      await createEmailAlert(finalToken, alertData)
+      const response = await createEmailAlert(token, alertData)
+      
+      // Add new alert to cache
+      addAlertToCache(response.alert)
+      
+      // Update local state
+      setAlerts(prev => [...prev, response.alert])
+      
       setShowForm(false)
       setFormData({
         alertType: "program_announcement",
@@ -129,7 +139,6 @@ export default function EmailAlertsPage() {
         year: new Date().getFullYear() + 1,
         reminderDaysBefore: 7,
       })
-      await loadAlerts()
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create alert")
     }
@@ -138,24 +147,13 @@ export default function EmailAlertsPage() {
   const handleDelete = async (alertId: string) => {
     if (!token) return
     try {
-      // Verify and refresh token if needed
-      const { verifyToken, getToken } = await import("@/lib/supabaseAuth")
-      const authResponse = await verifyToken()
-
-      if (!authResponse || !authResponse.valid) {
-        setError("Your session has expired. Please log in again.")
-        return
-      }
-
-      // Get the latest token (might have been refreshed)
-      const finalToken = getToken() || token
-      if (!finalToken) {
-        setError("No authentication token found. Please log in again.")
-        return
-      }
-
-      await deleteEmailAlert(finalToken, alertId)
-      await loadAlerts()
+      await deleteEmailAlert(token, alertId)
+      
+      // Remove alert from cache
+      removeAlertFromCache(alertId)
+      
+      // Update local state
+      setAlerts(prev => prev.filter(alert => alert._id !== alertId))
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete alert")
     }
