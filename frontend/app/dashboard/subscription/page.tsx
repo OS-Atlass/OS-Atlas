@@ -22,41 +22,49 @@ type Duration = "monthly" | "quarterly" | "half-yearly"
 
 // Pricing configuration
 const PRICING = {
-  pro: {
-    monthly: { original: 199, offer: 99 },
-    quarterly: { original: 599, offer: 449 },
-    "half-yearly": { original: 1199, offer: 899 },
+  individual: {
+    pro: {
+      monthly: 99,
+      quarterly: 249,
+      "half-yearly": 449,
+    },
+    premium: {
+      monthly: 299,
+      quarterly: 749,
+      "half-yearly": 1499,
+    },
   },
-  premium: {
-    monthly: { original: 399, offer: 299 },
-    quarterly: { original: 1199, offer: 899 },
-    "half-yearly": { original: 2399, offer: 1799 },
+  team: {
+    pro: {
+      monthly: 449,
+      quarterly: 1199,
+      "half-yearly": 1899,
+    },
+    premium: {
+      monthly: 1399,
+      quarterly: 2999,
+      "half-yearly": 5499,
+    },
   },
 }
 
 // Calculate savings percentage for quarterly
 const getQuarterlySavings = () => {
-  const monthlyTotal = PRICING.pro.monthly.offer * 3
-  const quarterlyPrice = PRICING.pro.quarterly.offer
+  const monthlyTotal = PRICING.individual.pro.monthly * 3
+  const quarterlyPrice = PRICING.individual.pro.quarterly
   const savings = monthlyTotal - quarterlyPrice
   return Math.round((savings / monthlyTotal) * 100)
 }
 
-// Calculate team price with 20% discount and round up to end in 9
+// Calculate team price based on 5-member base price, scaled by team size
 const calculateTeamPrice = (
-  basePrice: number,
+  basePriceFor5Members: number,
   teamSize: number
 ): number => {
   if (teamSize < 5) return 0
-  // Calculate: (basePrice × teamSize) × 0.8 (20% discount)
-  const discountedPrice = basePrice * teamSize * 0.8
-  // Round up to nearest number ending in 9
-  // First, round up to nearest 10
-  const roundedToTen = Math.ceil(discountedPrice / 10) * 10
-  // Then subtract 1 to get number ending in 9
-  const roundedToNine = roundedToTen - 1
-  // If the result is less than the original price, add 10 to round up
-  return roundedToNine < discountedPrice ? roundedToNine + 10 : roundedToNine
+  // Base price is for 5 members, so per-member price = basePriceFor5Members / 5
+  // Total price = perMemberPrice * teamSize
+  return Math.round((basePriceFor5Members / 5) * teamSize)
 }
 
 export default function SubscriptionPage() {
@@ -280,10 +288,7 @@ export default function SubscriptionPage() {
               <div className="space-y-2">
                 <div className="flex items-baseline gap-2">
                   <span className="text-4xl font-bold text-foreground">
-                    ₹{PRICING.pro[selectedDuration].offer}
-                  </span>
-                  <span className="text-xl text-muted-foreground line-through">
-                    ₹{PRICING.pro[selectedDuration].original}
+                    ₹{PRICING.individual.pro[selectedDuration]}
                   </span>
                 </div>
                 <div className="text-sm text-muted-foreground">
@@ -291,17 +296,6 @@ export default function SubscriptionPage() {
                   {selectedDuration === "quarterly" && "/3 months"}
                   {selectedDuration === "half-yearly" && "/6 months"}
                 </div>
-                {PRICING.pro[selectedDuration].original > PRICING.pro[selectedDuration].offer && (
-                  <div className="text-xs text-green-500 font-medium">
-                    Save ₹{PRICING.pro[selectedDuration].original - PRICING.pro[selectedDuration].offer} (
-                    {Math.round(
-                      ((PRICING.pro[selectedDuration].original - PRICING.pro[selectedDuration].offer) /
-                        PRICING.pro[selectedDuration].original) *
-                        100
-                    )}
-                    % off)
-                  </div>
-                )}
               </div>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -328,7 +322,7 @@ export default function SubscriptionPage() {
                 </li>
               </ul>
               <RazorpayCheckout
-                amount={PRICING.pro[selectedDuration].offer}
+                amount={PRICING.individual.pro[selectedDuration]}
                 type="subscription"
                 planType="pro"
                 duration={selectedDuration}
@@ -357,10 +351,7 @@ export default function SubscriptionPage() {
               <div className="space-y-2">
                 <div className="flex items-baseline gap-2">
                   <span className="text-4xl font-bold text-foreground">
-                    ₹{PRICING.premium[selectedDuration].offer}
-                  </span>
-                  <span className="text-xl text-muted-foreground line-through">
-                    ₹{PRICING.premium[selectedDuration].original}
+                    ₹{PRICING.individual.premium[selectedDuration]}
                   </span>
                 </div>
                 <div className="text-sm text-muted-foreground">
@@ -368,17 +359,6 @@ export default function SubscriptionPage() {
                   {selectedDuration === "quarterly" && "/3 months"}
                   {selectedDuration === "half-yearly" && "/6 months"}
                 </div>
-                {PRICING.premium[selectedDuration].original > PRICING.premium[selectedDuration].offer && (
-                  <div className="text-xs text-green-500 font-medium">
-                    Save ₹{PRICING.premium[selectedDuration].original - PRICING.premium[selectedDuration].offer} (
-                    {Math.round(
-                      ((PRICING.premium[selectedDuration].original - PRICING.premium[selectedDuration].offer) /
-                        PRICING.premium[selectedDuration].original) *
-                        100
-                    )}
-                    % off)
-                  </div>
-                )}
               </div>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -401,7 +381,7 @@ export default function SubscriptionPage() {
                 </li>
               </ul>
               <RazorpayCheckout
-                amount={PRICING.premium[selectedDuration].offer}
+                amount={PRICING.individual.premium[selectedDuration]}
                 type="subscription"
                 planType="premium"
                 duration={selectedDuration}
@@ -422,7 +402,7 @@ export default function SubscriptionPage() {
                 </Badge>
               </div>
               <CardDescription className="text-sm text-muted-foreground mb-6 min-h-[3rem]">
-                Perfect for teams who want to subscribe together. Get 20% discount on team subscriptions!
+                Perfect for teams who want to subscribe together. Prices shown are for 5 members. Increase team size to recalc.
               </CardDescription>
               
               {/* Team Plan Type Toggle */}
@@ -512,10 +492,7 @@ export default function SubscriptionPage() {
               <div className="space-y-2">
                 <div className="flex items-baseline gap-2">
                   <span className="text-4xl font-bold text-foreground">
-                    ₹{calculateTeamPrice(PRICING[teamPlanType][selectedDuration].offer, teamSize)}
-                  </span>
-                  <span className="text-xl text-muted-foreground line-through">
-                    ₹{PRICING[teamPlanType][selectedDuration].offer * teamSize}
+                    ₹{calculateTeamPrice(PRICING.team[teamPlanType][selectedDuration], teamSize).toLocaleString()}
                   </span>
                 </div>
                 <div className="text-sm text-muted-foreground">
@@ -523,14 +500,8 @@ export default function SubscriptionPage() {
                   {selectedDuration === "quarterly" && "/3 months"}
                   {selectedDuration === "half-yearly" && "/6 months"}
                 </div>
-                <div className="text-xs text-green-500 font-medium">
-                  Save ₹{PRICING[teamPlanType][selectedDuration].offer * teamSize - calculateTeamPrice(PRICING[teamPlanType][selectedDuration].offer, teamSize)} (
-                  {Math.round(
-                    ((PRICING[teamPlanType][selectedDuration].offer * teamSize - calculateTeamPrice(PRICING[teamPlanType][selectedDuration].offer, teamSize)) /
-                      (PRICING[teamPlanType][selectedDuration].offer * teamSize)) *
-                      100
-                  )}
-                  % off) • ₹{Math.round(calculateTeamPrice(PRICING[teamPlanType][selectedDuration].offer, teamSize) / teamSize)} per member
+                <div className="text-xs text-muted-foreground">
+                  ₹{Math.round(calculateTeamPrice(PRICING.team[teamPlanType][selectedDuration], teamSize) / teamSize).toLocaleString()} per member
                 </div>
               </div>
             </CardHeader>
@@ -589,7 +560,7 @@ export default function SubscriptionPage() {
                 </li>
               </ul>
               <RazorpayCheckout
-                amount={calculateTeamPrice(PRICING[teamPlanType][selectedDuration].offer, teamSize)}
+                amount={calculateTeamPrice(PRICING.team[teamPlanType][selectedDuration], teamSize)}
                 type="subscription"
                 planType={teamPlanType}
                 duration={selectedDuration}
