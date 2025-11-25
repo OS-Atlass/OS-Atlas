@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { createPortal } from "react-dom"
 import { useAuth } from "@/contexts/AuthContext"
 import { Edit, X } from "lucide-react"
 import { submitCommunitySuggestion } from "@/lib/api"
@@ -88,32 +87,31 @@ export default function SuggestEditButton({
     return null // Don't show button if user is not logged in
   }
 
-  const modalContent = showForm && (
-    <div 
-      className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
-      style={{ zIndex: 99999 }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          setShowForm(false)
-        }
-      }}
-    >
-      <div 
-        className="bg-[#1A1528]/95 backdrop-blur-xl border border-white/10 rounded-xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl"
-        style={{ zIndex: 100000 }}
+  return (
+    <>
+      <button
+        onClick={() => setShowForm(true)}
+        className="flex items-center gap-2 px-4 py-2 border border-border rounded-lg hover:bg-muted transition-colors text-sm"
       >
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-white">Suggest an Edit</h2>
+        <Edit className="w-4 h-4" />
+        Suggest an Edit
+      </button>
+
+      {showForm && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-card border border-border rounded-lg p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-semibold">Suggest an Edit</h2>
               <button
                 onClick={() => setShowForm(false)}
-                className="text-white/60 hover:text-white transition-colors p-1 hover:bg-white/10 rounded-lg"
+                className="text-muted-foreground hover:text-foreground"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-sm font-semibold text-white/90 mb-2">
+                <label className="block text-sm font-medium mb-2">
                   Suggestion Type
                 </label>
                 <select
@@ -125,17 +123,17 @@ export default function SuggestEditButton({
                         .value as typeof formData.suggestionType,
                     })
                   }
-                  className="w-full px-4 py-2.5 bg-[#1A1528]/60 backdrop-blur-sm border border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-[#b026ff]/50 focus:border-[#b026ff]/50 transition-all"
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                 >
-                  <option value="add_technology" className="bg-[#1A1528]">Add Technology</option>
-                  <option value="add_mentor_link" className="bg-[#1A1528]">Add Mentor Link</option>
-                  <option value="add_community_chat" className="bg-[#1A1528]">Add Community Chat</option>
-                  <option value="update_description" className="bg-[#1A1528]">Update Description</option>
-                  <option value="add_other" className="bg-[#1A1528]">Other</option>
+                  <option value="add_technology">Add Technology</option>
+                  <option value="add_mentor_link">Add Mentor Link</option>
+                  <option value="add_community_chat">Add Community Chat</option>
+                  <option value="update_description">Update Description</option>
+                  <option value="add_other">Other</option>
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-semibold text-white/90 mb-2">
+                <label className="block text-sm font-medium mb-2">
                   {formData.suggestionType === "add_technology" &&
                     "Technology Name"}
                   {formData.suggestionType === "add_mentor_link" &&
@@ -152,18 +150,7 @@ export default function SuggestEditButton({
                   onChange={(e) =>
                     setFormData({ ...formData, suggestedValue: e.target.value })
                   }
-                  className="w-full px-4 py-2.5 bg-[#1A1528]/60 backdrop-blur-sm border border-white/10 rounded-lg text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#b026ff]/50 focus:border-[#b026ff]/50 transition-all"
-                  placeholder={
-                    formData.suggestionType === "add_technology"
-                      ? "e.g., React, Python, Docker"
-                      : formData.suggestionType === "add_mentor_link"
-                      ? "https://..."
-                      : formData.suggestionType === "add_community_chat"
-                      ? "https://..."
-                      : formData.suggestionType === "update_description"
-                      ? "Enter updated description..."
-                      : "Enter your suggestion..."
-                  }
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                   required
                 />
               </div>
@@ -171,7 +158,7 @@ export default function SuggestEditButton({
                 formData.suggestionType === "add_community_chat") && (
                 <>
                   <div>
-                    <label className="block text-sm font-semibold text-white/90 mb-2">
+                    <label className="block text-sm font-medium mb-2">
                       Link URL *
                     </label>
                     <input
@@ -181,12 +168,12 @@ export default function SuggestEditButton({
                         setFormData({ ...formData, linkUrl: e.target.value })
                       }
                       placeholder="https://..."
-                      className="w-full px-4 py-2.5 bg-[#1A1528]/60 backdrop-blur-sm border border-white/10 rounded-lg text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#b026ff]/50 focus:border-[#b026ff]/50 transition-all"
+                      className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-white/90 mb-2">
+                    <label className="block text-sm font-medium mb-2">
                       Link Label *
                     </label>
                     <input
@@ -196,14 +183,14 @@ export default function SuggestEditButton({
                         setFormData({ ...formData, linkLabel: e.target.value })
                       }
                       placeholder="e.g., Mentor Profile, Discord Server"
-                      className="w-full px-4 py-2.5 bg-[#1A1528]/60 backdrop-blur-sm border border-white/10 rounded-lg text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#b026ff]/50 focus:border-[#b026ff]/50 transition-all"
+                      className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                       required
                     />
                   </div>
                 </>
               )}
               <div>
-                <label className="block text-sm font-semibold text-white/90 mb-2">
+                <label className="block text-sm font-medium mb-2">
                   Additional Information
                 </label>
                 <textarea
@@ -211,23 +198,23 @@ export default function SuggestEditButton({
                   onChange={(e) =>
                     setFormData({ ...formData, additionalInfo: e.target.value })
                   }
-                  rows={4}
-                  className="w-full px-4 py-2.5 bg-[#1A1528]/60 backdrop-blur-sm border border-white/10 rounded-lg text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#b026ff]/50 focus:border-[#b026ff]/50 transition-all resize-none"
+                  rows={3}
+                  className="w-full px-3 py-2 border border-border rounded-lg bg-background"
                   placeholder="Any additional context or information..."
                 />
               </div>
-              <div className="flex gap-3 pt-2">
+              <div className="flex gap-2">
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex-1 px-4 py-2.5 bg-[#8b5cf6] text-white rounded-lg hover:bg-[#7c3aed] disabled:opacity-50 disabled:cursor-not-allowed transition-all font-semibold shadow-lg shadow-[#8b5cf6]/20"
+                  className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 disabled:opacity-50"
                 >
                   {submitting ? "Submitting..." : "Submit Suggestion"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
-                  className="px-6 py-2.5 bg-[#1A1528]/60 backdrop-blur-sm border border-white/10 text-white rounded-lg hover:bg-[#1A1528]/80 hover:border-white/20 transition-all font-medium"
+                  className="px-4 py-2 border border-border rounded-lg hover:bg-muted"
                 >
                   Cancel
                 </button>
@@ -235,19 +222,7 @@ export default function SuggestEditButton({
             </form>
           </div>
         </div>
-  )
-
-  return (
-    <>
-      <button
-        onClick={() => setShowForm(true)}
-        className="flex items-center gap-2 px-4 py-2 bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-lg hover:border-white/10 hover:bg-[#1A1528]/80 transition-all text-sm text-white font-medium"
-      >
-        <Edit className="w-4 h-4" />
-        Suggest an Edit
-      </button>
-
-      {typeof window !== "undefined" && createPortal(modalContent, document.body)}
+      )}
     </>
   )
 }

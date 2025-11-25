@@ -289,7 +289,7 @@ export async function fetchOrganizations(params: {
       if (errorMessage === "Failed to fetch") {
         throw new Error(
           "Network error: Unable to connect to backend server. Please check if the server is running at " +
-            API_BASE_URL
+          API_BASE_URL
         )
       }
       throw error instanceof Error ? error : new Error(String(error))
@@ -479,7 +479,6 @@ export async function fetchStatistics(params?: {
   program?: string
   year?: number
   technology?: string
-  limit?: number
 }): Promise<StatisticsResponse> {
   const queryParams = new URLSearchParams()
   if (params?.program) {
@@ -490,9 +489,6 @@ export async function fetchStatistics(params?: {
   }
   if (params?.technology) {
     queryParams.append("technology", params.technology)
-  }
-  if (params?.limit) {
-    queryParams.append("limit", params.limit.toString())
   }
 
   const url = `${API_BASE_URL}/api/statistics${queryParams.toString() ? `?${queryParams.toString()}` : ""}`
@@ -578,9 +574,9 @@ export async function createEmailAlert(
   token: string,
   alert: {
     alertType:
-      | "program_announcement"
-      | "new_mentorship"
-      | "application_reminder"
+    | "program_announcement"
+    | "new_mentorship"
+    | "application_reminder"
     program?: "GSoC" | "LFX" | "SoB" | "ESoC"
     technology?: string
     year?: number
@@ -735,8 +731,8 @@ export async function submitShowcaseProject(
 
     throw new Error(
       errorData.error ||
-        errorData.message ||
-        "Failed to submit showcase project"
+      errorData.message ||
+      "Failed to submit showcase project"
     )
   }
 
@@ -748,11 +744,11 @@ export interface CommunitySuggestion {
   organization: string
   organizationName: string
   suggestionType:
-    | "add_technology"
-    | "add_mentor_link"
-    | "add_community_chat"
-    | "update_description"
-    | "add_other"
+  | "add_technology"
+  | "add_mentor_link"
+  | "add_community_chat"
+  | "update_description"
+  | "add_other"
   field?: string
   currentValue?: string
   suggestedValue: string
@@ -787,11 +783,11 @@ export async function submitCommunitySuggestion(
     organization: string
     organizationName: string
     suggestionType:
-      | "add_technology"
-      | "add_mentor_link"
-      | "add_community_chat"
-      | "update_description"
-      | "add_other"
+    | "add_technology"
+    | "add_mentor_link"
+    | "add_community_chat"
+    | "update_description"
+    | "add_other"
     field?: string
     currentValue?: string
     suggestedValue: string
@@ -997,12 +993,9 @@ export interface ProgramAnalyticsResponse {
   }
 }
 
-export async function fetchUserPRs(
-  token: string,
-  refresh: boolean = false
-): Promise<PRsResponse> {
+export async function fetchUserPRs(token: string, refresh: boolean = false): Promise<PRsResponse> {
   try {
-    const url = `${API_BASE_URL}/api/analytics/prs${refresh ? "?refresh=true" : ""}`
+    const url = `${API_BASE_URL}/api/analytics/prs${refresh ? "?refresh=true" : ""}`;
     const response = await fetch(url, {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -1043,7 +1036,7 @@ export async function fetchUserOpenedIssues(
   token: string,
   refresh: boolean = false
 ): Promise<IssuesResponse> {
-  const url = `${API_BASE_URL}/api/analytics/issues/opened${refresh ? "?refresh=true" : ""}`
+  const url = `${API_BASE_URL}/api/analytics/issues/opened${refresh ? "?refresh=true" : ""}`;
   const response = await fetch(url, {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -1074,7 +1067,7 @@ export async function fetchUserAssignedIssues(
   token: string,
   refresh: boolean = false
 ): Promise<IssuesResponse> {
-  const url = `${API_BASE_URL}/api/analytics/issues/assigned${refresh ? "?refresh=true" : ""}`
+  const url = `${API_BASE_URL}/api/analytics/issues/assigned${refresh ? "?refresh=true" : ""}`;
   const response = await fetch(url, {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -1692,7 +1685,7 @@ export const fetchUserActivities = async (
       } catch {
         error = { message: `HTTP ${response.status}: ${response.statusText}` }
       }
-
+      
       if (response.status === 401 || response.status === 403) {
         throw new AuthError(
           error.message || error.error || "Authentication failed",
@@ -1700,9 +1693,7 @@ export const fetchUserActivities = async (
         )
       }
       throw new Error(
-        error.message ||
-          error.error ||
-          `Failed to fetch user activities (${response.status})`
+        error.message || error.error || `Failed to fetch user activities (${response.status})`
       )
     }
 

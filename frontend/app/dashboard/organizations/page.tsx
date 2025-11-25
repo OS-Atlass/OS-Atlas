@@ -9,12 +9,14 @@ import {
   Suspense,
 } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
-import { GitCompare } from "lucide-react"
+import { GitCompare, X, Filter } from "lucide-react"
 import Image from "next/image"
 import { fetchOrganizations, Organization } from "@/lib/api"
 import FilterSidebar from "@/components/FilterSidebar"
 import MobileFilterDrawer from "@/components/MobileFilterDrawer"
+import ActiveFilterChips from "@/components/ActiveFilterChips"
 import OrganizationGrid from "@/components/OrganizationGrid"
+import ProgramSelectionModal from "@/components/ProgramSelectionModal"
 import CompareOrganizations from "@/components/CompareOrganizations"
 import { useSidebar } from "@/components/ui/sidebar"
 
@@ -75,22 +77,8 @@ type CacheEntry = {
 
 const organizationsCache = new Map<string, CacheEntry>()
 
-// Global pre-fetched organizations store (all organizations without filters)
-let allOrganizationsCache: {
-  organizations: Organization[]
-  filterOptions: FilterOptionsType | undefined
-  timestamp: number
-} | null = null
-
-// Pre-indexed organizations by program for instant filtering
-const organizationsByProgram: Map<ProgramName, Organization[]> = new Map()
-
-let isPreFetchingAllOrgs = false
-let preFetchPromise: Promise<void> | null = null
-
 const CACHE_DURATION = 5 * 60 * 1000 // 5 minutes
 const LOCALSTORAGE_CACHE_KEY = "organizations_cache_v2"
-const ALL_ORGS_CACHE_KEY = "all_organizations_cache"
 const LOCALSTORAGE_CACHE_DURATION = 30 * 60 * 1000 // 30 minutes for localStorage
 const MAX_CACHE_ENTRIES = 5 // Limit number of cache entries to prevent quota exceeded
 const MAX_ORGS_PER_CACHE_ENTRY = 500 // Limit organizations per cache entry to reduce size
@@ -207,136 +195,9 @@ const saveCacheToStorage = (): void => {
   }
 }
 
-// Load all organizations cache from localStorage
-const loadAllOrgsCacheFromStorage = (): void => {
-  if (typeof window === "undefined") return
-
-  try {
-    const stored = localStorage.getItem(ALL_ORGS_CACHE_KEY)
-    if (stored) {
-      const parsed = JSON.parse(stored) as {
-        organizations: Organization[]
-        filterOptions: FilterOptionsType | undefined
-        timestamp: number
-      }
-      const now = Date.now()
-
-      // Only load if still valid
-      if (now - parsed.timestamp < LOCALSTORAGE_CACHE_DURATION) {
-        allOrganizationsCache = parsed
-        
-        // Re-index organizations by program
-        organizationsByProgram.clear()
-        const programs: ProgramName[] = ["GSoC", "LFX", "SoB", "ESoC"]
-        programs.forEach((program) => {
-          organizationsByProgram.set(
-            program,
-            parsed.organizations.filter((org) =>
-              org.participation?.some((p) => p.program === program)
-            )
-          )
-        })
-      }
-    }
-  } catch (error) {
-    console.error("Failed to load all organizations cache from localStorage:", error)
-  }
-}
-
-// Save all organizations cache to localStorage
-const saveAllOrgsCacheToStorage = (): void => {
-  if (typeof window === "undefined" || !allOrganizationsCache) return
-
-  try {
-    localStorage.setItem(ALL_ORGS_CACHE_KEY, JSON.stringify(allOrganizationsCache))
-  } catch (error) {
-    console.error("Failed to save all organizations cache to localStorage:", error)
-  }
-}
-
-// Pre-fetch all organizations (no filters)
-const preFetchAllOrganizations = async (): Promise<void> => {
-  // If already fetching, wait for it
-  if (preFetchPromise) {
-    return preFetchPromise
-  }
-
-  // If cache is still valid, don't fetch
-  if (allOrganizationsCache) {
-    const cacheAge = Date.now() - allOrganizationsCache.timestamp
-    if (cacheAge < CACHE_DURATION) {
-      return Promise.resolve()
-    }
-  }
-
-  // If already fetching, return the promise
-  if (isPreFetchingAllOrgs) {
-    return preFetchPromise || Promise.resolve()
-  }
-
-  isPreFetchingAllOrgs = true
-  preFetchPromise = (async () => {
-    try {
-      console.log("Pre-fetching all organizations...")
-      const response = await fetchOrganizations({
-        page: 1,
-        limit: 10000, // Fetch all organizations
-      })
-
-      allOrganizationsCache = {
-        organizations: response.organizations,
-        filterOptions: response.filters
-          ? {
-              programs: response.filters.programs || [],
-              years: response.filters.years || [],
-              categories: response.filters.categories || [],
-              technologies: response.filters.technologies || [],
-              topics: response.filters.topics || [],
-              contribution_types: response.filters.contribution_types || [],
-              difficulties: response.filters.difficulties || [],
-              eligibility: response.filters.eligibility || [],
-              communication_channels:
-                response.filters.communication_channels || [],
-            }
-          : undefined,
-        timestamp: Date.now(),
-      }
-
-      // Pre-index organizations by program for instant filtering
-      organizationsByProgram.clear()
-      const programs: ProgramName[] = ["GSoC", "LFX", "SoB", "ESoC"]
-      programs.forEach((program) => {
-        organizationsByProgram.set(
-          program,
-          response.organizations.filter((org) =>
-            org.participation?.some((p) => p.program === program)
-          )
-        )
-      })
-
-      saveAllOrgsCacheToStorage()
-      console.log("✅ Pre-fetched all organizations:", response.organizations.length)
-      console.log("✅ Pre-indexed by program:", {
-        GSoC: organizationsByProgram.get("GSoC")?.length || 0,
-        LFX: organizationsByProgram.get("LFX")?.length || 0,
-        SoB: organizationsByProgram.get("SoB")?.length || 0,
-        ESoC: organizationsByProgram.get("ESoC")?.length || 0,
-      })
-    } catch (error) {
-      console.error("Failed to pre-fetch all organizations:", error)
-    } finally {
-      isPreFetchingAllOrgs = false
-      preFetchPromise = null
-    }
-  })()
-
-  return preFetchPromise
-}
-
 // Initialize cache from localStorage
 if (typeof window !== "undefined") {
   loadCacheFromStorage()
-  loadAllOrgsCacheFromStorage()
 }
 
 // LocalStorage key for saving filters
@@ -391,8 +252,6 @@ function OrganizationsPageContent() {
   const abortControllerRef = useRef<AbortController | null>(null)
   const hasRedirectedRef = useRef(false)
   const filtersRestoredRef = useRef(false)
-  const hasPreFetchedRef = useRef(false)
-  const handledSynchronouslyRef = useRef(false)
 
   // Data states
   const [organizations, setOrganizations] = useState<Organization[]>([])
@@ -413,13 +272,13 @@ function OrganizationsPageContent() {
   const [initialLoad, setInitialLoad] = useState(true)
   const previousProgramsRef = useRef<ProgramName[]>([])
 
-  // Initialize selectedPrograms from URL params, default to GSoC
+  // Initialize selectedPrograms from URL params
   const getInitialPrograms = useCallback((): ProgramName[] => {
     const programParam = searchParams.get("program")
     if (programParam && ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)) {
       return [programParam as ProgramName]
     }
-    return ["GSoC"] // Default to GSoC
+    return []
   }, [searchParams])
 
   // Initialize selectedPrograms directly from URL to prevent flash
@@ -776,7 +635,7 @@ function OrganizationsPageContent() {
     return false
   }, [searchParams])
 
-  const [, setShowProgramModal] = useState(shouldShowModal)
+  const [showProgramModal, setShowProgramModal] = useState(shouldShowModal)
 
   // Handle redirect to last opened program
   useEffect(() => {
@@ -836,11 +695,6 @@ function OrganizationsPageContent() {
 
   // Fetch organizations when filters change
   const loadOrganizations = useCallback(async () => {
-    // Skip if we already handled it synchronously in handleProgramToggle
-    if (handledSynchronouslyRef.current) {
-      return
-    }
-
     // Don't fetch if no program is selected
     if (selectedPrograms.length === 0) {
       setOrganizations([])
@@ -852,25 +706,26 @@ function OrganizationsPageContent() {
       return
     }
 
-    // Check if program changed
-    const programChanged = JSON.stringify(previousProgramsRef.current) !== JSON.stringify(selectedPrograms)
+    // Track program changes (but don't clear data - we'll show cached data instantly)
     previousProgramsRef.current = [...selectedPrograms]
 
-    // Check if we have only program filter (no other filters)
-    const hasOnlyProgramFilter =
-      selectedPrograms.length > 0 &&
-      selectedYears.length === 0 &&
-      selectedCategories.length === 0 &&
-      selectedTechnologies.length === 0 &&
-      selectedTopics.length === 0 &&
-      selectedContributionTypes.length === 0 &&
-      selectedDifficulties.length === 0 &&
-      selectedEligibility.length === 0 &&
-      selectedCommunicationChannels.length === 0 &&
-      minScore === null &&
-      !debouncedSearchTerm.trim()
+    // Prevent concurrent requests
+    if (isFetchingRef.current) {
+      console.log("Request already in progress, skipping...")
+      // Note: Don't reset isFetchingRef here - let the in-progress request handle it
+      return
+    }
 
-    // Create cache key for regular cache check
+    // Cancel previous request if any
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort()
+    }
+
+    // Create new AbortController for this request
+    const abortController = new AbortController()
+    abortControllerRef.current = abortController
+
+    // Create cache key
     const cacheKey = JSON.stringify({
       program: selectedPrograms,
       year: selectedYears,
@@ -885,57 +740,29 @@ function OrganizationsPageContent() {
       search: debouncedSearchTerm.trim() || undefined,
     })
 
-    // PRIORITY 1: Check if we have all organizations pre-fetched and only program filter - INSTANT
-    if (hasOnlyProgramFilter && allOrganizationsCache) {
-      // Use pre-indexed data for instant filtering - O(1) lookup instead of O(n) filter
-      let filtered: Organization[] = []
-      if (selectedPrograms.length === 1) {
-        // Single program - instant lookup from pre-indexed Map
-        filtered = organizationsByProgram.get(selectedPrograms[0]) || []
-      } else if (selectedPrograms.length > 1) {
-        // Multiple programs - combine from pre-indexed Maps (still fast)
-        const seen = new Set<string>()
-        selectedPrograms.forEach((program) => {
-          const orgs = organizationsByProgram.get(program) || []
-          orgs.forEach((org) => {
-            if (!seen.has(org._id)) {
-              seen.add(org._id)
-              filtered.push(org)
-            }
-          })
-        })
-      }
+    // Check cache first (only if no search term and no additional filters)
+    // Support both single and multiple program selections
+    const hasOnlyProgramFilter =
+      selectedPrograms.length > 0 &&
+      selectedYears.length === 0 &&
+      selectedCategories.length === 0 &&
+      selectedTechnologies.length === 0 &&
+      selectedTopics.length === 0 &&
+      selectedContributionTypes.length === 0 &&
+      selectedDifficulties.length === 0 &&
+      selectedEligibility.length === 0 &&
+      selectedCommunicationChannels.length === 0 &&
+      minScore === null &&
+      !debouncedSearchTerm.trim()
 
-      setOrganizations(filtered)
-      setTotalResults(filtered.length)
-      if (allOrganizationsCache.filterOptions) {
-        setFilterOptions({
-          programs: allOrganizationsCache.filterOptions.programs || [],
-          years: allOrganizationsCache.filterOptions.years || [],
-          categories: allOrganizationsCache.filterOptions.categories || [],
-          technologies: allOrganizationsCache.filterOptions.technologies || [],
-          topics: allOrganizationsCache.filterOptions.topics || [],
-          contribution_types: allOrganizationsCache.filterOptions.contribution_types || [],
-          difficulties: allOrganizationsCache.filterOptions.difficulties || [],
-          eligibility: allOrganizationsCache.filterOptions.eligibility || [],
-          communication_channels: allOrganizationsCache.filterOptions.communication_channels || [],
-        })
-      }
-      setInitialLoad(false)
-      setLoading(false) // No loading - instant display
-
-      // Refresh in background if cache is stale
-      const cacheAge = Date.now() - allOrganizationsCache.timestamp
-      if (cacheAge > CACHE_DURATION) {
-        preFetchAllOrganizations().catch(console.error)
-      }
-
-      return // Exit early - data shown instantly from pre-fetched cache
-    }
-
-    // PRIORITY 2: Check regular cache - INSTANT if available
+    // ALWAYS check cache first - even when switching programs (for zero loading time)
+    // Now supports multiple program selections
     if (hasOnlyProgramFilter) {
       const cached = organizationsCache.get(cacheKey)
+      const cacheAge = cached ? Date.now() - cached.timestamp : Infinity
+      const isCacheValid = cached && cacheAge < CACHE_DURATION
+
+      // If cache exists (even if slightly stale), show it immediately for zero loading time
       if (cached) {
         // Use cached data immediately - ZERO loading time
         setOrganizations(cached.organizations)
@@ -957,14 +784,10 @@ function OrganizationsPageContent() {
         setInitialLoad(false)
         setLoading(false) // No loading state - instant display
 
-        // Refresh in background if cache is stale
-        const cacheAge = Date.now() - cached.timestamp
-        if (cacheAge > CACHE_DURATION) {
+        // Only fetch in background if cache is stale or doesn't exist
+        if (!isCacheValid) {
           // Fetch in background to update cache (silently, no loading state)
           isFetchingRef.current = true
-          const abortController = new AbortController()
-          abortControllerRef.current = abortController
-
           fetchOrganizations({
             program: selectedPrograms,
             page: 1,
@@ -993,7 +816,7 @@ function OrganizationsPageContent() {
                 timestamp: Date.now(),
               }
               organizationsCache.set(cacheKey, cacheEntry)
-              saveCacheToStorage()
+              saveCacheToStorage() // Persist to localStorage
 
               // Silently update UI with fresh data
               setOrganizations(response.organizations)
@@ -1016,13 +839,19 @@ function OrganizationsPageContent() {
               abortControllerRef.current = null
             })
             .catch((error) => {
+              // Ignore cancellation errors (user switching programs)
               if (
                 error instanceof Error &&
                 error.message === "Request was cancelled"
               ) {
+                console.log("Request cancelled (program switch)")
                 return
               }
-              console.error("Error fetching organizations in background:", error)
+              // Only log error, don't show to user (background refresh failed)
+              console.error(
+                "Error fetching organizations in background:",
+                error
+              )
               isFetchingRef.current = false
               abortControllerRef.current = null
             })
@@ -1030,27 +859,6 @@ function OrganizationsPageContent() {
         return // Exit early - data already shown from cache
       }
     }
-
-    // PRIORITY 3: Only if no cache available, set loading and make API call
-    if (programChanged) {
-      setLoading(true)
-      setInitialLoad(false)
-    }
-
-    // Prevent concurrent requests
-    if (isFetchingRef.current) {
-      console.log("Request already in progress, skipping...")
-      return
-    }
-
-    // Cancel previous request if any
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort()
-    }
-
-    // Create new AbortController for this request
-    const abortController = new AbortController()
-    abortControllerRef.current = abortController
 
     isFetchingRef.current = true
     setLoading(true)
@@ -1165,29 +973,6 @@ function OrganizationsPageContent() {
     minScore,
   ])
 
-  // Pre-fetch all organizations immediately on mount (no waiting)
-  useEffect(() => {
-    if (!hasPreFetchedRef.current) {
-      hasPreFetchedRef.current = true
-      // Start pre-fetch immediately - don't wait
-      preFetchAllOrganizations().catch(console.error)
-    }
-  }, [])
-
-  // Also try to pre-fetch if cache is empty or stale
-  useEffect(() => {
-    if (!allOrganizationsCache) {
-      // Cache is empty, start pre-fetch
-      preFetchAllOrganizations().catch(console.error)
-    } else {
-      const cacheAge = Date.now() - allOrganizationsCache.timestamp
-      if (cacheAge > CACHE_DURATION) {
-        // Cache is stale, refresh in background
-        preFetchAllOrganizations().catch(console.error)
-      }
-    }
-  }, [])
-
   useEffect(() => {
     loadOrganizations()
 
@@ -1202,206 +987,16 @@ function OrganizationsPageContent() {
     }
   }, [loadOrganizations])
 
-  // Preload logos for first visible organizations
-  useEffect(() => {
-    if (organizations.length > 0) {
-      // Preload first 6 organization logos (above the fold)
-      const logosToPreload = organizations
-        .slice(0, 6)
-        .map((org) => org.image_url)
-        .filter((url): url is string => !!url)
-
-      logosToPreload.forEach((url) => {
-        const link = document.createElement("link")
-        link.rel = "preload"
-        link.as = "image"
-        link.href = url
-        link.fetchPriority = "high"
-        document.head.appendChild(link)
-      })
-    }
-  }, [organizations])
-
   const handleProgramToggle = useCallback((program: ProgramName) => {
-    const newPrograms: ProgramName[] = (() => {
-      const current = selectedPrograms
+    setSelectedPrograms((prev) => {
       // If clicking the same program, deselect it
-      if (current.includes(program)) {
+      if (prev.includes(program)) {
         return []
       }
       // Otherwise, select only this program (single selection)
       return [program]
-    })()
-
-    // IMMEDIATELY check cache and filter synchronously before state update
-    // This ensures instant display with zero delay
-    if (newPrograms.length > 0 &&
-        selectedYears.length === 0 &&
-        selectedCategories.length === 0 &&
-        selectedTechnologies.length === 0 &&
-        selectedTopics.length === 0 &&
-        selectedContributionTypes.length === 0 &&
-        selectedDifficulties.length === 0 &&
-        selectedEligibility.length === 0 &&
-        selectedCommunicationChannels.length === 0 &&
-        minScore === null &&
-        !debouncedSearchTerm.trim()) {
-      
-      // PRIORITY 1: Check allOrganizationsCache first - INSTANT
-      if (allOrganizationsCache && newPrograms.length === 1) {
-        // Use pre-indexed data for single program - O(1) lookup, instant!
-        const program = newPrograms[0]
-        const filtered = organizationsByProgram.get(program) || []
-
-        // Update state immediately - synchronous, no delay
-        setOrganizations(filtered)
-        setTotalResults(filtered.length)
-        if (allOrganizationsCache.filterOptions) {
-          setFilterOptions({
-            programs: allOrganizationsCache.filterOptions.programs || [],
-            years: allOrganizationsCache.filterOptions.years || [],
-            categories: allOrganizationsCache.filterOptions.categories || [],
-            technologies: allOrganizationsCache.filterOptions.technologies || [],
-            topics: allOrganizationsCache.filterOptions.topics || [],
-            contribution_types: allOrganizationsCache.filterOptions.contribution_types || [],
-            difficulties: allOrganizationsCache.filterOptions.difficulties || [],
-            eligibility: allOrganizationsCache.filterOptions.eligibility || [],
-            communication_channels: allOrganizationsCache.filterOptions.communication_channels || [],
-          })
-        }
-        setInitialLoad(false)
-        setLoading(false)
-        handledSynchronouslyRef.current = true
-        setSelectedPrograms(newPrograms)
-        
-        // Refresh in background if stale
-        const cacheAge = Date.now() - allOrganizationsCache.timestamp
-        if (cacheAge > CACHE_DURATION) {
-          preFetchAllOrganizations().catch(console.error)
-        }
-        
-        // Reset flag after a tick to allow future updates
-        setTimeout(() => {
-          handledSynchronouslyRef.current = false
-        }, 0)
-        return // Exit early - instant display
-      }
-
-      // PRIORITY 2: Check regular cache - INSTANT
-      const cacheKey = JSON.stringify({
-        program: newPrograms,
-        year: selectedYears,
-        category: selectedCategories,
-        technology: selectedTechnologies,
-        topic: selectedTopics,
-        contribution_type: selectedContributionTypes,
-        difficulty: selectedDifficulties,
-        eligibility: selectedEligibility,
-        communication_channel: selectedCommunicationChannels,
-        min_score: minScore,
-        search: debouncedSearchTerm.trim() || undefined,
-      })
-      
-      const cached = organizationsCache.get(cacheKey)
-      if (cached) {
-        // Use cached data immediately - ZERO loading time
-        setOrganizations(cached.organizations)
-        setTotalResults(cached.totalResults)
-        if (cached.filterOptions) {
-          setFilterOptions({
-            programs: cached.filterOptions.programs || [],
-            years: cached.filterOptions.years || [],
-            categories: cached.filterOptions.categories || [],
-            technologies: cached.filterOptions.technologies || [],
-            topics: cached.filterOptions.topics || [],
-            contribution_types: cached.filterOptions.contribution_types || [],
-            difficulties: cached.filterOptions.difficulties || [],
-            eligibility: cached.filterOptions.eligibility || [],
-            communication_channels: cached.filterOptions.communication_channels || [],
-          })
-        }
-        setInitialLoad(false)
-        setLoading(false)
-        handledSynchronouslyRef.current = true
-        setSelectedPrograms(newPrograms)
-        
-        // Refresh in background if stale
-        const cacheAge = Date.now() - cached.timestamp
-        if (cacheAge > CACHE_DURATION) {
-          // Background refresh - don't block UI
-          isFetchingRef.current = true
-          const abortController = new AbortController()
-          abortControllerRef.current = abortController
-
-          fetchOrganizations({
-            program: newPrograms,
-            page: 1,
-            limit: 1000,
-            signal: abortController.signal,
-          })
-            .then((response) => {
-              const cacheEntry: CacheEntry = {
-                organizations: response.organizations,
-                totalResults: response.pagination.total,
-                filterOptions: response.filters
-                  ? {
-                      programs: response.filters.programs || [],
-                      years: response.filters.years || [],
-                      categories: response.filters.categories || [],
-                      technologies: response.filters.technologies || [],
-                      topics: response.filters.topics || [],
-                      contribution_types: response.filters.contribution_types || [],
-                      difficulties: response.filters.difficulties || [],
-                      eligibility: response.filters.eligibility || [],
-                      communication_channels: response.filters.communication_channels || [],
-                    }
-                  : undefined,
-                timestamp: Date.now(),
-              }
-              organizationsCache.set(cacheKey, cacheEntry)
-              saveCacheToStorage()
-
-              // Silently update UI with fresh data
-              setOrganizations(response.organizations)
-              setTotalResults(response.pagination.total)
-              if (response.filters) {
-                setFilterOptions({
-                  programs: response.filters.programs || [],
-                  years: response.filters.years || [],
-                  categories: response.filters.categories || [],
-                  technologies: response.filters.technologies || [],
-                  topics: response.filters.topics || [],
-                  contribution_types: response.filters.contribution_types || [],
-                  difficulties: response.filters.difficulties || [],
-                  eligibility: response.filters.eligibility || [],
-                  communication_channels: response.filters.communication_channels || [],
-                })
-              }
-              isFetchingRef.current = false
-              abortControllerRef.current = null
-            })
-            .catch((error) => {
-              if (error instanceof Error && error.message === "Request was cancelled") {
-                return
-              }
-              console.error("Error fetching organizations in background:", error)
-              isFetchingRef.current = false
-              abortControllerRef.current = null
-            })
-        }
-        
-        // Reset flag after a tick to allow future updates
-        setTimeout(() => {
-          handledSynchronouslyRef.current = false
-        }, 0)
-        return // Exit early - instant display
-      }
-    }
-
-    // If no cache available, update program and let loadOrganizations handle it
-    handledSynchronouslyRef.current = false
-    setSelectedPrograms(newPrograms)
-  }, [selectedPrograms, selectedYears, selectedCategories, selectedTechnologies, selectedTopics, selectedContributionTypes, selectedDifficulties, selectedEligibility, selectedCommunicationChannels, minScore, debouncedSearchTerm])
+    })
+  }, [])
 
   const handleYearToggle = useCallback((year: number) => {
     setSelectedYears((prev) =>
@@ -1562,6 +1157,12 @@ function OrganizationsPageContent() {
 
   return (
     <>
+      {/* Program Selection Modal */}
+      <ProgramSelectionModal
+        isOpen={showProgramModal}
+        onClose={() => setShowProgramModal(false)}
+      />
+
       {/* Hero Section */}
       <div className="relative">
         <div className="relative w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -1607,6 +1208,23 @@ function OrganizationsPageContent() {
             )}
           </div>
 
+          {/* Active Filter Chips */}
+          <div className="mb-4">
+            <ActiveFilterChips
+              selectedPrograms={selectedPrograms}
+              selectedYears={selectedYears}
+              selectedCategories={selectedCategories}
+              selectedTechnologies={selectedTechnologies}
+              selectedTopics={selectedTopics}
+              selectedContributionTypes={selectedContributionTypes}
+              selectedDifficulties={selectedDifficulties}
+              selectedEligibility={selectedEligibility}
+              selectedCommunicationChannels={selectedCommunicationChannels}
+              minScore={minScore}
+              isProgramFromURL={isProgramFromURL}
+              {...handlers}
+            />
+          </div>
 
           {/* Mobile Filter Drawer - Moved to Hero */}
           <div className="lg:hidden mb-4">
@@ -1641,48 +1259,82 @@ function OrganizationsPageContent() {
       </div>
 
       {/* Filter by Program Section - Above search bar */}
-      <div className="w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 pb-4 md:pb-6">
-        <div className="bg-[#1A1528]/60 backdrop-blur-xl rounded-xl border border-white/5 p-5 md:p-6">
-          <div className="flex items-center gap-5 md:gap-6">
-            <span className="text-white/70 text-sm md:text-base font-medium whitespace-nowrap">Filter by program:</span>
-            <div className="flex items-center gap-2.5">
-              {(["GSoC", "LFX", "SoB", "ESoC"] as ProgramName[]).map(
-                (program) => {
-                  const isSelected = selectedPrograms.includes(program)
-                  return (
-                    <button
-                      key={program}
-                      type="button"
-                      aria-label={`Select ${program} program`}
-                      onClick={() => handleProgramToggle(program)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault()
-                          handleProgramToggle(program)
-                        }
-                      }}
-                      className={`relative w-11 h-11 md:w-12 md:h-12 rounded-lg cursor-pointer transition-all duration-200 border-2 flex items-center justify-center bg-[#1A1528]/80 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/50 focus:ring-offset-2 focus:ring-offset-[#1A1528] ${
-                        isSelected
-                          ? "border-yellow-400 shadow-lg shadow-yellow-400/50 ring-2 ring-yellow-400/20"
-                          : "border-white/10 hover:border-yellow-400/30 hover:bg-[#1A1528]"
-                      }`}
-                    >
-                      <div className="w-7 h-7 md:w-8 md:h-8 relative flex items-center justify-center">
-                        <Image
-                          src={getProgramLogo(program)}
-                          alt={program}
-                          width={32}
-                          height={32}
-                          className={`w-full h-full object-contain transition-opacity duration-200 ${
-                            isSelected ? "opacity-100" : "opacity-75 hover:opacity-100"
-                          } ${program === "LFX" ? "brightness-0 invert" : ""}`}
-                        />
-                      </div>
-                    </button>
-                  )
-                }
-              )}
+      <div className="w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 pb-4">
+        <div className="bg-[#271E37]/40 backdrop-blur-md rounded-xl border border-[#8A6FA0]/30 p-4 shadow-lg">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Filter className="w-5 h-5 text-[#B899D6]" />
+              <h3 className="text-lg font-semibold text-white">
+                Select Program
+              </h3>
             </div>
+            {selectedPrograms.length > 0 && (
+              <button
+                onClick={() => setSelectedPrograms([])}
+                className="flex items-center gap-2 px-3 py-1.5 text-sm text-[#B899D6] hover:text-white hover:bg-[#8A6FA0]/20 rounded-lg transition-colors"
+                title="Clear selection"
+              >
+                <X className="w-4 h-4" />
+                Clear
+              </button>
+            )}
+          </div>
+          <div
+            className="flex flex-wrap gap-3"
+            role="radiogroup"
+            aria-label="Select program"
+          >
+            {(["GSoC", "LFX", "SoB", "ESoC"] as ProgramName[]).map(
+              (program) => {
+                const isSelected = selectedPrograms.includes(program)
+                return (
+                  <button
+                    key={program}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    aria-label={`Select ${program} program`}
+                    onClick={() => handleProgramToggle(program)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault()
+                        handleProgramToggle(program)
+                      }
+                    }}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg cursor-pointer transition-all border focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:ring-offset-2 focus:ring-offset-[#271E37] ${
+                      isSelected
+                        ? "bg-[#8A6FA0]/20 border-[#8A6FA0]/40 text-white"
+                        : "bg-[#271E37]/30 border-[#8A6FA0]/20 hover:border-[#8A6FA0]/40 hover:bg-[#271E37]/50 text-white/70"
+                    }`}
+                  >
+                    <div
+                      className={`w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
+                        isSelected
+                          ? "border-[#8A6FA0] bg-[#8A6FA0]"
+                          : "border-[#8A6FA0]/50 bg-transparent"
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {isSelected && (
+                        <div className="w-2 h-2 rounded-full bg-white" />
+                      )}
+                    </div>
+                    <div className="flex-shrink-0 w-5 h-5 relative">
+                      <Image
+                        src={getProgramLogo(program)}
+                        alt=""
+                        width={20}
+                        height={20}
+                        className={`w-5 h-5 object-contain ${
+                          program === "LFX" ? "brightness-0 invert" : ""
+                        }`}
+                      />
+                    </div>
+                    <span className="text-sm font-medium">{program}</span>
+                  </button>
+                )
+              }
+            )}
           </div>
         </div>
       </div>

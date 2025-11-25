@@ -3,9 +3,10 @@
 import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import Link from "next/link"
-import { Heart, Plus, Trash2, ExternalLink } from "lucide-react"
+import { Heart, Plus } from "lucide-react"
 import { Organization } from "@/lib/api"
 import OrganizationCard from "@/components/OrganizationCard"
+import ProgramSelectionModal from "@/components/ProgramSelectionModal"
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
@@ -23,7 +24,7 @@ export default function WishlistPage() {
   const [wishlist, setWishlist] = useState<WishlistItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [, setShowProgramModal] = useState(false)
+  const [showProgramModal, setShowProgramModal] = useState(false)
 
   useEffect(() => {
     if (authLoading) {
@@ -91,28 +92,34 @@ export default function WishlistPage() {
 
   return (
     <>
+      {/* Program Selection Modal */}
+      <ProgramSelectionModal
+        isOpen={showProgramModal}
+        onClose={() => setShowProgramModal(false)}
+      />
+
       {/* Main Content */}
       {!authLoading && !isAuthenticated ? (
         <div className="flex items-center justify-center min-h-[calc(100vh-120px)]">
-          <div className="text-center max-w-md w-full p-8 bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-xl">
+          <div className="text-center max-w-md w-full">
             <div className="text-6xl mb-6">🔒</div>
-            <h2 className="text-2xl md:text-3xl font-bold text-white mb-4">
+            <h2 className="text-3xl font-bold text-white mb-4">
               Please log in to view your wishlist
             </h2>
-            <p className="text-sm md:text-base text-white/70 mb-8">
+            <p className="text-white/70 mb-8 text-base">
               Sign in to save and manage your favorite organizations for easy
               access
             </p>
-            <div className="flex items-center justify-center gap-3">
+            <div className="flex items-center justify-center gap-4">
               <Link
                 href="/login?redirect=/wishlist"
-                className="px-6 py-2.5 bg-[#1A1528] border border-white/5 hover:border-white/10 text-white rounded-xl font-medium transition-all hover:bg-[#1A1528]/80"
+                className="px-6 py-2.5 bg-[#8A6FA0] hover:bg-[#8A6FA0]/90 text-white rounded-lg font-medium transition-all"
               >
                 Log In
               </Link>
               <Link
                 href="/signup?redirect=/wishlist"
-                className="px-6 py-2.5 bg-[#1A1528]/40 border border-white/5 hover:border-white/10 text-white rounded-xl font-medium transition-all hover:bg-[#1A1528]/60"
+                className="px-6 py-2.5 bg-white hover:bg-white/90 text-[#533F67] rounded-lg font-medium transition-all"
               >
                 Sign Up
               </Link>
@@ -122,29 +129,24 @@ export default function WishlistPage() {
       ) : loading ? (
         <div className="flex items-center justify-center min-h-[calc(100vh-120px)]">
           <div className="text-center">
-            <div className="inline-flex flex-col items-center gap-4">
-              <div className="relative">
-                <div className="w-12 h-12 border-2 border-white/10 rounded-full"></div>
-                <div className="absolute top-0 left-0 w-12 h-12 border-2 border-white/40 border-t-transparent rounded-full animate-spin"></div>
-              </div>
-              <p className="text-white/60 font-medium">Loading your wishlist...</p>
-            </div>
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#8A6FA0]"></div>
+            <p className="mt-4 text-white/70">Loading your wishlist...</p>
           </div>
         </div>
       ) : error ? (
         <div className="flex items-center justify-center min-h-[calc(100vh-120px)]">
-          <div className="text-center max-w-md w-full p-8 bg-[#1A1528]/60 backdrop-blur-xl border border-red-500/20 rounded-xl">
+          <div className="text-center max-w-md w-full">
             <div className="text-6xl mb-6">⚠️</div>
-            <h2 className="text-2xl md:text-3xl font-bold text-white mb-4">
+            <h2 className="text-3xl font-bold text-white mb-4">
               Failed to load wishlist
             </h2>
-            <p className="text-sm md:text-base text-white/70 mb-8">{error}</p>
+            <p className="text-white/70 mb-8 text-base">{error}</p>
             <button
               onClick={() => {
                 setError(null)
                 fetchWishlist()
               }}
-              className="px-6 py-2.5 bg-[#1A1528] border border-white/5 hover:border-white/10 text-white rounded-xl font-medium transition-all hover:bg-[#1A1528]/80"
+              className="px-6 py-2.5 bg-[#8A6FA0] hover:bg-[#8A6FA0]/90 text-white rounded-lg font-medium transition-all"
             >
               Try Again
             </button>
@@ -152,8 +154,8 @@ export default function WishlistPage() {
         </div>
       ) : wishlist.length === 0 ? (
         <div className="flex items-center justify-center min-h-[calc(100vh-120px)]">
-          <div className="text-center max-w-md w-full p-8 bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-xl">
-            <div className="relative inline-flex items-center justify-center mb-6">
+          <div className="text-center max-w-md w-full">
+            <div className="relative inline-flex items-center justify-center mb-4">
               <Heart className="w-16 h-16 text-white/50" strokeWidth={1.5} />
               <Plus
                 className="w-5 h-5 text-white/50 absolute -top-1 -right-1"
@@ -168,22 +170,22 @@ export default function WishlistPage() {
             </p>
             <button
               onClick={() => setShowProgramModal(true)}
-              className="inline-block px-6 py-3 bg-[#1A1528] border border-white/5 hover:border-white/10 text-white rounded-xl font-medium transition-all hover:bg-[#1A1528]/80"
+              className="inline-block px-6 py-3 bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white rounded-lg font-medium transition-all border border-[#8A6FA0]/50 shadow-lg hover:shadow-xl"
             >
               Explore Organizations
             </button>
           </div>
         </div>
       ) : (
-        <div className="w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+        <div className="max-w-7xl mx-auto px-4 py-8">
           <div className="mb-8">
-            <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-3 flex items-center gap-3">
-              <Heart className="w-8 h-8 md:w-10 md:h-10 text-[#B899D6]" />
+            <h1 className="text-4xl font-bold mb-3 flex items-center gap-3">
+              <span className="text-4xl"></span>
               <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
                 My Wishlist
               </span>
             </h1>
-            <p className="text-sm md:text-base text-white/70">
+            <p className="text-lg text-white/70">
               You have {wishlist.length}{" "}
               {wishlist.length === 1 ? "organization" : "organizations"} saved
             </p>
@@ -195,19 +197,17 @@ export default function WishlistPage() {
                 <div className="flex-1">
                   <OrganizationCard organization={item.organization_id} />
                 </div>
-                <div className="mt-4 flex items-center gap-2">
+                <div className="mt-3 flex items-center gap-2">
                   <button
                     onClick={() => handleRemove(item.organization_id._id)}
-                    className="flex-1 px-4 py-2.5 text-sm bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 hover:border-red-500/30 rounded-xl transition-all font-medium flex items-center justify-center gap-2"
+                    className="flex-1 px-3 py-2 text-sm bg-red-900/20 hover:bg-red-900/30 text-red-300 border border-red-500/30 rounded-lg transition-all font-medium"
                   >
-                    <Trash2 className="w-4 h-4" />
-                    Remove
+                    🗑️ Remove
                   </button>
                   <Link
                     href={`/dashboard/organizations/${item.organization_id.slug}`}
-                    className="flex-1 px-4 py-2.5 text-sm bg-[#1A1528]/60 hover:bg-[#1A1528]/80 text-white border border-white/5 hover:border-white/10 rounded-xl transition-all text-center font-medium flex items-center justify-center gap-2"
+                    className="flex-1 px-3 py-2 text-sm bg-[#8A6FA0]/30 hover:bg-[#8A6FA0]/40 text-white border border-[#8A6FA0]/50 rounded-lg transition-all text-center font-medium"
                   >
-                    <ExternalLink className="w-4 h-4" />
                     View Details
                   </Link>
                 </div>

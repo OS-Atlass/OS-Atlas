@@ -1,6 +1,6 @@
 import express, { Request, Response } from "express";
 import { supabaseAdmin } from "../config/supabase.js";
-import { authLimiter, verifyLimiter } from "../middleware/rateLimiter.js";
+import { authLimiter } from "../middleware/rateLimiter.js";
 import { generateTokenPair } from "../utils/tokenUtils.js";
 import User from "../models/User.js";
 import { sendEmail, emailTemplates } from "../utils/emailService.js";
@@ -581,14 +581,24 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
     let authError;
 
     try {
+      const normalizedEmail = email.toLowerCase().trim();
+      console.log(`🔐 Attempting Supabase login for: ${normalizedEmail}`);
+      
       const result = await supabaseAdmin.auth.signInWithPassword({
-        email: email.toLowerCase(),
+        email: normalizedEmail,
         password,
       });
       authData = result.data;
       authError = result.error;
+      
+      if (authError) {
+        console.log(`❌ Supabase login error: ${authError.message}`);
+      } else {
+        console.log(`✅ Supabase login successful for: ${normalizedEmail}`);
+      }
     } catch (err: any) {
       authError = err;
+      console.error(`❌ Supabase login exception:`, err);
     }
 
     // If email not confirmed, auto-confirm it and retry
@@ -636,6 +646,21 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
     // Sync to MongoDB
     const user = await syncSupabaseUserToMongoDB(authData.user);
 
+    // Check if user has an approved mentor application and set isMentor flag
+    if (!user.isMentor) {
+      const MentorApplication = (await import("../models/MentorApplication.js")).default;
+      const approvedApplication = await MentorApplication.findOne({
+        email: user.email.toLowerCase(),
+        status: "APPROVED",
+      });
+      
+      if (approvedApplication) {
+        user.isMentor = true;
+        await user.save();
+        console.log(`✅ Auto-set isMentor=true for user ${user.email} based on approved application`);
+      }
+    }
+
     // Generate JWT tokens for our API
     const { accessToken, refreshToken } = generateTokenPair((user._id as any).toString());
 
@@ -645,6 +670,9 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
     const userResponse = user.toObject();
     delete userResponse.password;
     delete userResponse.refreshToken;
+    
+    // Ensure isMentor is included in user object
+    userResponse.isMentor = user.isMentor || false;
 
     res.json({
       message: "Login successful",
@@ -668,7 +696,7 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
 });
 
 // Verify Supabase session and return user
-router.post("/verify-session", verifyLimiter, async (req: Request, res: Response) => {
+router.post("/verify-session", authLimiter, async (req: Request, res: Response) => {
   try {
     const { access_token, isLogin } = req.body; // isLogin indicates if this is a login attempt (true) or signup (false)
 
@@ -801,6 +829,9 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
     const userResponse = user.toObject();
     delete userResponse.password;
     delete userResponse.refreshToken;
+    
+    // Ensure isMentor is included in user object
+    userResponse.isMentor = user.isMentor || false;
 
     res.json({
       user: userResponse,

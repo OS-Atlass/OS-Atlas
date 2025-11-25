@@ -2,13 +2,13 @@
 
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { Menu, X, LogOut } from "lucide-react"
+import { Menu, X } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
 import { useAuth } from "@/contexts/AuthContext"
 
 export default function Navbar() {
-  const { user, isAuthenticated, loading, logout } = useAuth()
+  const { user, isAuthenticated, loading } = useAuth()
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
@@ -26,7 +26,7 @@ export default function Navbar() {
       animate={{ y: 0 }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? "bg-background/80 dark:bg-[#271E37]/40 backdrop-blur-xl shadow-xl border-b border-border dark:border-[#8A6FA0]/30"
+          ? "bg-[#271E37]/40 backdrop-blur-xl shadow-xl border-b border-[#8A6FA0]/30"
           : "bg-transparent"
       }`}
     >
@@ -48,7 +48,7 @@ export default function Navbar() {
                 unoptimized
               />
             </motion.div>
-            <span className="text-xl font-bold bg-gradient-to-r from-foreground via-[#B899D6] to-[#8A6FA0] dark:from-white dark:via-[#B899D6] dark:to-[#8A6FA0] bg-clip-text text-transparent group-hover:from-[#B899D6] group-hover:via-foreground group-hover:to-[#B899D6] dark:group-hover:from-[#B899D6] dark:group-hover:via-white dark:group-hover:to-[#B899D6] transition-all duration-300">
+            <span className="text-xl font-bold bg-gradient-to-r from-white via-[#B899D6] to-[#8A6FA0] bg-clip-text text-transparent group-hover:from-[#B899D6] group-hover:via-white group-hover:to-[#B899D6] transition-all duration-300">
               OS Atlas
             </span>
           </Link>
@@ -57,28 +57,28 @@ export default function Navbar() {
           <div className="hidden md:flex items-center space-x-6 absolute left-1/2 transform -translate-x-1/2">
             <Link
               href="/landing"
-              className="text-foreground/80 dark:text-white/80 hover:text-[#8A6FA0] dark:hover:text-[#B899D6] transition-colors font-medium relative group"
+              className="text-white/80 hover:text-[#B899D6] transition-colors font-medium relative group"
             >
               Home
               <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] group-hover:w-full transition-all duration-300" />
             </Link>
             <Link
               href="/organizations"
-              className="text-foreground/80 dark:text-white/80 hover:text-[#8A6FA0] dark:hover:text-[#B899D6] transition-colors font-medium relative group"
+              className="text-white/80 hover:text-[#B899D6] transition-colors font-medium relative group"
             >
               Organizations
               <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] group-hover:w-full transition-all duration-300" />
             </Link>
             <Link
               href="/timeline"
-              className="text-foreground/80 dark:text-white/80 hover:text-[#8A6FA0] dark:hover:text-[#B899D6] transition-colors font-medium relative group"
+              className="text-white/80 hover:text-[#B899D6] transition-colors font-medium relative group"
             >
               Timeline
               <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] group-hover:w-full transition-all duration-300" />
             </Link>
             <Link
               href="/programs"
-              className="text-foreground/80 dark:text-white/80 hover:text-[#8A6FA0] dark:hover:text-[#B899D6] transition-colors font-medium relative group"
+              className="text-white/80 hover:text-[#B899D6] transition-colors font-medium relative group"
             >
               Programs
               <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-[#8A6FA0] to-[#B899D6] group-hover:w-full transition-all duration-300" />
@@ -88,13 +88,11 @@ export default function Navbar() {
           {/* Desktop Auth Section */}
           <div className="hidden md:flex items-center gap-3 z-10">
             {loading ? (
-              <div className="px-4 py-2 text-foreground/60 dark:text-white/60 text-sm">
-                Loading...
-              </div>
+              <div className="px-4 py-2 text-white/60 text-sm">Loading...</div>
             ) : isAuthenticated && user ? (
               <div className="flex items-center gap-3">
                 {/* User info */}
-                <div className="flex items-center gap-2 bg-muted/50 dark:bg-white/10 rounded-full px-3 py-1.5 backdrop-blur-sm border border-border dark:border-[#8A6FA0]/30">
+                <div className="flex items-center gap-2 bg-white/10 rounded-full px-3 py-1.5 backdrop-blur-sm border border-[#8A6FA0]/30">
                   {user.avatar && (
                     <Image
                       src={user.avatar}
@@ -105,7 +103,7 @@ export default function Navbar() {
                       unoptimized
                     />
                   )}
-                  <span className="text-sm font-medium text-foreground dark:text-white">
+                  <span className="text-sm font-medium text-white">
                     {user.username}
                   </span>
                 </div>
@@ -121,25 +119,12 @@ export default function Navbar() {
                     Dashboard
                   </Link>
                 </motion.div>
-                {/* Logout button */}
-                <motion.div
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <button
-                    onClick={logout}
-                    className="p-2.5 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-xl text-white transition-all duration-300 shadow-lg hover:shadow-xl border border-white/20 hover:border-white/30"
-                    aria-label="Logout"
-                  >
-                    <LogOut className="w-5 h-5" />
-                  </button>
-                </motion.div>
               </div>
             ) : (
               <>
                 <Link
                   href="/login"
-                  className="px-4 py-2 text-foreground/80 dark:text-white/80 hover:text-[#8A6FA0] dark:hover:text-[#B899D6] transition-colors font-semibold"
+                  className="px-4 py-2 text-white/80 hover:text-[#B899D6] transition-colors font-semibold"
                 >
                   Login
                 </Link>
@@ -161,7 +146,7 @@ export default function Navbar() {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-2 text-foreground dark:text-white z-10"
+            className="md:hidden p-2 text-white z-10"
           >
             {isMobileMenuOpen ? (
               <X className="w-6 h-6" />
@@ -177,43 +162,43 @@ export default function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden py-4 space-y-4 border-t border-border dark:border-[#8A6FA0]/30"
+            className="md:hidden py-4 space-y-4 border-t border-[#8A6FA0]/30"
           >
             <Link
               href="/landing"
-              className="block text-foreground/80 dark:text-white/80 hover:text-[#8A6FA0] dark:hover:text-[#B899D6] transition-colors"
+              className="block text-white/80 hover:text-[#B899D6] transition-colors"
               onClick={() => setIsMobileMenuOpen(false)}
             >
               Home
             </Link>
             <Link
               href="/organizations"
-              className="block text-foreground/80 dark:text-white/80 hover:text-[#8A6FA0] dark:hover:text-[#B899D6] transition-colors"
+              className="block text-white/80 hover:text-[#B899D6] transition-colors"
               onClick={() => setIsMobileMenuOpen(false)}
             >
               Organizations
             </Link>
             <Link
               href="/timeline"
-              className="block text-foreground/80 dark:text-white/80 hover:text-[#8A6FA0] dark:hover:text-[#B899D6] transition-colors"
+              className="block text-white/80 hover:text-[#B899D6] transition-colors"
               onClick={() => setIsMobileMenuOpen(false)}
             >
               Timeline
             </Link>
             <Link
               href="/programs"
-              className="block text-foreground/80 dark:text-white/80 hover:text-[#8A6FA0] dark:hover:text-[#B899D6] transition-colors"
+              className="block text-white/80 hover:text-[#B899D6] transition-colors"
               onClick={() => setIsMobileMenuOpen(false)}
             >
               Programs
             </Link>
             {loading ? (
-              <div className="px-4 py-2 text-foreground/60 dark:text-white/60 text-sm text-center">
+              <div className="px-4 py-2 text-white/60 text-sm text-center">
                 Loading...
               </div>
             ) : isAuthenticated && user ? (
               <>
-                <div className="flex items-center gap-2 bg-muted/50 dark:bg-white/10 rounded-lg px-4 py-2 backdrop-blur-sm border border-border dark:border-[#8A6FA0]/30">
+                <div className="flex items-center gap-2 bg-white/10 rounded-lg px-4 py-2 backdrop-blur-sm border border-[#8A6FA0]/30">
                   {user.avatar && (
                     <Image
                       src={user.avatar}
@@ -224,7 +209,7 @@ export default function Navbar() {
                       unoptimized
                     />
                   )}
-                  <span className="text-sm font-medium text-foreground dark:text-white">
+                  <span className="text-sm font-medium text-white">
                     {user.username}
                   </span>
                 </div>
@@ -235,23 +220,12 @@ export default function Navbar() {
                 >
                   Dashboard
                 </Link>
-                <button
-                  onClick={() => {
-                    setIsMobileMenuOpen(false)
-                    logout()
-                  }}
-                  className="flex items-center justify-center gap-2 w-full px-4 py-2 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-lg text-white transition-all font-medium border border-white/20 hover:border-white/30"
-                  aria-label="Logout"
-                >
-                  <LogOut className="w-5 h-5" />
-                  <span>Logout</span>
-                </button>
               </>
             ) : (
               <>
                 <Link
                   href="/login"
-                  className="block px-4 py-2 text-foreground/80 dark:text-white/80 hover:text-[#8A6FA0] dark:hover:text-[#B899D6] transition-colors font-medium text-center"
+                  className="block px-4 py-2 text-white/80 hover:text-blue-300 transition-colors font-medium text-center"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   Login

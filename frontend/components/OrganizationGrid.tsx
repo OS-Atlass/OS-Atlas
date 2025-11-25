@@ -39,14 +39,13 @@ const OrganizationGrid = memo(function OrganizationGrid({
 
   return (
     <div className={`grid ${gridCols} gap-3 sm:gap-4`}>
-      {organizations.map((org, index) => (
+      {organizations.map((org) => (
         <OrganizationCard
           key={org._id}
           organization={org}
           onCompareToggle={onCompareToggle}
           isSelected={selectedForCompare?.has(org._id)}
           showWishlist={showWishlist}
-          priority={index < 6} // Prioritize first 6 cards (above the fold)
         />
       ))}
     </div>

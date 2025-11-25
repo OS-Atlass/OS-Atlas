@@ -82,13 +82,13 @@
   --secondary: #f5f3f7;
   --secondary-foreground: #271e37;
   --muted: #f5f3f7;
-  --muted-foreground: #3d2f4f;
-  --accent: #533f67;
+  --muted-foreground: #533f67;
+  --accent: #8a6fa0;
   --accent-foreground: #ffffff;
   --destructive: #dc2626;
   --border: #e5e1e9;
   --input: #e5e1e9;
-  --ring: #533f67;
+  --ring: #8a6fa0;
 
   /* Chart Colors */
   --chart-1: #271e37;
@@ -105,7 +105,7 @@
   --sidebar-accent: #e5e1e9;
   --sidebar-accent-foreground: #271e37;
   --sidebar-border: #e5e1e9;
-  --sidebar-ring: #533f67;
+  --sidebar-ring: #8a6fa0;
 }
 
 .dark {
@@ -187,18 +187,6 @@
 
 .animate-shimmer {
   animation: shimmer 3s ease-in-out infinite;
-}
-
-@keyframes shimmer-slide {
-  0% {
-    transform: translateX(-100%);
-  }
-  50% {
-    transform: translateX(100%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
 }
 
 /* Custom Scrollbar Styling */

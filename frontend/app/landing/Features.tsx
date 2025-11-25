@@ -79,10 +79,10 @@ export default function Features() {
           transition={{ duration: 0.8 }}
           className="text-center mb-16"
         >
-          <h2 className="text-4xl sm:text-5xl font-bold mb-4 bg-gradient-to-r from-foreground via-[#8A6FA0] to-[#8A6FA0] dark:from-white dark:via-[#B899D6] dark:to-[#8A6FA0] bg-clip-text text-transparent">
+          <h2 className="text-4xl sm:text-5xl font-bold mb-4 bg-gradient-to-r from-white via-[#B899D6] to-[#8A6FA0] bg-clip-text text-transparent">
             Everything You Need to Succeed
           </h2>
-          <p className="text-xl text-muted-foreground dark:text-white/70 max-w-2xl mx-auto">
+          <p className="text-xl text-white/70 max-w-2xl mx-auto">
             Powerful features designed to help you navigate open-source programs
             with confidence
           </p>
@@ -100,7 +100,7 @@ export default function Features() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: index * 0.1 }}
                 whileHover={{ scale: 1.02, y: -5 }}
-                className={`group p-8 bg-card/50 dark:${feature.bgColor} rounded-2xl border-2 border-border dark:${feature.borderColor} hover:shadow-2xl hover:shadow-[#8A6FA0]/20 transition-all duration-300 relative overflow-hidden`}
+                className={`group p-8 ${feature.bgColor} rounded-2xl border-2 ${feature.borderColor} hover:shadow-2xl hover:shadow-[#8A6FA0]/20 transition-all duration-300 relative overflow-hidden`}
               >
                 {/* Enhanced shine effect on hover */}
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 ease-in-out" />
@@ -117,10 +117,10 @@ export default function Features() {
                   {/* Icon glow on hover */}
                   <div className="absolute inset-0 bg-gradient-to-br from-[#B899D6]/0 to-[#8A6FA0]/0 group-hover:from-[#B899D6]/30 group-hover:to-[#8A6FA0]/30 rounded-xl transition-all duration-300 blur-sm" />
                 </motion.div>
-                <h3 className="text-xl font-bold text-foreground dark:text-white mb-3 group-hover:text-[#8A6FA0] dark:group-hover:text-[#B899D6] transition-colors duration-300">
+                <h3 className="text-xl font-bold text-white mb-3 group-hover:text-[#B899D6] transition-colors duration-300">
                   {feature.title}
                 </h3>
-                <p className="text-muted-foreground dark:text-white/70 leading-relaxed group-hover:text-foreground/90 dark:group-hover:text-white/80 transition-colors duration-300">
+                <p className="text-white/70 leading-relaxed group-hover:text-white/80 transition-colors duration-300">
                   {feature.description}
                 </p>
               </motion.div>

@@ -76,12 +76,12 @@ export default function ActiveFilterChips({
           <Badge
             key={program}
             variant="secondary"
-            className="bg-accent/20 dark:bg-[#8A6FA0]/30 text-accent dark:text-[#B899D6] border-accent/50 dark:border-[#8A6FA0]/50 px-3 py-1.5 flex items-center gap-2 font-medium"
+            className="bg-[#8A6FA0]/30 text-[#B899D6] border-[#8A6FA0]/50 px-3 py-1.5 flex items-center gap-2"
           >
             <span>{program}</span>
             <button
               onClick={() => onProgramToggle(program)}
-              className="hover:bg-accent/30 dark:hover:bg-[#8A6FA0]/40 rounded-full p-0.5 transition-colors"
+              className="hover:bg-[#8A6FA0]/40 rounded-full p-0.5 transition-colors"
             >
               <X className="w-3 h-3" />
             </button>
@@ -97,7 +97,7 @@ export default function ActiveFilterChips({
           <span>{year}</span>
           <button
             onClick={() => onYearToggle(year)}
-            className="hover:bg-accent/30 dark:hover:bg-[#8A6FA0]/40 rounded-full p-0.5 transition-colors"
+            className="hover:bg-[#8A6FA0]/40 rounded-full p-0.5 transition-colors"
           >
             <X className="w-3 h-3" />
           </button>
@@ -113,7 +113,7 @@ export default function ActiveFilterChips({
           <span>{category}</span>
           <button
             onClick={() => onCategoryToggle(category)}
-            className="hover:bg-accent/30 dark:hover:bg-[#8A6FA0]/40 rounded-full p-0.5 transition-colors"
+            className="hover:bg-[#8A6FA0]/40 rounded-full p-0.5 transition-colors"
           >
             <X className="w-3 h-3" />
           </button>
@@ -129,7 +129,7 @@ export default function ActiveFilterChips({
           <span>{tech}</span>
           <button
             onClick={() => onTechnologyToggle(tech)}
-            className="hover:bg-accent/30 dark:hover:bg-[#8A6FA0]/40 rounded-full p-0.5 transition-colors"
+            className="hover:bg-[#8A6FA0]/40 rounded-full p-0.5 transition-colors"
           >
             <X className="w-3 h-3" />
           </button>
@@ -154,7 +154,7 @@ export default function ActiveFilterChips({
           <span>{topic}</span>
           <button
             onClick={() => onTopicToggle(topic)}
-            className="hover:bg-accent/30 dark:hover:bg-[#8A6FA0]/40 rounded-full p-0.5 transition-colors"
+            className="hover:bg-[#8A6FA0]/40 rounded-full p-0.5 transition-colors"
           >
             <X className="w-3 h-3" />
           </button>
@@ -179,7 +179,7 @@ export default function ActiveFilterChips({
           <span>{type}</span>
           <button
             onClick={() => onContributionTypeToggle(type)}
-            className="hover:bg-accent/30 dark:hover:bg-[#8A6FA0]/40 rounded-full p-0.5 transition-colors"
+            className="hover:bg-[#8A6FA0]/40 rounded-full p-0.5 transition-colors"
           >
             <X className="w-3 h-3" />
           </button>
@@ -195,7 +195,7 @@ export default function ActiveFilterChips({
           <span>{difficulty}</span>
           <button
             onClick={() => onDifficultyToggle(difficulty)}
-            className="hover:bg-accent/30 dark:hover:bg-[#8A6FA0]/40 rounded-full p-0.5 transition-colors"
+            className="hover:bg-[#8A6FA0]/40 rounded-full p-0.5 transition-colors"
           >
             <X className="w-3 h-3" />
           </button>
@@ -211,7 +211,7 @@ export default function ActiveFilterChips({
           <span>{eligibility}</span>
           <button
             onClick={() => onEligibilityToggle(eligibility)}
-            className="hover:bg-accent/30 dark:hover:bg-[#8A6FA0]/40 rounded-full p-0.5 transition-colors"
+            className="hover:bg-[#8A6FA0]/40 rounded-full p-0.5 transition-colors"
           >
             <X className="w-3 h-3" />
           </button>
@@ -227,7 +227,7 @@ export default function ActiveFilterChips({
           <span>{channel}</span>
           <button
             onClick={() => onCommunicationChannelToggle(channel)}
-            className="hover:bg-accent/30 dark:hover:bg-[#8A6FA0]/40 rounded-full p-0.5 transition-colors"
+            className="hover:bg-[#8A6FA0]/40 rounded-full p-0.5 transition-colors"
           >
             <X className="w-3 h-3" />
           </button>
@@ -237,12 +237,12 @@ export default function ActiveFilterChips({
       {minScore !== null && (
         <Badge
           variant="secondary"
-          className="bg-accent/20 dark:bg-[#8A6FA0]/30 text-accent dark:text-[#B899D6] border-accent/50 dark:border-[#8A6FA0]/50 px-3 py-1.5 flex items-center gap-2 font-medium"
+          className="bg-[#8A6FA0]/30 text-[#B899D6] border-[#8A6FA0]/50 px-3 py-1.5 flex items-center gap-2"
         >
           <span>Score: {minScore}+</span>
           <button
             onClick={() => onMinScoreChange(null)}
-            className="hover:bg-accent/30 dark:hover:bg-[#8A6FA0]/40 rounded-full p-0.5 transition-colors"
+            className="hover:bg-[#8A6FA0]/40 rounded-full p-0.5 transition-colors"
           >
             <X className="w-3 h-3" />
           </button>
@@ -253,7 +253,7 @@ export default function ActiveFilterChips({
         onClick={onClearAll}
         variant="ghost"
         size="sm"
-        className="text-accent dark:text-[#B899D6] hover:text-foreground dark:hover:text-white hover:bg-muted dark:hover:bg-[#271E37]/40 h-8 px-3 font-medium"
+        className="text-[#B899D6] hover:text-white hover:bg-[#271E37]/40 h-8 px-3"
       >
         <X className="w-3 h-3 mr-1" />
         Clear all

@@ -1,8 +1,8 @@
-import * as dotenv from "dotenv";
+import dotenv from "dotenv";
 
 dotenv.config();
 
-const API_BASE_URL = process.env.BACKEND_URL || "http://localhost:4000";
+const API_BASE_URL = "http://localhost:4000";
 
 // You need a valid token here. Since I can't easily get one without logging in,
 // I'll try to login first if possible, or ask the user to provide one.

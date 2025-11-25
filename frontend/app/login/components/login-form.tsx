@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useRouter } from "next/navigation"
 import Image from "next/image"
 import { motion } from "framer-motion"
 import { Eye, EyeOff, Loader2, Lock, Mail, ArrowRight } from "lucide-react"
@@ -12,7 +12,6 @@ import Link from "next/link"
 
 export function LoginForm() {
   const router = useRouter()
-  const searchParams = useSearchParams()
   const [isLoading, setIsLoading] = React.useState(false)
   const [showPassword, setShowPassword] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
@@ -33,35 +32,132 @@ export function LoginForm() {
     setError(null)
 
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/auth/login`,
+      const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000"
+      
+      // Try Supabase auth first (for mentors and Supabase users)
+      let response = await fetch(
+        `${API_BASE_URL}/api/supabase-auth/login`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
-          credentials: "include", // Important: allows cookies to be sent/received
+          credentials: "include",
           body: JSON.stringify(formData),
         }
       )
 
-      const data = await response.json()
+      let data = await response.json()
 
+      // If Supabase login fails, try the old MongoDB auth route (for legacy users)
       if (!response.ok) {
-        throw new Error(data.error || "Login failed")
+        response = await fetch(
+          `${API_BASE_URL}/api/auth/login`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
+            body: JSON.stringify(formData),
+          }
+        )
+
+        data = await response.json()
       }
 
-      // Tokens are now in HttpOnly cookies
-      // Only store minimal non-sensitive flag
-      localStorage.setItem("isAuthenticated", "true")
+      if (!response.ok) {
+        throw new Error(data.error || "Invalid email or password")
+      }
 
-      // Redirect to specified path or default to dashboard
-      const redirectParam = searchParams.get("redirect")
-      const redirectPath = redirectParam || "/dashboard"
-      router.push(redirectPath)
+      // Store tokens if provided - use auth_token key for compatibility with getToken()
+      if (data.accessToken) {
+        localStorage.setItem("auth_token", data.accessToken) // Use auth_token key
+        localStorage.setItem("access_token", data.accessToken) // Also store as access_token for compatibility
+        if (data.refreshToken) {
+          localStorage.setItem("refresh_token", data.refreshToken)
+        }
+        if (data.supabaseSession?.access_token) {
+          localStorage.setItem("supabase_session", data.supabaseSession.access_token)
+        }
+      }
+
+      // Store minimal auth flag
+      localStorage.setItem("isAuthenticated", "true")
+      localStorage.setItem("authProvider", "local")
+
+      // Store user data
+      if (data.user) {
+        // Ensure isMentor is set (check both user object and separate field for backward compatibility)
+        if (data.isMentor !== undefined && !data.user.isMentor) {
+          data.user.isMentor = data.isMentor
+        }
+        // Make sure isMentor is explicitly set
+        data.user.isMentor = data.user.isMentor || data.isMentor || false
+        
+        console.log("🔍 Login - Raw user data from backend:", data.user)
+        console.log("🔍 Login - isMentor flag:", data.user.isMentor)
+        
+        localStorage.setItem("user", JSON.stringify(data.user))
+        
+        // If isMentor is false, double-check with backend API
+        let isMentor = data.user.isMentor || false
+        const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000"
+        if (!isMentor && data.accessToken) {
+          // Check mentor status from backend
+          try {
+            const statusResponse = await fetch(`${API_BASE}/api/mentor/check-status`, {
+              headers: {
+                Authorization: `Bearer ${data.accessToken}`,
+              },
+            })
+            if (statusResponse.ok) {
+              const statusData = await statusResponse.json()
+              isMentor = statusData.isMentor || false
+              if (isMentor) {
+                // Update user object with correct isMentor flag
+                data.user.isMentor = true
+                localStorage.setItem("user", JSON.stringify(data.user))
+                console.log("✅ Updated user isMentor flag to true from backend check")
+              } else {
+                console.log("⚠️ User is not marked as mentor in database. Please contact admin to set isMentor: true")
+              }
+            }
+          } catch (err) {
+            console.error("Error checking mentor status:", err)
+          }
+        }
+        
+        console.log("🔍 Login - Final isMentor:", isMentor, "User data:", data.user)
+        
+        // Trigger AuthContext update
+        window.dispatchEvent(
+          new CustomEvent("auth-token-stored", {
+            detail: { isNewLogin: true, forceVerify: true },
+          })
+        )
+        
+        // Redirect immediately based on isMentor flag
+        if (isMentor) {
+          console.log("✅ Redirecting mentor to /mentor-portal")
+          // Use replace to prevent back button issues
+          router.replace("/mentor-portal")
+        } else {
+          console.log("✅ Redirecting user to /dashboard")
+          router.replace("/dashboard")
+        }
+      } else {
+        router.push("/dashboard")
+      }
     } catch (err) {
+      console.error("Login error:", err)
       if (err instanceof Error) {
-        setError(err.message)
+        // Check if it's a connection error
+        if (err.message.includes("Failed to fetch") || err.message.includes("ERR_CONNECTION_REFUSED")) {
+          setError("Cannot connect to server. Please make sure the backend server is running on port 4000.")
+        } else {
+          setError(err.message)
+        }
       } else {
         setError("An unexpected error occurred")
       }
@@ -71,11 +167,11 @@ export function LoginForm() {
   }
 
   return (
-    <div className="w-full lg:grid lg:min-h-[600px] lg:grid-cols-2 xl:min-h-[800px] rounded-xl overflow-hidden border border-border shadow-2xl bg-card">
+    <div className="w-full lg:grid lg:min-h-[600px] lg:grid-cols-2 xl:min-h-[800px] rounded-xl overflow-hidden border border-[#271E37] shadow-2xl">
       {/* Left Side - Cosmic Visual */}
-      <div className="hidden bg-gradient-to-br from-purple-900/20 to-indigo-900/20 lg:block relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-500/20 via-card to-card" />
-        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-10 mix-blend-soft-light" />
+      <div className="hidden bg-[#0F0B18] lg:block relative overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#271E37]/40 via-[#0F0B18] to-[#0F0B18]" />
+        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-soft-light" />
 
         {/* Animated Orbs */}
         <motion.div
@@ -88,7 +184,7 @@ export function LoginForm() {
             repeat: Infinity,
             ease: "easeInOut",
           }}
-          className="absolute top-1/4 left-1/4 h-96 w-96 rounded-full bg-purple-500/20 blur-3xl"
+          className="absolute top-1/4 left-1/4 h-96 w-96 rounded-full bg-[#8A6FA0]/20 blur-3xl"
         />
         <motion.div
           animate={{
@@ -101,10 +197,10 @@ export function LoginForm() {
             ease: "easeInOut",
             delay: 1,
           }}
-          className="absolute bottom-1/4 right-1/4 h-64 w-64 rounded-full bg-indigo-500/20 blur-3xl"
+          className="absolute bottom-1/4 right-1/4 h-64 w-64 rounded-full bg-[#533F67]/20 blur-3xl"
         />
 
-        <div className="relative z-10 flex h-full flex-col items-center justify-center p-10 text-foreground">
+        <div className="relative z-10 flex h-full flex-col items-center justify-center p-10 text-white">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -117,13 +213,13 @@ export function LoginForm() {
                 alt="OS Atlas Logo"
                 width={240}
                 height={240}
-                className="h-56 w-56 object-contain drop-shadow-2xl"
+                className="h-40 w-40 object-contain drop-shadow-2xl"
               />
             </div>
-            <h1 className="mb-4 text-4xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-foreground to-muted-foreground">
+            <h1 className="mb-4 text-4xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white to-white/60">
               Welcome Back
             </h1>
-            <p className="max-w-md text-lg text-primary">
+            <p className="max-w-md text-lg text-[#8A6FA0]">
               Continue tracking the open source universe. Your insights await.
             </p>
           </motion.div>
@@ -131,26 +227,26 @@ export function LoginForm() {
       </div>
 
       {/* Right Side - Login Form */}
-      <div className="flex items-center justify-center py-12 bg-card">
+      <div className="flex items-center justify-center py-12 bg-[#0F0B18]">
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           className="mx-auto grid w-[350px] gap-6"
         >
           <div className="grid gap-2 text-center">
-            <h1 className="text-3xl font-bold text-foreground">Login</h1>
-            <p className="text-balance text-muted-foreground">
+            <h1 className="text-3xl font-bold text-white">Login</h1>
+            <p className="text-balance text-white/70">
               Enter your email below to login to your account
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="grid gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="email" className="text-foreground">
+              <Label htmlFor="email" className="text-white">
                 Email
               </Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                <Mail className="absolute left-3 top-3 h-4 w-4 text-white/50" />
                 <Input
                   id="email"
                   name="email"
@@ -158,19 +254,19 @@ export function LoginForm() {
                   required
                   value={formData.email}
                   onChange={handleChange}
-                  className="pl-10 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20"
+                  className="pl-10 bg-[#1A1528]/50 border-[#271E37] text-white placeholder:text-white/50 focus:border-[#8A6FA0] focus:ring-[#8A6FA0]/20"
                 />
               </div>
             </div>
 
             <div className="grid gap-2">
               <div className="flex items-center">
-                <Label htmlFor="password" className="text-foreground">
+                <Label htmlFor="password" className="text-white">
                   Password
                 </Label>
               </div>
               <div className="relative">
-                <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                <Lock className="absolute left-3 top-3 h-4 w-4 text-white/50" />
                 <Input
                   id="password"
                   name="password"
@@ -178,11 +274,11 @@ export function LoginForm() {
                   required
                   value={formData.password}
                   onChange={handleChange}
-                  className="pl-10 pr-10 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20"
+                  className="pl-10 pr-10 bg-[#1A1528]/50 border-[#271E37] text-white placeholder:text-white/50 focus:border-[#8A6FA0] focus:ring-[#8A6FA0]/20"
                 />
                 <Link
                   href="/forgot-password"
-                  className="mt-2 block text-sm text-primary hover:text-primary/80"
+                  className="mt-2 block text-sm text-[#B899D6] hover:text-[#8A6FA0]"
                 >
                   Forgot your password?
                 </Link>
@@ -190,7 +286,7 @@ export function LoginForm() {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-muted-foreground hover:text-foreground"
+                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-white/50 hover:text-white"
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? (
@@ -206,7 +302,7 @@ export function LoginForm() {
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md"
+                className="p-3 text-sm text-red-400 bg-red-950/30 border border-red-900/50 rounded-md"
               >
                 {error}
               </motion.div>
@@ -214,7 +310,7 @@ export function LoginForm() {
 
             <Button
               type="submit"
-              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:scale-[1.02]"
+              className="w-full bg-[#8A6FA0] hover:bg-[#6A4F7F] text-white shadow-lg shadow-[#8A6FA0]/20 transition-all hover:scale-[1.02]"
               disabled={isLoading}
             >
               {isLoading ? (
@@ -228,10 +324,10 @@ export function LoginForm() {
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-border" />
+                <span className="w-full border-t border-[#271E37]" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-card px-2 text-muted-foreground">
+                <span className="bg-[#0F0B18] px-2 text-[#533F67]">
                   Or continue with
                 </span>
               </div>
@@ -240,18 +336,9 @@ export function LoginForm() {
             <div className="grid grid-cols-2 gap-4">
               <Button
                 variant="outline"
-                className="bg-card border-border text-foreground hover:bg-muted hover:text-foreground"
+                className="bg-[#1A1528]/50 border-[#271E37] text-[#8A6FA0] hover:bg-[#271E37] hover:text-white"
                 onClick={async () => {
                   try {
-                    // Store redirect URL before OAuth
-                    const redirectParam = searchParams.get("redirect")
-                    if (redirectParam) {
-                      localStorage.setItem("auth_redirect", redirectParam)
-                    } else {
-                      // Default to dashboard if no redirect specified
-                      localStorage.setItem("auth_redirect", "/dashboard")
-                    }
-                    
                     const { signInWithOAuth } = await import(
                       "@/lib/supabaseAuth"
                     )
@@ -276,18 +363,9 @@ export function LoginForm() {
               </Button>
               <Button
                 variant="outline"
-                className="bg-card border-border text-foreground hover:bg-muted hover:text-foreground"
+                className="bg-[#1A1528]/50 border-[#271E37] text-[#8A6FA0] hover:bg-[#271E37] hover:text-white"
                 onClick={async () => {
                   try {
-                    // Store redirect URL before OAuth
-                    const redirectParam = searchParams.get("redirect")
-                    if (redirectParam) {
-                      localStorage.setItem("auth_redirect", redirectParam)
-                    } else {
-                      // Default to dashboard if no redirect specified
-                      localStorage.setItem("auth_redirect", "/dashboard")
-                    }
-                    
                     const { signInWithOAuth } = await import(
                       "@/lib/supabaseAuth"
                     )
@@ -324,11 +402,11 @@ export function LoginForm() {
             </div>
           </form>
 
-          <div className="mt-4 text-center text-sm text-muted-foreground">
+          <div className="mt-4 text-center text-sm text-[#533F67]">
             Don&apos;t have an account?{" "}
             <Link
               href="/signup"
-              className="underline hover:text-primary transition-colors"
+              className="underline hover:text-[#B899D6] transition-colors"
             >
               Sign up
             </Link>

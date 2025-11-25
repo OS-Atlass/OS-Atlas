@@ -237,7 +237,7 @@ export default function AnalyticsPage() {
       setLoadingActivities(true)
       const data = await fetchUserActivities(token, 50)
       const activities = data.activities || []
-
+      
       // Enhance activities with organization names for old format activities
       const enhancedActivities = await Promise.all(
         activities.map(async (activity) => {
@@ -272,7 +272,7 @@ export default function AnalyticsPage() {
           return activity;
         })
       );
-
+      
       setRecentActivities(enhancedActivities)
       hasLoadedRef.current = true
     } catch (err: unknown) {
@@ -352,7 +352,7 @@ export default function AnalyticsPage() {
   // Helper to format activity message
   const formatActivityMessage = (activity: UserActivity) => {
     const { action, details } = activity
-
+    
     // If details exist, use it (it may contain organization name or other info)
     if (details) {
       // For wishlist activities, check if details contains organization ID (for backward compatibility)
@@ -362,7 +362,7 @@ export default function AnalyticsPage() {
         const orgIdMatch = details.match(/organization\s+([a-f0-9]{24})(\s|$)/i);
         if (orgIdMatch) {
           // Old format with just ID - return generic message
-          return action === "wishlist_add"
+          return action === "wishlist_add" 
             ? "Added an organization to wishlist"
             : "Removed an organization from wishlist";
         }
@@ -832,7 +832,7 @@ export default function AnalyticsPage() {
               </div>
               <div className="flex flex-col items-end gap-2">
                 <span
-                  className={`px-3 py-1 rounded-full text-xs font-semibold border ${category === "open"
+                    className={`px-3 py-1 rounded-full text-xs font-semibold border ${category === "open"
                     ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
                     : category === "merged"
                       ? "bg-violet-500/10 text-violet-400 border-violet-500/20"
@@ -1146,73 +1146,73 @@ export default function AnalyticsPage() {
                     barGap={0}
                     barCategoryGap="20%"
                   >
-                    <defs>
-                      <linearGradient id="prBarGradient" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stopColor={CHART_COLORS.prs} stopOpacity={1} />
-                        <stop offset="20%" stopColor="#ffffff" stopOpacity={0.4} />
-                        <stop offset="50%" stopColor={CHART_COLORS.prs} stopOpacity={0.9} />
-                        <stop offset="100%" stopColor={CHART_COLORS.prs} stopOpacity={0.8} />
-                      </linearGradient>
-                      <linearGradient id="issueBarGradient" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stopColor={CHART_COLORS.issues} stopOpacity={1} />
-                        <stop offset="20%" stopColor="#ffffff" stopOpacity={0.4} />
-                        <stop offset="50%" stopColor={CHART_COLORS.issues} stopOpacity={0.9} />
-                        <stop offset="100%" stopColor={CHART_COLORS.issues} stopOpacity={0.8} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid
-                      strokeDasharray="3 3"
-                      stroke="#ffffff"
-                      opacity={0.05}
-                      vertical={false}
-                    />
-                    <XAxis
-                      dataKey="name"
-                      stroke="#ffffff"
-                      opacity={0.2}
-                      tick={{ fill: "#ffffff", opacity: 0.6, fontSize: 11 }}
-                      tickLine={false}
-                      axisLine={false}
-                      angle={-45}
-                      textAnchor="end"
-                      height={60}
-                    />
-                    <YAxis
-                      stroke="#ffffff"
-                      opacity={0.2}
-                      tick={{ fill: "#ffffff", opacity: 0.4, fontSize: 12 }}
-                      tickLine={false}
-                      axisLine={false}
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "#1A1528",
-                        border: "1px solid rgba(255,255,255,0.1)",
-                        borderRadius: "12px",
-                        color: "#fff",
-                      }}
-                      cursor={{ fill: "rgba(255,255,255,0.05)" }}
-                    />
-                    <Bar
-                      dataKey="prs"
-                      fill="url(#prBarGradient)"
-                      radius={[10, 10, 0, 0]}
-                      barSize={12}
-                      style={{ filter: `drop-shadow(0 4px 6px ${CHART_COLORS.prs}30)` }}
-                      stroke={CHART_COLORS.prs}
-                      strokeOpacity={0.3}
-                    />
-                    <Bar
-                      dataKey="issues"
-                      fill="url(#issueBarGradient)"
-                      radius={[10, 10, 0, 0]}
-                      barSize={12}
-                      style={{ filter: `drop-shadow(0 4px 6px ${CHART_COLORS.issues}30)` }}
-                      stroke={CHART_COLORS.issues}
-                      strokeOpacity={0.3}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
+                  <defs>
+                    <linearGradient id="prBarGradient" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor={CHART_COLORS.prs} stopOpacity={1} />
+                      <stop offset="20%" stopColor="#ffffff" stopOpacity={0.4} />
+                      <stop offset="50%" stopColor={CHART_COLORS.prs} stopOpacity={0.9} />
+                      <stop offset="100%" stopColor={CHART_COLORS.prs} stopOpacity={0.8} />
+                    </linearGradient>
+                    <linearGradient id="issueBarGradient" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor={CHART_COLORS.issues} stopOpacity={1} />
+                      <stop offset="20%" stopColor="#ffffff" stopOpacity={0.4} />
+                      <stop offset="50%" stopColor={CHART_COLORS.issues} stopOpacity={0.9} />
+                      <stop offset="100%" stopColor={CHART_COLORS.issues} stopOpacity={0.8} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="#ffffff"
+                    opacity={0.05}
+                    vertical={false}
+                  />
+                  <XAxis
+                    dataKey="name"
+                    stroke="#ffffff"
+                    opacity={0.2}
+                    tick={{ fill: "#ffffff", opacity: 0.6, fontSize: 11 }}
+                    tickLine={false}
+                    axisLine={false}
+                    angle={-45}
+                    textAnchor="end"
+                    height={60}
+                  />
+                  <YAxis
+                    stroke="#ffffff"
+                    opacity={0.2}
+                    tick={{ fill: "#ffffff", opacity: 0.4, fontSize: 12 }}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "#1A1528",
+                      border: "1px solid rgba(255,255,255,0.1)",
+                      borderRadius: "12px",
+                      color: "#fff",
+                    }}
+                    cursor={{ fill: "rgba(255,255,255,0.05)" }}
+                  />
+                  <Bar
+                    dataKey="prs"
+                    fill="url(#prBarGradient)"
+                    radius={[10, 10, 0, 0]}
+                    barSize={12}
+                    style={{ filter: `drop-shadow(0 4px 6px ${CHART_COLORS.prs}30)` }}
+                    stroke={CHART_COLORS.prs}
+                    strokeOpacity={0.3}
+                  />
+                  <Bar
+                    dataKey="issues"
+                    fill="url(#issueBarGradient)"
+                    radius={[10, 10, 0, 0]}
+                    barSize={12}
+                    style={{ filter: `drop-shadow(0 4px 6px ${CHART_COLORS.issues}30)` }}
+                    stroke={CHART_COLORS.issues}
+                    strokeOpacity={0.3}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
               )}
             </div>
           </div>
@@ -1280,125 +1280,125 @@ export default function AnalyticsPage() {
                       data={stats.activityByMonth}
                       margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
                     >
-                      <CartesianGrid
-                        strokeDasharray="3 3"
-                        stroke="#ffffff"
-                        opacity={0.05}
-                        vertical={false}
-                      />
-                      <XAxis
-                        dataKey="month"
-                        stroke="#ffffff"
-                        opacity={0.2}
-                        tick={{ fill: "#ffffff", opacity: 0.4, fontSize: 12 }}
-                        tickLine={false}
-                        axisLine={false}
-                        dy={10}
-                      />
-                      <YAxis
-                        stroke="#ffffff"
-                        opacity={0.2}
-                        tick={{ fill: "#ffffff", opacity: 0.4, fontSize: 12 }}
-                        tickLine={false}
-                        axisLine={false}
-                      />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: "#1A1528",
-                          border: "1px solid rgba(255,255,255,0.1)",
-                          borderRadius: "12px",
-                          boxShadow: "0 4px 20px rgba(0,0,0,0.5)",
-                          color: "#fff",
-                        }}
-                        itemStyle={{ color: "#fff" }}
-                        cursor={{ fill: "rgba(255,255,255,0.05)" }}
-                      />
-                      <Bar
-                        dataKey="prs"
-                        fill={CHART_COLORS.prs}
-                        radius={[4, 4, 0, 0]}
-                        maxBarSize={20}
-                        style={{ filter: `drop-shadow(0 2px 4px ${CHART_COLORS.prs}40)` }}
-                      />
-                      <Bar
-                        dataKey="issues"
-                        fill={CHART_COLORS.issues}
-                        radius={[4, 4, 0, 0]}
-                        maxBarSize={20}
-                        style={{ filter: `drop-shadow(0 2px 4px ${CHART_COLORS.issues}40)` }}
-                      />
-                    </BarChart>
-                  ) : (
-                    <AreaChart
-                      data={stats.activityByMonth}
-                      margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-                    >
-                      <defs>
-                        <linearGradient id="prGradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor={CHART_COLORS.prsGradientStart} stopOpacity={0.6} />
-                          <stop offset="50%" stopColor={CHART_COLORS.prs} stopOpacity={0.4} />
-                          <stop offset="100%" stopColor={CHART_COLORS.prsGradientEnd} stopOpacity={0} />
-                        </linearGradient>
-                        <linearGradient id="issueGradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor={CHART_COLORS.issuesGradientStart} stopOpacity={0.6} />
-                          <stop offset="50%" stopColor={CHART_COLORS.issues} stopOpacity={0.4} />
-                          <stop offset="100%" stopColor={CHART_COLORS.issuesGradientEnd} stopOpacity={0} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid
-                        strokeDasharray="3 3"
-                        stroke="#ffffff"
-                        opacity={0.05}
-                        vertical={false}
-                      />
-                      <XAxis
-                        dataKey="month"
-                        stroke="#ffffff"
-                        opacity={0.2}
-                        tick={{ fill: "#ffffff", opacity: 0.4, fontSize: 12 }}
-                        tickLine={false}
-                        axisLine={false}
-                        dy={10}
-                      />
-                      <YAxis
-                        stroke="#ffffff"
-                        opacity={0.2}
-                        tick={{ fill: "#ffffff", opacity: 0.4, fontSize: 12 }}
-                        tickLine={false}
-                        axisLine={false}
-                      />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: "#1A1528",
-                          border: "1px solid rgba(255,255,255,0.1)",
-                          borderRadius: "12px",
-                          boxShadow: "0 4px 20px rgba(0,0,0,0.5)",
-                          color: "#fff",
-                        }}
-                        itemStyle={{ color: "#fff" }}
-                        cursor={{ fill: "rgba(255,255,255,0.05)" }}
-                      />
-                      <Area
-                        type="monotone"
-                        dataKey="prs"
-                        stroke={CHART_COLORS.prs}
-                        strokeWidth={3}
-                        fill="url(#prGradient)"
-                        fillOpacity={1}
-                        style={{ filter: `drop-shadow(0 0 8px ${CHART_COLORS.prs}80)` }}
-                      />
-                      <Area
-                        type="monotone"
-                        dataKey="issues"
-                        stroke={CHART_COLORS.issues}
-                        strokeWidth={3}
-                        fill="url(#issueGradient)"
-                        fillOpacity={1}
-                        style={{ filter: `drop-shadow(0 0 8px ${CHART_COLORS.issues}80)` }}
-                      />
-                    </AreaChart>
-                  )}
-                </ResponsiveContainer>
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="#ffffff"
+                      opacity={0.05}
+                      vertical={false}
+                    />
+                    <XAxis
+                      dataKey="month"
+                      stroke="#ffffff"
+                      opacity={0.2}
+                      tick={{ fill: "#ffffff", opacity: 0.4, fontSize: 12 }}
+                      tickLine={false}
+                      axisLine={false}
+                      dy={10}
+                    />
+                    <YAxis
+                      stroke="#ffffff"
+                      opacity={0.2}
+                      tick={{ fill: "#ffffff", opacity: 0.4, fontSize: 12 }}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "#1A1528",
+                        border: "1px solid rgba(255,255,255,0.1)",
+                        borderRadius: "12px",
+                        boxShadow: "0 4px 20px rgba(0,0,0,0.5)",
+                        color: "#fff",
+                      }}
+                      itemStyle={{ color: "#fff" }}
+                      cursor={{ fill: "rgba(255,255,255,0.05)" }}
+                    />
+                    <Bar
+                      dataKey="prs"
+                      fill={CHART_COLORS.prs}
+                      radius={[4, 4, 0, 0]}
+                      maxBarSize={20}
+                      style={{ filter: `drop-shadow(0 2px 4px ${CHART_COLORS.prs}40)` }}
+                    />
+                    <Bar
+                      dataKey="issues"
+                      fill={CHART_COLORS.issues}
+                      radius={[4, 4, 0, 0]}
+                      maxBarSize={20}
+                      style={{ filter: `drop-shadow(0 2px 4px ${CHART_COLORS.issues}40)` }}
+                    />
+                  </BarChart>
+                ) : (
+                  <AreaChart
+                    data={stats.activityByMonth}
+                    margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                  >
+                    <defs>
+                      <linearGradient id="prGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor={CHART_COLORS.prsGradientStart} stopOpacity={0.6} />
+                        <stop offset="50%" stopColor={CHART_COLORS.prs} stopOpacity={0.4} />
+                        <stop offset="100%" stopColor={CHART_COLORS.prsGradientEnd} stopOpacity={0} />
+                      </linearGradient>
+                      <linearGradient id="issueGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor={CHART_COLORS.issuesGradientStart} stopOpacity={0.6} />
+                        <stop offset="50%" stopColor={CHART_COLORS.issues} stopOpacity={0.4} />
+                        <stop offset="100%" stopColor={CHART_COLORS.issuesGradientEnd} stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="#ffffff"
+                      opacity={0.05}
+                      vertical={false}
+                    />
+                    <XAxis
+                      dataKey="month"
+                      stroke="#ffffff"
+                      opacity={0.2}
+                      tick={{ fill: "#ffffff", opacity: 0.4, fontSize: 12 }}
+                      tickLine={false}
+                      axisLine={false}
+                      dy={10}
+                    />
+                    <YAxis
+                      stroke="#ffffff"
+                      opacity={0.2}
+                      tick={{ fill: "#ffffff", opacity: 0.4, fontSize: 12 }}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "#1A1528",
+                        border: "1px solid rgba(255,255,255,0.1)",
+                        borderRadius: "12px",
+                        boxShadow: "0 4px 20px rgba(0,0,0,0.5)",
+                        color: "#fff",
+                      }}
+                      itemStyle={{ color: "#fff" }}
+                      cursor={{ fill: "rgba(255,255,255,0.05)" }}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="prs"
+                      stroke={CHART_COLORS.prs}
+                      strokeWidth={3}
+                      fill="url(#prGradient)"
+                      fillOpacity={1}
+                      style={{ filter: `drop-shadow(0 0 8px ${CHART_COLORS.prs}80)` }}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="issues"
+                      stroke={CHART_COLORS.issues}
+                      strokeWidth={3}
+                      fill="url(#issueGradient)"
+                      fillOpacity={1}
+                      style={{ filter: `drop-shadow(0 0 8px ${CHART_COLORS.issues}80)` }}
+                    />
+                  </AreaChart>
+                )}
+              </ResponsiveContainer>
               )}
             </div>
           </div>
@@ -1406,8 +1406,65 @@ export default function AnalyticsPage() {
 
       </div >
 
+      {/* Recent Activities */}
+      <div className="rounded-3xl bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 p-6 shadow-lg mb-8">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h3 className="text-lg font-semibold text-white">Recent Activities</h3>
+            <p className="text-sm text-white/40">Your recent actions and updates</p>
+          </div>
+        </div>
+        <div 
+          className="max-h-[600px] overflow-y-auto pr-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-white/10 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:hover:bg-white/20"
+          style={{
+            scrollbarWidth: 'thin',
+            scrollbarColor: 'rgba(255,255,255,0.1) transparent',
+          }}
+        >
+          {loadingActivities ? (
+            <div className="flex items-center justify-center py-12">
+              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2" style={{ borderColor: CHART_COLORS.prs }}></div>
+              <p className="ml-3 text-white/50">Loading activities...</p>
+            </div>
+          ) : recentActivities.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-12 text-white/40">
+              <Activity className="w-12 h-12 mb-3 opacity-30" />
+              <p>No recent activities</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {recentActivities.map((activity) => {
+                const { Icon, color } = getActivityIcon(activity.action)
+                return (
+                  <div
+                    key={activity._id}
+                    className="flex items-start gap-4 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 hover:bg-white/10 transition-all group"
+                  >
+                    <div
+                      className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+                      style={{ backgroundColor: `${color}20` }}
+                    >
+                      <Icon className="w-5 h-5" style={{ color }} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-white mb-1">
+                        {formatActivityMessage(activity)}
+                      </p>
+                      <div className="flex items-center gap-2 text-xs text-white/40">
+                        <Clock className="w-3 h-3" />
+                        <span>{getTimeAgo(activity.createdAt)}</span>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* Main Tabs */}
-      <div className="mb-8">
+      < div className="mb-8" >
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-white/10 pb-1">
           <div className="flex gap-6">
             <button
@@ -1576,7 +1633,7 @@ export default function AnalyticsPage() {
       </div >
 
       {/* Content */}
-      <div className="bg-[#1A1528]/40 backdrop-blur-xl border border-white/5 rounded-2xl p-6 shadow-lg min-h-[200px] mb-8">
+      < div className="bg-[#1A1528]/40 backdrop-blur-xl border border-white/5 rounded-2xl p-6 shadow-lg min-h-[400px]" >
         {
           programAnalytics ? (
             <>
@@ -1734,70 +1791,7 @@ export default function AnalyticsPage() {
               )}
             </div>
           )}
-      </div>
-
-      {/* Recent Activities */}
-      <div className="rounded-2xl bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 p-6 md:p-8 shadow-lg mb-8">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h3 className="text-xl font-semibold text-white mb-1">Recent Activities</h3>
-            <p className="text-sm text-white/50">Your recent actions and updates</p>
-          </div>
-        </div>
-        <div
-          className="max-h-[600px] overflow-y-auto pr-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-white/10 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:hover:bg-white/20"
-          style={{
-            scrollbarWidth: 'thin',
-            scrollbarColor: 'rgba(255,255,255,0.1) transparent',
-          }}
-        >
-          {loadingActivities ? (
-            <div className="flex flex-col items-center justify-center py-16">
-              <div className="w-12 h-12 border-2 border-white/20 border-t-[#8b5cf6] rounded-full animate-spin mb-4 shadow-lg shadow-[#8b5cf6]/20" />
-              <p className="text-white/60 text-sm font-medium">Loading activities...</p>
-            </div>
-          ) : recentActivities.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-white/50">
-              <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mb-4 border border-white/10">
-                <Activity className="w-8 h-8 opacity-50" />
-              </div>
-              <p className="text-sm font-medium">No recent activities</p>
-              <p className="text-xs text-white/40 mt-1">Your activities will appear here</p>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {recentActivities.map((activity) => {
-                const { Icon, color } = getActivityIcon(activity.action)
-                return (
-                  <div
-                    key={activity._id}
-                    className="flex items-start gap-4 p-4 rounded-xl bg-[#1A1528]/40 backdrop-blur-sm border border-white/5 hover:border-white/10 hover:bg-[#1A1528]/60 transition-all duration-200 group"
-                  >
-                    <div
-                      className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 border border-white/10 shadow-sm"
-                      style={{
-                        backgroundColor: `${color}15`,
-                        borderColor: `${color}30`
-                      }}
-                    >
-                      <Icon className="w-5 h-5" style={{ color }} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-white mb-2 leading-relaxed">
-                        {formatActivityMessage(activity)}
-                      </p>
-                      <div className="flex items-center gap-2 text-xs text-white/50">
-                        <Clock className="w-3.5 h-3.5" />
-                        <span>{getTimeAgo(activity.createdAt)}</span>
-                      </div>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-        </div>
-      </div>
+      </div >
     </div >
   )
 }

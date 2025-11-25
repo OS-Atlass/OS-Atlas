@@ -25,6 +25,10 @@ const communitySuggestionRoutes = (await import("./routes/communitySuggestionRou
 const analyticsRoutes = (await import("./routes/analyticsRoutes.js")).default;
 const adminRoutes = (await import("./routes/adminRoutes.js")).default;
 const adminAuthRoutes = (await import("./routes/adminAuthRoutes.js")).default;
+const mentorRoutes = (await import("./routes/mentorRoutes.js")).default;
+const sessionRoutes = (await import("./routes/sessionRoutes.js")).default;
+const uploadRoutes = (await import("./routes/uploadRoutes.js")).default;
+const mentorSlotRoutes = (await import("./routes/mentorSlotRoutes.js")).default;
 
 const app: Express = express();
 
@@ -33,46 +37,10 @@ app.use(compression());
 
 // CORS configuration - allow credentials for cookie-based auth
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
-
-// Allow multiple origins for development and production
-const allowedOrigins = [
-  FRONTEND_URL,
-  "http://localhost:3000", // Local development
-  "https://os-atlas-main.vercel.app", // Vercel preview
-  "https://osatlas.tech", // Production domain
-  "https://www.osatlas.tech", // Production domain with www
-].filter(Boolean); // Remove any undefined values
-
 app.use(
   cors({
-    origin: (origin, callback) => {
-      // Allow requests with no origin (like mobile apps or curl requests)
-      if (!origin) {
-        console.log("CORS: Request with no origin, allowing");
-        return callback(null, true);
-      }
-      
-      console.log(`CORS: Checking origin: ${origin}`);
-      console.log(`CORS: Allowed origins:`, allowedOrigins);
-      
-      // Check if origin is in allowed list
-      if (allowedOrigins.includes(origin)) {
-        console.log(`CORS: Origin ${origin} is allowed`);
-        callback(null, true);
-      } else {
-        // For development, allow localhost variations
-        if (origin.startsWith("http://localhost:") || origin.startsWith("https://localhost:")) {
-          console.log(`CORS: Localhost origin ${origin} is allowed`);
-          callback(null, true);
-        } else {
-          console.log(`CORS: Origin ${origin} is NOT allowed`);
-          callback(new Error(`Not allowed by CORS: ${origin}`));
-        }
-      }
-    },
+    origin: FRONTEND_URL,
     credentials: true, // Allow cookies to be sent
-    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
   })
 );
 
@@ -153,6 +121,12 @@ app.use("/api/community-suggestions", communitySuggestionRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/admin-auth", adminAuthRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/mentor", mentorRoutes);
+app.use("/api/sessions", sessionRoutes);
+app.use("/api/upload", uploadRoutes);
+app.use("/api/mentor-slots", mentorSlotRoutes);
+// Serve uploaded files
+app.use("/uploads", express.static("uploads"));
 
 const PORT = process.env.PORT || 4000;
 

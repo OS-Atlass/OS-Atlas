@@ -7,6 +7,10 @@ import Wishlist from "../models/Wishlist.js";
 import EmailAlert from "../models/EmailAlert.js";
 import DailyStat from "../models/DailyStat.js";
 import Activity from "../models/Activity.js";
+import MentorApplication from "../models/MentorApplication.js";
+import { supabaseAdmin } from "../config/supabase.js";
+import { sendEmail } from "../utils/emailService.js";
+import crypto from "crypto";
 
 const router = express.Router();
 
@@ -569,6 +573,241 @@ router.put("/users/:id", async (req: Request, res: Response) => {
     console.error("Error updating user:", error);
     res.status(500).json({
       error: "Error updating user",
+      message: error.message,
+    });
+  }
+});
+
+/**
+ * GET /api/admin/mentors/applications
+ * Get all mentor applications (admin only)
+ */
+router.get("/mentors/applications", async (req: Request, res: Response) => {
+  try {
+    const { status } = req.query;
+
+    const filter: any = {};
+    if (status) {
+      filter.status = status;
+    }
+
+    const applications = await MentorApplication.find(filter)
+      .sort({ createdAt: -1 })
+      .lean();
+
+    res.json({
+      applications,
+      count: applications.length,
+    });
+  } catch (error: any) {
+    console.error("Error fetching mentor applications:", error);
+    res.status(500).json({
+      error: "Failed to fetch applications",
+      message: error.message,
+    });
+  }
+});
+
+/**
+ * POST /api/admin/mentors/approve
+ * Approve a mentor application and create user account (admin only)
+ */
+router.post("/mentors/approve", async (req: Request, res: Response) => {
+  try {
+    const { applicationId } = req.body;
+
+    if (!applicationId) {
+      return res.status(400).json({
+        error: "Missing application ID",
+        message: "Application ID is required",
+      });
+    }
+
+    // Fetch the application
+    const application = await MentorApplication.findById(applicationId);
+
+    if (!application) {
+      return res.status(404).json({
+        error: "Application not found",
+        message: "The specified application does not exist",
+      });
+    }
+
+    if (application.status !== "PENDING") {
+      return res.status(400).json({
+        error: "Invalid application status",
+        message: `Application is already ${application.status.toLowerCase()}`,
+      });
+    }
+
+    // Check if user already exists
+    const existingUser = await User.findOne({ email: application.email });
+
+    if (existingUser) {
+      return res.status(400).json({
+        error: "User already exists",
+        message: "A user with this email already exists",
+      });
+    }
+
+    // Generate random password (12 characters, alphanumeric only)
+    // Use crypto for secure random generation
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    let randomPassword = "";
+    for (let i = 0; i < 12; i++) {
+      randomPassword += chars.charAt(Math.floor(crypto.randomBytes(1)[0] % chars.length));
+    }
+
+    // Create Supabase user
+    if (!supabaseAdmin) {
+      return res.status(500).json({
+        error: "Supabase not configured",
+        message: "Supabase admin client is not available",
+      });
+    }
+
+    const { data: supabaseUser, error: supabaseError } =
+      await supabaseAdmin.auth.admin.createUser({
+        email: application.email,
+        password: randomPassword,
+        email_confirm: true, // Skip email verification since admin approves
+        user_metadata: {
+          fullName: application.fullName,
+          type: application.type,
+        },
+      });
+
+    if (supabaseError || !supabaseUser?.user) {
+      console.error("Error creating Supabase user:", supabaseError);
+      return res.status(500).json({
+        error: "Failed to create user account",
+        message: supabaseError?.message || "Unknown error creating Supabase user",
+      });
+    }
+
+    // Create MongoDB user document
+    const newUser = new User({
+      supabaseId: supabaseUser.user.id,
+      email: application.email,
+      username: application.email.split("@")[0] + "_" + Date.now().toString().slice(-6), // Generate unique username
+      avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${application.email}`,
+      provider: "local",
+      isEmailVerified: true,
+      isMentor: true, // Mark as mentor
+    });
+
+    await newUser.save();
+
+    // Update application status
+    application.status = "APPROVED";
+    await application.save();
+
+    // Send welcome email with password
+    const emailSent = await sendEmail({
+      to: application.email,
+      subject: "Welcome to OS Atlas - Your Mentor Application is Approved!",
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+          <h2 style="color: #333;">Welcome to OS Atlas, ${application.fullName}!</h2>
+          <p style="color: #666; font-size: 16px;">Great news! Your mentor application has been approved.</p>
+          <p style="color: #666; font-size: 16px;">You can now log in to your account using the following credentials:</p>
+          <div style="background-color: #f5f5f5; border-radius: 8px; padding: 20px; margin: 30px 0;">
+            <p style="margin: 10px 0;"><strong>Email:</strong> ${application.email}</p>
+            <p style="margin: 10px 0;"><strong>Password:</strong> <code style="background-color: #e0e0e0; padding: 4px 8px; border-radius: 4px; font-family: monospace;">${randomPassword}</code></p>
+          </div>
+          <p style="color: #666; font-size: 14px;"><strong>⚠️ Important:</strong> Please change your password after your first login for security.</p>
+          <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}/login" 
+             style="display: inline-block; padding: 12px 24px; background-color: #4F46E5; color: white; text-decoration: none; border-radius: 6px; margin-top: 16px;">
+            Log In to OS Atlas
+          </a>
+          <p style="color: #999; font-size: 12px; margin-top: 30px;">If you didn't apply to be a mentor, please ignore this email.</p>
+        </div>
+      `,
+    });
+
+    if (!emailSent) {
+      console.warn(
+        `⚠️  Email not sent to ${application.email}. Password: ${randomPassword}`
+      );
+      // Still return success, but log the password for manual sharing
+    }
+
+    res.json({
+      message: "Application approved successfully",
+      userId: newUser._id,
+      emailSent,
+      // In development, return password for testing (remove in production)
+      ...(process.env.NODE_ENV !== "production" && { password: randomPassword }),
+    });
+  } catch (error: any) {
+    console.error("Error approving mentor application:", error);
+    res.status(500).json({
+      error: "Failed to approve application",
+      message: error.message,
+    });
+  }
+});
+
+/**
+ * POST /api/admin/mentors/reject
+ * Reject a mentor application (admin only)
+ */
+router.post("/mentors/reject", async (req: Request, res: Response) => {
+  try {
+    const { applicationId, reason } = req.body;
+
+    if (!applicationId) {
+      return res.status(400).json({
+        error: "Missing application ID",
+        message: "Application ID is required",
+      });
+    }
+
+    // Fetch the application
+    const application = await MentorApplication.findById(applicationId);
+
+    if (!application) {
+      return res.status(404).json({
+        error: "Application not found",
+        message: "The specified application does not exist",
+      });
+    }
+
+    if (application.status !== "PENDING") {
+      return res.status(400).json({
+        error: "Invalid application status",
+        message: `Application is already ${application.status.toLowerCase()}`,
+      });
+    }
+
+    // Update application status
+    application.status = "REJECTED";
+    await application.save();
+
+    // Send rejection email
+    const emailSent = await sendEmail({
+      to: application.email,
+      subject: "OS Atlas - Mentor Application Update",
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+          <h2 style="color: #333;">Thank You for Your Interest</h2>
+          <p style="color: #666; font-size: 16px;">Dear ${application.fullName},</p>
+          <p style="color: #666; font-size: 16px;">Thank you for applying to become a mentor on OS Atlas. After careful review, we regret to inform you that we are unable to approve your application at this time.</p>
+          ${reason ? `<p style="color: #666; font-size: 16px;"><strong>Reason:</strong> ${reason}</p>` : ""}
+          <p style="color: #666; font-size: 16px;">We appreciate your interest and encourage you to apply again in the future as our program grows.</p>
+          <p style="color: #999; font-size: 12px; margin-top: 30px;">If you have any questions, please feel free to reach out to our support team.</p>
+        </div>
+      `,
+    });
+
+    res.json({
+      message: "Application rejected successfully",
+      emailSent,
+    });
+  } catch (error: any) {
+    console.error("Error rejecting mentor application:", error);
+    res.status(500).json({
+      error: "Failed to reject application",
       message: error.message,
     });
   }

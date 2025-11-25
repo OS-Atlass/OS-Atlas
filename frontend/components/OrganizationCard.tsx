@@ -13,7 +13,6 @@ interface OrganizationCardProps {
   onCompareToggle?: (orgId: string, checked: boolean) => void
   isSelected?: boolean
   showWishlist?: boolean
-  priority?: boolean // For above-the-fold images
 }
 
 // Memoize program color function
@@ -52,7 +51,6 @@ const OrganizationCard = memo(function OrganizationCard({
   onCompareToggle,
   isSelected = false,
   showWishlist = true,
-  priority = false,
 }: OrganizationCardProps) {
   const pathname = usePathname()
   const router = useRouter()
@@ -78,7 +76,7 @@ const OrganizationCard = memo(function OrganizationCard({
   }
 
   return (
-    <div className="group relative bg-card/50 dark:bg-[#271E37]/40 backdrop-blur-md rounded-xl p-4 sm:p-5 border border-border dark:border-[#8A6FA0]/30 shadow-lg hover:shadow-xl hover:border-accent dark:hover:border-[#8A6FA0]/50 transition-all duration-200 h-full flex flex-col overflow-hidden">
+    <div className="group relative bg-[#271E37]/40 backdrop-blur-md rounded-xl p-4 sm:p-5 border border-[#8A6FA0]/30 shadow-lg hover:shadow-xl hover:border-[#8A6FA0]/50 transition-all duration-200 h-full flex flex-col overflow-hidden">
       {/* Top-right actions - Fixed positioning to prevent overlap */}
       <div className="absolute top-2 right-2 sm:top-3 sm:right-3 flex flex-col items-end gap-1.5 z-20">
         {showWishlist && (
@@ -91,10 +89,8 @@ const OrganizationCard = memo(function OrganizationCard({
         {onCompareToggle && (
           <button
             onClick={handleCompareClick}
-            className={`p-2 rounded-full hover:bg-accent/20 dark:hover:bg-accent transition-colors ${
-              isSelected
-                ? "text-accent dark:text-[#8A6FA0]"
-                : "text-muted-foreground dark:text-white/70 hover:text-foreground dark:hover:text-white"
+            className={`p-2 rounded-full hover:bg-accent transition-colors ${
+              isSelected ? "text-[#8A6FA0]" : "text-white/70 hover:text-white"
             }`}
             title={
               isSelected
@@ -123,14 +119,13 @@ const OrganizationCard = memo(function OrganizationCard({
         {/* Logo and Name - Fixed to prevent overlap */}
         <div className="flex items-start gap-2 sm:gap-3 mb-3 pr-12 sm:pr-14">
           {organization.image_url ? (
-            <div className="flex-shrink-0 w-14 h-14 sm:w-16 sm:h-16 relative rounded-lg overflow-hidden bg-muted/50 dark:bg-[#271E37]/60">
+            <div className="flex-shrink-0 w-14 h-14 sm:w-16 sm:h-16 relative rounded-lg overflow-hidden bg-[#271E37]/60">
               <Image
                 src={organization.image_url}
                 alt={`${organization.name || "Organization"} logo`}
                 fill
                 className="object-contain"
-                loading={priority ? "eager" : "eager"}
-                priority={priority}
+                loading="lazy"
                 quality={90}
                 sizes="(max-width: 640px) 56px, 64px"
                 style={{
@@ -140,21 +135,20 @@ const OrganizationCard = memo(function OrganizationCard({
                 onError={(e) => {
                   e.currentTarget.style.display = "none"
                 }}
-                fetchPriority={priority ? "high" : "auto"}
               />
             </div>
           ) : (
-            <div className="flex-shrink-0 w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-accent/20 to-primary/20 dark:from-[#533F67]/30 dark:to-[#8A6FA0]/30 rounded-lg flex items-center justify-center text-foreground dark:text-white text-sm sm:text-base font-bold border border-border dark:border-[#8A6FA0]/30">
+            <div className="flex-shrink-0 w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-[#533F67]/30 to-[#8A6FA0]/30 rounded-lg flex items-center justify-center text-white text-sm sm:text-base font-bold border border-[#8A6FA0]/30">
               {(organization.name || "UN").substring(0, 2).toUpperCase()}
             </div>
           )}
           <div className="flex-1 min-w-0">
-            <h3 className="font-bold text-sm sm:text-base text-foreground dark:text-white line-clamp-2 mb-1 group-hover:text-accent dark:group-hover:text-[#B899D6] transition-colors leading-tight">
+            <h3 className="font-bold text-sm sm:text-base text-white line-clamp-2 mb-1 group-hover:text-[#B899D6] transition-colors leading-tight">
               {organization.name || "Unnamed Organization"}
             </h3>
             {organization.category && (
               <span
-                className="inline-block px-1.5 py-0.5 text-[10px] font-medium text-accent dark:text-[#B899D6] bg-accent/20 dark:bg-[#8A6FA0]/20 border border-accent/30 dark:border-[#8A6FA0]/30 rounded"
+                className="inline-block px-1.5 py-0.5 text-[10px] font-medium text-[#B899D6] bg-[#8A6FA0]/20 border border-[#8A6FA0]/30 rounded"
                 title={organization.category}
               >
                 {limitCategoryWords(organization.category, 2)}
@@ -164,7 +158,7 @@ const OrganizationCard = memo(function OrganizationCard({
         </div>
 
         {/* Description */}
-        <p className="text-xs text-muted-foreground dark:text-white/70 mb-3 line-clamp-2 leading-relaxed">
+        <p className="text-xs text-white/70 mb-3 line-clamp-2 leading-relaxed">
           {organization.description}
         </p>
 
@@ -245,7 +239,7 @@ const OrganizationCard = memo(function OrganizationCard({
                       .map((year) => (
                         <span
                           key={year}
-                          className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-muted/50 dark:bg-[#271E37]/60 text-muted-foreground dark:text-white/80 border border-border dark:border-[#8A6FA0]/30 flex-shrink-0"
+                          className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-[#271E37]/60 text-white/80 border border-[#8A6FA0]/30 flex-shrink-0"
                         >
                           {year}
                         </span>
@@ -253,7 +247,7 @@ const OrganizationCard = memo(function OrganizationCard({
                   {participation.years &&
                     Array.isArray(participation.years) &&
                     participation.years.length > 4 && (
-                      <span className="px-1.5 py-0.5 text-[10px] text-muted-foreground dark:text-white/50">
+                      <span className="px-1.5 py-0.5 text-[10px] text-white/50">
                         +{participation.years.length - 4}
                       </span>
                     )}
@@ -264,7 +258,7 @@ const OrganizationCard = memo(function OrganizationCard({
 
         {/* Technologies */}
         {organization.technologies && organization.technologies.length > 0 && (
-          <div className="flex flex-wrap gap-1 pt-3 border-t border-border dark:border-[#8A6FA0]/20 mt-auto min-w-0">
+          <div className="flex flex-wrap gap-1 pt-3 border-t border-[#8A6FA0]/20 mt-auto min-w-0">
             {organization.technologies.slice(0, 5).map((tech, index) => {
               const normalizedTech = normalizeTechnologyName(tech)
               if (!normalizedTech) return null
@@ -272,7 +266,7 @@ const OrganizationCard = memo(function OrganizationCard({
               return (
                 <span
                   key={index}
-                  className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-muted/50 dark:bg-[#271E37]/60 text-muted-foreground dark:text-white/80 border border-border dark:border-[#8A6FA0]/30 flex-shrink-0 flex items-center gap-1"
+                  className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-[#271E37]/60 text-white/80 border border-[#8A6FA0]/30 flex-shrink-0 flex items-center gap-1"
                   title={tech}
                 >
                   {logoUrl && (
@@ -294,7 +288,7 @@ const OrganizationCard = memo(function OrganizationCard({
               )
             })}
             {organization.technologies.length > 5 && (
-              <span className="px-1.5 py-0.5 text-[10px] text-muted-foreground dark:text-white/50 flex-shrink-0">
+              <span className="px-1.5 py-0.5 text-[10px] text-white/50 flex-shrink-0">
                 +{organization.technologies.length - 5}
               </span>
             )}

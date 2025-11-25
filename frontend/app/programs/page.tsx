@@ -257,29 +257,29 @@ export default function CompareProgramsPage() {
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-4xl font-bold mb-3">
-          <span className="bg-gradient-to-r from-foreground via-[#8A6FA0] to-foreground dark:from-white dark:via-[#B899D6] dark:to-white bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
             Compare Open Source Programs
           </span>
         </h1>
-        <p className="text-lg text-muted-foreground dark:text-white/70">
+        <p className="text-lg text-white/70">
           Find the perfect program for you by comparing eligibility, stipends,
           focus areas, and application processes
         </p>
       </div>
 
       {/* Comparison Table */}
-      <div className="bg-card/50 dark:bg-[#271E37]/40 backdrop-blur-md border border-border dark:border-[#8A6FA0]/30 rounded-lg shadow-lg overflow-hidden">
+      <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg shadow-lg overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse">
             <thead>
-              <tr className="bg-muted/50 dark:bg-[#533F67]/40 border-b-2 border-border dark:border-[#8A6FA0]/30">
-                <th className="text-left p-4 font-semibold text-foreground dark:text-white sticky left-0 bg-muted/50 dark:bg-[#533F67]/40 z-10 min-w-[200px]">
+              <tr className="bg-[#533F67]/40 border-b-2 border-[#8A6FA0]/30">
+                <th className="text-left p-4 font-semibold text-white sticky left-0 bg-[#533F67]/40 z-10 min-w-[200px]">
                   Feature
                 </th>
                 {programData.map((program) => (
                   <th
                     key={program.program}
-                    className={`p-4 text-center min-w-[250px] bg-card/50 dark:bg-[#271E37]/60 border-l border-border dark:border-[#8A6FA0]/30`}
+                    className={`p-4 text-center min-w-[250px] bg-[#271E37]/60 border-l border-[#8A6FA0]/30`}
                   >
                     <div className="flex flex-col items-center gap-2">
                       <div className="relative w-12 h-12 flex items-center justify-center mb-1">
@@ -302,7 +302,7 @@ export default function CompareProgramsPage() {
                       >
                         {program.program}
                       </div>
-                      <div className="text-xs font-medium text-muted-foreground dark:text-white/70">
+                      <div className="text-xs font-medium text-white/70">
                         {program.name}
                       </div>
                     </div>
@@ -312,17 +312,17 @@ export default function CompareProgramsPage() {
             </thead>
             <tbody>
               {/* Eligibility Row */}
-              <tr className="border-b border-border dark:border-[#8A6FA0]/30 hover:bg-muted/30 dark:hover:bg-[#271E37]/40 transition-colors">
-                <td className="p-4 font-semibold text-foreground dark:text-white sticky left-0 bg-card/50 dark:bg-[#271E37]/40 z-10">
+              <tr className="border-b border-[#8A6FA0]/30 hover:bg-[#271E37]/40 transition-colors">
+                <td className="p-4 font-semibold text-white sticky left-0 bg-[#271E37]/40 z-10">
                   <div className="flex items-center gap-2">
-                    <Info className="w-4 h-4 text-muted-foreground dark:text-white/70" />
+                    <Info className="w-4 h-4 text-white/70" />
                     Eligibility
                   </div>
                 </td>
                 {programData.map((program) => (
                   <td
                     key={program.program}
-                    className="p-4 border-l border-border dark:border-[#8A6FA0]/30"
+                    className="p-4 border-l border-[#8A6FA0]/30"
                   >
                     <ul className="space-y-2">
                       {program.eligibility.map((item, idx) => (
@@ -331,9 +331,7 @@ export default function CompareProgramsPage() {
                           className="flex items-start gap-2 text-sm"
                         >
                           <CheckCircle2 className="w-4 h-4 text-[#34A853] mt-0.5 flex-shrink-0" />
-                          <span className="text-foreground/90 dark:text-white/90">
-                            {item}
-                          </span>
+                          <span className="text-white/90">{item}</span>
                         </li>
                       ))}
                     </ul>
@@ -342,27 +340,27 @@ export default function CompareProgramsPage() {
               </tr>
 
               {/* Stipend Amount Row */}
-              <tr className="border-b border-border dark:border-[#8A6FA0]/30 hover:bg-muted/30 dark:hover:bg-[#271E37]/40 transition-colors">
-                <td className="p-4 font-semibold text-foreground dark:text-white sticky left-0 bg-card/50 dark:bg-[#271E37]/40 z-10">
+              <tr className="border-b border-[#8A6FA0]/30 hover:bg-[#271E37]/40 transition-colors">
+                <td className="p-4 font-semibold text-white sticky left-0 bg-[#271E37]/40 z-10">
                   <div className="flex items-center gap-2">
-                    <Info className="w-4 h-4 text-muted-foreground dark:text-white/70" />
+                    <Info className="w-4 h-4 text-white/70" />
                     Stipend Amount
                   </div>
                 </td>
                 {programData.map((program) => (
                   <td
                     key={program.program}
-                    className="p-4 border-l border-border dark:border-[#8A6FA0]/30"
+                    className="p-4 border-l border-[#8A6FA0]/30"
                   >
                     <div className="space-y-2">
-                      <div className="text-lg font-bold text-foreground dark:text-white">
+                      <div className="text-lg font-bold text-white">
                         {program.stipend.amount}
                       </div>
-                      <div className="text-sm text-muted-foreground dark:text-white/70">
+                      <div className="text-sm text-white/70">
                         {program.stipend.currency}
                       </div>
                       {program.stipend.notes && (
-                        <div className="text-xs text-muted-foreground dark:text-white/60 italic mt-1">
+                        <div className="text-xs text-white/60 italic mt-1">
                           {program.stipend.notes}
                         </div>
                       )}
@@ -372,23 +370,23 @@ export default function CompareProgramsPage() {
               </tr>
 
               {/* Program Focus Row */}
-              <tr className="border-b border-border dark:border-[#8A6FA0]/30 hover:bg-muted/30 dark:hover:bg-[#271E37]/40 transition-colors">
-                <td className="p-4 font-semibold text-foreground dark:text-white sticky left-0 bg-card/50 dark:bg-[#271E37]/40 z-10">
+              <tr className="border-b border-[#8A6FA0]/30 hover:bg-[#271E37]/40 transition-colors">
+                <td className="p-4 font-semibold text-white sticky left-0 bg-[#271E37]/40 z-10">
                   <div className="flex items-center gap-2">
-                    <Info className="w-4 h-4 text-muted-foreground dark:text-white/70" />
+                    <Info className="w-4 h-4 text-white/70" />
                     Program Focus
                   </div>
                 </td>
                 {programData.map((program) => (
                   <td
                     key={program.program}
-                    className="p-4 border-l border-border dark:border-[#8A6FA0]/30"
+                    className="p-4 border-l border-[#8A6FA0]/30"
                   >
                     <div className="flex flex-wrap gap-2">
                       {program.programFocus.map((focus, idx) => (
                         <span
                           key={idx}
-                          className={`px-3 py-1 rounded-full text-xs font-medium bg-[#8A6FA0]/10 dark:bg-[#8A6FA0]/20 text-foreground dark:text-white border border-[#8A6FA0]/30 dark:border-[#8A6FA0]/40`}
+                          className={`px-3 py-1 rounded-full text-xs font-medium bg-[#8A6FA0]/20 text-white border border-[#8A6FA0]/40`}
                         >
                           {focus}
                         </span>
@@ -399,10 +397,10 @@ export default function CompareProgramsPage() {
               </tr>
 
               {/* Application Process Row */}
-              <tr className="border-b border-border dark:border-[#8A6FA0]/30">
-                <td className="p-4 font-semibold text-foreground dark:text-white sticky left-0 bg-card/50 dark:bg-[#271E37]/40 z-10 align-top">
+              <tr className="border-b border-[#8A6FA0]/30">
+                <td className="p-4 font-semibold text-white sticky left-0 bg-[#271E37]/40 z-10 align-top">
                   <div className="flex items-center gap-2">
-                    <Info className="w-4 h-4 text-muted-foreground dark:text-white/70" />
+                    <Info className="w-4 h-4 text-white/70" />
                     Application Process
                   </div>
                 </td>
@@ -419,13 +417,13 @@ export default function CompareProgramsPage() {
                   return (
                     <td
                       key={program.program}
-                      className="p-4 border-l border-border dark:border-[#8A6FA0]/30"
+                      className="p-4 border-l border-[#8A6FA0]/30"
                     >
                       <button
                         onClick={toggleRow}
                         className="w-full text-left flex items-center justify-between group mb-2"
                       >
-                        <span className="font-medium text-foreground dark:text-white group-hover:text-[#8A6FA0] dark:group-hover:text-[#B899D6] transition-colors">
+                        <span className="font-medium text-white group-hover:text-[#B899D6] transition-colors">
                           View Details
                         </span>
                         <ChevronDown
