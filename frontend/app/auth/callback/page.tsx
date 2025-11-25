@@ -126,6 +126,22 @@ function AuthCallbackContent() {
           console.log("Sending verify-session request with isLogin:", isLogin)
           console.log("API_BASE_URL:", API_BASE_URL)
 
+          // First check if backend is reachable
+          try {
+            const healthCheck = await fetch(`${API_BASE_URL}/health`, {
+              method: "GET",
+              signal: AbortSignal.timeout(5000), // 5 second timeout
+            })
+            if (!healthCheck.ok) {
+              throw new Error("Backend health check failed")
+            }
+          } catch (healthError) {
+            console.error("Backend health check failed:", healthError)
+            throw new Error(
+              `Cannot connect to backend server at ${API_BASE_URL}. Please ensure the backend is running on port 4000.`
+            )
+          }
+
           const response = await fetch(
             `${API_BASE_URL}/api/supabase-auth/verify-session`,
             {
@@ -134,6 +150,7 @@ function AuthCallbackContent() {
                 "Content-Type": "application/json",
               },
               credentials: "include", // Important: allows cookies to be sent/received
+              signal: AbortSignal.timeout(10000), // 10 second timeout
               body: JSON.stringify({
                 access_token: accessToken,
                 isLogin: isLogin, // Pass whether this is a login attempt
@@ -192,6 +209,33 @@ function AuthCallbackContent() {
           const data = await response.json()
 
           if (data.user && data.accessToken) {
+            // Check if this was a mentor login attempt
+            const mentorLoginAttempt = localStorage.getItem("mentor_login_attempt") === "true"
+            
+            // If user clicked "Login as Mentor" but is not a mentor, redirect with error
+            if (mentorLoginAttempt && !data.user.isMentor) {
+              localStorage.removeItem("mentor_login_attempt")
+              localStorage.removeItem("auth_redirect")
+              router.push(
+                `/login?error=not_mentor&message=${encodeURIComponent("You are not a mentor. Please use the regular login options.")}`
+              )
+              return
+            }
+            
+            // If user is a mentor but did NOT use "Login as Mentor" button, redirect with error
+            if (!mentorLoginAttempt && data.user.isMentor) {
+              localStorage.removeItem("auth_redirect")
+              router.push(
+                `/login?error=mentor_login_required&message=${encodeURIComponent("You are a mentor. Please use the 'Login as Mentor' button with Google OAuth.")}`
+              )
+              return
+            }
+            
+            // Clear mentor login attempt flag if set
+            if (mentorLoginAttempt) {
+              localStorage.removeItem("mentor_login_attempt")
+            }
+            
             // Check if this is signup and user already exists
             const isSignup = searchParams.get("signup") === "true"
             // Backend sets isNewUser to false if user exists, true if new user
@@ -243,9 +287,9 @@ function AuthCallbackContent() {
             backgroundPrefetchAlerts(data.accessToken)
             backgroundPrefetchComparisons()
 
-            // Get redirect URL from localStorage (stored before OAuth) or default to dashboard
+            // Get redirect URL from backend response (for mentor redirect) or localStorage or default to dashboard
             const storedRedirect = localStorage.getItem("auth_redirect")
-            const redirectUrl = validateRedirectPath(storedRedirect)
+            const redirectUrl = validateRedirectPath(data.redirectPath || storedRedirect)
             localStorage.removeItem("auth_redirect") // Clear after use
 
             // Wait for AuthContext to process the token
@@ -301,13 +345,20 @@ function AuthCallbackContent() {
 
           if (err instanceof Error) {
             // Handle network errors specifically
-            if (err.message === "Failed to fetch" || err.name === "TypeError") {
+            if (
+              err.message === "Failed to fetch" ||
+              err.name === "TypeError" ||
+              err.message.includes("Cannot connect to backend") ||
+              err.message.includes("timeout")
+            ) {
               errorMessage = "backend_connection_failed"
+              const errorDetails = err.message || "Unknown error"
               console.error(
                 "Failed to connect to backend server. Is the backend running?",
                 {
                   API_BASE_URL,
-                  error: err.message,
+                  error: errorDetails,
+                  hint: "Make sure the backend server is running on port 4000. Run 'npm run dev' in the backend directory.",
                 }
               )
             } else {

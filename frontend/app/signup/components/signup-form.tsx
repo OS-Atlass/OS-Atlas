@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Checkbox } from "@/components/ui/checkbox"
 import Link from "next/link"
 import { cn } from "@/lib/utils"
 
@@ -34,6 +35,7 @@ export function SignupForm() {
     email: "",
     password: "",
     confirmPassword: "",
+    wantToBeMentor: false,
   })
 
   // Calculate password strength
@@ -381,6 +383,7 @@ export function SignupForm() {
                       </Button>
                     </div>
                   </div>
+
                 </motion.div>
               ) : (
                 <motion.div
@@ -592,6 +595,20 @@ export function SignupForm() {
                     Google
                   </Button>
                 </div>
+
+                <p className="text-xs text-center text-muted-foreground">
+                  Want to mentor students? Click below to fill out a comprehensive mentor application form.
+                </p>
+
+                <Link href="/mentor/register">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full bg-card border-primary/20 text-foreground hover:bg-primary/10 hover:border-primary/40 hover:text-foreground"
+                  >
+                    Become a Mentor
+                  </Button>
+                </Link>
               </>
             )}
           </form>

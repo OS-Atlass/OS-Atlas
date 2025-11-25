@@ -1,8 +1,9 @@
 "use client"
 
-import { useMemo, Suspense } from "react"
+import { useMemo, Suspense, useEffect } from "react"
 import { useSearchParams } from "next/navigation"
 import { LoginForm } from "@/app/login/components/login-form"
+import { toast } from "sonner"
 
 function LoginPageContent() {
   const searchParams = useSearchParams()
@@ -24,10 +25,30 @@ function LoginPageContent() {
       authentication_failed: "Authentication failed. Please try again.",
       no_token: "No authentication token received. Please try again.",
       verification_failed: "Verification failed. Please try again.",
+      not_mentor: "You are not a mentor.",
+      mentor_login_required: "You are a mentor. Please use the 'Login as Mentor' button with Google OAuth.",
     }
     return (
       errorMessages[errorParam] || "An error occurred during authentication."
     )
+  }, [searchParams])
+
+  // Show toast for not_mentor and mentor_login_required errors
+  useEffect(() => {
+    const errorParam = searchParams.get("error")
+    const errorMessage = searchParams.get("message")
+    
+    if (errorParam === "not_mentor") {
+      const message = errorMessage 
+        ? decodeURIComponent(errorMessage)
+        : "You are not a mentor."
+      toast.error(message)
+    } else if (errorParam === "mentor_login_required") {
+      const message = errorMessage 
+        ? decodeURIComponent(errorMessage)
+        : "You are a mentor. Please use the 'Login as Mentor' button with Google OAuth."
+      toast.error(message)
+    }
   }, [searchParams])
 
   return (

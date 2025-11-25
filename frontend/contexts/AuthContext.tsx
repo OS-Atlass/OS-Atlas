@@ -75,17 +75,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const checkAuth = useCallback(
     async (force = false) => {
       const token = getToken()
+      const authProvider = localStorage.getItem("authProvider")
+      const cachedUser = localStorage.getItem("user")
 
-      // If no token, clear user and return
-      if (!token) {
+      // For cookie-based auth (local provider), we don't need a token in localStorage
+      // Check if we have cached user with local provider first
+      if (authProvider === "local" && cachedUser && !token) {
+        try {
+          const parsedUser = JSON.parse(cachedUser)
+          setUser(parsedUser)
+          console.log("✅ AuthContext: Using cached user for local auth")
+          // Still verify in background
+          // Continue to verification below
+        } catch (e) {
+          console.error("Failed to parse cached user:", e)
+        }
+      }
+
+      // If no token and not local auth, clear user and return
+      if (!token && authProvider !== "local") {
         console.log("❌ AuthContext: No token found")
         setUser(null)
         setLoading(false)
         return
       }
-
-      // Get cached user once at the start (used multiple times in this function)
-      const cachedUser = localStorage.getItem("user")
 
       // If we have a cached user, set it immediately (optimistic update)
       // This ensures UI shows user data while verification happens in background
@@ -118,7 +131,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       // If we have a cached user and token, and we've verified before, skip verification unless forced
       // BUT: Always verify if we don't have a user set yet (first login scenario)
-      if (!force && hasVerifiedOnce.current && token && cachedUser && user) {
+      // Also skip this optimization for local auth (cookie-based) to ensure fresh verification
+      if (!force && hasVerifiedOnce.current && token && cachedUser && user && authProvider !== "local") {
         console.log("⏸️ AuthContext: Using cached user, skipping verification")
         try {
           const parsedUser = JSON.parse(cachedUser)

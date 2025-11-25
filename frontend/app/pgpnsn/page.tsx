@@ -144,6 +144,7 @@ export default function AdminDashboard() {
       <AdminSidebar
         pendingCount={pendingCount}
         pendingShowcaseCount={pendingShowcaseCount}
+        pendingMentorCount={0}
       />
 
       <div className="flex-1 overflow-auto ml-64">

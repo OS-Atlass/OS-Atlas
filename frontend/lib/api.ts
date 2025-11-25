@@ -1720,3 +1720,450 @@ export const fetchUserActivities = async (
     throw new Error("Failed to fetch user activities: Unknown error")
   }
 }
+
+// ==================== MENTOR API FUNCTIONS ====================
+
+export interface Slot {
+  _id: string
+  mentorId: string | { _id: string; username: string; email: string; avatar?: string }
+  startTime: string
+  endTime: string
+  isBooked: boolean
+  sessionId?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface Session {
+  _id: string
+  mentorId: string | { _id: string; username: string; email: string; avatar?: string }
+  menteeId: string | { _id: string; username: string; email: string; avatar?: string }
+  slotId: string | { startTime: string; endTime: string }
+  startTime: string
+  endTime: string
+  status: "PENDING" | "ACCEPTED" | "REJECTED" | "COMPLETED" | "CANCELLED"
+  meetingLink?: string
+  rejectionReason?: string
+  cancellationReason?: string
+  rescheduledFrom?: string
+  rescheduledTo?: string
+  createdAt: string
+  updatedAt: string
+}
+
+/**
+ * Submit a mentor application
+ */
+export async function submitMentorApplication(
+  token: string,
+  data: {
+    fullName: string
+    bio: string
+    expertise: string[]
+    experience: string
+    githubUrl?: string
+    linkedinUrl?: string
+    whyMentor: string
+    weeklyAvailability: string
+  }
+): Promise<{ message: string; application: MentorApplication }> {
+  const response = await fetch(`${API_BASE_URL}/api/mentor/apply`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to submit application" }))
+    throw new Error(error.error || "Failed to submit mentor application")
+  }
+
+  return response.json()
+}
+
+/**
+ * Get mentor application status
+ */
+export async function getMentorApplicationStatus(
+  token: string
+): Promise<{ application: MentorApplication }> {
+  const response = await fetch(`${API_BASE_URL}/api/mentor/application/status`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    if (response.status === 404) {
+      return { application: null as any }
+    }
+    const error = await response.json().catch(() => ({ error: "Failed to fetch application" }))
+    throw new Error(error.error || "Failed to fetch application status")
+  }
+
+  return response.json()
+}
+
+/**
+ * Create a slot (mentor only)
+ */
+export async function createSlot(
+  token: string,
+  data: { startTime: string; endTime: string }
+): Promise<{ message: string; slot: Slot }> {
+  const response = await fetch(`${API_BASE_URL}/api/mentor/slots`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to create slot" }))
+    const errorObj = new Error(error.error || error.message || "Failed to create slot")
+    // Attach response data for better error handling
+    ;(errorObj as any).response = { data: error }
+    throw errorObj
+  }
+
+  return response.json()
+}
+
+/**
+ * Get all slots for mentor
+ */
+export async function getMentorSlots(token: string): Promise<{ slots: Slot[] }> {
+  const response = await fetch(`${API_BASE_URL}/api/mentor/slots`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to fetch slots" }))
+    throw new Error(error.error || "Failed to fetch slots")
+  }
+
+  return response.json()
+}
+
+/**
+ * Get available slots for booking
+ */
+export async function getAvailableSlots(mentorId?: string): Promise<{ slots: Slot[] }> {
+  const url = new URL(`${API_BASE_URL}/api/mentor/slots/available`)
+  if (mentorId) {
+    url.searchParams.append("mentorId", mentorId)
+  }
+
+  const response = await fetch(url.toString())
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to fetch available slots" }))
+    throw new Error(error.error || "Failed to fetch available slots")
+  }
+
+  return response.json()
+}
+
+/**
+ * Delete a slot (mentor only)
+ */
+export async function deleteSlot(token: string, slotId: string): Promise<{ message: string }> {
+  const response = await fetch(`${API_BASE_URL}/api/mentor/slots/${slotId}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to delete slot" }))
+    throw new Error(error.error || "Failed to delete slot")
+  }
+
+  return response.json()
+}
+
+/**
+ * Book a slot (student action)
+ */
+export async function bookSlot(
+  token: string,
+  slotId: string
+): Promise<{ message: string; session: Session }> {
+  const response = await fetch(`${API_BASE_URL}/api/mentor/book`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ slotId }),
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to book slot" }))
+    throw new Error(error.error || "Failed to book slot")
+  }
+
+  return response.json()
+}
+
+/**
+ * Get sessions (for mentor or student)
+ */
+export async function getSessions(
+  token: string,
+  role?: "mentor" | "student",
+  status?: string
+): Promise<{ sessions: Session[] }> {
+  const url = new URL(`${API_BASE_URL}/api/mentor/sessions`)
+  if (role) url.searchParams.append("role", role)
+  if (status) url.searchParams.append("status", status)
+
+  const response = await fetch(url.toString(), {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to fetch sessions" }))
+    throw new Error(error.error || "Failed to fetch sessions")
+  }
+
+  return response.json()
+}
+
+/**
+ * Accept a session (mentor only)
+ */
+export async function acceptSession(
+  token: string,
+  sessionId: string,
+  meetingLink?: string
+): Promise<{ message: string; session: Session }> {
+  const response = await fetch(`${API_BASE_URL}/api/mentor/sessions/${sessionId}/accept`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ meetingLink }),
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to accept session" }))
+    throw new Error(error.error || "Failed to accept session")
+  }
+
+  return response.json()
+}
+
+/**
+ * Reject a session (mentor only)
+ */
+export async function rejectSession(
+  token: string,
+  sessionId: string,
+  rejectionReason?: string
+): Promise<{ message: string; session: Session }> {
+  const response = await fetch(`${API_BASE_URL}/api/mentor/sessions/${sessionId}/reject`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ rejectionReason }),
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to reject session" }))
+    throw new Error(error.error || "Failed to reject session")
+  }
+
+  return response.json()
+}
+
+/**
+ * Reschedule a session (mentor only)
+ */
+export async function rescheduleSession(
+  token: string,
+  sessionId: string,
+  data: { newStartTime: string; newEndTime: string; meetingLink?: string }
+): Promise<{ message: string; session: Session }> {
+  const response = await fetch(`${API_BASE_URL}/api/mentor/sessions/${sessionId}/reschedule`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to reschedule session" }))
+    throw new Error(error.error || "Failed to reschedule session")
+  }
+
+  return response.json()
+}
+
+/**
+ * Cancel a session (mentor or student)
+ */
+export async function cancelSession(
+  token: string,
+  sessionId: string,
+  cancellationReason?: string
+): Promise<{ message: string; session: Session }> {
+  const response = await fetch(`${API_BASE_URL}/api/mentor/sessions/${sessionId}/cancel`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ cancellationReason }),
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to cancel session" }))
+    throw new Error(error.error || "Failed to cancel session")
+  }
+
+  return response.json()
+}
+
+/**
+ * Register as a mentor (public route, no auth required)
+ */
+export async function registerMentor(formData: FormData): Promise<{ message: string; application: any }> {
+  const response = await fetch(`${API_BASE_URL}/api/mentor/register`, {
+    method: "POST",
+    body: formData,
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to register" }))
+    throw new Error(error.error || error.message || "Failed to register as mentor")
+  }
+
+  return response.json()
+}
+
+/**
+ * Mentor Application types
+ */
+export interface MentorApplication {
+  _id: string
+  email: string
+  fullName: string
+  collegeName?: string
+  degree?: string
+  year?: string
+  major?: string
+  experience: string
+  openSourceContributions?: string
+  githubUrl?: string
+  linkedinUrl?: string
+  resumePath?: string
+  bio?: string
+  expertise?: string[]
+  whyMentor?: string
+  weeklyAvailability?: string
+  additionalInfo?: string
+  status: "PENDING" | "APPROVED" | "REJECTED"
+  userId?: {
+    _id: string
+    username: string
+    email: string
+  }
+  reviewedBy?: {
+    _id: string
+    username: string
+    email: string
+  }
+  reviewedAt?: string
+  reviewNotes?: string
+  createdAt: string
+  updatedAt: string
+}
+
+/**
+ * Fetch mentor applications (admin only)
+ */
+export async function fetchMentorApplications(
+  token: string,
+  status?: "PENDING" | "APPROVED" | "REJECTED"
+): Promise<{ applications: MentorApplication[] }> {
+  const url = status
+    ? `${API_BASE_URL}/api/mentor/applications?status=${status}`
+    : `${API_BASE_URL}/api/mentor/applications`
+  
+  const response = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to fetch applications" }))
+    throw new Error(error.error || "Failed to fetch mentor applications")
+  }
+
+  return response.json()
+}
+
+/**
+ * Approve mentor application (admin only)
+ */
+export async function approveMentorApplication(
+  token: string,
+  applicationId: string
+): Promise<{ message: string; application: MentorApplication }> {
+  const response = await fetch(`${API_BASE_URL}/api/mentor/applications/${applicationId}/approve`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to approve application" }))
+    throw new Error(error.error || error.message || "Failed to approve mentor application")
+  }
+
+  return response.json()
+}
+
+/**
+ * Reject mentor application (admin only)
+ */
+export async function rejectMentorApplication(
+  token: string,
+  applicationId: string,
+  reviewNotes?: string
+): Promise<{ message: string; application: MentorApplication }> {
+  const response = await fetch(`${API_BASE_URL}/api/mentor/applications/${applicationId}/reject`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ reviewNotes }),
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to reject application" }))
+    throw new Error(error.error || error.message || "Failed to reject mentor application")
+  }
+
+  return response.json()
+}
+
