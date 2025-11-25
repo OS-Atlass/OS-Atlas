@@ -435,7 +435,9 @@ export default function AdminBugReportsPage() {
                   <Label className="text-white/90">Status</Label>
                   <Select
                     value={newStatus}
-                    onValueChange={(value: "pending" | "in_progress" | "resolved" | "rejected") => setNewStatus(value)}
+                    onValueChange={(
+                      value: "pending" | "in_progress" | "resolved" | "rejected"
+                    ) => setNewStatus(value)}
                   >
                     <SelectTrigger className="bg-[#271E37] border-[#8A6FA0]/30 text-white">
                       <SelectValue />
@@ -452,7 +454,9 @@ export default function AdminBugReportsPage() {
                   <Label className="text-white/90">Priority</Label>
                   <Select
                     value={newPriority}
-                    onValueChange={(value: "low" | "medium" | "high" | "critical") => setNewPriority(value)}
+                    onValueChange={(
+                      value: "low" | "medium" | "high" | "critical"
+                    ) => setNewPriority(value)}
                   >
                     <SelectTrigger className="bg-[#271E37] border-[#8A6FA0]/30 text-white">
                       <SelectValue />
