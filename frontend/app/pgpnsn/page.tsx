@@ -6,6 +6,7 @@ import {
   fetchAdminStats,
   fetchAdminSuggestions,
   fetchAdminShowcaseProjects,
+  fetchMentorApplications,
   AuthError,
 } from "@/lib/api"
 import { useAdminInactivity } from "@/hooks/useAdminInactivity"
@@ -59,6 +60,7 @@ export default function AdminDashboard() {
   const [error, setError] = useState<string | null>(null)
   const [pendingCount, setPendingCount] = useState(0)
   const [pendingShowcaseCount, setPendingShowcaseCount] = useState(0)
+  const [pendingMentorCount, setPendingMentorCount] = useState(0)
 
   // Monitor inactivity - logout after 10 seconds of no activity
   useAdminInactivity()
@@ -77,12 +79,16 @@ export default function AdminDashboard() {
     const loadStats = async () => {
       try {
         setLoading(true)
-        const [statsData, suggestionsData, showcaseData] = await Promise.all([
+        const [statsData, suggestionsData, showcaseData, mentorApplicationsData] = await Promise.all([
           fetchAdminStats(adminToken),
           fetchAdminSuggestions(adminToken, "pending"),
           fetchAdminShowcaseProjects(adminToken).catch((error) => {
             console.error("Error fetching admin showcase projects:", error)
             return { projects: [] }
+          }),
+          fetchMentorApplications(adminToken, "PENDING").catch((error) => {
+            console.error("Error fetching mentor applications:", error)
+            return { applications: [] }
           }),
         ])
         setStats(statsData)
@@ -92,6 +98,7 @@ export default function AdminDashboard() {
           (p) => p.status === "pending"
         )
         setPendingShowcaseCount(pendingProjects.length)
+        setPendingMentorCount(mentorApplicationsData.applications.length)
       } catch (err: unknown) {
         console.error("Error loading admin stats:", err)
         const errorMessage =
@@ -144,7 +151,7 @@ export default function AdminDashboard() {
       <AdminSidebar
         pendingCount={pendingCount}
         pendingShowcaseCount={pendingShowcaseCount}
-        pendingMentorCount={0}
+        pendingMentorCount={pendingMentorCount}
       />
 
       <div className="flex-1 overflow-auto ml-64">

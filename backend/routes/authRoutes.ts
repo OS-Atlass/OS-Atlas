@@ -358,18 +358,20 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
       });
     }
 
-    // Check if user is a mentor - mentors must use Google OAuth via "Login as Mentor" button
-    if (user.isMentor) {
-      return res.status(403).json({
-        error: "mentor_login_required",
-        message: "You are a mentor. Please use the 'Login as Mentor' button with Google OAuth.",
-      });
-    }
-
+    // Validate password first to prevent account enumeration
     const isPasswordValid = await user.comparePassword(password);
     if (!isPasswordValid) {
       return res.status(401).json({
         error: "Invalid email or password",
+      });
+    }
+
+    // Check if user is a mentor - mentors must use Google OAuth via "Login as Mentor" button
+    // This check happens AFTER password validation to prevent information leakage
+    if (user.isMentor) {
+      return res.status(403).json({
+        error: "mentor_login_required",
+        message: "You are a mentor. Please use the 'Login as Mentor' button with Google OAuth.",
       });
     }
 

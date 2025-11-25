@@ -177,17 +177,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           console.log("✅ AuthContext: Token found, verifying...")
           const response = await verifyToken()
 
-          if (response && response.valid) {
-            console.log(
-              "✅ AuthContext: Token valid, user:",
-              response.user.username
-            )
-            setUser(response.user)
-            // Store user for persistence
-            localStorage.setItem("user", JSON.stringify(response.user))
-            hasVerifiedOnce.current = true
+          if (response) {
+            if (response.valid) {
+              console.log(
+                "✅ AuthContext: Token valid, user:",
+                response.user.username
+              )
+              setUser(response.user)
+              // Store user for persistence
+              localStorage.setItem("user", JSON.stringify(response.user))
+              hasVerifiedOnce.current = true
+            } else if (response.cached) {
+              // Unverified cached user - use it but log warning
+              console.warn(
+                "⚠️ AuthContext: Using unverified cached user data:",
+                response.user.username
+              )
+              setUser(response.user)
+              // Store user for persistence (but it's unverified)
+              localStorage.setItem("user", JSON.stringify(response.user))
+              hasVerifiedOnce.current = true
+              // Note: We keep the user logged in for UX, but they should re-verify
+              // The app should handle this gracefully and retry verification
+            } else {
+              console.log("❌ AuthContext: Token invalid")
+              setUser(null)
+              removeToken()
+              hasVerifiedOnce.current = false
+            }
           } else {
-            console.log("❌ AuthContext: Token invalid")
+            console.log("❌ AuthContext: No response from verification")
             setUser(null)
             removeToken()
             hasVerifiedOnce.current = false

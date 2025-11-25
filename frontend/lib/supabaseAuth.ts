@@ -161,6 +161,7 @@ export interface User {
 export interface AuthResponse {
   user: User
   valid: boolean
+  cached?: boolean // Indicates this is unverified cached data
   accessToken?: string
   refreshToken?: string
 }
@@ -615,13 +616,14 @@ export async function verifyToken(): Promise<AuthResponse | null> {
           }
           return data
         } else if (cachedUser) {
-          // If verification fails but we have cached user, return it (optimistic)
-          // This allows the app to work even if verification endpoint is temporarily unavailable
+          // If verification fails and we have cached user, return with a flag
+          // indicating this is unverified cached data
           try {
             const parsedUser = JSON.parse(cachedUser)
             return {
               user: parsedUser,
-              valid: true,
+              valid: false,
+              cached: true,
             }
           } catch {
             // Ignore parse errors
@@ -629,13 +631,15 @@ export async function verifyToken(): Promise<AuthResponse | null> {
         }
       } catch (error) {
         console.error("Cookie-based verification failed:", error)
-        // If verification fails but we have cached user, return it (optimistic)
+        // If verification fails and we have cached user, return with a flag
+        // indicating this is unverified cached data
         if (cachedUser) {
           try {
             const parsedUser = JSON.parse(cachedUser)
             return {
               user: parsedUser,
-              valid: true,
+              valid: false,
+              cached: true,
             }
           } catch {
             // Ignore parse errors

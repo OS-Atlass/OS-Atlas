@@ -4,7 +4,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import { verifyToken, AuthRequest } from "../middleware/authMiddleware.js";
-import { adminMiddleware } from "../middleware/adminMiddleware.js";
+import { adminMiddleware, AdminRequest } from "../middleware/adminMiddleware.js";
 import User from "../models/User.js";
 import MentorApplication from "../models/MentorApplication.js";
 import Slot from "../models/Slot.js";
@@ -412,8 +412,8 @@ router.get("/applications", adminMiddleware, async (req: Request, res: Response)
 router.patch("/applications/:id/approve", adminMiddleware, async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const authReq = req as AuthRequest;
-    const adminId = authReq.user?.id;
+    const adminReq = req as AdminRequest;
+    const adminId = adminReq.admin?.id || adminReq.admin?._id;
 
     const application = await MentorApplication.findById(id);
     if (!application) {
@@ -550,8 +550,8 @@ router.patch("/applications/:id/reject", adminMiddleware, async (req: Request, r
   try {
     const { id } = req.params;
     const { reviewNotes } = req.body;
-    const authReq = req as AuthRequest;
-    const adminId = authReq.user?.id;
+    const adminReq = req as AdminRequest;
+    const adminId = adminReq.admin?.id || adminReq.admin?._id;
 
     const application = await MentorApplication.findById(id);
     if (!application) {
@@ -571,10 +571,13 @@ router.patch("/applications/:id/reject", adminMiddleware, async (req: Request, r
     await application.save();
 
     // Send notification email
-    const user = await User.findById(application.userId);
-    if (user) {
+    // Use user email if linked, otherwise fall back to application email
+    const user = application.userId ? await User.findById(application.userId) : null;
+    const recipientEmail = user?.email || application.email;
+    
+    if (recipientEmail) {
       await sendEmail({
-        to: user.email,
+        to: recipientEmail,
         subject: "Mentor Application Update - OS Atlas",
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
