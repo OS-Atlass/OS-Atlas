@@ -27,11 +27,14 @@ import { backgroundPrefetchAlerts } from "@/lib/alertsPrefetch"
 import { backgroundPrefetchComparisons } from "@/lib/comparisonPrefetch"
 import { backgroundPrefetchDashboardStats } from "@/lib/dashboardPrefetch"
 
+export type AuthStatus = "valid" | "cached" | "invalid" | "loading"
+
 interface AuthContextType {
   user: User | null
   token: string | null
   loading: boolean
   isAuthenticated: boolean
+  authStatus: AuthStatus // Explicit status: valid (verified), cached (unverified), invalid, or loading
   login: () => void
   logout: () => Promise<void>
   refreshUser: () => Promise<void>
@@ -43,6 +46,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
+  const [authStatus, setAuthStatus] = useState<AuthStatus>("loading")
   const router = useRouter()
   const pathname = usePathname()
 
@@ -96,6 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!token && authProvider !== "local") {
         console.log("❌ AuthContext: No token found")
         setUser(null)
+        setAuthStatus("invalid")
         setLoading(false)
         return
       }
@@ -166,9 +171,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
           // Get token again (in case it changed)
           const currentToken = getToken()
-          if (!currentToken) {
+          // For local (cookie-based) auth, we can't read the HTTP-only cookie here.
+          // Don't treat missing token as unauthenticated in that case.
+          if (!currentToken && authProvider !== "local") {
             console.log("❌ AuthContext: No token found")
             setUser(null)
+            setAuthStatus("invalid")
             setLoading(false)
             return
           }
@@ -184,6 +192,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 response.user.username
               )
               setUser(response.user)
+              setAuthStatus("valid")
               // Store user for persistence
               localStorage.setItem("user", JSON.stringify(response.user))
               hasVerifiedOnce.current = true
@@ -194,20 +203,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 response.user.username
               )
               setUser(response.user)
+              setAuthStatus("cached")
               // Store user for persistence (but it's unverified)
               localStorage.setItem("user", JSON.stringify(response.user))
               hasVerifiedOnce.current = true
               // Note: We keep the user logged in for UX, but they should re-verify
               // The app should handle this gracefully and retry verification
+              // Consumers can check authStatus === "cached" to handle unverified state
             } else {
               console.log("❌ AuthContext: Token invalid")
               setUser(null)
+              setAuthStatus("invalid")
               removeToken()
               hasVerifiedOnce.current = false
             }
           } else {
             console.log("❌ AuthContext: No response from verification")
             setUser(null)
+            setAuthStatus("invalid")
             removeToken()
             hasVerifiedOnce.current = false
           }
@@ -319,6 +332,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const handleTokenRemoved = () => {
       console.log("🔔 AuthContext: Token removed, clearing user state")
       setUser(null)
+      setAuthStatus("invalid")
       hasVerifiedOnce.current = false
       setLoading(false)
     }
@@ -338,6 +352,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     console.log("🔄 AuthContext: Logging out...")
     await authLogout()
     setUser(null)
+    setAuthStatus("invalid")
     router.push("/")
   }
 
@@ -469,6 +484,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     token,
     loading,
     isAuthenticated: !!user,
+    authStatus,
     login: () => router.push("/login"),
     logout: handleLogout,
     refreshUser: handleRefresh,
