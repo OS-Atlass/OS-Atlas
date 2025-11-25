@@ -146,8 +146,6 @@ function AuthCallbackContent() {
 
             console.error("Backend verification failed:", errorData)
 
-<<<<<<< HEAD
-=======
             // Handle rate limiting (429)
             if (response.status === 429) {
               const retryAfter = response.headers.get("Retry-After") || "60"
@@ -159,7 +157,6 @@ function AuthCallbackContent() {
               return
             }
 
->>>>>>> 8e9471626c5988ffb96c31c41b435256f1240d6c
             // If user not found during login, redirect with specific error
             if (response.status === 404 && isLogin) {
               // Determine provider name for better error message

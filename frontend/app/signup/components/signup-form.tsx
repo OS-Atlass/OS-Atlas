@@ -520,7 +520,7 @@ export function SignupForm() {
                           // Default to dashboard if no redirect specified
                           localStorage.setItem("auth_redirect", "/dashboard")
                         }
-                        
+
                         const { signInWithOAuth } = await import(
                           "@/lib/supabaseAuth"
                         )
@@ -558,7 +558,7 @@ export function SignupForm() {
                           // Default to dashboard if no redirect specified
                           localStorage.setItem("auth_redirect", "/dashboard")
                         }
-                        
+
                         const { signInWithOAuth } = await import(
                           "@/lib/supabaseAuth"
                         )
