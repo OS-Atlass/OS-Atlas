@@ -1,0 +1,68 @@
+name: Sync to Deployment Repo
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch: # Allow manual trigger
+  schedule:
+    # Optional: Sync every 6 hours as backup (in case webhook fails)
+    - cron: '0 */6 * * *'
+
+jobs:
+  sync:
+    name: Sync to Personal Deployment Repo
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout organization repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Fetch all history for proper syncing
+          token: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Configure Git
+        run: |
+          git config --global user.name "GitHub Actions Bot"
+          git config --global user.email "actions@github.com"
+      
+      - name: Add personal repo as remote
+        run: |
+          # Remove existing remote if any
+          git remote remove deployment 2>/dev/null || true
+          # Add personal repo as remote
+          git remote add deployment https://${{ secrets.DEPLOYMENT_REPO_TOKEN }}@github.com/${{ secrets.DEPLOYMENT_REPO }}.git
+      
+      - name: Fetch from personal repo
+        run: |
+          git fetch deployment || echo "Personal repo might be empty or doesn't exist yet"
+      
+      - name: Sync changes to personal repo
+        run: |
+          # Get current branch name
+          CURRENT_BRANCH=${GITHUB_REF#refs/heads/}
+          
+          # Check if personal repo has the branch
+          if git ls-remote --heads deployment $CURRENT_BRANCH | grep -q $CURRENT_BRANCH; then
+            echo "Branch $CURRENT_BRANCH exists in personal repo"
+            # Merge organization changes into personal repo
+            git push deployment $CURRENT_BRANCH:$CURRENT_BRANCH --force-with-lease
+          else
+            echo "Branch $CURRENT_BRANCH doesn't exist in personal repo, creating it"
+            # Push and create branch
+            git push deployment $CURRENT_BRANCH:$CURRENT_BRANCH
+          fi
+      
+      - name: Sync all tags
+        run: |
+          git push deployment --tags || echo "No tags to sync"
+      
+      - name: Summary
+        run: |
+          echo "✅ Successfully synced to personal deployment repo"
+          echo "📦 Repository: ${{ secrets.DEPLOYMENT_REPO }}"
+          echo "🌿 Branch: ${GITHUB_REF#refs/heads/}"
+          echo "🔗 Commit: ${{ github.sha }}"
+          echo "🔗 Personal Repo: https://github.com/${{ secrets.DEPLOYMENT_REPO }}"
+
