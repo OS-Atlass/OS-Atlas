@@ -64,6 +64,14 @@ export default function Footer() {
                   Organizations
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/pricing"
+                  className="text-muted-foreground dark:text-white/70 hover:text-[#8A6FA0] dark:hover:text-[#B899D6] transition-colors font-medium inline-block hover:translate-x-1 transform duration-300"
+                >
+                  Pricing
+                </Link>
+              </li>
             </ul>
           </div>
 

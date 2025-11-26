@@ -479,6 +479,28 @@ export function SignupForm() {
               </motion.div>
             )}
 
+            {!otpSent && (
+              <p className="text-xs text-center text-muted-foreground leading-relaxed">
+                By signing up, you consent to communication from OS Atlas.{" "}
+                <Link
+                  href="/terms-and-conditions"
+                  className="text-primary hover:underline"
+                  target="_blank"
+                >
+                  T&C
+                </Link>
+                {" "}and{" "}
+                <Link
+                  href="/privacy-policy"
+                  className="text-primary hover:underline"
+                  target="_blank"
+                >
+                  Privacy Policy
+                </Link>
+                {" "}apply.
+              </p>
+            )}
+
             <Button
               type="submit"
               className="w-full bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:scale-[1.02]"
