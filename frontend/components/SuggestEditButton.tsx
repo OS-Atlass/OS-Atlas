@@ -22,12 +22,14 @@ export default function SuggestEditButton({
       | "add_mentor_link"
       | "add_community_chat"
       | "update_description"
+      | "add_logo"
       | "add_other",
     suggestedValue: "",
     additionalInfo: "",
     linkUrl: "",
     linkLabel: "",
   })
+  const [logoPreview, setLogoPreview] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -47,6 +49,7 @@ export default function SuggestEditButton({
           | "add_mentor_link"
           | "add_community_chat"
           | "update_description"
+          | "add_logo"
           | "add_other"
         suggestedValue: string
         additionalInfo?: string
@@ -77,6 +80,7 @@ export default function SuggestEditButton({
         linkUrl: "",
         linkLabel: "",
       })
+      setLogoPreview(null)
     } catch (err) {
       alert(err instanceof Error ? err.message : "Failed to submit suggestion")
     } finally {
@@ -118,13 +122,18 @@ export default function SuggestEditButton({
             </label>
             <select
               value={formData.suggestionType}
-              onChange={(e) =>
+              onChange={(e) => {
+                const newType = e.target.value as typeof formData.suggestionType
                 setFormData({
                   ...formData,
-                  suggestionType: e.target
-                    .value as typeof formData.suggestionType,
+                  suggestionType: newType,
+                  suggestedValue: "", // Reset value when changing type
                 })
-              }
+                // Reset logo preview when changing away from logo type
+                if (newType !== "add_logo") {
+                  setLogoPreview(null)
+                }
+              }}
               className="w-full px-4 py-2.5 bg-[#1A1528]/60 backdrop-blur-sm border border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-[#b026ff]/50 focus:border-[#b026ff]/50 transition-all"
             >
               <option value="add_technology" className="bg-[#1A1528]">
@@ -138,6 +147,9 @@ export default function SuggestEditButton({
               </option>
               <option value="update_description" className="bg-[#1A1528]">
                 Update Description
+              </option>
+              <option value="add_logo" className="bg-[#1A1528]">
+                Add/Update Logo
               </option>
               <option value="add_other" className="bg-[#1A1528]">
                 Other
@@ -154,14 +166,19 @@ export default function SuggestEditButton({
                 "Community Chat Link"}
               {formData.suggestionType === "update_description" &&
                 "Updated Description"}
+              {formData.suggestionType === "add_logo" && "Logo Image URL"}
               {formData.suggestionType === "add_other" && "Suggestion"} *
             </label>
             <input
-              type="text"
+              type={formData.suggestionType === "add_logo" ? "url" : "text"}
               value={formData.suggestedValue}
-              onChange={(e) =>
+              onChange={(e) => {
                 setFormData({ ...formData, suggestedValue: e.target.value })
-              }
+                // Update logo preview for logo suggestions
+                if (formData.suggestionType === "add_logo") {
+                  setLogoPreview(e.target.value)
+                }
+              }}
               className="w-full px-4 py-2.5 bg-[#1A1528]/60 backdrop-blur-sm border border-white/10 rounded-lg text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#b026ff]/50 focus:border-[#b026ff]/50 transition-all"
               placeholder={
                 formData.suggestionType === "add_technology"
@@ -172,10 +189,53 @@ export default function SuggestEditButton({
                       ? "https://..."
                       : formData.suggestionType === "update_description"
                         ? "Enter updated description..."
-                        : "Enter your suggestion..."
+                        : formData.suggestionType === "add_logo"
+                          ? "https://example.com/logo.png"
+                          : "Enter your suggestion..."
               }
               required
             />
+            {/* Logo Preview */}
+            {formData.suggestionType === "add_logo" && logoPreview && (
+              <div className="mt-3 p-3 bg-[#1A1528]/40 border border-white/10 rounded-lg">
+                <p className="text-sm text-white/70 mb-2">Logo Preview:</p>
+                <div className="flex items-center gap-3">
+                  <div className="w-16 h-16 bg-white/5 border border-white/10 rounded-lg flex items-center justify-center overflow-hidden">
+                    <img
+                      src={logoPreview}
+                      alt="Logo preview"
+                      className="max-w-full max-h-full object-contain"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none"
+                        const nextEl = e.currentTarget
+                          .nextElementSibling as HTMLElement
+                        if (nextEl) nextEl.style.display = "block"
+                      }}
+                      onLoad={(e) => {
+                        e.currentTarget.style.display = "block"
+                        const nextEl = e.currentTarget
+                          .nextElementSibling as HTMLElement
+                        if (nextEl) nextEl.style.display = "none"
+                      }}
+                    />
+                    <div
+                      className="text-white/40 text-xs text-center p-2"
+                      style={{ display: "none" }}
+                    >
+                      Invalid Image URL
+                    </div>
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-xs text-white/60">
+                      Current logo will be replaced with this image
+                    </p>
+                    <p className="text-xs text-white/40 mt-1">
+                      Recommended: Square format, min 64x64px, PNG/JPG/SVG
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
           {(formData.suggestionType === "add_mentor_link" ||
             formData.suggestionType === "add_community_chat") && (

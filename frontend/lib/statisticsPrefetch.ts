@@ -48,16 +48,18 @@ export const saveStatisticsCache = (stats: StatisticsResponse): void => {
       stats,
       timestamp: Date.now(),
     }
-    
+
     globalStatsCache = cache
-    
+
     try {
       localStorage.setItem(STATS_CACHE_KEY, JSON.stringify(cache))
       console.log("✅ Statistics cache saved to localStorage")
     } catch (_storageError) {
-      console.warn("localStorage quota exceeded for statistics cache, clearing and retrying")
+      console.warn(
+        "localStorage quota exceeded for statistics cache, clearing and retrying"
+      )
       // Import emergency cleanup
-      import('./organizationsPrefetch').then(({ emergencyCacheCleanup }) => {
+      import("./organizationsPrefetch").then(({ emergencyCacheCleanup }) => {
         emergencyCacheCleanup()
         try {
           localStorage.setItem(STATS_CACHE_KEY, JSON.stringify(cache))
@@ -97,7 +99,8 @@ export const prefetchStatistics = async (): Promise<void> => {
   const cached = getCachedStatistics()
   if (cached) {
     const cacheAge = Date.now() - cached.timestamp
-    if (cacheAge < STATS_CACHE_DURATION / 2) { // Don't refetch if cache is less than 15 minutes old
+    if (cacheAge < STATS_CACHE_DURATION / 2) {
+      // Don't refetch if cache is less than 15 minutes old
       return Promise.resolve()
     }
   }
@@ -125,7 +128,7 @@ export const backgroundPrefetchStatistics = (): void => {
 
   // Use requestIdleCallback if available, otherwise setTimeout
   const scheduleWork = (callback: () => void) => {
-    if ('requestIdleCallback' in window) {
+    if ("requestIdleCallback" in window) {
       requestIdleCallback(callback, { timeout: 5000 })
     } else {
       setTimeout(callback, 1000)
@@ -135,7 +138,7 @@ export const backgroundPrefetchStatistics = (): void => {
   scheduleWork(() => {
     prefetchStatistics().catch((error) => {
       console.warn("Background statistics prefetch failed:", error)
-      
+
       // Retry once after 5 seconds
       setTimeout(() => {
         prefetchStatistics().catch(() => {

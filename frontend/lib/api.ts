@@ -752,6 +752,7 @@ export interface CommunitySuggestion {
     | "add_mentor_link"
     | "add_community_chat"
     | "update_description"
+    | "add_logo"
     | "add_other"
   field?: string
   currentValue?: string
@@ -791,6 +792,7 @@ export async function submitCommunitySuggestion(
       | "add_mentor_link"
       | "add_community_chat"
       | "update_description"
+      | "add_logo"
       | "add_other"
     field?: string
     currentValue?: string

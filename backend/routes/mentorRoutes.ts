@@ -574,7 +574,7 @@ router.patch("/applications/:id/reject", adminMiddleware, async (req: Request, r
     // Use user email if linked, otherwise fall back to application email
     const user = application.userId ? await User.findById(application.userId) : null;
     const recipientEmail = user?.email || application.email;
-    
+
     if (recipientEmail) {
       await sendEmail({
         to: recipientEmail,

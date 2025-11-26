@@ -32,10 +32,10 @@ import {
 } from "recharts"
 import { TreemapChart } from "@/components/statistics/TreemapChart"
 import { fetchStatistics, StatisticsResponse } from "@/lib/api"
-import { 
-  getCachedStatistics, 
+import {
+  getCachedStatistics,
   prefetchStatistics as utilPrefetchStatistics,
-  loadStatisticsCache 
+  loadStatisticsCache,
 } from "@/lib/statisticsPrefetch"
 
 // Cache for statistics data
@@ -260,7 +260,7 @@ export default function StatisticsPage() {
   useEffect(() => {
     // Load cache from localStorage first using the new utility
     const cached = loadStatisticsCache()
-    
+
     // If we have cached data, use it immediately for instant loading
     if (cached) {
       const filtered = filterStatistics(
@@ -274,11 +274,11 @@ export default function StatisticsPage() {
       setError(null)
       handledSynchronouslyRef.current = true
       console.log("✅ Instant load from cached statistics data")
-      
+
       // Update the global cache for other functions
       allStatisticsCache = cached
     }
-    
+
     // Always prefetch in background to keep cache fresh
     utilPrefetchStatistics().catch(() => {
       // Fallback to old method if new utility fails

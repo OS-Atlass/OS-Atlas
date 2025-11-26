@@ -14,7 +14,7 @@ import {
   saveAlertsCache,
   removeAlertFromCache,
   addAlertToCache,
-  loadAlertsCache
+  loadAlertsCache,
 } from "@/lib/alertsPrefetch"
 
 export default function EmailAlertsPage() {
@@ -43,7 +43,7 @@ export default function EmailAlertsPage() {
 
   const loadAlerts = async () => {
     if (!token) return
-    
+
     try {
       // Try to load from cache first - this should be instant
       const cachedAlerts = getCachedAlerts()
@@ -51,17 +51,20 @@ export default function EmailAlertsPage() {
         console.log("🔔 Loading email alerts from cache")
         setAlerts(cachedAlerts)
         setLoading(false)
-        
+
         // Start background refresh if cache is getting stale (no await)
         const cacheAge = Date.now() - (loadAlertsCache()?.timestamp || 0)
-        if (cacheAge > 5 * 60 * 1000) { // 5 minutes
+        if (cacheAge > 5 * 60 * 1000) {
+          // 5 minutes
           console.log("🔄 Background refreshing email alerts")
           fetchEmailAlerts(token)
-            .then(data => {
+            .then((data) => {
               saveAlertsCache(data.alerts)
               setAlerts(data.alerts)
             })
-            .catch(err => console.warn("Background alerts refresh failed:", err))
+            .catch((err) =>
+              console.warn("Background alerts refresh failed:", err)
+            )
         }
         return
       }
@@ -69,11 +72,10 @@ export default function EmailAlertsPage() {
       // If no cache, show loading and fetch data
       setLoading(true)
       const data = await fetchEmailAlerts(token)
-      
+
       // Save to cache
       saveAlertsCache(data.alerts)
       setAlerts(data.alerts)
-      
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load alerts")
     } finally {
@@ -86,7 +88,6 @@ export default function EmailAlertsPage() {
     if (!token) return
 
     try {
-
       const alertData: {
         alertType:
           | "program_announcement"
@@ -123,13 +124,13 @@ export default function EmailAlertsPage() {
       }
 
       const response = await createEmailAlert(token, alertData)
-      
+
       // Add new alert to cache
       addAlertToCache(response.alert)
-      
+
       // Update local state
-      setAlerts(prev => [...prev, response.alert])
-      
+      setAlerts((prev) => [...prev, response.alert])
+
       setShowForm(false)
       setFormData({
         alertType: "program_announcement",
@@ -147,12 +148,12 @@ export default function EmailAlertsPage() {
     if (!token) return
     try {
       await deleteEmailAlert(token, alertId)
-      
+
       // Remove alert from cache
       removeAlertFromCache(alertId)
-      
+
       // Update local state
-      setAlerts(prev => prev.filter(alert => alert._id !== alertId))
+      setAlerts((prev) => prev.filter((alert) => alert._id !== alertId))
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete alert")
     }

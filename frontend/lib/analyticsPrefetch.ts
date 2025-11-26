@@ -1,5 +1,10 @@
 // Analytics prefetching utility
-import { fetchProgramAnalytics, fetchUserActivities, ProgramAnalyticsResponse, UserActivity } from "@/lib/api"
+import {
+  fetchProgramAnalytics,
+  fetchUserActivities,
+  ProgramAnalyticsResponse,
+  UserActivity,
+} from "@/lib/api"
 import { safeSetItem } from "@/lib/cacheManager"
 
 const ANALYTICS_CACHE_KEY = "analytics_cache"
@@ -32,7 +37,7 @@ export const loadAnalyticsCache = (): AnalyticsCache => {
     if (stored) {
       const parsed = JSON.parse(stored) as AnalyticsCache
       const now = Date.now()
-      
+
       // Filter out expired entries
       const validEntries: AnalyticsCache = {}
       Object.entries(parsed).forEach(([program, cache]) => {
@@ -40,7 +45,7 @@ export const loadAnalyticsCache = (): AnalyticsCache => {
           validEntries[program] = cache
         }
       })
-      
+
       globalAnalyticsCache = validEntries
       return validEntries
     }
@@ -53,7 +58,10 @@ export const loadAnalyticsCache = (): AnalyticsCache => {
 }
 
 // Save analytics cache to localStorage
-export const saveAnalyticsCache = (program: string, data: ProgramAnalyticsResponse): void => {
+export const saveAnalyticsCache = (
+  program: string,
+  data: ProgramAnalyticsResponse
+): void => {
   if (typeof window === "undefined") return
 
   try {
@@ -61,8 +69,11 @@ export const saveAnalyticsCache = (program: string, data: ProgramAnalyticsRespon
       data,
       timestamp: Date.now(),
     }
-    
-    const success = safeSetItem(ANALYTICS_CACHE_KEY, JSON.stringify(globalAnalyticsCache))
+
+    const success = safeSetItem(
+      ANALYTICS_CACHE_KEY,
+      JSON.stringify(globalAnalyticsCache)
+    )
     if (success) {
       console.log(`✅ Analytics cache saved for program: ${program}`)
     }
@@ -105,10 +116,13 @@ export const saveUserActivitiesCache = (activities: UserActivity[]): void => {
       activities,
       timestamp: Date.now(),
     }
-    
+
     globalUserActivitiesCache = cache
-    
-    const success = safeSetItem(USER_ACTIVITIES_CACHE_KEY, JSON.stringify(cache))
+
+    const success = safeSetItem(
+      USER_ACTIVITIES_CACHE_KEY,
+      JSON.stringify(cache)
+    )
     if (success) {
       console.log("✅ User activities cache saved")
     }
@@ -118,7 +132,9 @@ export const saveUserActivitiesCache = (activities: UserActivity[]): void => {
 }
 
 // Get cached analytics for a program
-export const getCachedAnalytics = (program: string): ProgramAnalyticsResponse | null => {
+export const getCachedAnalytics = (
+  program: string
+): ProgramAnalyticsResponse | null => {
   if (globalAnalyticsCache[program]) {
     const cache = globalAnalyticsCache[program]
     const cacheAge = Date.now() - cache.timestamp
@@ -151,9 +167,12 @@ export const getCachedUserActivities = (): UserActivity[] | null => {
 }
 
 // Prefetch analytics for a specific program
-export const prefetchAnalytics = async (token: string, program: string): Promise<void> => {
+export const prefetchAnalytics = async (
+  token: string,
+  program: string
+): Promise<void> => {
   const cacheKey = `analytics_${program}`
-  
+
   // If already prefetching, return existing promise
   if (prefetchPromises.has(cacheKey)) {
     return prefetchPromises.get(cacheKey)!
@@ -162,8 +181,10 @@ export const prefetchAnalytics = async (token: string, program: string): Promise
   // Check if we already have fresh cache
   const cached = getCachedAnalytics(program)
   if (cached) {
-    const cacheAge = Date.now() - (globalAnalyticsCache[program]?.timestamp || 0)
-    if (cacheAge < ANALYTICS_CACHE_DURATION / 2) { // Don't refetch if cache is less than 7.5 minutes old
+    const cacheAge =
+      Date.now() - (globalAnalyticsCache[program]?.timestamp || 0)
+    if (cacheAge < ANALYTICS_CACHE_DURATION / 2) {
+      // Don't refetch if cache is less than 7.5 minutes old
       return Promise.resolve()
     }
   }
@@ -171,7 +192,10 @@ export const prefetchAnalytics = async (token: string, program: string): Promise
   const promise = (async () => {
     try {
       console.log(`📊 Prefetching analytics for program: ${program}`)
-      const data = await fetchProgramAnalytics(token, program as "GSoC" | "LFX" | "SoB" | "ESoC")
+      const data = await fetchProgramAnalytics(
+        token,
+        program as "GSoC" | "LFX" | "SoB" | "ESoC"
+      )
       saveAnalyticsCache(program, data)
       console.log(`✅ Analytics prefetched for program: ${program}`)
     } catch (error) {
@@ -188,8 +212,8 @@ export const prefetchAnalytics = async (token: string, program: string): Promise
 
 // Prefetch user activities
 export const prefetchUserActivities = async (token: string): Promise<void> => {
-  const cacheKey = 'user_activities'
-  
+  const cacheKey = "user_activities"
+
   // If already prefetching, return existing promise
   if (prefetchPromises.has(cacheKey)) {
     return prefetchPromises.get(cacheKey)!
@@ -199,7 +223,8 @@ export const prefetchUserActivities = async (token: string): Promise<void> => {
   const cached = getCachedUserActivities()
   if (cached) {
     const cacheAge = Date.now() - (globalUserActivitiesCache?.timestamp || 0)
-    if (cacheAge < USER_ACTIVITIES_CACHE_DURATION / 2) { // Don't refetch if cache is less than 5 minutes old
+    if (cacheAge < USER_ACTIVITIES_CACHE_DURATION / 2) {
+      // Don't refetch if cache is less than 5 minutes old
       return Promise.resolve()
     }
   }
@@ -226,25 +251,28 @@ export const prefetchUserActivities = async (token: string): Promise<void> => {
 export const prefetchAllAnalytics = async (token: string): Promise<void> => {
   try {
     console.log("📊 Prefetching analytics for all programs...")
-    
-    const programs = ['GSoC', 'LFX', 'SoB', 'ESoC']
-    
+
+    const programs = ["GSoC", "LFX", "SoB", "ESoC"]
+
     // Prefetch in parallel but with small delays to avoid overwhelming the server
-    const prefetchPromises = programs.map((program, index) => 
-      new Promise<void>((resolve) => {
-        setTimeout(() => {
-          prefetchAnalytics(token, program).then(resolve).catch(() => resolve())
-        }, index * 500) // 500ms delay between each program
-      })
+    const prefetchPromises = programs.map(
+      (program, index) =>
+        new Promise<void>((resolve) => {
+          setTimeout(() => {
+            prefetchAnalytics(token, program)
+              .then(resolve)
+              .catch(() => resolve())
+          }, index * 500) // 500ms delay between each program
+        })
     )
 
     await Promise.allSettled(prefetchPromises)
-    
+
     // Also prefetch user activities
     await prefetchUserActivities(token).catch(() => {
       // Ignore errors for user activities
     })
-    
+
     console.log("✅ All analytics data prefetched")
   } catch (error) {
     console.warn("⚠️ Failed to prefetch all analytics:", error)
@@ -256,7 +284,7 @@ export const backgroundPrefetchAnalytics = (token: string): void => {
   if (typeof window === "undefined" || !token) return
 
   const scheduleWork = (callback: () => void) => {
-    if ('requestIdleCallback' in window) {
+    if ("requestIdleCallback" in window) {
       requestIdleCallback(callback, { timeout: 5000 })
     } else {
       setTimeout(callback, 1000)
@@ -266,7 +294,7 @@ export const backgroundPrefetchAnalytics = (token: string): void => {
   scheduleWork(() => {
     prefetchAllAnalytics(token).catch((error) => {
       console.warn("Background analytics prefetch failed:", error)
-      
+
       // Retry once after 5 seconds
       setTimeout(() => {
         prefetchAllAnalytics(token).catch(() => {
@@ -282,7 +310,7 @@ export const clearAnalyticsCaches = (): void => {
   globalAnalyticsCache = {}
   globalUserActivitiesCache = null
   prefetchPromises.clear()
-  
+
   if (typeof window !== "undefined") {
     try {
       localStorage.removeItem(ANALYTICS_CACHE_KEY)

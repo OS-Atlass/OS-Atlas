@@ -41,7 +41,10 @@ export const loadShowcaseCache = (): ShowcaseCache | null => {
 }
 
 // Save showcase cache to localStorage
-export const saveShowcaseCache = (projects: ShowcaseProject[], pendingCount?: number): void => {
+export const saveShowcaseCache = (
+  projects: ShowcaseProject[],
+  pendingCount?: number
+): void => {
   if (typeof window === "undefined") return
 
   try {
@@ -50,9 +53,9 @@ export const saveShowcaseCache = (projects: ShowcaseProject[], pendingCount?: nu
       pendingCount,
       timestamp: Date.now(),
     }
-    
+
     globalShowcaseCache = cache
-    
+
     try {
       localStorage.setItem(SHOWCASE_CACHE_KEY, JSON.stringify(cache))
       console.log("✅ Showcase cache saved to localStorage")
@@ -97,7 +100,8 @@ export const prefetchShowcase = async (token?: string): Promise<void> => {
   const cached = getCachedShowcase()
   if (cached) {
     const cacheAge = Date.now() - cached.timestamp
-    if (cacheAge < SHOWCASE_CACHE_DURATION / 2) { // Don't refetch if cache is less than 10 minutes old
+    if (cacheAge < SHOWCASE_CACHE_DURATION / 2) {
+      // Don't refetch if cache is less than 10 minutes old
       return Promise.resolve()
     }
   }
@@ -128,7 +132,7 @@ export const backgroundPrefetchShowcase = (token?: string): void => {
 
   // Use requestIdleCallback if available, otherwise setTimeout
   const scheduleWork = (callback: () => void) => {
-    if ('requestIdleCallback' in window) {
+    if ("requestIdleCallback" in window) {
       requestIdleCallback(callback, { timeout: 5000 })
     } else {
       setTimeout(callback, 1000)
@@ -138,7 +142,7 @@ export const backgroundPrefetchShowcase = (token?: string): void => {
   scheduleWork(() => {
     prefetchShowcase(token).catch((error) => {
       console.warn("Background showcase prefetch failed:", error)
-      
+
       // Retry once after 3 seconds
       setTimeout(() => {
         prefetchShowcase(token).catch(() => {

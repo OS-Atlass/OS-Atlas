@@ -12,7 +12,7 @@ import { backgroundPrefetchAlerts } from "@/lib/alertsPrefetch"
 import {
   getCachedDashboardStats,
   fetchDashboardStats,
-  loadDashboardStatsCache
+  loadDashboardStatsCache,
 } from "@/lib/dashboardPrefetch"
 import {
   Building2,
@@ -27,7 +27,6 @@ import {
   Target,
   Users,
 } from "lucide-react"
-
 
 interface DashboardStats {
   wishlistCount: number
@@ -51,27 +50,30 @@ export default function DashboardPage() {
       setStats(cachedStats)
       setLoading(false)
     }
-    
+
     if (authLoading) {
       return
     }
 
     if (isAuthenticated) {
       loadDashboardStats()
-      
+
       // Start prefetching all dashboard data in background immediately (no delay)
       const token = localStorage.getItem("auth_token")
       if (token) {
         // Use requestIdleCallback for non-blocking prefetch
-        if ('requestIdleCallback' in window) {
-          requestIdleCallback(() => {
-            backgroundPrefetchStatistics()
-            backgroundPrefetchWishlist(token)
-            backgroundPrefetchShowcase(token)
-            backgroundPrefetchOrganizations()
-            backgroundPrefetchAnalytics(token)
-            backgroundPrefetchAlerts(token)
-          }, { timeout: 2000 })
+        if ("requestIdleCallback" in window) {
+          requestIdleCallback(
+            () => {
+              backgroundPrefetchStatistics()
+              backgroundPrefetchWishlist(token)
+              backgroundPrefetchShowcase(token)
+              backgroundPrefetchOrganizations()
+              backgroundPrefetchAnalytics(token)
+              backgroundPrefetchAlerts(token)
+            },
+            { timeout: 2000 }
+          )
         } else {
           setTimeout(() => {
             backgroundPrefetchStatistics()
@@ -91,24 +93,28 @@ export default function DashboardPage() {
   const loadDashboardStats = async () => {
     const token = localStorage.getItem("auth_token")
     if (!token) return
-    
+
     try {
       // Check if we already have cached data loaded
       const cachedStats = getCachedDashboardStats()
       if (cachedStats && (stats.wishlistCount > 0 || stats.alertsCount > 0)) {
         // We already have cache loaded, just check if we need background refresh
-        const cacheAge = Date.now() - (loadDashboardStatsCache()?.timestamp || 0)
-        if (cacheAge > 2.5 * 60 * 1000) { // 2.5 minutes
+        const cacheAge =
+          Date.now() - (loadDashboardStatsCache()?.timestamp || 0)
+        if (cacheAge > 2.5 * 60 * 1000) {
+          // 2.5 minutes
           console.log("🔄 Background refreshing dashboard stats")
           fetchDashboardStats(token)
-            .then(freshStats => {
+            .then((freshStats) => {
               setStats(freshStats)
             })
-            .catch(err => console.warn("Background dashboard stats refresh failed:", err))
+            .catch((err) =>
+              console.warn("Background dashboard stats refresh failed:", err)
+            )
         }
         return
       }
-      
+
       // If we have cache but no stats loaded yet, load from cache
       if (cachedStats) {
         console.log("📊 Loading dashboard stats from cache")
@@ -121,10 +127,9 @@ export default function DashboardPage() {
       if (!cachedStats) {
         setLoading(true)
       }
-      
+
       const freshStats = await fetchDashboardStats(token)
       setStats(freshStats)
-      
     } catch (error) {
       console.error("Error loading dashboard stats:", error)
     } finally {
