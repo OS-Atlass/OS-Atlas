@@ -4,7 +4,6 @@ import { MoreVertical, LogOut, User, Bell, Bug } from "lucide-react"
 import Link from "next/link"
 import { useAuth } from "@/contexts/AuthContext"
 import { usePathname } from "next/navigation"
-import Link from "next/link"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
@@ -38,7 +37,7 @@ export function NavUser({
 
   // Determine base path for account and notifications links
   const isMentorPortal = pathname?.startsWith("/mentor-portal")
-  const accountPath = isMentorPortal ? "/mentor-portal/account" : "/settings"
+  const accountPath = isMentorPortal ? "/mentor-portal/account" : "/settings/account"
   const notificationsPath = isMentorPortal
     ? "/mentor-portal/notifications"
     : "/settings/notifications"

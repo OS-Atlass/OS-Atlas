@@ -1757,21 +1757,7 @@ export interface Session {
   updatedAt: string
 }
 
-// ==================== Account Management API Functions ====================
-
-export interface UserProfile {
-  _id: string
-  username: string
-  email: string
-  avatar: string
-  provider: "github" | "google" | "local"
-  isEmailVerified?: boolean
-  createdAt: string
-  updatedAt: string
-}
-
 /**
-<<<<<<< HEAD
  * Submit a mentor application
  */
 export async function submitMentorApplication(
@@ -1788,86 +1774,6 @@ export async function submitMentorApplication(
   }
 ): Promise<{ message: string; application: MentorApplication }> {
   const response = await fetch(`${API_BASE_URL}/api/mentor/apply`, {
-=======
- * Fetch user profile
- */
-export const fetchUserProfile = async (token: string): Promise<UserProfile> => {
-  const response = await fetch(`${API_BASE_URL}/api/user/profile`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-  })
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}))
-    if (response.status === 401 || response.status === 403) {
-      throw new AuthError(
-        error.message || "Authentication failed",
-        response.status
-      )
-    }
-    throw new Error(error.message || "Failed to fetch user profile")
-  }
-
-  return response.json()
-}
-
-/**
- * Update user profile (username, email, avatar)
- */
-export const updateUserProfile = async (
-  token: string,
-  data: {
-    username?: string
-    email?: string
-    avatar?: string
-  }
-): Promise<{ message: string; user: UserProfile }> => {
-  const response = await fetch(`${API_BASE_URL}/api/user/profile`, {
-    method: "PUT",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
-  })
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}))
-    if (response.status === 401 || response.status === 403) {
-      throw new AuthError(
-        error.message || "Authentication failed",
-        response.status
-      )
-    }
-    if (response.status === 409) {
-      throw new Error(
-        error.error || error.message || "Conflict: Value already exists"
-      )
-    }
-    throw new Error(error.error || error.message || "Failed to update profile")
-  }
-
-  return response.json()
-}
-
-/**
- * Change password (for local accounts)
- */
-export const changePassword = async (
-  token: string,
-  data: {
-    currentPassword: string
-    newPassword: string
-  }
-): Promise<{
-  message: string
-  accessToken?: string
-  refreshToken?: string
-}> => {
-  const response = await fetch(`${API_BASE_URL}/api/auth/change-password`, {
->>>>>>> 241af08 (feat: implemented report bug, notification and account setting)
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -1877,28 +1783,16 @@ export const changePassword = async (
   })
 
   if (!response.ok) {
-<<<<<<< HEAD
     const error = await response
       .json()
       .catch(() => ({ error: "Failed to submit application" }))
     throw new Error(error.error || "Failed to submit mentor application")
-=======
-    const error = await response.json().catch(() => ({}))
-    if (response.status === 401 || response.status === 403) {
-      throw new AuthError(
-        error.message || "Authentication failed",
-        response.status
-      )
-    }
-    throw new Error(error.error || error.message || "Failed to change password")
->>>>>>> 241af08 (feat: implemented report bug, notification and account setting)
   }
 
   return response.json()
 }
 
 /**
-<<<<<<< HEAD
  * Get mentor application status
  */
 export async function getMentorApplicationStatus(
@@ -1972,32 +1866,12 @@ export async function updateMentorApplication(
       .catch(() => ({ error: "Failed to update application" }))
     throw new Error(
       error.error || error.message || "Failed to update application"
-=======
- * Resend email verification OTP
- */
-export const resendVerificationEmail = async (
-  email: string
-): Promise<{ message: string }> => {
-  const response = await fetch(`${API_BASE_URL}/api/auth/resend-otp`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ email }),
-  })
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}))
-    throw new Error(
-      error.error || error.message || "Failed to resend verification email"
->>>>>>> 241af08 (feat: implemented report bug, notification and account setting)
     )
   }
 
   return response.json()
 }
 
-<<<<<<< HEAD
 /**
  * Create a slot (mentor only)
  */
@@ -2006,69 +1880,6 @@ export async function createSlot(
   data: { startTime: string; endTime: string }
 ): Promise<{ message: string; slot: Slot }> {
   const response = await fetch(`${API_BASE_URL}/api/mentor/slots`, {
-=======
-// ==================== Bug Report API Functions ====================
-
-export interface BugReport {
-  _id: string
-  title: string
-  description: string
-  stepsToReproduce?: string
-  expectedBehavior?: string
-  actualBehavior?: string
-  browserInfo: string
-  deviceInfo: string
-  additionalInfo?: string
-  attachments?: Array<{
-    url: string
-    label: string
-    type: "image" | "video"
-  }>
-  url?: string
-  status: "pending" | "in_progress" | "resolved" | "rejected"
-  priority?: "low" | "medium" | "high" | "critical"
-  submittedBy?: {
-    _id: string
-    username: string
-    email: string
-    avatar?: string
-  }
-  reviewedBy?: {
-    _id: string
-    username: string
-    email: string
-  }
-  reviewedAt?: string
-  reviewNotes?: string
-  resolutionNotes?: string
-  createdAt: string
-  updatedAt: string
-}
-
-/**
- * Submit a bug report
- */
-export const submitBugReport = async (
-  token: string,
-  data: {
-    title: string
-    description: string
-    stepsToReproduce?: string
-    expectedBehavior?: string
-    actualBehavior?: string
-    browserInfo: string
-    deviceInfo: string
-    additionalInfo?: string
-    attachments?: Array<{
-      url: string
-      label: string
-      type: "image" | "video"
-    }>
-    url?: string
-  }
-): Promise<{ bugReport: BugReport; message: string }> => {
-  const response = await fetch(`${API_BASE_URL}/api/bug-reports`, {
->>>>>>> 241af08 (feat: implemented report bug, notification and account setting)
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -2078,7 +1889,6 @@ export const submitBugReport = async (
   })
 
   if (!response.ok) {
-<<<<<<< HEAD
     const error = await response
       .json()
       .catch(() => ({ error: "Failed to create slot" }))
@@ -2090,161 +1900,34 @@ export const submitBugReport = async (
       data: error,
     }
     throw errorObj
-=======
-    const error = await response.json().catch(() => ({}))
-    if (response.status === 401 || response.status === 403) {
-      throw new AuthError(
-        error.message || "Authentication failed",
-        response.status
-      )
-    }
-    throw new Error(
-      error.error || error.message || "Failed to submit bug report"
-    )
->>>>>>> 241af08 (feat: implemented report bug, notification and account setting)
   }
 
   return response.json()
 }
 
 /**
-<<<<<<< HEAD
  * Get all slots for mentor
  */
 export async function getMentorSlots(
   token: string
 ): Promise<{ slots: Slot[] }> {
   const response = await fetch(`${API_BASE_URL}/api/mentor/slots`, {
-=======
- * Notification types
- */
-export interface Notification {
-  _id: string
-  user: string
-  type:
-    | "alert"
-    | "upcoming_program"
-    | "pr_merged"
-    | "pr_opened"
-    | "pr_closed"
-    | "issue_opened"
-    | "issue_closed"
-    | "issue_assigned"
-    | "program_announcement"
-    | "application_reminder"
-    | "system"
-    | "other"
-  title: string
-  message: string
-  link?: string
-  metadata?: {
-    program?: "GSoC" | "LFX" | "SoB" | "ESoC"
-    year?: number
-    prNumber?: number
-    repoName?: string
-    orgName?: string
-    issueNumber?: number
-    [key: string]: unknown
-  }
-  isRead: boolean
-  readAt?: string
-  createdAt: string
-  updatedAt: string
-}
-
-export interface NotificationsResponse {
-  notifications: Notification[]
-  total: number
-  unreadCount: number
-  limit: number
-  offset: number
-}
-
-export interface UnreadNotificationsResponse {
-  count: number
-  recent: Notification[]
-}
-
-/**
- * Fetch all notifications
- */
-export async function fetchNotifications(
-  token: string,
-  params?: {
-    type?: string
-    unread?: boolean
-    limit?: number
-    offset?: number
-  }
-): Promise<NotificationsResponse> {
-  const queryParams = new URLSearchParams()
-  if (params?.type) queryParams.append("type", params.type)
-  if (params?.unread !== undefined)
-    queryParams.append("unread", String(params.unread))
-  if (params?.limit) queryParams.append("limit", String(params.limit))
-  if (params?.offset) queryParams.append("offset", String(params.offset))
-
-  const url = `${API_BASE_URL}/api/notifications${queryParams.toString() ? `?${queryParams.toString()}` : ""}`
-  const response = await fetch(url, {
     headers: {
       Authorization: `Bearer ${token}`,
     },
   })
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({}))
-    if (response.status === 401 || response.status === 403) {
-      throw new AuthError(
-        error.message || "Authentication failed",
-        response.status
-      )
-    }
-    throw new Error(
-      error.error || error.message || "Failed to fetch notifications"
-    )
-  }
-
-  return response.json()
-}
-
-/**
- * Fetch unread notifications count and recent
- */
-export async function fetchUnreadNotifications(
-  token: string
-): Promise<UnreadNotificationsResponse> {
-  const response = await fetch(`${API_BASE_URL}/api/notifications/unread`, {
->>>>>>> 241af08 (feat: implemented report bug, notification and account setting)
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
-
-  if (!response.ok) {
-<<<<<<< HEAD
     const error = await response
       .json()
       .catch(() => ({ error: "Failed to fetch slots" }))
     throw new Error(error.error || "Failed to fetch slots")
-=======
-    const error = await response.json().catch(() => ({}))
-    if (response.status === 401 || response.status === 403) {
-      throw new AuthError(
-        error.message || "Authentication failed",
-        response.status
-      )
-    }
-    throw new Error(
-      error.error || error.message || "Failed to fetch unread notifications"
-    )
->>>>>>> 241af08 (feat: implemented report bug, notification and account setting)
   }
 
   return response.json()
 }
 
 /**
-<<<<<<< HEAD
  * Get available slots for booking
  */
 export async function getAvailableSlots(
@@ -2262,42 +1945,12 @@ export async function getAvailableSlots(
       .json()
       .catch(() => ({ error: "Failed to fetch available slots" }))
     throw new Error(error.error || "Failed to fetch available slots")
-=======
- * Mark notification as read
- */
-export async function markNotificationAsRead(
-  token: string,
-  notificationId: string
-): Promise<{ message: string; notification: Notification }> {
-  const response = await fetch(
-    `${API_BASE_URL}/api/notifications/${notificationId}/read`,
-    {
-      method: "PATCH",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  )
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}))
-    if (response.status === 401 || response.status === 403) {
-      throw new AuthError(
-        error.message || "Authentication failed",
-        response.status
-      )
-    }
-    throw new Error(
-      error.error || error.message || "Failed to mark notification as read"
-    )
->>>>>>> 241af08 (feat: implemented report bug, notification and account setting)
   }
 
   return response.json()
 }
 
 /**
-<<<<<<< HEAD
  * Delete a slot (mentor only)
  */
 export async function deleteSlot(
@@ -2316,71 +1969,12 @@ export async function deleteSlot(
       .json()
       .catch(() => ({ error: "Failed to delete slot" }))
     throw new Error(error.error || "Failed to delete slot")
-=======
- * Mark all notifications as read
- */
-export async function markAllNotificationsAsRead(
-  token: string
-): Promise<{ message: string; updatedCount: number }> {
-  const response = await fetch(`${API_BASE_URL}/api/notifications/read-all`, {
-    method: "PATCH",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}))
-    if (response.status === 401 || response.status === 403) {
-      throw new AuthError(
-        error.message || "Authentication failed",
-        response.status
-      )
-    }
-    throw new Error(
-      error.error || error.message || "Failed to mark all notifications as read"
-    )
   }
 
   return response.json()
 }
 
 /**
- * Delete notification
- */
-export async function deleteNotification(
-  token: string,
-  notificationId: string
-): Promise<{ message: string }> {
-  const response = await fetch(
-    `${API_BASE_URL}/api/notifications/${notificationId}`,
-    {
-      method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  )
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}))
-    if (response.status === 401 || response.status === 403) {
-      throw new AuthError(
-        error.message || "Authentication failed",
-        response.status
-      )
-    }
-    throw new Error(
-      error.error || error.message || "Failed to delete notification"
-    )
->>>>>>> 241af08 (feat: implemented report bug, notification and account setting)
-  }
-
-  return response.json()
-}
-
-/**
-<<<<<<< HEAD
  * Book a slot (student action)
  */
 export async function bookSlot(
@@ -2389,78 +1983,10 @@ export async function bookSlot(
 ): Promise<{ message: string; session: Session }> {
   const response = await fetch(`${API_BASE_URL}/api/mentor/book`, {
     method: "POST",
-=======
- * Fetch assigned issues
- */
-export async function fetchAssignedIssues(
-  token: string,
-  params?: {
-    limit?: number
-    refresh?: boolean
-  }
-): Promise<{ assignedIssues: GitHubIssue[]; total: number }> {
-  const queryParams = new URLSearchParams()
-  if (params?.limit) queryParams.append("limit", String(params.limit))
-  if (params?.refresh) queryParams.append("refresh", "true")
-
-  const url = `${API_BASE_URL}/api/notifications/assigned-issues${queryParams.toString() ? `?${queryParams.toString()}` : ""}`
-  const response = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}))
-    if (response.status === 401 || response.status === 403) {
-      throw new AuthError(
-        error.message || "Authentication failed",
-        response.status
-      )
-    }
-    throw new Error(
-      error.error || error.message || "Failed to fetch assigned issues"
-    )
-  }
-
-  return response.json()
-}
-
-/**
- * Fetch admin bug reports
- */
-export const fetchAdminBugReports = async (
-  token: string,
-  params?: {
-    status?: string
-    priority?: string
-    page?: number
-    limit?: number
-  }
-): Promise<{
-  bugReports: BugReport[]
-  pagination: {
-    page: number
-    limit: number
-    total: number
-    pages: number
-  }
-}> => {
-  const queryParams = new URLSearchParams()
-  if (params?.status) queryParams.append("status", params.status)
-  if (params?.priority) queryParams.append("priority", params.priority)
-  if (params?.page) queryParams.append("page", params.page.toString())
-  if (params?.limit) queryParams.append("limit", params.limit.toString())
-
-  const url = `${API_BASE_URL}/api/admin/bug-reports${queryParams.toString() ? `?${queryParams.toString()}` : ""}`
-
-  const response = await fetch(url, {
->>>>>>> 241af08 (feat: implemented report bug, notification and account setting)
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
     },
-<<<<<<< HEAD
     body: JSON.stringify({ slotId }),
   })
 
@@ -2527,26 +2053,12 @@ export async function acceptSession(
       .json()
       .catch(() => ({ error: "Failed to accept session" }))
     throw new Error(error.error || "Failed to accept session")
-=======
-  })
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}))
-    if (response.status === 401 || response.status === 403) {
-      throw new AuthError(
-        error.message || "Authentication failed",
-        response.status
-      )
-    }
-    throw new Error(error.message || "Failed to fetch bug reports")
->>>>>>> 241af08 (feat: implemented report bug, notification and account setting)
   }
 
   return response.json()
 }
 
 /**
-<<<<<<< HEAD
  * Reject a session (mentor only)
  */
 export async function rejectSession(
@@ -2586,22 +2098,6 @@ export async function rescheduleSession(
 ): Promise<{ message: string; session: Session }> {
   const response = await fetch(
     `${API_BASE_URL}/api/mentor/sessions/${sessionId}/reschedule`,
-=======
- * Update bug report status (admin only)
- */
-export const updateBugReportStatus = async (
-  token: string,
-  bugReportId: string,
-  data: {
-    status?: "pending" | "in_progress" | "resolved" | "rejected"
-    priority?: "low" | "medium" | "high" | "critical"
-    reviewNotes?: string
-    resolutionNotes?: string
-  }
-): Promise<{ bugReport: BugReport; message: string }> => {
-  const response = await fetch(
-    `${API_BASE_URL}/api/admin/bug-reports/${bugReportId}/status`,
->>>>>>> 241af08 (feat: implemented report bug, notification and account setting)
     {
       method: "PATCH",
       headers: {
@@ -2613,7 +2109,6 @@ export const updateBugReportStatus = async (
   )
 
   if (!response.ok) {
-<<<<<<< HEAD
     const error = await response
       .json()
       .catch(() => ({ error: "Failed to reschedule session" }))
@@ -2797,7 +2292,35 @@ export async function rejectMentorApplication(
     throw new Error(
       error.error || error.message || "Failed to reject mentor application"
     )
-=======
+  }
+
+  return response.json()
+}
+
+// ==================== Account Management API Functions ====================
+
+export interface UserProfile {
+  _id: string
+  username: string
+  email: string
+  avatar: string
+  provider: "github" | "google" | "local"
+  isEmailVerified?: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+/**
+ * Fetch user profile
+ */
+export const fetchUserProfile = async (token: string): Promise<UserProfile> => {
+  const response = await fetch(`${API_BASE_URL}/api/user/profile`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
     const error = await response.json().catch(() => ({}))
     if (response.status === 401 || response.status === 403) {
       throw new AuthError(
@@ -2805,8 +2328,397 @@ export async function rejectMentorApplication(
         response.status
       )
     }
-    throw new Error(error.message || "Failed to update bug report")
->>>>>>> 241af08 (feat: implemented report bug, notification and account setting)
+    throw new Error(error.message || "Failed to fetch user profile")
+  }
+
+  return response.json()
+}
+
+/**
+ * Update user profile (username, email, avatar)
+ */
+export const updateUserProfile = async (
+  token: string,
+  data: {
+    username?: string
+    email?: string
+    avatar?: string
+  }
+): Promise<{ message: string; user: UserProfile }> => {
+  const response = await fetch(`${API_BASE_URL}/api/user/profile`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(data),
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}))
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthError(
+        error.message || "Authentication failed",
+        response.status
+      )
+    }
+    throw new Error(error.message || "Failed to update user profile")
+  }
+
+  return response.json()
+}
+
+/**
+ * Change password (for local accounts)
+ */
+export const changePassword = async (
+  token: string,
+  data: {
+    currentPassword: string
+    newPassword: string
+  }
+): Promise<{ message: string }> => {
+  const response = await fetch(`${API_BASE_URL}/api/auth/change-password`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}))
+    if (response.status === 401 || response.status === 403) {
+      throw new AuthError(
+        error.message || "Authentication failed",
+        response.status
+      )
+    }
+    throw new Error(error.message || "Failed to change password")
+  }
+
+  return response.json()
+}
+
+/**
+ * Resend email verification OTP
+ */
+export const resendVerificationEmail = async (
+  email: string
+): Promise<{ message: string }> => {
+  const response = await fetch(`${API_BASE_URL}/api/auth/resend-otp`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ email }),
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}))
+    throw new Error(error.message || "Failed to resend verification email")
+  }
+
+  return response.json()
+}
+
+// ==================== Bug Report API Functions ====================
+
+export interface BugReport {
+  _id: string
+  title: string
+  description: string
+  stepsToReproduce?: string
+  expectedBehavior?: string
+  actualBehavior?: string
+  browserInfo: string
+  deviceInfo: string
+  additionalInfo?: string
+  attachments?: Array<{
+    url: string
+    label: string
+    type: "image" | "video"
+  }>
+  url?: string
+  status: "pending" | "in_progress" | "resolved" | "rejected"
+  priority?: "low" | "medium" | "high" | "critical"
+  submittedBy?: {
+    _id: string
+    username: string
+    email: string
+    avatar?: string
+  }
+  reviewedBy?: {
+    _id: string
+    username: string
+    email: string
+  }
+  reviewedAt?: string
+  reviewNotes?: string
+  resolutionNotes?: string
+  createdAt: string
+  updatedAt: string
+}
+
+/**
+ * Submit a bug report
+ */
+export const submitBugReport = async (
+  token: string,
+  data: {
+    title: string
+    description: string
+    stepsToReproduce?: string
+    expectedBehavior?: string
+    actualBehavior?: string
+    browserInfo: string
+    deviceInfo: string
+    additionalInfo?: string
+    attachments?: Array<{
+      url: string
+      label: string
+      type: "image" | "video"
+    }>
+    url?: string
+  }
+): Promise<{ message: string; bugReport: BugReport }> => {
+  const response = await fetch(`${API_BASE_URL}/api/bug-reports`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(data),
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to submit bug report" }))
+    throw new Error(error.error || error.message || "Failed to submit bug report")
+  }
+
+  return response.json()
+}
+
+/**
+ * Fetch admin bug reports
+ */
+export const fetchAdminBugReports = async (
+  token: string,
+  params?: {
+    status?: "pending" | "in_progress" | "resolved" | "rejected"
+    priority?: "low" | "medium" | "high" | "critical"
+    limit?: number
+    page?: number
+  }
+): Promise<{ bugReports: BugReport[]; total: number; totalPages: number }> => {
+  const queryParams = new URLSearchParams()
+  if (params?.status) queryParams.append("status", params.status)
+  if (params?.priority) queryParams.append("priority", params.priority)
+  if (params?.limit) queryParams.append("limit", String(params.limit))
+  if (params?.page) queryParams.append("page", String(params.page))
+
+  const response = await fetch(
+    `${API_BASE_URL}/api/bug-reports?${queryParams.toString()}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  )
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to fetch bug reports" }))
+    throw new Error(error.error || error.message || "Failed to fetch bug reports")
+  }
+
+  return response.json()
+}
+
+/**
+ * Update bug report status (admin only)
+ */
+export const updateBugReportStatus = async (
+  token: string,
+  bugReportId: string,
+  data: {
+    status?: "pending" | "in_progress" | "resolved" | "rejected"
+    priority?: "low" | "medium" | "high" | "critical"
+    reviewNotes?: string
+    resolutionNotes?: string
+  }
+): Promise<{ message: string; bugReport: BugReport }> => {
+  const response = await fetch(`${API_BASE_URL}/api/bug-reports/${bugReportId}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(data),
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to update bug report" }))
+    throw new Error(error.error || error.message || "Failed to update bug report")
+  }
+
+  return response.json()
+}
+
+// ==================== Notification API Functions ====================
+
+export interface Notification {
+  _id: string
+  user: string
+  type:
+    | "alert"
+    | "upcoming_program"
+    | "program_announcement"
+    | "pr_merged"
+    | "pr_opened"
+    | "pr_closed"
+    | "issue_opened"
+    | "issue_assigned"
+    | "issue_closed"
+    | "general"
+  title: string
+  message: string
+  link?: string
+  isRead: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+/**
+ * Fetch all notifications
+ */
+export const fetchNotifications = async (
+  token: string,
+  params?: {
+    isRead?: boolean
+    limit?: number
+    page?: number
+  }
+): Promise<{ notifications: Notification[]; total: number; totalPages: number }> => {
+  const queryParams = new URLSearchParams()
+  if (params?.isRead !== undefined) queryParams.append("isRead", String(params.isRead))
+  if (params?.limit) queryParams.append("limit", String(params.limit))
+  if (params?.page) queryParams.append("page", String(params.page))
+
+  const response = await fetch(
+    `${API_BASE_URL}/api/notifications?${queryParams.toString()}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  )
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to fetch notifications" }))
+    throw new Error(error.error || error.message || "Failed to fetch notifications")
+  }
+
+  return response.json()
+}
+
+/**
+ * Fetch unread notifications count and recent
+ */
+export const fetchUnreadNotifications = async (
+  token: string,
+  params?: {
+    limit?: number
+  }
+): Promise<{ notifications: Notification[]; unreadCount: number }> => {
+  const queryParams = new URLSearchParams()
+  queryParams.append("isRead", "false")
+  if (params?.limit) queryParams.append("limit", String(params.limit))
+
+  const response = await fetch(
+    `${API_BASE_URL}/api/notifications?${queryParams.toString()}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  )
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to fetch unread notifications" }))
+    throw new Error(error.error || error.message || "Failed to fetch unread notifications")
+  }
+
+  const data = await response.json()
+  return {
+    notifications: data.notifications,
+    unreadCount: data.total
+  }
+}
+
+/**
+ * Mark notification as read
+ */
+export const markNotificationAsRead = async (
+  token: string,
+  notificationId: string
+): Promise<{ message: string; notification: Notification }> => {
+  const response = await fetch(
+    `${API_BASE_URL}/api/notifications/${notificationId}/read`,
+    {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  )
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to mark notification as read" }))
+    throw new Error(error.error || error.message || "Failed to mark notification as read")
+  }
+
+  return response.json()
+}
+
+/**
+ * Mark all notifications as read
+ */
+export const markAllNotificationsAsRead = async (
+  token: string
+): Promise<{ message: string; updatedCount: number }> => {
+  const response = await fetch(`${API_BASE_URL}/api/notifications/read-all`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to mark all notifications as read" }))
+    throw new Error(error.error || error.message || "Failed to mark all notifications as read")
+  }
+
+  return response.json()
+}
+
+/**
+ * Delete notification
+ */
+export const deleteNotification = async (
+  token: string,
+  notificationId: string
+): Promise<{ message: string }> => {
+  const response = await fetch(`${API_BASE_URL}/api/notifications/${notificationId}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: "Failed to delete notification" }))
+    throw new Error(error.error || error.message || "Failed to delete notification")
   }
 
   return response.json()

@@ -88,27 +88,26 @@ export default function AdminDashboard() {
             console.error("Error fetching admin showcase projects:", error)
             return { projects: [] }
           }),
-          fetchMentorApplications(adminToken, "PENDING").catch((error) => {
+          fetchMentorApplications(adminToken, "PENDING").catch((error: unknown) => {
             console.error("Error fetching mentor applications:", error)
             return { applications: [] }
-          }),
+            }),
           fetchAdminBugReports(adminToken, { status: "pending" }).catch(
-            (error) => {
+            (error: unknown) => {
               console.error("Error fetching bug reports:", error)
               return { bugReports: [] }
             }
           ),
-        ])
+          ])
         setStats(statsData)
         setPendingCount(suggestionsData.suggestions.length)
         // Count only pending projects (new submissions + updated submissions)
         const pendingProjects = showcaseData.projects.filter(
-          (p) => p.status === "pending"
+          (p: any) => p.status === "pending"
         )
         setPendingShowcaseCount(pendingProjects.length)
         setPendingMentorCount(mentorApplicationsData.applications.length)
         setPendingBugReportsCount(bugReportsData.bugReports.length)
->>>>>>> 241af08 (feat: implemented report bug, notification and account setting)
       } catch (err: unknown) {
         console.error("Error loading admin stats:", err)
         const errorMessage =
