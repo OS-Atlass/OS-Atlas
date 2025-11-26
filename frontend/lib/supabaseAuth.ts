@@ -154,6 +154,8 @@ export interface User {
   avatar: string
   email: string
   provider: "github" | "google" | "local"
+  subscriptionPlan?: "pro" | "premium" | null
+  subscriptionExpiresAt?: string | null
   createdAt: string
   updatedAt: string
 }

@@ -255,34 +255,9 @@ export default function StatisticsPage() {
     [router]
   )
 
-  // Load cache and pre-fetch all statistics on mount
+  // Pre-fetch all statistics on mount
   useEffect(() => {
-    // Load cache from localStorage first using the new utility
-    const cached = loadStatisticsCache()
-    
-    // If we have cached data, use it immediately for instant loading
-    if (cached) {
-      const filtered = filterStatistics(
-        cached.stats,
-        selectedProgram || undefined,
-        selectedYear || undefined,
-        selectedTechnology.trim() || undefined
-      )
-      setStats(filtered)
-      setLoading(false)
-      setError(null)
-      handledSynchronouslyRef.current = true
-      console.log("✅ Instant load from cached statistics data")
-      
-      // Update the global cache for other functions
-      allStatisticsCache = cached
-    }
-    
-    // Always prefetch in background to keep cache fresh
-    utilPrefetchStatistics().catch(() => {
-      // Fallback to old method if new utility fails
-      preFetchAllStatistics().catch(console.error)
-    })
+    preFetchAllStatistics().catch(console.error)
   }, [])
 
   // Fetch statistics
