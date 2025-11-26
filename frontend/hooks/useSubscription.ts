@@ -20,27 +20,33 @@ export function useSubscription(): SubscriptionStatus {
   const { user } = useAuth()
 
   const subscriptionStatus = useMemo(() => {
+    const now = new Date()
+    const nowTime = now.getTime()
+
     const plan = user?.subscriptionPlan || null
     const expiresAt = user?.subscriptionExpiresAt
       ? new Date(user.subscriptionExpiresAt)
       : null
 
-    const isActive =
-      expiresAt !== null && expiresAt > new Date()
+    const isActive = expiresAt !== null && expiresAt > now
     const hasSubscription = plan !== null && isActive
 
     // Calculate subscription start date (30 days before expiry for monthly subscriptions)
-    const subscriptionStartDate = expiresAt && isActive
-      ? new Date(expiresAt.getTime() - 30 * 24 * 60 * 60 * 1000)
-      : null
+    const subscriptionStartDate =
+      expiresAt && isActive
+        ? new Date(expiresAt.getTime() - 30 * 24 * 60 * 60 * 1000)
+        : null
 
     // Check if subscription is new (within 7 days)
     const isNewSubscription = subscriptionStartDate
-      ? (Date.now() - subscriptionStartDate.getTime()) <= 7 * 24 * 60 * 60 * 1000
+      ? nowTime - subscriptionStartDate.getTime() <= 7 * 24 * 60 * 60 * 1000
       : false
 
     const daysRemaining = expiresAt
-      ? Math.max(0, Math.ceil((expiresAt.getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+      ? Math.max(
+          0,
+          Math.ceil((expiresAt.getTime() - nowTime) / (1000 * 60 * 60 * 24))
+        )
       : 0
 
     const canAccess = (feature: "pro" | "premium"): boolean => {
@@ -62,8 +68,7 @@ export function useSubscription(): SubscriptionStatus {
       isNewSubscription,
       canAccess,
     }
-  }, [user?.subscriptionPlan, user?.subscriptionExpiresAt])
+  }, [user])
 
   return subscriptionStatus
 }
-

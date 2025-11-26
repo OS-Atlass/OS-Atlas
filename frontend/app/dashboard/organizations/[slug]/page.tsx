@@ -19,11 +19,11 @@ import {
   Organization,
   fetchOrganizations,
 } from "@/lib/api"
-import { 
-  getCachedIndividualOrg, 
+import {
+  getCachedIndividualOrg,
   saveIndividualOrgCache,
   loadIndividualOrgCache,
-  backgroundPrefetchIndividualOrg
+  backgroundPrefetchIndividualOrg,
 } from "@/lib/individualOrgPrefetch"
 import SuggestEditButton from "@/components/SuggestEditButton"
 import WishlistButton from "@/components/WishlistButton"
@@ -560,7 +560,7 @@ export default function OrganizationDetailPage() {
       try {
         // Load cache first
         loadIndividualOrgCache()
-        
+
         // Check if we have cached data
         const cached = getCachedIndividualOrg(slug)
         if (cached) {
@@ -569,17 +569,19 @@ export default function OrganizationDetailPage() {
           if (cached.relatedOrgs) {
             setRelatedOrgs(cached.relatedOrgs)
           }
-          
+
           // Set default selected year
           if (cached.organization.participation.length > 0) {
-            const allYears = cached.organization.participation.flatMap((p) => p.years)
+            const allYears = cached.organization.participation.flatMap(
+              (p) => p.years
+            )
             if (allYears.length > 0) {
               setSelectedYear(Math.max(...allYears))
             }
           }
-          
+
           setLoading(false)
-          
+
           // Still fetch fresh data in background if cache is getting old
           // This ensures data stays fresh without blocking the UI
           backgroundPrefetchIndividualOrg(slug)

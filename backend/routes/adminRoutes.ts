@@ -633,7 +633,7 @@ router.patch("/users/:id/subscription", async (req: Request, res: Response) => {
       }
 
       const previousPlan = user.subscriptionPlan;
-      
+
       if (planType === "free") {
         // Set to free (no subscription)
         user.subscriptionPlan = null;
@@ -641,7 +641,7 @@ router.patch("/users/:id/subscription", async (req: Request, res: Response) => {
       } else {
         // Set to pro or premium
         user.subscriptionPlan = planType as "pro" | "premium";
-        
+
         // If user already has an active subscription, keep the expiry date
         // Otherwise, set expiry to 1 month from now
         if (!user.subscriptionExpiresAt || new Date(user.subscriptionExpiresAt) <= new Date()) {

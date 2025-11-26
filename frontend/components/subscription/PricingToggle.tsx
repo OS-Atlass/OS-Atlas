@@ -1,10 +1,10 @@
-"use client";
+"use client"
 
-import { motion } from "framer-motion";
+import { motion } from "framer-motion"
 
 interface PricingToggleProps {
-  period: "monthly" | "quarterly" | "halfYearly";
-  setPeriod: (period: "monthly" | "quarterly" | "halfYearly") => void;
+  period: "monthly" | "quarterly" | "halfYearly"
+  setPeriod: (period: "monthly" | "quarterly" | "halfYearly") => void
 }
 
 export function PricingToggle({ period, setPeriod }: PricingToggleProps) {
@@ -12,10 +12,11 @@ export function PricingToggle({ period, setPeriod }: PricingToggleProps) {
     <div className="relative flex w-fit items-center rounded-full bg-secondary p-1 shadow-sm ring-1 ring-border dark:bg-gray-900 dark:ring-gray-800">
       <button
         onClick={() => setPeriod("monthly")}
-        className={`relative z-10 px-6 py-2 text-sm font-medium transition-colors ${period === "monthly"
+        className={`relative z-10 px-6 py-2 text-sm font-medium transition-colors ${
+          period === "monthly"
             ? "text-primary-foreground"
             : "text-muted-foreground hover:text-foreground"
-          }`}
+        }`}
       >
         Monthly
         {period === "monthly" && (
@@ -28,10 +29,11 @@ export function PricingToggle({ period, setPeriod }: PricingToggleProps) {
       </button>
       <button
         onClick={() => setPeriod("quarterly")}
-        className={`relative z-10 px-6 py-2 text-sm font-medium transition-colors ${period === "quarterly"
+        className={`relative z-10 px-6 py-2 text-sm font-medium transition-colors ${
+          period === "quarterly"
             ? "text-primary-foreground"
             : "text-muted-foreground hover:text-foreground"
-          }`}
+        }`}
       >
         Quarterly
         {period === "quarterly" && (
@@ -44,10 +46,11 @@ export function PricingToggle({ period, setPeriod }: PricingToggleProps) {
       </button>
       <button
         onClick={() => setPeriod("halfYearly")}
-        className={`relative z-10 px-6 py-2 text-sm font-medium transition-colors ${period === "halfYearly"
+        className={`relative z-10 px-6 py-2 text-sm font-medium transition-colors ${
+          period === "halfYearly"
             ? "text-primary-foreground"
             : "text-muted-foreground hover:text-foreground"
-          }`}
+        }`}
       >
         Half-Yearly
         {period === "halfYearly" && (
@@ -59,5 +62,5 @@ export function PricingToggle({ period, setPeriod }: PricingToggleProps) {
         )}
       </button>
     </div>
-  );
+  )
 }

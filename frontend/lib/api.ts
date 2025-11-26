@@ -2291,12 +2291,12 @@ export async function rejectMentorApplication(
     const error = await response
       .json()
       .catch(() => ({ error: "Failed to reject application" }))
-  throw new Error(
-    error.error || error.message || "Failed to reject mentor application"
-  )
-}
+    throw new Error(
+      error.error || error.message || "Failed to reject mentor application"
+    )
+  }
 
-return response.json()
+  return response.json()
 }
 
 // ==================== Payment API Functions ====================
@@ -2321,7 +2321,23 @@ export interface Payment {
     mentorId?: string
     serviceId?: string
     planType?: "pro" | "premium"
+    duration?: "monthly" | "quarterly" | "half-yearly"
+    isUpgrade?: boolean
+    currentPlan?: "pro" | "premium"
+    teamSize?: number
+    teamMemberEmails?: string[]
+    generatedPromoCodes?: Array<{
+      email: string
+      promoCode: string
+      promoCodeId: string
+    }>
   }
+  promoCode?: {
+    code: string
+    discountAmount: number
+    promoCodeId?: string
+  }
+  originalAmount?: number
   status: "pending" | "success" | "failed" | "refunded"
   createdAt: string
   updatedAt: string
@@ -2362,12 +2378,12 @@ export const createPaymentOrder = async (
     const statusText = response.statusText
     let error
     let responseText = ""
-    
+
     try {
       responseText = await response.text()
       console.error("Payment order error - Status:", status, statusText)
       console.error("Payment order error - Response text:", responseText)
-      
+
       if (responseText) {
         try {
           error = JSON.parse(responseText)
@@ -2382,9 +2398,13 @@ export const createPaymentOrder = async (
       console.error("Error reading response:", e)
       error = {}
     }
-    
+
     console.error("Payment order error object:", error)
-    const errorMessage = error.message || error.error || statusText || `HTTP ${status}: Failed to create payment order`
+    const errorMessage =
+      error.message ||
+      error.error ||
+      statusText ||
+      `HTTP ${status}: Failed to create payment order`
     throw new Error(errorMessage)
   }
 
@@ -2655,8 +2675,18 @@ export interface Payout {
   updatedAt: string
 }
 
+export interface AdminPayment extends Omit<Payment, "userId"> {
+  userId:
+    | {
+        _id: string
+        username: string
+        email: string
+      }
+    | string
+}
+
 export interface AdminPaymentsResponse {
-  payments: Payment[]
+  payments: AdminPayment[]
   pagination: {
     page: number
     limit: number
@@ -2894,7 +2924,8 @@ export const fetchAdminPromoCodes = async (
   const queryParams = new URLSearchParams()
   if (params?.page) queryParams.append("page", params.page.toString())
   if (params?.limit) queryParams.append("limit", params.limit.toString())
-  if (params?.isActive !== undefined) queryParams.append("isActive", params.isActive.toString())
+  if (params?.isActive !== undefined)
+    queryParams.append("isActive", params.isActive.toString())
 
   const response = await fetch(
     `${API_BASE_URL}/api/admin/promo-codes?${queryParams.toString()}`,
@@ -2959,14 +2990,17 @@ export const updateAdminPromoCode = async (
     isActive?: boolean
   }
 ): Promise<{ message: string; promoCode: PromoCode }> => {
-  const response = await fetch(`${API_BASE_URL}/api/admin/promo-codes/${promoCodeId}`, {
-    method: "PUT",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(updates),
-  })
+  const response = await fetch(
+    `${API_BASE_URL}/api/admin/promo-codes/${promoCodeId}`,
+    {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(updates),
+    }
+  )
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({}))
@@ -2983,12 +3017,15 @@ export const deleteAdminPromoCode = async (
   token: string,
   promoCodeId: string
 ): Promise<{ message: string }> => {
-  const response = await fetch(`${API_BASE_URL}/api/admin/promo-codes/${promoCodeId}`, {
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
+  const response = await fetch(
+    `${API_BASE_URL}/api/admin/promo-codes/${promoCodeId}`,
+    {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  )
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({}))
@@ -3009,14 +3046,17 @@ export const updateAdminUserSubscription = async (
     subscriptionExpiresAt?: Date | null
   }
 ): Promise<{ message: string; user: AdminUser }> => {
-  const response = await fetch(`${API_BASE_URL}/api/admin/users/${userId}/subscription`, {
-    method: "PUT",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(subscription),
-  })
+  const response = await fetch(
+    `${API_BASE_URL}/api/admin/users/${userId}/subscription`,
+    {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(subscription),
+    }
+  )
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({}))
@@ -3033,14 +3073,17 @@ export const validatePromoCode = async (
   token: string,
   code: string
 ): Promise<{ valid: boolean; promoCode?: PromoCode; message?: string }> => {
-  const response = await fetch(`${API_BASE_URL}/api/payments/validate-promo-code`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ code }),
-  })
+  const response = await fetch(
+    `${API_BASE_URL}/api/payments/validate-promo-code`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ code }),
+    }
+  )
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({}))

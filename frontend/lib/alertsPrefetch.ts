@@ -47,9 +47,9 @@ export const saveAlertsCache = (alerts: EmailAlert[]): void => {
       alerts,
       timestamp: Date.now(),
     }
-    
+
     globalAlertsCache = cache
-    
+
     const success = safeSetItem(ALERTS_CACHE_KEY, JSON.stringify(cache))
     if (success) {
       console.log("✅ Email alerts cache saved")
@@ -86,7 +86,8 @@ export const prefetchAlerts = async (token: string): Promise<void> => {
   const cached = getCachedAlerts()
   if (cached) {
     const cacheAge = Date.now() - (globalAlertsCache?.timestamp || 0)
-    if (cacheAge < ALERTS_CACHE_DURATION / 2) { // Don't refetch if cache is less than 5 minutes old
+    if (cacheAge < ALERTS_CACHE_DURATION / 2) {
+      // Don't refetch if cache is less than 5 minutes old
       return Promise.resolve()
     }
   }
@@ -113,7 +114,7 @@ export const backgroundPrefetchAlerts = (token: string): void => {
   if (typeof window === "undefined" || !token) return
 
   const scheduleWork = (callback: () => void) => {
-    if ('requestIdleCallback' in window) {
+    if ("requestIdleCallback" in window) {
       requestIdleCallback(callback, { timeout: 5000 })
     } else {
       setTimeout(callback, 1000)
@@ -123,7 +124,7 @@ export const backgroundPrefetchAlerts = (token: string): void => {
   scheduleWork(() => {
     prefetchAlerts(token).catch((error) => {
       console.warn("Background alerts prefetch failed:", error)
-      
+
       // Retry once after 3 seconds
       setTimeout(() => {
         prefetchAlerts(token).catch(() => {
@@ -142,7 +143,9 @@ export const updateAlertsCache = (alerts: EmailAlert[]): void => {
 // Remove alert from cache
 export const removeAlertFromCache = (alertId: string): void => {
   if (globalAlertsCache) {
-    const updatedAlerts = globalAlertsCache.alerts.filter(alert => alert._id !== alertId)
+    const updatedAlerts = globalAlertsCache.alerts.filter(
+      (alert) => alert._id !== alertId
+    )
     saveAlertsCache(updatedAlerts)
   }
 }
@@ -159,7 +162,7 @@ export const addAlertToCache = (alert: EmailAlert): void => {
 export const clearAlertsCache = (): void => {
   globalAlertsCache = null
   prefetchPromise = null
-  
+
   if (typeof window !== "undefined") {
     try {
       localStorage.removeItem(ALERTS_CACHE_KEY)

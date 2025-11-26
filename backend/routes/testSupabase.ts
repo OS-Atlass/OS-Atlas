@@ -46,4 +46,3 @@ router.get("/test", async (req: Request, res: Response) => {
 });
 
 export default router;
-

@@ -1,7 +1,13 @@
 "use client"
 
 import { useSubscription } from "@/hooks/useSubscription"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Lock, Sparkles } from "lucide-react"
 import Link from "next/link"
@@ -55,16 +61,15 @@ export function SubscriptionLock({
             </p>
             <div className="flex gap-2 justify-center">
               <Button asChild>
-                <Link href="/dashboard/subscription">
-                  View Plans
-                </Link>
+                <Link href="/dashboard/subscription">View Plans</Link>
               </Button>
             </div>
           </>
         ) : !subscription.isActive ? (
           <>
             <p className="text-sm text-muted-foreground">
-              Your subscription has expired. Renew to continue accessing {featureName}.
+              Your subscription has expired. Renew to continue accessing{" "}
+              {featureName}.
             </p>
             <Button asChild>
               <Link href="/dashboard/subscription">Renew Subscription</Link>
@@ -73,7 +78,8 @@ export function SubscriptionLock({
         ) : feature === "premium" && subscription.isPro ? (
           <>
             <p className="text-sm text-muted-foreground">
-              Upgrade to Premium to access {featureName} and other advanced features.
+              Upgrade to Premium to access {featureName} and other advanced
+              features.
             </p>
             <Button asChild>
               <Link href="/dashboard/subscription">Upgrade to Premium</Link>
@@ -84,4 +90,3 @@ export function SubscriptionLock({
     </Card>
   )
 }
-

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useCallback } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import {
   fetchMentorProfile,
@@ -8,10 +8,19 @@ import {
   addMentorService,
   updateMentorService,
   deleteMentorService,
+  type Mentor,
+  type MentorService,
+  type MentorEarnings,
 } from "@/lib/api"
 import { RazorpayCheckout } from "@/components/RazorpayCheckout"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -26,15 +35,16 @@ import {
 } from "@/components/ui/dialog"
 import { Check, X, Plus, Edit, Trash2, Loader2 } from "lucide-react"
 import { toast } from "sonner"
-import type { Mentor, MentorService } from "@/lib/api"
 
 export default function MentorDashboardPage() {
   const { token, refreshUser } = useAuth()
   const [mentor, setMentor] = useState<Mentor | null>(null)
-  const [earnings, setEarnings] = useState<any>(null)
+  const [earnings, setEarnings] = useState<MentorEarnings | null>(null)
   const [loading, setLoading] = useState(true)
   const [serviceDialogOpen, setServiceDialogOpen] = useState(false)
-  const [editingService, setEditingService] = useState<MentorService | null>(null)
+  const [editingService, setEditingService] = useState<MentorService | null>(
+    null
+  )
   const [formData, setFormData] = useState({
     name: "",
     price: "",
@@ -42,13 +52,7 @@ export default function MentorDashboardPage() {
     duration: "",
   })
 
-  useEffect(() => {
-    if (token) {
-      loadData()
-    }
-  }, [token])
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true)
       const [mentorData, earningsData] = await Promise.all([
@@ -57,13 +61,21 @@ export default function MentorDashboardPage() {
       ])
       setMentor(mentorData)
       setEarnings(earningsData)
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Failed to load mentor data:", error)
-      toast.error(error.message || "Failed to load mentor data")
+      toast.error(
+        error instanceof Error ? error.message : "Failed to load mentor data"
+      )
     } finally {
       setLoading(false)
     }
-  }
+  }, [token])
+
+  useEffect(() => {
+    if (token) {
+      loadData()
+    }
+  }, [token, loadData])
 
   const isListingActive = () => {
     if (!mentor?.listingPaidTill) return false
@@ -105,8 +117,10 @@ export default function MentorDashboardPage() {
       setEditingService(null)
       setFormData({ name: "", price: "", description: "", duration: "" })
       await loadData()
-    } catch (error: any) {
-      toast.error(error.message || "Failed to save service")
+    } catch (error: unknown) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to save service"
+      )
     }
   }
 
@@ -128,8 +142,10 @@ export default function MentorDashboardPage() {
       await deleteMentorService(token!, serviceId)
       toast.success("Service deleted successfully")
       await loadData()
-    } catch (error: any) {
-      toast.error(error.message || "Failed to delete service")
+    } catch (error: unknown) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to delete service"
+      )
     }
   }
 
@@ -249,7 +265,12 @@ export default function MentorDashboardPage() {
                 setServiceDialogOpen(open)
                 if (!open) {
                   setEditingService(null)
-                  setFormData({ name: "", price: "", description: "", duration: "" })
+                  setFormData({
+                    name: "",
+                    price: "",
+                    description: "",
+                    duration: "",
+                  })
                 }
               }}
             >
@@ -298,7 +319,10 @@ export default function MentorDashboardPage() {
                       id="description"
                       value={formData.description}
                       onChange={(e) =>
-                        setFormData({ ...formData, description: e.target.value })
+                        setFormData({
+                          ...formData,
+                          description: e.target.value,
+                        })
                       }
                       placeholder="Describe what students will get..."
                     />
@@ -383,4 +407,3 @@ export default function MentorDashboardPage() {
     </div>
   )
 }
-

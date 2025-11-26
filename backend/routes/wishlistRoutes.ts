@@ -45,7 +45,8 @@ router.get("/", authMiddleware, async (req: AuthRequest, res: Response) => {
     if (!hasAccess) {
       return res.status(403).json({
         error: "Pro subscription required",
-        message: "Wishlist feature requires a Pro subscription. Please subscribe to access wishlist features.",
+        message:
+          "Wishlist feature requires a Pro subscription. Please subscribe to access wishlist features.",
       });
     }
 
@@ -105,7 +106,8 @@ router.post("/add", authMiddleware, async (req: AuthRequest, res: Response) => {
     if (!hasAccess) {
       return res.status(403).json({
         error: "Pro subscription required",
-        message: "Wishlist feature requires a Pro subscription. Please subscribe to access wishlist features.",
+        message:
+          "Wishlist feature requires a Pro subscription. Please subscribe to access wishlist features.",
       });
     }
 
@@ -228,7 +230,8 @@ router.post("/remove", authMiddleware, async (req: AuthRequest, res: Response) =
     if (!hasAccess) {
       return res.status(403).json({
         error: "Pro subscription required",
-        message: "Wishlist feature requires a Pro subscription. Please subscribe to access wishlist features.",
+        message:
+          "Wishlist feature requires a Pro subscription. Please subscribe to access wishlist features.",
       });
     }
 
@@ -303,7 +306,8 @@ router.patch("/notes", authMiddleware, async (req: AuthRequest, res: Response) =
     if (!hasAccess) {
       return res.status(403).json({
         error: "Pro subscription required",
-        message: "Wishlist feature requires a Pro subscription. Please subscribe to access wishlist features.",
+        message:
+          "Wishlist feature requires a Pro subscription. Please subscribe to access wishlist features.",
       });
     }
 
@@ -358,7 +362,8 @@ router.get("/check/:organizationId", authMiddleware, async (req: AuthRequest, re
     if (!hasAccess) {
       return res.status(403).json({
         error: "Pro subscription required",
-        message: "Wishlist feature requires a Pro subscription. Please subscribe to access wishlist features.",
+        message:
+          "Wishlist feature requires a Pro subscription. Please subscribe to access wishlist features.",
       });
     }
 

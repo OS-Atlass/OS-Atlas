@@ -18,7 +18,7 @@ export async function hasSubscriptionPlan(
 ): Promise<boolean> {
   const user = await User.findById(userId);
   if (!user) return false;
-  
+
   if (!user.subscriptionExpiresAt || new Date(user.subscriptionExpiresAt) <= new Date()) {
     return false; // Subscription expired
   }
@@ -60,4 +60,3 @@ export async function canAccessFeature(
 
   return false;
 }
-

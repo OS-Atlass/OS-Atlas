@@ -6,13 +6,29 @@ import { useAuth } from "@/contexts/AuthContext"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Loader2, Check, X, Tag } from "lucide-react"
+import { Loader2, X, Tag } from "lucide-react"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 
 declare global {
   interface Window {
-    Razorpay: any
+    Razorpay: {
+      new (options: {
+        key: string
+        amount: number
+        currency: string
+        name: string
+        description: string
+        order_id: string
+        handler: (response: {
+          razorpay_payment_id: string
+          razorpay_order_id: string
+          razorpay_signature: string
+        }) => void
+        prefill?: { name?: string; email?: string }
+        theme?: { color?: string }
+      }): { open(): void }
+    }
   }
 }
 
@@ -93,7 +109,10 @@ export function RazorpayCheckout({
       return
     }
 
-    console.log("Creating payment order with token:", token.substring(0, 20) + "...")
+    console.log(
+      "Creating payment order with token:",
+      token.substring(0, 20) + "..."
+    )
 
     if (!razorpayLoaded || !window.Razorpay) {
       onError?.("Payment gateway is still loading. Please try again.")
@@ -104,7 +123,13 @@ export function RazorpayCheckout({
 
     try {
       // Create order on backend
-      console.log("Calling createPaymentOrder with:", { type, planType, mentorId, serviceId, promoCode: appliedPromoCode })
+      console.log("Calling createPaymentOrder with:", {
+        type,
+        planType,
+        mentorId,
+        serviceId,
+        promoCode: appliedPromoCode,
+      })
       const orderData = await createPaymentOrder(token, {
         type,
         planType,
@@ -119,14 +144,23 @@ export function RazorpayCheckout({
       console.log("Order created successfully:", orderData)
 
       // Open Razorpay checkout
+      const razorpayKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID
+      if (!razorpayKey) {
+        throw new Error("Razorpay key not configured")
+      }
+
       const options = {
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        key: razorpayKey,
         amount: orderData.amount, // Amount in paise
         currency: orderData.currency || "INR",
         name: "OS Atlas",
-            description: getPaymentDescription(type, planType, duration),
+        description: getPaymentDescription(type, planType, duration),
         order_id: orderData.orderId,
-        handler: async function (response: any) {
+        handler: async function (response: {
+          razorpay_payment_id: string
+          razorpay_order_id: string
+          razorpay_signature: string
+        }) {
           try {
             // Verify payment on backend
             await verifyPayment(token, {
@@ -136,9 +170,13 @@ export function RazorpayCheckout({
             })
 
             onSuccess?.()
-          } catch (error: any) {
+          } catch (error: unknown) {
             console.error("Payment verification failed:", error)
-            onError?.(error.message || "Payment verification failed")
+            onError?.(
+              error instanceof Error
+                ? error.message
+                : "Payment verification failed"
+            )
           } finally {
             setLoading(false)
           }
@@ -160,9 +198,14 @@ export function RazorpayCheckout({
 
       const razorpay = new window.Razorpay(options)
       razorpay.open()
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Payment initiation failed:", error)
-      const errorMessage = error.message || error.toString() || "Failed to initiate payment"
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : typeof error === "string"
+            ? error
+            : "Failed to initiate payment"
       console.error("Full error details:", error)
       onError?.(errorMessage)
       setLoading(false)
@@ -186,17 +229,28 @@ export function RazorpayCheckout({
 
     setValidatingPromo(true)
     try {
-      console.log("Validating promo code:", promoCode.trim(), "for amount:", amount, "type:", type)
+      console.log(
+        "Validating promo code:",
+        promoCode.trim(),
+        "for amount:",
+        amount,
+        "type:",
+        type
+      )
       const validation = await validatePromoCode(token, promoCode.trim())
       console.log("Validation result:", validation)
-      
+
       if (validation.valid && validation.promoCode) {
         // Calculate discount based on promo code
-        const discountAmount = validation.promoCode.discountType === "percentage" 
-          ? Math.min((amount * validation.promoCode.discountValue) / 100, validation.promoCode.maxDiscount || Infinity)
-          : validation.promoCode.discountValue
+        const discountAmount =
+          validation.promoCode.discountType === "percentage"
+            ? Math.min(
+                (amount * validation.promoCode.discountValue) / 100,
+                validation.promoCode.maxDiscount || Infinity
+              )
+            : validation.promoCode.discountValue
         const finalAmount = Math.max(0, amount - discountAmount)
-        
+
         setPromoValidation({
           isValid: true,
           discountAmount,
@@ -205,9 +259,12 @@ export function RazorpayCheckout({
           finalAmountInRupees: finalAmount / 100,
         })
         setAppliedPromoCode(promoCode.trim().toUpperCase())
-        toast.success(`Promo code applied! You save ₹${(discountAmount / 100).toFixed(2)}`, {
-          duration: 4000,
-        })
+        toast.success(
+          `Promo code applied! You save ₹${(discountAmount / 100).toFixed(2)}`,
+          {
+            duration: 4000,
+          }
+        )
       } else {
         // Show specific error message from backend
         setPromoValidation(null)
@@ -219,9 +276,10 @@ export function RazorpayCheckout({
           description: "Please check the promo code requirements",
         })
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Promo code validation error:", error)
-      const errorMessage = error?.message || error?.error || "Failed to validate promo code"
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to validate promo code"
       toast.error(errorMessage, {
         duration: 6000,
         description: "Please try again or contact support",
@@ -239,26 +297,25 @@ export function RazorpayCheckout({
     setAppliedPromoCode(null)
   }
 
-      const getPaymentDescription = (
-        type: string,
-        planType?: string,
-        duration?: string
-      ): string => {
-        if (type === "subscription") {
-          const durationText = duration === "quarterly" ? "3 months" : duration === "half-yearly" ? "6 months" : "month"
-          if (planType === "premium") {
-            return `Premium Subscription - ${duration ? `${duration} plan` : "monthly"}`
-          }
-          return `Pro Subscription - ${duration ? `${duration} plan` : "monthly"}`
-        }
-        if (type === "mentor_listing") {
-          return "Mentor Listing Fee - ₹999/year"
-        }
-        if (type === "service") {
-          return `Mentor Service - ₹${amount}`
-        }
-        return "Payment"
+  const getPaymentDescription = (
+    type: string,
+    planType?: string,
+    duration?: string
+  ): string => {
+    if (type === "subscription") {
+      if (planType === "premium") {
+        return `Premium Subscription - ${duration ? `${duration} plan` : "monthly"}`
       }
+      return `Pro Subscription - ${duration ? `${duration} plan` : "monthly"}`
+    }
+    if (type === "mentor_listing") {
+      return "Mentor Listing Fee - ₹999/year"
+    }
+    if (type === "service") {
+      return `Mentor Service - ₹${amount}`
+    }
+    return "Payment"
+  }
 
   const finalAmount = promoValidation?.finalAmountInRupees || amount
 
@@ -322,9 +379,13 @@ export function RazorpayCheckout({
         <span className="text-sm text-white/60">Amount:</span>
         <div className="text-right">
           {promoValidation && (
-            <div className="text-sm text-white/40 line-through">₹{amount.toFixed(2)}</div>
+            <div className="text-sm text-white/40 line-through">
+              ₹{amount.toFixed(2)}
+            </div>
           )}
-          <div className="text-lg font-semibold text-white">₹{finalAmount.toFixed(2)}</div>
+          <div className="text-lg font-semibold text-white">
+            ₹{finalAmount.toFixed(2)}
+          </div>
           {promoValidation && (
             <div className="text-xs text-green-400">
               You save ₹{promoValidation.discountInRupees.toFixed(2)}
@@ -355,4 +416,3 @@ export function RazorpayCheckout({
     </div>
   )
 }
-

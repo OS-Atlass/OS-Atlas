@@ -1,14 +1,19 @@
 "use client"
 
-import { useRouter, useSearchParams } from "next/navigation"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { useSearchParams } from "next/navigation"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { X } from "lucide-react"
 import Link from "next/link"
 import { Suspense } from "react"
 
 function PaymentFailureContent() {
-  const router = useRouter()
   const searchParams = useSearchParams()
   const error = searchParams.get("error")
 
@@ -20,9 +25,7 @@ function PaymentFailureContent() {
             <X className="h-8 w-8 text-white" />
           </div>
           <CardTitle className="text-2xl">Payment Failed</CardTitle>
-          <CardDescription>
-            Your payment could not be processed
-          </CardDescription>
+          <CardDescription>Your payment could not be processed</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {error && (
@@ -54,4 +57,3 @@ export default function PaymentFailurePage() {
     </Suspense>
   )
 }
-

@@ -51,7 +51,9 @@ export default function PromoCodesPage() {
   const [editingCode, setEditingCode] = useState<PromoCode | null>(null)
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
-  const [filterActive, setFilterActive] = useState<boolean | undefined>(undefined)
+  const [filterActive, setFilterActive] = useState<boolean | undefined>(
+    undefined
+  )
 
   // Form state
   const [formData, setFormData] = useState({
@@ -86,8 +88,10 @@ export default function PromoCodesPage() {
       })
       setPromoCodes(response.promoCodes)
       setTotalPages(response.pagination.pages)
-    } catch (error: any) {
-      toast.error(error.message || "Failed to load promo codes")
+    } catch (error: unknown) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to load promo codes"
+      )
     } finally {
       setLoading(false)
     }
@@ -105,30 +109,32 @@ export default function PromoCodesPage() {
       }
 
       const token = getAdminToken()
-      const data: any = {
+      const data: {
+        code: string
+        type: "percentage" | "flat"
+        value: number
+        maxUses?: number
+        expiresAt?: Date
+        isActive?: boolean
+      } = {
         code: formData.code,
-        discountType: formData.discountType,
-        discountValue:
-          formData.discountType === "percentage"
-            ? parseFloat(formData.discountValue)
-            : parseFloat(formData.discountValue),
-        validUntil: formData.validUntil,
-        applicableTo: formData.applicableTo,
+        type: formData.discountType === "percentage" ? "percentage" : "flat",
+        value: parseFloat(formData.discountValue),
+        expiresAt: new Date(formData.validUntil),
+        isActive: true,
       }
 
-      if (formData.description) data.description = formData.description
-      if (formData.minAmount) data.minAmount = parseFloat(formData.minAmount)
-      if (formData.maxDiscount) data.maxDiscount = parseFloat(formData.maxDiscount)
-      if (formData.usageLimit) data.usageLimit = parseInt(formData.usageLimit)
-      if (formData.validFrom) data.validFrom = formData.validFrom
+      if (formData.usageLimit) data.maxUses = parseInt(formData.usageLimit)
 
       await createAdminPromoCode(token, data)
       toast.success("Promo code created successfully")
       setIsCreateDialogOpen(false)
       resetForm()
       loadPromoCodes()
-    } catch (error: any) {
-      toast.error(error.message || "Failed to create promo code")
+    } catch (error: unknown) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to create promo code"
+      )
     }
   }
 
@@ -137,16 +143,32 @@ export default function PromoCodesPage() {
 
     try {
       const token = getAdminToken()
-      const data: any = {}
+      const data: Partial<{
+        description: string
+        discountValue: number
+        minAmount: number
+        maxDiscount: number
+        usageLimit: number
+        validFrom: string
+        validUntil: string
+        applicableTo: {
+          subscription: boolean
+          mentor_listing: boolean
+          service: boolean
+        }
+        isActive: boolean
+      }> = {}
 
-      if (formData.description !== undefined) data.description = formData.description
+      if (formData.description !== undefined)
+        data.description = formData.description
       if (formData.discountValue)
         data.discountValue =
           formData.discountType === "percentage"
             ? parseFloat(formData.discountValue)
             : parseFloat(formData.discountValue)
       if (formData.minAmount) data.minAmount = parseFloat(formData.minAmount)
-      if (formData.maxDiscount) data.maxDiscount = parseFloat(formData.maxDiscount)
+      if (formData.maxDiscount)
+        data.maxDiscount = parseFloat(formData.maxDiscount)
       if (formData.validFrom) data.validFrom = formData.validFrom
       if (formData.validUntil) data.validUntil = formData.validUntil
       if (formData.usageLimit) data.usageLimit = parseInt(formData.usageLimit)
@@ -157,8 +179,10 @@ export default function PromoCodesPage() {
       setEditingCode(null)
       resetForm()
       loadPromoCodes()
-    } catch (error: any) {
-      toast.error(error.message || "Failed to update promo code")
+    } catch (error: unknown) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to update promo code"
+      )
     }
   }
 
@@ -170,8 +194,10 @@ export default function PromoCodesPage() {
       await deleteAdminPromoCode(token, id)
       toast.success("Promo code deleted successfully")
       loadPromoCodes()
-    } catch (error: any) {
-      toast.error(error.message || "Failed to delete promo code")
+    } catch (error: unknown) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to delete promo code"
+      )
     }
   }
 
@@ -179,10 +205,14 @@ export default function PromoCodesPage() {
     try {
       const token = getAdminToken()
       await updateAdminPromoCode(token, code._id, { isActive: !code.isActive })
-      toast.success(`Promo code ${!code.isActive ? "activated" : "deactivated"}`)
+      toast.success(
+        `Promo code ${!code.isActive ? "activated" : "deactivated"}`
+      )
       loadPromoCodes()
-    } catch (error: any) {
-      toast.error(error.message || "Failed to update promo code")
+    } catch (error: unknown) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to update promo code"
+      )
     }
   }
 
@@ -211,10 +241,15 @@ export default function PromoCodesPage() {
       code: code.code,
       description: code.description || "",
       discountType: code.discountType,
-      discountValue: code.discountType === "percentage" ? code.discountValue.toString() : (code.discountValue / 100).toString(),
+      discountValue:
+        code.discountType === "percentage"
+          ? code.discountValue.toString()
+          : (code.discountValue / 100).toString(),
       minAmount: code.minAmount ? (code.minAmount / 100).toString() : "",
       maxDiscount: code.maxDiscount ? (code.maxDiscount / 100).toString() : "",
-      validFrom: code.validFrom ? new Date(code.validFrom).toISOString().split("T")[0] : "",
+      validFrom: code.validFrom
+        ? new Date(code.validFrom).toISOString().split("T")[0]
+        : "",
       validUntil: new Date(code.validUntil).toISOString().split("T")[0],
       usageLimit: code.usageLimit?.toString() || "",
       applicableTo: {
@@ -241,15 +276,27 @@ export default function PromoCodesPage() {
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h1 className="text-3xl font-bold text-white mb-2">Promo Codes</h1>
+              <h1 className="text-3xl font-bold text-white mb-2">
+                Promo Codes
+              </h1>
               <p className="text-white/60">Create and manage discount codes</p>
             </div>
             <div className="flex gap-4">
               <Select
-                value={filterActive === undefined ? "all" : filterActive ? "active" : "inactive"}
+                value={
+                  filterActive === undefined
+                    ? "all"
+                    : filterActive
+                      ? "active"
+                      : "inactive"
+                }
                 onValueChange={(value) => {
                   setFilterActive(
-                    value === "all" ? undefined : value === "active" ? true : false
+                    value === "all"
+                      ? undefined
+                      : value === "active"
+                        ? true
+                        : false
                   )
                   setPage(1)
                 }}
@@ -263,7 +310,10 @@ export default function PromoCodesPage() {
                   <SelectItem value="inactive">Inactive Only</SelectItem>
                 </SelectContent>
               </Select>
-              <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+              <Dialog
+                open={isCreateDialogOpen}
+                onOpenChange={setIsCreateDialogOpen}
+              >
                 <DialogTrigger asChild>
                   <Button className="bg-gradient-to-r from-[#b026ff] to-[#26efff] hover:opacity-90">
                     <Plus className="w-4 h-4 mr-2" />
@@ -283,7 +333,10 @@ export default function PromoCodesPage() {
                       <Input
                         value={formData.code}
                         onChange={(e) =>
-                          setFormData({ ...formData, code: e.target.value.toUpperCase() })
+                          setFormData({
+                            ...formData,
+                            code: e.target.value.toUpperCase(),
+                          })
                         }
                         placeholder="SAVE20"
                         className="bg-white/5 border-white/10"
@@ -294,7 +347,10 @@ export default function PromoCodesPage() {
                       <Textarea
                         value={formData.description}
                         onChange={(e) =>
-                          setFormData({ ...formData, description: e.target.value })
+                          setFormData({
+                            ...formData,
+                            description: e.target.value,
+                          })
                         }
                         placeholder="20% off on all subscriptions"
                         className="bg-white/5 border-white/10"
@@ -313,7 +369,9 @@ export default function PromoCodesPage() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="percentage">Percentage</SelectItem>
+                            <SelectItem value="percentage">
+                              Percentage
+                            </SelectItem>
                             <SelectItem value="fixed">Fixed Amount</SelectItem>
                           </SelectContent>
                         </Select>
@@ -324,9 +382,16 @@ export default function PromoCodesPage() {
                           type="number"
                           value={formData.discountValue}
                           onChange={(e) =>
-                            setFormData({ ...formData, discountValue: e.target.value })
+                            setFormData({
+                              ...formData,
+                              discountValue: e.target.value,
+                            })
                           }
-                          placeholder={formData.discountType === "percentage" ? "20" : "100"}
+                          placeholder={
+                            formData.discountType === "percentage"
+                              ? "20"
+                              : "100"
+                          }
                           className="bg-white/5 border-white/10"
                         />
                         <p className="text-xs text-white/40 mt-1">
@@ -343,7 +408,10 @@ export default function PromoCodesPage() {
                           type="number"
                           value={formData.minAmount}
                           onChange={(e) =>
-                            setFormData({ ...formData, minAmount: e.target.value })
+                            setFormData({
+                              ...formData,
+                              minAmount: e.target.value,
+                            })
                           }
                           placeholder="500"
                           className="bg-white/5 border-white/10"
@@ -356,7 +424,10 @@ export default function PromoCodesPage() {
                             type="number"
                             value={formData.maxDiscount}
                             onChange={(e) =>
-                              setFormData({ ...formData, maxDiscount: e.target.value })
+                              setFormData({
+                                ...formData,
+                                maxDiscount: e.target.value,
+                              })
                             }
                             placeholder="500"
                             className="bg-white/5 border-white/10"
@@ -371,7 +442,10 @@ export default function PromoCodesPage() {
                           type="date"
                           value={formData.validFrom}
                           onChange={(e) =>
-                            setFormData({ ...formData, validFrom: e.target.value })
+                            setFormData({
+                              ...formData,
+                              validFrom: e.target.value,
+                            })
                           }
                           className="bg-white/5 border-white/10"
                         />
@@ -382,7 +456,10 @@ export default function PromoCodesPage() {
                           type="date"
                           value={formData.validUntil}
                           onChange={(e) =>
-                            setFormData({ ...formData, validUntil: e.target.value })
+                            setFormData({
+                              ...formData,
+                              validUntil: e.target.value,
+                            })
                           }
                           className="bg-white/5 border-white/10"
                           required
@@ -395,7 +472,10 @@ export default function PromoCodesPage() {
                         type="number"
                         value={formData.usageLimit}
                         onChange={(e) =>
-                          setFormData({ ...formData, usageLimit: e.target.value })
+                          setFormData({
+                            ...formData,
+                            usageLimit: e.target.value,
+                          })
                         }
                         placeholder="100 (leave empty for unlimited)"
                         className="bg-white/5 border-white/10"
@@ -405,19 +485,26 @@ export default function PromoCodesPage() {
                       <Label>Applicable To</Label>
                       <div className="space-y-2 mt-2">
                         <div className="flex items-center justify-between">
-                          <Label className="text-sm font-normal">Subscriptions</Label>
+                          <Label className="text-sm font-normal">
+                            Subscriptions
+                          </Label>
                           <Switch
                             checked={formData.applicableTo.subscription}
                             onCheckedChange={(checked) =>
                               setFormData({
                                 ...formData,
-                                applicableTo: { ...formData.applicableTo, subscription: checked },
+                                applicableTo: {
+                                  ...formData.applicableTo,
+                                  subscription: checked,
+                                },
                               })
                             }
                           />
                         </div>
                         <div className="flex items-center justify-between">
-                          <Label className="text-sm font-normal">Mentor Listings</Label>
+                          <Label className="text-sm font-normal">
+                            Mentor Listings
+                          </Label>
                           <Switch
                             checked={formData.applicableTo.mentor_listing}
                             onCheckedChange={(checked) =>
@@ -432,13 +519,18 @@ export default function PromoCodesPage() {
                           />
                         </div>
                         <div className="flex items-center justify-between">
-                          <Label className="text-sm font-normal">Services</Label>
+                          <Label className="text-sm font-normal">
+                            Services
+                          </Label>
                           <Switch
                             checked={formData.applicableTo.service}
                             onCheckedChange={(checked) =>
                               setFormData({
                                 ...formData,
-                                applicableTo: { ...formData.applicableTo, service: checked },
+                                applicableTo: {
+                                  ...formData.applicableTo,
+                                  service: checked,
+                                },
                               })
                             }
                           />
@@ -472,7 +564,9 @@ export default function PromoCodesPage() {
           {loading ? (
             <div className="text-center py-12 text-white/60">Loading...</div>
           ) : promoCodes.length === 0 ? (
-            <div className="text-center py-12 text-white/60">No promo codes found</div>
+            <div className="text-center py-12 text-white/60">
+              No promo codes found
+            </div>
           ) : (
             <>
               <div className="bg-white/5 rounded-lg border border-white/10 overflow-hidden">
@@ -509,7 +603,9 @@ export default function PromoCodesPage() {
                         </TableCell>
                         <TableCell className="text-white/80 text-sm">
                           <div>{formatDate(code.validFrom)}</div>
-                          <div className="text-white/40">to {formatDate(code.validUntil)}</div>
+                          <div className="text-white/40">
+                            to {formatDate(code.validUntil)}
+                          </div>
                         </TableCell>
                         <TableCell className="text-white/80">
                           {code.usedCount}
@@ -600,7 +696,10 @@ export default function PromoCodesPage() {
 
       {/* Edit Dialog */}
       {editingCode && (
-        <Dialog open={!!editingCode} onOpenChange={(open) => !open && setEditingCode(null)}>
+        <Dialog
+          open={!!editingCode}
+          onOpenChange={(open) => !open && setEditingCode(null)}
+        >
           <DialogContent className="bg-[#1a1528] border-white/10 text-white max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Edit Promo Code</DialogTitle>
@@ -613,7 +712,9 @@ export default function PromoCodesPage() {
                 <Label>Description</Label>
                 <Textarea
                   value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, description: e.target.value })
+                  }
                   className="bg-white/5 border-white/10"
                 />
               </div>
@@ -622,7 +723,9 @@ export default function PromoCodesPage() {
                 <Input
                   type="number"
                   value={formData.discountValue}
-                  onChange={(e) => setFormData({ ...formData, discountValue: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, discountValue: e.target.value })
+                  }
                   className="bg-white/5 border-white/10"
                 />
               </div>
@@ -632,7 +735,9 @@ export default function PromoCodesPage() {
                   <Input
                     type="number"
                     value={formData.minAmount}
-                    onChange={(e) => setFormData({ ...formData, minAmount: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, minAmount: e.target.value })
+                    }
                     className="bg-white/5 border-white/10"
                   />
                 </div>
@@ -643,7 +748,10 @@ export default function PromoCodesPage() {
                       type="number"
                       value={formData.maxDiscount}
                       onChange={(e) =>
-                        setFormData({ ...formData, maxDiscount: e.target.value })
+                        setFormData({
+                          ...formData,
+                          maxDiscount: e.target.value,
+                        })
                       }
                       className="bg-white/5 border-white/10"
                     />
@@ -656,7 +764,9 @@ export default function PromoCodesPage() {
                   <Input
                     type="date"
                     value={formData.validFrom}
-                    onChange={(e) => setFormData({ ...formData, validFrom: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, validFrom: e.target.value })
+                    }
                     className="bg-white/5 border-white/10"
                   />
                 </div>
@@ -665,7 +775,9 @@ export default function PromoCodesPage() {
                   <Input
                     type="date"
                     value={formData.validUntil}
-                    onChange={(e) => setFormData({ ...formData, validUntil: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, validUntil: e.target.value })
+                    }
                     className="bg-white/5 border-white/10"
                   />
                 </div>
@@ -675,7 +787,9 @@ export default function PromoCodesPage() {
                 <Input
                   type="number"
                   value={formData.usageLimit}
-                  onChange={(e) => setFormData({ ...formData, usageLimit: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, usageLimit: e.target.value })
+                  }
                   className="bg-white/5 border-white/10"
                 />
               </div>
@@ -701,4 +815,3 @@ export default function PromoCodesPage() {
     </div>
   )
 }
-

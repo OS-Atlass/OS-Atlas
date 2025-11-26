@@ -99,4 +99,3 @@ PromoCodeSchema.index({ code: 1, isActive: 1 });
 PromoCodeSchema.index({ validFrom: 1, validUntil: 1 });
 
 export default mongoose.model<IPromoCode>("PromoCode", PromoCodeSchema);
-

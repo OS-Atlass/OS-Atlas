@@ -32,7 +32,9 @@ const commissionConfigSchema = new Schema<ICommissionConfig>(
 );
 
 // Ensure only one active commission config exists
-commissionConfigSchema.index({ isActive: 1 }, { unique: true, partialFilterExpression: { isActive: true } });
+commissionConfigSchema.index(
+  { isActive: 1 },
+  { unique: true, partialFilterExpression: { isActive: true } }
+);
 
 export default mongoose.model<ICommissionConfig>("CommissionConfig", commissionConfigSchema);
-

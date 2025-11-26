@@ -430,7 +430,8 @@ export default function StatisticsPage() {
       // Check subscription for CSV export
       if (!subscription.canAccess("pro")) {
         toast.error("Pro Subscription Required", {
-          description: "CSV export is available for Basic subscribers. Subscribe to download data.",
+          description:
+            "CSV export is available for Basic subscribers. Subscribe to download data.",
         })
         router.push("/dashboard/subscription")
         return
@@ -511,574 +512,215 @@ export default function StatisticsPage() {
     >
       <div className="min-h-screen bg-[#0A0416] p-4 md:p-8 font-sans text-white selection:bg-[#b026ff]/30 overflow-x-hidden">
         <div className="max-w-[1600px] mx-auto space-y-8">
-        {/* Header Section */}
-        <div className="relative mb-8">
-          <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-            <div>
-              <h1 className="text-3xl font-bold mb-2">
-                <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-                  Statistics & Archive
-                </span>
-              </h1>
-              <p className="text-white/70 text-base mb-6">
-                Explore analytics, trends, and insights across all open source
-                programs.
-              </p>
-            </div>
-
-            {/* Filters Control Bar */}
-            <div className="flex items-center gap-3 bg-[#1A1528]/80 backdrop-blur-xl p-1.5 rounded-2xl border border-white/10 shadow-xl">
-              <div className="relative group">
-                <select
-                  value={selectedProgram}
-                  onChange={(e) => setSelectedProgram(e.target.value)}
-                  className="appearance-none bg-transparent text-white text-sm font-medium px-4 py-2.5 pr-8 rounded-xl outline-none cursor-pointer hover:bg-white/5 transition-colors"
-                >
-                  <option value="" className="bg-[#1A1528]">
-                    All Programs
-                  </option>
-                  <option value="GSoC" className="bg-[#1A1528]">
-                    GSoC
-                  </option>
-                  <option value="LFX" className="bg-[#1A1528]">
-                    LFX
-                  </option>
-                  <option value="SoB" className="bg-[#1A1528]">
-                    SoB
-                  </option>
-                  <option value="ESoC" className="bg-[#1A1528]">
-                    ESoC
-                  </option>
-                </select>
-                <ChevronDown className="w-4 h-4 text-white/40 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          {/* Header Section */}
+          <div className="relative mb-8">
+            <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+              <div>
+                <h1 className="text-3xl font-bold mb-2">
+                  <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                    Statistics & Archive
+                  </span>
+                </h1>
+                <p className="text-white/70 text-base mb-6">
+                  Explore analytics, trends, and insights across all open source
+                  programs.
+                </p>
               </div>
 
-              <div className="w-px h-6 bg-white/10" />
-
-              <div className="relative group">
-                <select
-                  value={selectedYear || ""}
-                  onChange={(e) =>
-                    setSelectedYear(
-                      e.target.value ? parseInt(e.target.value) : null
-                    )
-                  }
-                  className="appearance-none bg-transparent text-white text-sm font-medium px-4 py-2.5 pr-8 rounded-xl outline-none cursor-pointer hover:bg-white/5 transition-colors"
-                >
-                  <option value="" className="bg-[#1A1528]">
-                    All Years
-                  </option>
-                  {[2025, 2024, 2023, 2022, 2021, 2020].map((year) => (
-                    <option key={year} value={year} className="bg-[#1A1528]">
-                      {year}
+              {/* Filters Control Bar */}
+              <div className="flex items-center gap-3 bg-[#1A1528]/80 backdrop-blur-xl p-1.5 rounded-2xl border border-white/10 shadow-xl">
+                <div className="relative group">
+                  <select
+                    value={selectedProgram}
+                    onChange={(e) => setSelectedProgram(e.target.value)}
+                    className="appearance-none bg-transparent text-white text-sm font-medium px-4 py-2.5 pr-8 rounded-xl outline-none cursor-pointer hover:bg-white/5 transition-colors"
+                  >
+                    <option value="" className="bg-[#1A1528]">
+                      All Programs
                     </option>
-                  ))}
-                </select>
-                <ChevronDown className="w-4 h-4 text-white/40 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
-
-              <div className="w-px h-6 bg-white/10" />
-
-              <div className="relative flex items-center px-2">
-                <Search className="w-4 h-4 text-white/40 absolute left-4" />
-                <input
-                  type="text"
-                  value={selectedTechnology}
-                  onChange={(e) => setSelectedTechnology(e.target.value)}
-                  placeholder="Filter Tech..."
-                  className="bg-transparent text-white text-sm px-8 py-2 w-32 focus:w-48 transition-all outline-none placeholder-white/30"
-                />
-                {selectedTechnology && (
-                  <button
-                    onClick={() => setSelectedTechnology("")}
-                    className="absolute right-2 p-1 hover:bg-white/10 rounded-full"
-                  >
-                    <X className="w-3 h-3 text-white/40" />
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {error && (
-          <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center gap-3 text-red-400 animate-in fade-in slide-in-from-top-2">
-            <Activity className="w-5 h-5 flex-shrink-0" />
-            <p>{error}</p>
-          </div>
-        )}
-
-        {loading && !stats ? (
-          <div className="flex flex-col items-center justify-center py-20">
-            <div className="w-12 h-12 border-2 border-[#b026ff] border-t-transparent rounded-full animate-spin mb-4" />
-            <p className="text-white/60">Loading statistics...</p>
-          </div>
-        ) : stats ? (
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 animate-in fade-in slide-in-from-bottom-8 duration-700">
-            {/* Total Participation Chart */}
-            <div className="col-span-12 lg:col-span-8">
-              <div className="bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-3xl p-6 h-[450px] relative overflow-hidden group hover:border-white/10 transition-all">
-                <div className="flex items-center justify-between mb-6">
-                  <div>
-                    <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                      <TrendingUp className="w-5 h-5 text-[#b026ff]" />
-                      Total Participation
-                    </h2>
-                    <p className="text-sm text-white/40">
-                      Overall trend in open-source program availability
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 bg-[#0A0416] p-1 rounded-lg border border-white/10">
-                    <button
-                      onClick={() => setChartType("line")}
-                      className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${chartType === "line" ? "bg-white/10 text-white" : "text-white/40 hover:text-white"}`}
-                    >
-                      Line
-                    </button>
-                    <button
-                      onClick={() => setChartType("area")}
-                      className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${chartType === "area" ? "bg-white/10 text-white" : "text-white/40 hover:text-white"}`}
-                    >
-                      Area
-                    </button>
-                    <button
-                      onClick={() =>
-                        downloadCSV(chartData, "total-participation.csv")
-                      }
-                      className="px-2 py-1 text-white/40 hover:text-white transition-colors"
-                    >
-                      <Download className="w-3 h-3" />
-                    </button>
-                  </div>
+                    <option value="GSoC" className="bg-[#1A1528]">
+                      GSoC
+                    </option>
+                    <option value="LFX" className="bg-[#1A1528]">
+                      LFX
+                    </option>
+                    <option value="SoB" className="bg-[#1A1528]">
+                      SoB
+                    </option>
+                    <option value="ESoC" className="bg-[#1A1528]">
+                      ESoC
+                    </option>
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-white/40 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
-                <div className="h-[320px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    {chartType === "line" ? (
-                      <LineChart
-                        data={chartData}
-                        onClick={handleChartClick}
-                        margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
-                      >
-                        <CartesianGrid
-                          strokeDasharray="3 3"
-                          stroke="#ffffff"
-                          opacity={0.05}
-                          vertical={false}
-                        />
-                        <XAxis
-                          dataKey="year"
-                          stroke="#ffffff"
-                          opacity={0.2}
-                          tick={{ fill: "#ffffff", opacity: 0.5, fontSize: 10 }}
-                          axisLine={false}
-                          tickLine={false}
-                        />
-                        <YAxis
-                          stroke="#ffffff"
-                          opacity={0.2}
-                          tick={{ fill: "#ffffff", opacity: 0.5, fontSize: 10 }}
-                          axisLine={false}
-                          tickLine={false}
-                        />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: "#1A1528",
-                            border: "1px solid rgba(255,255,255,0.1)",
-                            borderRadius: "12px",
-                            boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
-                          }}
-                          itemStyle={{ color: "#fff" }}
-                          cursor={{ stroke: "rgba(255,255,255,0.1)" }}
-                        />
-                        <Line
-                          type="monotone"
-                          dataKey="Total"
-                          stroke={CHART_COLORS.total}
-                          strokeWidth={3}
-                          dot={{
-                            fill: CHART_COLORS.total,
-                            r: 4,
-                            strokeWidth: 0,
-                          }}
-                          activeDot={{ r: 6, strokeWidth: 0 }}
-                        />
-                      </LineChart>
-                    ) : (
-                      <AreaChart
-                        data={chartData}
-                        onClick={handleChartClick}
-                        margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
-                      >
-                        <defs>
-                          <linearGradient
-                            id="totalGradient"
-                            x1="0"
-                            y1="0"
-                            x2="0"
-                            y2="1"
-                          >
-                            <stop
-                              offset="5%"
-                              stopColor={CHART_COLORS.gradient.start}
-                              stopOpacity={0.4}
-                            />
-                            <stop
-                              offset="95%"
-                              stopColor={CHART_COLORS.gradient.end}
-                              stopOpacity={0}
-                            />
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid
-                          strokeDasharray="3 3"
-                          stroke="#ffffff"
-                          opacity={0.05}
-                          vertical={false}
-                        />
-                        <XAxis
-                          dataKey="year"
-                          stroke="#ffffff"
-                          opacity={0.2}
-                          tick={{ fill: "#ffffff", opacity: 0.5, fontSize: 10 }}
-                          axisLine={false}
-                          tickLine={false}
-                        />
-                        <YAxis
-                          stroke="#ffffff"
-                          opacity={0.2}
-                          tick={{ fill: "#ffffff", opacity: 0.5, fontSize: 10 }}
-                          axisLine={false}
-                          tickLine={false}
-                        />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: "#1A1528",
-                            border: "1px solid rgba(255,255,255,0.1)",
-                            borderRadius: "12px",
-                            boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
-                          }}
-                          itemStyle={{ color: "#fff" }}
-                          cursor={{ stroke: "rgba(255,255,255,0.1)" }}
-                        />
-                        <Area
-                          type="monotone"
-                          dataKey="Total"
-                          stroke={CHART_COLORS.total}
-                          fill="url(#totalGradient)"
-                          strokeWidth={2}
-                        />
-                      </AreaChart>
-                    )}
-                  </ResponsiveContainer>
-                </div>
-              </div>
-            </div>
 
-            {/* Program Breakdown Chart */}
-            <div className="col-span-12 lg:col-span-4">
-              <div className="bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-3xl p-6 h-[450px] relative overflow-hidden group hover:border-white/10 transition-all">
-                <div className="flex items-center justify-between mb-6">
-                  <div>
-                    <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                      <BarChart3 className="w-5 h-5 text-[#26efff]" />
-                      Program Breakdown
-                    </h2>
-                    <p className="text-sm text-white/40">Composition by year</p>
-                  </div>
-                  <button
-                    onClick={() =>
-                      downloadCSV(chartData, "program-breakdown.csv")
+                <div className="w-px h-6 bg-white/10" />
+
+                <div className="relative group">
+                  <select
+                    value={selectedYear || ""}
+                    onChange={(e) =>
+                      setSelectedYear(
+                        e.target.value ? parseInt(e.target.value) : null
+                      )
                     }
-                    className="p-2 rounded-lg bg-[#0A0416] border border-white/10 text-white/40 hover:text-white transition-colors"
+                    className="appearance-none bg-transparent text-white text-sm font-medium px-4 py-2.5 pr-8 rounded-xl outline-none cursor-pointer hover:bg-white/5 transition-colors"
                   >
-                    <Download className="w-3 h-3" />
-                  </button>
+                    <option value="" className="bg-[#1A1528]">
+                      All Years
+                    </option>
+                    {[2025, 2024, 2023, 2022, 2021, 2020].map((year) => (
+                      <option key={year} value={year} className="bg-[#1A1528]">
+                        {year}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-white/40 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
-                <div className="h-[320px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={chartData}
-                      onClick={handleChartClick}
-                      margin={{ top: 10, right: 0, left: -20, bottom: 0 }}
-                    >
-                      <CartesianGrid
-                        strokeDasharray="3 3"
-                        stroke="#ffffff"
-                        opacity={0.05}
-                        vertical={false}
-                      />
-                      <XAxis
-                        dataKey="year"
-                        stroke="#ffffff"
-                        opacity={0.2}
-                        tick={{ fill: "#ffffff", opacity: 0.5, fontSize: 10 }}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <YAxis
-                        stroke="#ffffff"
-                        opacity={0.2}
-                        tick={{ fill: "#ffffff", opacity: 0.5, fontSize: 10 }}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: "#1A1528",
-                          border: "1px solid rgba(255,255,255,0.1)",
-                          borderRadius: "12px",
-                          boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
-                        }}
-                        cursor={{ fill: "rgba(255,255,255,0.05)" }}
-                      />
-                      <Legend
-                        wrapperStyle={{
-                          paddingTop: "20px",
-                          fontSize: "12px",
-                          opacity: 0.7,
-                        }}
-                      />
-                      <Bar
-                        dataKey="GSoC"
-                        stackId="a"
-                        fill={CHART_COLORS.gsoc}
-                        radius={[0, 0, 0, 0]}
-                      />
-                      <Bar
-                        dataKey="LFX"
-                        stackId="a"
-                        fill={CHART_COLORS.lfx}
-                        radius={[0, 0, 0, 0]}
-                      />
-                      <Bar
-                        dataKey="SoB"
-                        stackId="a"
-                        fill={CHART_COLORS.sob}
-                        radius={[0, 0, 0, 0]}
-                      />
-                      <Bar
-                        dataKey="ESoC"
-                        stackId="a"
-                        fill={CHART_COLORS.esoc}
-                        radius={[4, 4, 0, 0]}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-            </div>
 
-            {/* Technology Composition */}
-            <div className="col-span-12 lg:col-span-6">
-              <div className="bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-3xl p-6 h-[500px] relative overflow-hidden group hover:border-white/10 transition-all">
-                <div className="flex items-center justify-between mb-6">
-                  <div>
-                    <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                      <PieChartIcon className="w-5 h-5 text-[#b026ff]" />
-                      Tech Composition
-                      {selectedYear && (
-                        <span className="text-white/40 text-sm font-normal ml-2">
-                          ({selectedYear})
-                        </span>
-                      )}
-                    </h2>
-                    <p className="text-sm text-white/40">
-                      Proportion of technologies
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 bg-[#0A0416] p-1 rounded-lg border border-white/10">
+                <div className="w-px h-6 bg-white/10" />
+
+                <div className="relative flex items-center px-2">
+                  <Search className="w-4 h-4 text-white/40 absolute left-4" />
+                  <input
+                    type="text"
+                    value={selectedTechnology}
+                    onChange={(e) => setSelectedTechnology(e.target.value)}
+                    placeholder="Filter Tech..."
+                    className="bg-transparent text-white text-sm px-8 py-2 w-32 focus:w-48 transition-all outline-none placeholder-white/30"
+                  />
+                  {selectedTechnology && (
                     <button
-                      onClick={() => setTechChartType("pie")}
-                      className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${techChartType === "pie" ? "bg-white/10 text-white" : "text-white/40 hover:text-white"}`}
+                      onClick={() => setSelectedTechnology("")}
+                      className="absolute right-2 p-1 hover:bg-white/10 rounded-full"
                     >
-                      Pie
+                      <X className="w-3 h-3 text-white/40" />
                     </button>
-                    <button
-                      onClick={() => setTechChartType("treemap")}
-                      className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${techChartType === "treemap" ? "bg-white/10 text-white" : "text-white/40 hover:text-white"}`}
-                    >
-                      Treemap
-                    </button>
-                    {drillDownTech && (
-                      <button
-                        onClick={() => setDrillDownTech(null)}
-                        className="px-2 py-1 text-white/60 hover:text-white transition-colors text-xs"
-                      >
-                        Back
-                      </button>
-                    )}
-                  </div>
-                </div>
-                <div className="h-[380px] w-full flex items-center justify-center">
-                  {techChartType === "pie" ? (
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie
-                          data={techPieData}
-                          cx="50%"
-                          cy="50%"
-                          innerRadius={80}
-                          outerRadius={120}
-                          paddingAngle={2}
-                          dataKey="value"
-                          onClick={handleTechClick}
-                          stroke="none"
-                        >
-                          {techPieData.map((entry, index) => (
-                            <Cell
-                              key={`cell-${index}`}
-                              fill={TECH_COLORS[index % TECH_COLORS.length]}
-                              style={{
-                                filter: "drop-shadow(0 0 10px rgba(0,0,0,0.2))",
-                              }}
-                            />
-                          ))}
-                        </Pie>
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: "#1A1528",
-                            border: "1px solid rgba(255,255,255,0.1)",
-                            borderRadius: "12px",
-                            boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
-                          }}
-                          itemStyle={{ color: "#fff" }}
-                        />
-                        <Legend
-                          layout="vertical"
-                          verticalAlign="middle"
-                          align="right"
-                          wrapperStyle={{ fontSize: "12px", opacity: 0.7 }}
-                        />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  ) : (
-                    <TreemapChart
-                      data={techTreemapData}
-                      onItemClick={(item: { name: string }) => {
-                        setDrillDownTech(item.name)
-                        setSelectedTechnology(item.name)
-                        updateURLParams({
-                          program: selectedProgram,
-                          year: selectedYear,
-                          tech: item.name,
-                        })
-                      }}
-                      width={600}
-                      height={380}
-                    />
                   )}
                 </div>
               </div>
             </div>
+          </div>
 
-            {/* Popular Technologies List */}
-            <div className="col-span-12 lg:col-span-6">
-              <div className="bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-3xl p-6 h-[500px] relative overflow-hidden group hover:border-white/10 transition-all flex flex-col">
-                <div className="flex items-center justify-between mb-6">
-                  <div>
-                    <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                      <Code className="w-5 h-5 text-[#26efff]" />
-                      Popular Technologies
-                    </h2>
-                    <p className="text-sm text-white/40">Top ranked by usage</p>
-                  </div>
-                  <button
-                    onClick={() =>
-                      downloadCSV(
-                        stats.popularTechnologies.map((t, i) => ({
-                          rank: i + 1,
-                          technology: t.technology,
-                          count: t.count,
-                        })),
-                        "popular-technologies.csv"
-                      )
-                    }
-                    className="p-2 rounded-lg bg-[#0A0416] border border-white/10 text-white/40 hover:text-white transition-colors"
-                  >
-                    <Download className="w-3 h-3" />
-                  </button>
-                </div>
-
-                <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar space-y-3">
-                  {stats.popularTechnologies.slice(0, 20).map((item, idx) => (
-                    <div
-                      key={item.technology}
-                      onClick={() => {
-                        setSelectedTechnology(item.technology)
-                        updateURLParams({
-                          program: selectedProgram,
-                          year: selectedYear,
-                          tech: item.technology,
-                        })
-                      }}
-                      className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 hover:border-[#b026ff]/30 transition-all cursor-pointer group/item"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold text-white/60 group-hover/item:bg-[#b026ff] group-hover/item:text-white transition-colors">
-                          {idx + 1}
-                        </div>
-                        <span className="font-medium text-white group-hover/item:text-[#b026ff] transition-colors">
-                          {item.technology}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="h-1.5 w-16 bg-white/10 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-[#b026ff]"
-                            style={{
-                              width: `${(item.count / stats.popularTechnologies[0].count) * 100}%`,
-                            }}
-                          />
-                        </div>
-                        <span className="text-xs font-mono text-white/40 w-8 text-right">
-                          {item.count}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+          {error && (
+            <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center gap-3 text-red-400 animate-in fade-in slide-in-from-top-2">
+              <Activity className="w-5 h-5 flex-shrink-0" />
+              <p>{error}</p>
             </div>
+          )}
 
-            {/* Technology Growth Chart (Conditional) */}
-            {selectedTechnology && stats.technologyGrowth && (
-              <div className="col-span-12">
-                <div className="bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-3xl p-6 h-[400px] relative overflow-hidden group hover:border-white/10 transition-all">
+          {loading && !stats ? (
+            <div className="flex flex-col items-center justify-center py-20">
+              <div className="w-12 h-12 border-2 border-[#b026ff] border-t-transparent rounded-full animate-spin mb-4" />
+              <p className="text-white/60">Loading statistics...</p>
+            </div>
+          ) : stats ? (
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 animate-in fade-in slide-in-from-bottom-8 duration-700">
+              {/* Total Participation Chart */}
+              <div className="col-span-12 lg:col-span-8">
+                <div className="bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-3xl p-6 h-[450px] relative overflow-hidden group hover:border-white/10 transition-all">
                   <div className="flex items-center justify-between mb-6">
                     <div>
                       <h2 className="text-xl font-bold text-white flex items-center gap-2">
                         <TrendingUp className="w-5 h-5 text-[#b026ff]" />
-                        Growth of &quot;{selectedTechnology}&quot;
+                        Total Participation
                       </h2>
                       <p className="text-sm text-white/40">
-                        Adoption trend over time
+                        Overall trend in open-source program availability
                       </p>
                     </div>
-                    <button
-                      onClick={() =>
-                        downloadCSV(
-                          stats.technologyGrowth!.map((t) => ({
-                            year: t.year,
-                            count: t.count,
-                          })),
-                          `growth-${selectedTechnology}.csv`
-                        )
-                      }
-                      className="p-2 rounded-lg bg-[#0A0416] border border-white/10 text-white/40 hover:text-white transition-colors"
-                    >
-                      <Download className="w-3 h-3" />
-                    </button>
+                    <div className="flex items-center gap-2 bg-[#0A0416] p-1 rounded-lg border border-white/10">
+                      <button
+                        onClick={() => setChartType("line")}
+                        className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${chartType === "line" ? "bg-white/10 text-white" : "text-white/40 hover:text-white"}`}
+                      >
+                        Line
+                      </button>
+                      <button
+                        onClick={() => setChartType("area")}
+                        className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${chartType === "area" ? "bg-white/10 text-white" : "text-white/40 hover:text-white"}`}
+                      >
+                        Area
+                      </button>
+                      <button
+                        onClick={() =>
+                          downloadCSV(chartData, "total-participation.csv")
+                        }
+                        className="px-2 py-1 text-white/40 hover:text-white transition-colors"
+                      >
+                        <Download className="w-3 h-3" />
+                      </button>
+                    </div>
                   </div>
-                  <div className="h-[300px] w-full">
-                    {stats.technologyGrowth.length > 0 ? (
-                      <ResponsiveContainer width="100%" height="100%">
+                  <div className="h-[320px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      {chartType === "line" ? (
+                        <LineChart
+                          data={chartData}
+                          onClick={handleChartClick}
+                          margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
+                        >
+                          <CartesianGrid
+                            strokeDasharray="3 3"
+                            stroke="#ffffff"
+                            opacity={0.05}
+                            vertical={false}
+                          />
+                          <XAxis
+                            dataKey="year"
+                            stroke="#ffffff"
+                            opacity={0.2}
+                            tick={{
+                              fill: "#ffffff",
+                              opacity: 0.5,
+                              fontSize: 10,
+                            }}
+                            axisLine={false}
+                            tickLine={false}
+                          />
+                          <YAxis
+                            stroke="#ffffff"
+                            opacity={0.2}
+                            tick={{
+                              fill: "#ffffff",
+                              opacity: 0.5,
+                              fontSize: 10,
+                            }}
+                            axisLine={false}
+                            tickLine={false}
+                          />
+                          <Tooltip
+                            contentStyle={{
+                              backgroundColor: "#1A1528",
+                              border: "1px solid rgba(255,255,255,0.1)",
+                              borderRadius: "12px",
+                              boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
+                            }}
+                            itemStyle={{ color: "#fff" }}
+                            cursor={{ stroke: "rgba(255,255,255,0.1)" }}
+                          />
+                          <Line
+                            type="monotone"
+                            dataKey="Total"
+                            stroke={CHART_COLORS.total}
+                            strokeWidth={3}
+                            dot={{
+                              fill: CHART_COLORS.total,
+                              r: 4,
+                              strokeWidth: 0,
+                            }}
+                            activeDot={{ r: 6, strokeWidth: 0 }}
+                          />
+                        </LineChart>
+                      ) : (
                         <AreaChart
-                          data={stats.technologyGrowth}
+                          data={chartData}
+                          onClick={handleChartClick}
                           margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
                         >
                           <defs>
                             <linearGradient
-                              id="techGradient"
+                              id="totalGradient"
                               x1="0"
                               y1="0"
                               x2="0"
@@ -1086,12 +728,12 @@ export default function StatisticsPage() {
                             >
                               <stop
                                 offset="5%"
-                                stopColor={CHART_COLORS.total}
+                                stopColor={CHART_COLORS.gradient.start}
                                 stopOpacity={0.4}
                               />
                               <stop
                                 offset="95%"
-                                stopColor={CHART_COLORS.total}
+                                stopColor={CHART_COLORS.gradient.end}
                                 stopOpacity={0}
                               />
                             </linearGradient>
@@ -1137,26 +779,406 @@ export default function StatisticsPage() {
                           />
                           <Area
                             type="monotone"
-                            dataKey="count"
+                            dataKey="Total"
                             stroke={CHART_COLORS.total}
-                            fill="url(#techGradient)"
+                            fill="url(#totalGradient)"
                             strokeWidth={2}
                           />
                         </AreaChart>
+                      )}
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              </div>
+
+              {/* Program Breakdown Chart */}
+              <div className="col-span-12 lg:col-span-4">
+                <div className="bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-3xl p-6 h-[450px] relative overflow-hidden group hover:border-white/10 transition-all">
+                  <div className="flex items-center justify-between mb-6">
+                    <div>
+                      <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                        <BarChart3 className="w-5 h-5 text-[#26efff]" />
+                        Program Breakdown
+                      </h2>
+                      <p className="text-sm text-white/40">
+                        Composition by year
+                      </p>
+                    </div>
+                    <button
+                      onClick={() =>
+                        downloadCSV(chartData, "program-breakdown.csv")
+                      }
+                      className="p-2 rounded-lg bg-[#0A0416] border border-white/10 text-white/40 hover:text-white transition-colors"
+                    >
+                      <Download className="w-3 h-3" />
+                    </button>
+                  </div>
+                  <div className="h-[320px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                        data={chartData}
+                        onClick={handleChartClick}
+                        margin={{ top: 10, right: 0, left: -20, bottom: 0 }}
+                      >
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          stroke="#ffffff"
+                          opacity={0.05}
+                          vertical={false}
+                        />
+                        <XAxis
+                          dataKey="year"
+                          stroke="#ffffff"
+                          opacity={0.2}
+                          tick={{ fill: "#ffffff", opacity: 0.5, fontSize: 10 }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <YAxis
+                          stroke="#ffffff"
+                          opacity={0.2}
+                          tick={{ fill: "#ffffff", opacity: 0.5, fontSize: 10 }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: "#1A1528",
+                            border: "1px solid rgba(255,255,255,0.1)",
+                            borderRadius: "12px",
+                            boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
+                          }}
+                          cursor={{ fill: "rgba(255,255,255,0.05)" }}
+                        />
+                        <Legend
+                          wrapperStyle={{
+                            paddingTop: "20px",
+                            fontSize: "12px",
+                            opacity: 0.7,
+                          }}
+                        />
+                        <Bar
+                          dataKey="GSoC"
+                          stackId="a"
+                          fill={CHART_COLORS.gsoc}
+                          radius={[0, 0, 0, 0]}
+                        />
+                        <Bar
+                          dataKey="LFX"
+                          stackId="a"
+                          fill={CHART_COLORS.lfx}
+                          radius={[0, 0, 0, 0]}
+                        />
+                        <Bar
+                          dataKey="SoB"
+                          stackId="a"
+                          fill={CHART_COLORS.sob}
+                          radius={[0, 0, 0, 0]}
+                        />
+                        <Bar
+                          dataKey="ESoC"
+                          stackId="a"
+                          fill={CHART_COLORS.esoc}
+                          radius={[4, 4, 0, 0]}
+                        />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              </div>
+
+              {/* Technology Composition */}
+              <div className="col-span-12 lg:col-span-6">
+                <div className="bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-3xl p-6 h-[500px] relative overflow-hidden group hover:border-white/10 transition-all">
+                  <div className="flex items-center justify-between mb-6">
+                    <div>
+                      <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                        <PieChartIcon className="w-5 h-5 text-[#b026ff]" />
+                        Tech Composition
+                        {selectedYear && (
+                          <span className="text-white/40 text-sm font-normal ml-2">
+                            ({selectedYear})
+                          </span>
+                        )}
+                      </h2>
+                      <p className="text-sm text-white/40">
+                        Proportion of technologies
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 bg-[#0A0416] p-1 rounded-lg border border-white/10">
+                      <button
+                        onClick={() => setTechChartType("pie")}
+                        className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${techChartType === "pie" ? "bg-white/10 text-white" : "text-white/40 hover:text-white"}`}
+                      >
+                        Pie
+                      </button>
+                      <button
+                        onClick={() => setTechChartType("treemap")}
+                        className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${techChartType === "treemap" ? "bg-white/10 text-white" : "text-white/40 hover:text-white"}`}
+                      >
+                        Treemap
+                      </button>
+                      {drillDownTech && (
+                        <button
+                          onClick={() => setDrillDownTech(null)}
+                          className="px-2 py-1 text-white/60 hover:text-white transition-colors text-xs"
+                        >
+                          Back
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <div className="h-[380px] w-full flex items-center justify-center">
+                    {techChartType === "pie" ? (
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie
+                            data={techPieData}
+                            cx="50%"
+                            cy="50%"
+                            innerRadius={80}
+                            outerRadius={120}
+                            paddingAngle={2}
+                            dataKey="value"
+                            onClick={handleTechClick}
+                            stroke="none"
+                          >
+                            {techPieData.map((entry, index) => (
+                              <Cell
+                                key={`cell-${index}`}
+                                fill={TECH_COLORS[index % TECH_COLORS.length]}
+                                style={{
+                                  filter:
+                                    "drop-shadow(0 0 10px rgba(0,0,0,0.2))",
+                                }}
+                              />
+                            ))}
+                          </Pie>
+                          <Tooltip
+                            contentStyle={{
+                              backgroundColor: "#1A1528",
+                              border: "1px solid rgba(255,255,255,0.1)",
+                              borderRadius: "12px",
+                              boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
+                            }}
+                            itemStyle={{ color: "#fff" }}
+                          />
+                          <Legend
+                            layout="vertical"
+                            verticalAlign="middle"
+                            align="right"
+                            wrapperStyle={{ fontSize: "12px", opacity: 0.7 }}
+                          />
+                        </PieChart>
                       </ResponsiveContainer>
                     ) : (
-                      <div className="h-full flex items-center justify-center text-white/40">
-                        No data available
-                      </div>
+                      <TreemapChart
+                        data={techTreemapData}
+                        onItemClick={(item: { name: string }) => {
+                          setDrillDownTech(item.name)
+                          setSelectedTechnology(item.name)
+                          updateURLParams({
+                            program: selectedProgram,
+                            year: selectedYear,
+                            tech: item.name,
+                          })
+                        }}
+                        width={600}
+                        height={380}
+                      />
                     )}
                   </div>
                 </div>
               </div>
-            )}
-          </div>
-        ) : null}
+
+              {/* Popular Technologies List */}
+              <div className="col-span-12 lg:col-span-6">
+                <div className="bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-3xl p-6 h-[500px] relative overflow-hidden group hover:border-white/10 transition-all flex flex-col">
+                  <div className="flex items-center justify-between mb-6">
+                    <div>
+                      <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                        <Code className="w-5 h-5 text-[#26efff]" />
+                        Popular Technologies
+                      </h2>
+                      <p className="text-sm text-white/40">
+                        Top ranked by usage
+                      </p>
+                    </div>
+                    <button
+                      onClick={() =>
+                        downloadCSV(
+                          stats.popularTechnologies.map((t, i) => ({
+                            rank: i + 1,
+                            technology: t.technology,
+                            count: t.count,
+                          })),
+                          "popular-technologies.csv"
+                        )
+                      }
+                      className="p-2 rounded-lg bg-[#0A0416] border border-white/10 text-white/40 hover:text-white transition-colors"
+                    >
+                      <Download className="w-3 h-3" />
+                    </button>
+                  </div>
+
+                  <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar space-y-3">
+                    {stats.popularTechnologies.slice(0, 20).map((item, idx) => (
+                      <div
+                        key={item.technology}
+                        onClick={() => {
+                          setSelectedTechnology(item.technology)
+                          updateURLParams({
+                            program: selectedProgram,
+                            year: selectedYear,
+                            tech: item.technology,
+                          })
+                        }}
+                        className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 hover:border-[#b026ff]/30 transition-all cursor-pointer group/item"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold text-white/60 group-hover/item:bg-[#b026ff] group-hover/item:text-white transition-colors">
+                            {idx + 1}
+                          </div>
+                          <span className="font-medium text-white group-hover/item:text-[#b026ff] transition-colors">
+                            {item.technology}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="h-1.5 w-16 bg-white/10 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-[#b026ff]"
+                              style={{
+                                width: `${(item.count / stats.popularTechnologies[0].count) * 100}%`,
+                              }}
+                            />
+                          </div>
+                          <span className="text-xs font-mono text-white/40 w-8 text-right">
+                            {item.count}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Technology Growth Chart (Conditional) */}
+              {selectedTechnology && stats.technologyGrowth && (
+                <div className="col-span-12">
+                  <div className="bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-3xl p-6 h-[400px] relative overflow-hidden group hover:border-white/10 transition-all">
+                    <div className="flex items-center justify-between mb-6">
+                      <div>
+                        <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                          <TrendingUp className="w-5 h-5 text-[#b026ff]" />
+                          Growth of &quot;{selectedTechnology}&quot;
+                        </h2>
+                        <p className="text-sm text-white/40">
+                          Adoption trend over time
+                        </p>
+                      </div>
+                      <button
+                        onClick={() =>
+                          downloadCSV(
+                            stats.technologyGrowth!.map((t) => ({
+                              year: t.year,
+                              count: t.count,
+                            })),
+                            `growth-${selectedTechnology}.csv`
+                          )
+                        }
+                        className="p-2 rounded-lg bg-[#0A0416] border border-white/10 text-white/40 hover:text-white transition-colors"
+                      >
+                        <Download className="w-3 h-3" />
+                      </button>
+                    </div>
+                    <div className="h-[300px] w-full">
+                      {stats.technologyGrowth.length > 0 ? (
+                        <ResponsiveContainer width="100%" height="100%">
+                          <AreaChart
+                            data={stats.technologyGrowth}
+                            margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
+                          >
+                            <defs>
+                              <linearGradient
+                                id="techGradient"
+                                x1="0"
+                                y1="0"
+                                x2="0"
+                                y2="1"
+                              >
+                                <stop
+                                  offset="5%"
+                                  stopColor={CHART_COLORS.total}
+                                  stopOpacity={0.4}
+                                />
+                                <stop
+                                  offset="95%"
+                                  stopColor={CHART_COLORS.total}
+                                  stopOpacity={0}
+                                />
+                              </linearGradient>
+                            </defs>
+                            <CartesianGrid
+                              strokeDasharray="3 3"
+                              stroke="#ffffff"
+                              opacity={0.05}
+                              vertical={false}
+                            />
+                            <XAxis
+                              dataKey="year"
+                              stroke="#ffffff"
+                              opacity={0.2}
+                              tick={{
+                                fill: "#ffffff",
+                                opacity: 0.5,
+                                fontSize: 10,
+                              }}
+                              axisLine={false}
+                              tickLine={false}
+                            />
+                            <YAxis
+                              stroke="#ffffff"
+                              opacity={0.2}
+                              tick={{
+                                fill: "#ffffff",
+                                opacity: 0.5,
+                                fontSize: 10,
+                              }}
+                              axisLine={false}
+                              tickLine={false}
+                            />
+                            <Tooltip
+                              contentStyle={{
+                                backgroundColor: "#1A1528",
+                                border: "1px solid rgba(255,255,255,0.1)",
+                                borderRadius: "12px",
+                                boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
+                              }}
+                              itemStyle={{ color: "#fff" }}
+                              cursor={{ stroke: "rgba(255,255,255,0.1)" }}
+                            />
+                            <Area
+                              type="monotone"
+                              dataKey="count"
+                              stroke={CHART_COLORS.total}
+                              fill="url(#techGradient)"
+                              strokeWidth={2}
+                            />
+                          </AreaChart>
+                        </ResponsiveContainer>
+                      ) : (
+                        <div className="h-full flex items-center justify-center text-white/40">
+                          No data available
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : null}
+        </div>
       </div>
-    </div>
     </SubscriptionLock>
   )
 }

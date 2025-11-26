@@ -1,14 +1,19 @@
 "use client"
 
-import { useEffect, Suspense } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Suspense } from "react"
+import { useSearchParams } from "next/navigation"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Check } from "lucide-react"
 import Link from "next/link"
 
 function PaymentSuccessContent() {
-  const router = useRouter()
   const searchParams = useSearchParams()
   const paymentId = searchParams.get("payment_id")
   const orderId = searchParams.get("order_id")
@@ -59,4 +64,3 @@ export default function PaymentSuccessPage() {
     </Suspense>
   )
 }
-

@@ -27,15 +27,21 @@ export function PricingDisplay({
   return (
     <div className={`space-y-2 ${className}`}>
       <div className="flex items-baseline gap-2 flex-wrap">
-        <span className="text-3xl font-bold text-foreground">₹{offerPrice}</span>
-        <span className="text-lg text-muted-foreground line-through">₹{originalPrice}</span>
+        <span className="text-3xl font-bold text-foreground">
+          ₹{offerPrice}
+        </span>
+        <span className="text-lg text-muted-foreground line-through">
+          ₹{originalPrice}
+        </span>
         {savings > 0 && (
           <Badge variant="destructive" className="ml-2">
             Save {savingsPercent}%
           </Badge>
         )}
       </div>
-      <div className="text-sm text-muted-foreground">{durationText[duration]}</div>
+      <div className="text-sm text-muted-foreground">
+        {durationText[duration]}
+      </div>
       {savings > 0 && (
         <div className="text-xs text-green-500 font-medium">
           You save ₹{savings} ({savingsPercent}% off)
@@ -44,4 +50,3 @@ export function PricingDisplay({
     </div>
   )
 }
-

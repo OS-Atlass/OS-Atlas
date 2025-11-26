@@ -69,4 +69,3 @@ export async function initializeCommissionConfig(): Promise<void> {
     console.error("Error initializing commission config:", error);
   }
 }
-

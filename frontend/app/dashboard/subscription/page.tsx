@@ -1,22 +1,23 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState, useMemo } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { RazorpayCheckout } from "@/components/RazorpayCheckout"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Check, X, Loader2, Users } from "lucide-react"
+import { Check, Users } from "lucide-react"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-
-interface User {
-  subscriptionPlan?: "pro" | "premium" | null
-  subscriptionExpiresAt?: string | null
-}
 
 type Duration = "monthly" | "quarterly" | "half-yearly"
 
@@ -72,17 +73,27 @@ export default function SubscriptionPage() {
   const [selectedDuration, setSelectedDuration] = useState<Duration>("monthly")
   const [teamSize, setTeamSize] = useState<number>(5)
   const [teamPlanType, setTeamPlanType] = useState<"pro" | "premium">("pro")
-  const [teamMemberEmails, setTeamMemberEmails] = useState<string[]>(Array(4).fill("")) // teamSize - 1 (excluding buyer)
+  const [teamMemberEmailsState, setTeamMemberEmailsState] = useState<string[]>(
+    Array(4).fill("")
+  ) // teamSize - 1 (excluding buyer)
 
-  // Update team member emails array when team size changes
-  useEffect(() => {
+  // Derive team member emails array based on team size
+  const teamMemberEmails = useMemo(() => {
     const numMembers = Math.max(4, teamSize - 1) // At least 4 members (excluding buyer)
-    if (teamMemberEmails.length !== numMembers) {
-      const newEmails = Array(numMembers).fill("").map((_, idx) => teamMemberEmails[idx] || "")
-      setTeamMemberEmails(newEmails)
-    }
-  }, [teamSize])
+    return Array(numMembers)
+      .fill("")
+      .map((_, idx) => teamMemberEmailsState[idx] || "")
+  }, [teamSize, teamMemberEmailsState])
 
+  const setTeamMemberEmails = (
+    emails: string[] | ((prev: string[]) => string[])
+  ) => {
+    if (typeof emails === "function") {
+      setTeamMemberEmailsState((prev) => emails(prev))
+    } else {
+      setTeamMemberEmailsState(emails)
+    }
+  }
 
   // Show message if not authenticated
   if (!isAuthenticated || !token) {
@@ -133,9 +144,12 @@ export default function SubscriptionPage() {
       <div className="min-h-screen bg-gradient-to-b from-background to-muted/20 py-12 px-4">
         <div className="container mx-auto max-w-6xl">
           <div className="text-center mb-12">
-            <h1 className="text-4xl font-bold mb-4">You are our Premium Member!</h1>
+            <h1 className="text-4xl font-bold mb-4">
+              You are our Premium Member!
+            </h1>
             <p className="text-lg text-muted-foreground">
-              We are at your service. Thank you for being a valued member of OS Atlas.
+              We are at your service. Thank you for being a valued member of OS
+              Atlas.
             </p>
           </div>
 
@@ -154,7 +168,8 @@ export default function SubscriptionPage() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">
-                    Expires on: {new Date(user.subscriptionExpiresAt!).toLocaleDateString()}
+                    Expires on:{" "}
+                    {new Date(user.subscriptionExpiresAt!).toLocaleDateString()}
                   </p>
                   <p className="text-sm text-muted-foreground">
                     Days remaining: {getDaysRemaining()}
@@ -163,7 +178,6 @@ export default function SubscriptionPage() {
               </div>
             </CardContent>
           </Card>
-
         </div>
       </div>
     )
@@ -198,7 +212,9 @@ export default function SubscriptionPage() {
                   <p className="text-sm text-muted-foreground">
                     Expires on:{" "}
                     {user?.subscriptionExpiresAt
-                      ? new Date(user.subscriptionExpiresAt).toLocaleDateString()
+                      ? new Date(
+                          user.subscriptionExpiresAt
+                        ).toLocaleDateString()
                       : "N/A"}
                   </p>
                   <p className="text-sm text-muted-foreground">
@@ -208,7 +224,6 @@ export default function SubscriptionPage() {
               </div>
             </CardContent>
           </Card>
-
         </div>
       </div>
     )
@@ -223,7 +238,8 @@ export default function SubscriptionPage() {
             Choose your right plan!
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Select from best plans, ensuring a perfect match. Need more or less? Customize your subscription for a seamless fit!
+            Select from best plans, ensuring a perfect match. Need more or less?
+            Customize your subscription for a seamless fit!
           </p>
         </div>
 
@@ -252,7 +268,9 @@ export default function SubscriptionPage() {
             >
               Quarterly
               {selectedDuration !== "quarterly" && (
-                <span className="ml-2 text-xs text-green-500">(save {getQuarterlySavings()}%)</span>
+                <span className="ml-2 text-xs text-green-500">
+                  (save {getQuarterlySavings()}%)
+                </span>
               )}
             </button>
             <button
@@ -266,7 +284,9 @@ export default function SubscriptionPage() {
             >
               Half-Yearly
               {selectedDuration !== "half-yearly" && (
-                <span className="ml-2 text-xs text-green-500">(save {getQuarterlySavings() + 5}%)</span>
+                <span className="ml-2 text-xs text-green-500">
+                  (save {getQuarterlySavings() + 5}%)
+                </span>
               )}
             </button>
           </div>
@@ -283,7 +303,8 @@ export default function SubscriptionPage() {
                 </Badge>
               </div>
               <CardDescription className="text-sm text-muted-foreground mb-6 min-h-[3rem]">
-                Ideal for those who want to explore organizations, track timelines, and manage their open source journey effectively.
+                Ideal for those who want to explore organizations, track
+                timelines, and manage their open source journey effectively.
               </CardDescription>
               <div className="space-y-2">
                 <div className="flex items-baseline gap-2">
@@ -346,7 +367,8 @@ export default function SubscriptionPage() {
                 </Badge>
               </div>
               <CardDescription className="text-sm text-muted-foreground mb-6 min-h-[3rem]">
-                Ideal if you want to showcase your projects, connect with mentors, and get priority support for your open source journey.
+                Ideal if you want to showcase your projects, connect with
+                mentors, and get priority support for your open source journey.
               </CardDescription>
               <div className="space-y-2">
                 <div className="flex items-baseline gap-2">
@@ -402,12 +424,16 @@ export default function SubscriptionPage() {
                 </Badge>
               </div>
               <CardDescription className="text-sm text-muted-foreground mb-6 min-h-[3rem]">
-                Perfect for teams who want to subscribe together. Prices shown are for 5 members. Increase team size to recalc.
+                Perfect for teams who want to subscribe together. Prices shown
+                are for 5 members. Increase team size to recalc.
               </CardDescription>
-              
+
               {/* Team Plan Type Toggle */}
               <div className="mb-4">
-                <Tabs value={teamPlanType} onValueChange={(v) => setTeamPlanType(v as "pro" | "premium")}>
+                <Tabs
+                  value={teamPlanType}
+                  onValueChange={(v) => setTeamPlanType(v as "pro" | "premium")}
+                >
                   <TabsList className="grid w-full grid-cols-2 h-auto p-1 bg-muted rounded-lg">
                     <TabsTrigger
                       value="pro"
@@ -455,7 +481,9 @@ export default function SubscriptionPage() {
                   />
                 </div>
                 {teamSize < 5 && (
-                  <p className="text-xs text-destructive">Minimum team size is 5 members</p>
+                  <p className="text-xs text-destructive">
+                    Minimum team size is 5 members
+                  </p>
                 )}
               </div>
 
@@ -465,7 +493,8 @@ export default function SubscriptionPage() {
                   Team Member Emails ({teamSize - 1} members)
                 </Label>
                 <p className="text-xs text-muted-foreground mb-2">
-                  Enter email addresses of your team members. They will receive promo codes to activate their subscriptions.
+                  Enter email addresses of your team members. They will receive
+                  promo codes to activate their subscriptions.
                 </p>
                 <div className="space-y-2 max-h-48 overflow-y-auto">
                   {teamMemberEmails.map((email, index) => (
@@ -483,8 +512,12 @@ export default function SubscriptionPage() {
                     />
                   ))}
                 </div>
-                {teamMemberEmails.some(email => email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) && (
-                  <p className="text-xs text-destructive">Please enter valid email addresses</p>
+                {teamMemberEmails.some(
+                  (email) => email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+                ) && (
+                  <p className="text-xs text-destructive">
+                    Please enter valid email addresses
+                  </p>
                 )}
               </div>
 
@@ -492,7 +525,11 @@ export default function SubscriptionPage() {
               <div className="space-y-2">
                 <div className="flex items-baseline gap-2">
                   <span className="text-4xl font-bold text-foreground">
-                    ₹{calculateTeamPrice(PRICING.team[teamPlanType][selectedDuration], teamSize).toLocaleString()}
+                    ₹
+                    {calculateTeamPrice(
+                      PRICING.team[teamPlanType][selectedDuration],
+                      teamSize
+                    ).toLocaleString()}
                   </span>
                 </div>
                 <div className="text-sm text-muted-foreground">
@@ -501,7 +538,14 @@ export default function SubscriptionPage() {
                   {selectedDuration === "half-yearly" && "/6 months"}
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  ₹{Math.round(calculateTeamPrice(PRICING.team[teamPlanType][selectedDuration], teamSize) / teamSize).toLocaleString()} per member
+                  ₹
+                  {Math.round(
+                    calculateTeamPrice(
+                      PRICING.team[teamPlanType][selectedDuration],
+                      teamSize
+                    ) / teamSize
+                  ).toLocaleString()}{" "}
+                  per member
                 </div>
               </div>
             </CardHeader>
@@ -530,7 +574,9 @@ export default function SubscriptionPage() {
                   <>
                     <li className="flex items-start gap-3">
                       <Check className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                      <span className="text-sm">Access to all organizations</span>
+                      <span className="text-sm">
+                        Access to all organizations
+                      </span>
                     </li>
                     <li className="flex items-start gap-3">
                       <Check className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
@@ -560,12 +606,17 @@ export default function SubscriptionPage() {
                 </li>
               </ul>
               <RazorpayCheckout
-                amount={calculateTeamPrice(PRICING.team[teamPlanType][selectedDuration], teamSize)}
+                amount={calculateTeamPrice(
+                  PRICING.team[teamPlanType][selectedDuration],
+                  teamSize
+                )}
                 type="subscription"
                 planType={teamPlanType}
                 duration={selectedDuration}
                 teamSize={teamSize}
-                teamMemberEmails={teamMemberEmails.filter(email => email.trim() !== "")}
+                teamMemberEmails={teamMemberEmails.filter(
+                  (email) => email.trim() !== ""
+                )}
                 onSuccess={handlePaymentSuccess}
                 onError={handlePaymentError}
                 buttonText={`Subscribe Team (${teamSize} members)`}
@@ -574,7 +625,6 @@ export default function SubscriptionPage() {
             </CardContent>
           </Card>
         </div>
-
       </div>
     </div>
   )

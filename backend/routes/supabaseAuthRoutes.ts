@@ -213,7 +213,7 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
         user.provider = provider;
       }
       user.isEmailVerified = supabaseUser.email_confirmed_at ? true : false;
-      
+
       // Ensure role is valid (fix any invalid roles from old data)
       if (!user.role || !["student", "mentor", "admin"].includes(user.role)) {
         user.role = "student";
@@ -263,7 +263,10 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
                 existingUser.provider = provider;
               }
               // Ensure role is valid
-              if (!existingUser.role || !["student", "mentor", "admin"].includes(existingUser.role)) {
+              if (
+                !existingUser.role ||
+                !["student", "mentor", "admin"].includes(existingUser.role)
+              ) {
                 existingUser.role = "student";
               }
               // Migrate old "basic" subscription plan to "pro"
@@ -285,7 +288,10 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
                 existingUser.provider = provider;
               }
               // Ensure role is valid
-              if (!existingUser.role || !["student", "mentor", "admin"].includes(existingUser.role)) {
+              if (
+                !existingUser.role ||
+                !["student", "mentor", "admin"].includes(existingUser.role)
+              ) {
                 existingUser.role = "student";
               }
               // Migrate old "basic" subscription plan to "pro"
@@ -321,7 +327,10 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
           }
           existingGithubUser.isEmailVerified = supabaseUser.email_confirmed_at ? true : false;
           // Ensure role is valid
-          if (!existingGithubUser.role || !["student", "mentor", "admin"].includes(existingGithubUser.role)) {
+          if (
+            !existingGithubUser.role ||
+            !["student", "mentor", "admin"].includes(existingGithubUser.role)
+          ) {
             existingGithubUser.role = "student";
           }
           // Migrate old "basic" subscription plan to "pro"
@@ -343,7 +352,10 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
           }
           existingGoogleUser.isEmailVerified = supabaseUser.email_confirmed_at ? true : false;
           // Ensure role is valid
-          if (!existingGoogleUser.role || !["student", "mentor", "admin"].includes(existingGoogleUser.role)) {
+          if (
+            !existingGoogleUser.role ||
+            !["student", "mentor", "admin"].includes(existingGoogleUser.role)
+          ) {
             existingGoogleUser.role = "student";
           }
           // Migrate old "basic" subscription plan to "pro"
@@ -768,7 +780,7 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
     console.log("Verifying token with Supabase...");
     console.log("Token length:", access_token?.length || 0);
     console.log("Token preview:", access_token?.substring(0, 50) || "none");
-    
+
     // Try to get user info from the token
     // First, decode the JWT to get the user ID (if it's a valid Supabase JWT)
     let supabaseUser = null;
@@ -781,15 +793,18 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
       supabaseUser = getUserResult.data?.user;
 
       // If that fails with "Invalid API key", try to decode the JWT and get user by ID
-      if (error && (error.message?.includes("Invalid API key") || error.message?.includes("Invalid"))) {
+      if (
+        error &&
+        (error.message?.includes("Invalid API key") || error.message?.includes("Invalid"))
+      ) {
         console.log("getUser failed with API key error, trying to decode JWT...");
         try {
           // Decode JWT to get user ID (without verification since we have service role)
-          const parts = access_token.split('.');
+          const parts = access_token.split(".");
           if (parts.length === 3) {
-            const payload = JSON.parse(Buffer.from(parts[1], 'base64').toString());
+            const payload = JSON.parse(Buffer.from(parts[1], "base64").toString());
             const userId = payload.sub;
-            
+
             if (userId) {
               console.log("Extracted user ID from token:", userId);
               // Use admin API to get user by ID

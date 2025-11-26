@@ -90,4 +90,3 @@ const mentorSchema = new Schema<IMentor>(
 );
 
 export default mongoose.model<IMentor>("Mentor", mentorSchema);
-

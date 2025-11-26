@@ -88,14 +88,16 @@ const paymentSchema = new Schema<IPayment>(
       isUpgrade: Boolean,
       teamSize: Number, // For team subscriptions
       teamMemberEmails: [String], // Email addresses of team members
-      generatedPromoCodes: [{
-        email: String,
-        promoCode: String,
-        promoCodeId: {
-          type: Schema.Types.ObjectId,
-          ref: "PromoCode",
+      generatedPromoCodes: [
+        {
+          email: String,
+          promoCode: String,
+          promoCodeId: {
+            type: Schema.Types.ObjectId,
+            ref: "PromoCode",
+          },
         },
-      }], // Generated promo codes for team members
+      ], // Generated promo codes for team members
     },
     promoCode: {
       code: String,
@@ -124,4 +126,3 @@ paymentSchema.index({ type: 1, status: 1 });
 paymentSchema.index({ "metadata.mentorId": 1, status: 1 });
 
 export default mongoose.model<IPayment>("Payment", paymentSchema);
-

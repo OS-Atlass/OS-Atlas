@@ -48,7 +48,7 @@ export async function createRazorpayOrder(
     const order = await razorpay.orders.create(options);
     return {
       id: order.id,
-      amount: typeof order.amount === 'string' ? parseInt(order.amount, 10) : order.amount,
+      amount: typeof order.amount === "string" ? parseInt(order.amount, 10) : order.amount,
       currency: order.currency,
       receipt: order.receipt ?? "",
     };
@@ -63,7 +63,7 @@ export async function createRazorpayOrder(
       reason: error.error?.reason,
       metadata: error.error?.metadata,
     });
-    
+
     // Provide more detailed error message
     const errorMessage = error.error?.description || error.message || "Unknown Razorpay error";
     throw new Error(`Failed to create Razorpay order: ${errorMessage}`);
@@ -89,10 +89,7 @@ export function verifyPaymentSignature(
     }
 
     const text = `${razorpayOrderId}|${razorpayPaymentId}`;
-    const generatedSignature = crypto
-      .createHmac("sha256", secret)
-      .update(text)
-      .digest("hex");
+    const generatedSignature = crypto.createHmac("sha256", secret).update(text).digest("hex");
 
     return generatedSignature === razorpaySignature;
   } catch (error) {
@@ -106,17 +103,11 @@ export function verifyPaymentSignature(
  * @param webhookBody Raw webhook body (string)
  * @param webhookSignature Signature from X-Razorpay-Signature header
  */
-export function verifyWebhookSignature(
-  webhookBody: string,
-  webhookSignature: string
-): boolean {
+export function verifyWebhookSignature(webhookBody: string, webhookSignature: string): boolean {
   try {
-    const secret =
-      process.env.RAZORPAY_WEBHOOK_SECRET || process.env.RAZORPAY_KEY_SECRET;
+    const secret = process.env.RAZORPAY_WEBHOOK_SECRET || process.env.RAZORPAY_KEY_SECRET;
     if (!secret) {
-      console.error(
-        "RAZORPAY_WEBHOOK_SECRET or RAZORPAY_KEY_SECRET is not configured"
-      );
+      console.error("RAZORPAY_WEBHOOK_SECRET or RAZORPAY_KEY_SECRET is not configured");
       return false;
     }
 
@@ -145,4 +136,3 @@ export function rupeesToPaise(rupees: number): number {
 export function paiseToRupees(paise: number): number {
   return paise / 100;
 }
-

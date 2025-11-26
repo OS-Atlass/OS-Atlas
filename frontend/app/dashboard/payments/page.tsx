@@ -2,15 +2,23 @@
 
 import { useEffect, useState } from "react"
 import { useAuth } from "@/contexts/AuthContext"
-import { fetchPaymentHistory } from "@/lib/api"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { fetchPaymentHistory, PaymentHistoryResponse } from "@/lib/api"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Loader2 } from "lucide-react"
 
 export default function PaymentsPage() {
   const { token, isAuthenticated } = useAuth()
   const [loading, setLoading] = useState(false)
-  const [paymentHistory, setPaymentHistory] = useState<any[]>([])
+  const [paymentHistory, setPaymentHistory] = useState<
+    PaymentHistoryResponse["payments"]
+  >([])
 
   useEffect(() => {
     if (token) {
@@ -23,7 +31,7 @@ export default function PaymentsPage() {
       setLoading(true)
       const data = await fetchPaymentHistory(token!)
       setPaymentHistory(data.payments || [])
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Failed to load payment history:", error)
     } finally {
       setLoading(false)
@@ -59,7 +67,9 @@ export default function PaymentsPage() {
         <Card>
           <CardHeader>
             <CardTitle>All Payments</CardTitle>
-            <CardDescription>Your complete payment transaction history</CardDescription>
+            <CardDescription>
+              Your complete payment transaction history
+            </CardDescription>
           </CardHeader>
           <CardContent>
             {loading ? (
@@ -68,9 +78,12 @@ export default function PaymentsPage() {
               </div>
             ) : paymentHistory.length === 0 ? (
               <div className="text-center py-12">
-                <p className="text-muted-foreground">No payment history found</p>
+                <p className="text-muted-foreground">
+                  No payment history found
+                </p>
                 <p className="text-sm text-muted-foreground mt-2">
-                  Your payment transactions will appear here once you make a payment.
+                  Your payment transactions will appear here once you make a
+                  payment.
                 </p>
               </div>
             ) : (
@@ -84,20 +97,28 @@ export default function PaymentsPage() {
                       <div className="flex items-center gap-3 mb-2">
                         <p className="font-semibold text-lg">
                           {payment.metadata?.planType
-                            ? payment.metadata.planType.charAt(0).toUpperCase() +
+                            ? payment.metadata.planType
+                                .charAt(0)
+                                .toUpperCase() +
                               payment.metadata.planType.slice(1)
                             : payment.type === "subscription"
-                            ? "Subscription"
-                            : payment.type === "mentor_listing"
-                            ? "Mentor Listing"
-                            : payment.type === "service"
-                            ? "Service Payment"
-                            : "Payment"}{" "}
-                          {payment.metadata?.planType && payment.metadata?.duration && (
-                            <span className="text-sm font-normal text-muted-foreground">
-                              ({payment.metadata.duration.charAt(0).toUpperCase() + payment.metadata.duration.slice(1)})
-                            </span>
-                          )}
+                              ? "Subscription"
+                              : payment.type === "mentor_listing"
+                                ? "Mentor Listing"
+                                : payment.type === "service"
+                                  ? "Service Payment"
+                                  : "Payment"}{" "}
+                          {payment.metadata?.planType &&
+                            payment.metadata?.duration && (
+                              <span className="text-sm font-normal text-muted-foreground">
+                                (
+                                {payment.metadata.duration
+                                  .charAt(0)
+                                  .toUpperCase() +
+                                  payment.metadata.duration.slice(1)}
+                                )
+                              </span>
+                            )}
                         </p>
                         {payment.metadata?.teamSize && (
                           <Badge variant="secondary" className="text-xs">
@@ -107,13 +128,16 @@ export default function PaymentsPage() {
                       </div>
                       <div className="flex flex-col gap-1">
                         <p className="text-sm text-muted-foreground">
-                          {new Date(payment.createdAt).toLocaleDateString("en-US", {
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
+                          {new Date(payment.createdAt).toLocaleDateString(
+                            "en-US",
+                            {
+                              year: "numeric",
+                              month: "long",
+                              day: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            }
+                          )}
                         </p>
                         {payment.razorpayOrderId && (
                           <p className="text-xs text-muted-foreground">
@@ -136,11 +160,12 @@ export default function PaymentsPage() {
                       <p className="font-bold text-xl mb-2">
                         ₹{(payment.amount / 100).toFixed(2)}
                       </p>
-                      {payment.originalAmount && payment.originalAmount !== payment.amount && (
-                        <p className="text-sm text-muted-foreground line-through mb-1">
-                          ₹{(payment.originalAmount / 100).toFixed(2)}
-                        </p>
-                      )}
+                      {payment.originalAmount &&
+                        payment.originalAmount !== payment.amount && (
+                          <p className="text-sm text-muted-foreground line-through mb-1">
+                            ₹{(payment.originalAmount / 100).toFixed(2)}
+                          </p>
+                        )}
                       <Badge
                         variant={
                           payment.status === "success"
@@ -151,7 +176,8 @@ export default function PaymentsPage() {
                         }
                         className="text-xs"
                       >
-                        {payment.status.charAt(0).toUpperCase() + payment.status.slice(1)}
+                        {payment.status.charAt(0).toUpperCase() +
+                          payment.status.slice(1)}
                       </Badge>
                     </div>
                   </div>
@@ -164,4 +190,3 @@ export default function PaymentsPage() {
     </div>
   )
 }
-

@@ -98,9 +98,7 @@ router.get("/payments/stats", async (req: Request, res: Response) => {
         { $match: { status: "success", commission: { $exists: true } } },
         { $group: { _id: null, total: { $sum: "$commission" } } },
       ]),
-      Payout.aggregate([
-        { $group: { _id: null, total: { $sum: "$amount" } } },
-      ]),
+      Payout.aggregate([{ $group: { _id: null, total: { $sum: "$amount" } } }]),
       Payout.aggregate([
         { $match: { status: "pending" } },
         { $group: { _id: null, total: { $sum: "$amount" } } },
@@ -339,10 +337,7 @@ router.get("/promo-codes", async (req: Request, res: Response) => {
     const skip = (Number(page) - 1) * Number(limit);
 
     const [promoCodes, total] = await Promise.all([
-      PromoCode.find(filter)
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(Number(limit)),
+      PromoCode.find(filter).sort({ createdAt: -1 }).skip(skip).limit(Number(limit)),
       PromoCode.countDocuments(filter),
     ]);
 
@@ -450,12 +445,14 @@ router.put("/promo-codes/:id", async (req: Request, res: Response) => {
 
     if (req.body.description !== undefined) updateData.description = req.body.description;
     if (req.body.discountValue !== undefined) {
-      updateData.discountValue = req.body.discountType === "percentage"
-        ? req.body.discountValue
-        : rupeesToPaise(req.body.discountValue);
+      updateData.discountValue =
+        req.body.discountType === "percentage"
+          ? req.body.discountValue
+          : rupeesToPaise(req.body.discountValue);
     }
     if (req.body.minAmount !== undefined) updateData.minAmount = rupeesToPaise(req.body.minAmount);
-    if (req.body.maxDiscount !== undefined) updateData.maxDiscount = rupeesToPaise(req.body.maxDiscount);
+    if (req.body.maxDiscount !== undefined)
+      updateData.maxDiscount = rupeesToPaise(req.body.maxDiscount);
     if (req.body.validFrom !== undefined) updateData.validFrom = new Date(req.body.validFrom);
     if (req.body.validUntil !== undefined) updateData.validUntil = new Date(req.body.validUntil);
     if (req.body.usageLimit !== undefined) updateData.usageLimit = req.body.usageLimit;
@@ -506,4 +503,3 @@ router.delete("/promo-codes/:id", async (req: Request, res: Response) => {
 });
 
 export default router;
-

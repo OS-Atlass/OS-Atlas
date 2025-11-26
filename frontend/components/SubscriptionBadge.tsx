@@ -9,11 +9,18 @@ interface SubscriptionBadgeProps {
   className?: string
 }
 
-export function SubscriptionBadge({ feature, isNew, className }: SubscriptionBadgeProps) {
+export function SubscriptionBadge({
+  feature,
+  isNew,
+  className,
+}: SubscriptionBadgeProps) {
   return (
     <div className="flex items-center gap-1 ml-auto">
       {isNew && (
-        <Badge variant="default" className="bg-green-500 hover:bg-green-600 text-white text-xs px-1.5 py-0">
+        <Badge
+          variant="default"
+          className="bg-green-500 hover:bg-green-600 text-white text-xs px-1.5 py-0"
+        >
           <Star className="h-2.5 w-2.5 mr-0.5" />
           NEW
         </Badge>
@@ -37,4 +44,3 @@ export function SubscriptionBadge({ feature, isNew, className }: SubscriptionBad
     </div>
   )
 }
-

@@ -110,7 +110,10 @@ function AuthCallbackContent() {
           session = supabaseSession
           // Use session token if available, otherwise use hash token
           accessToken = supabaseSession.access_token || hashAccessToken
-          console.log("Got session from Supabase, token length:", accessToken?.length)
+          console.log(
+            "Got session from Supabase, token length:",
+            accessToken?.length
+          )
         } else if (hashAccessToken) {
           // If no session but we have hash token, try to set it
           console.log("No session found, but hash token available")
@@ -123,7 +126,12 @@ function AuthCallbackContent() {
           return
         }
 
-        console.log("Using access token, length:", accessToken.length, "preview:", accessToken.substring(0, 30))
+        console.log(
+          "Using access token, length:",
+          accessToken.length,
+          "preview:",
+          accessToken.substring(0, 30)
+        )
 
         // Exchange Supabase token for our backend token
         try {
@@ -166,9 +174,15 @@ function AuthCallbackContent() {
             // Try to parse error response
             let errorData
             const responseText = await response.text()
-            console.error("Backend verification failed - Status:", response.status)
-            console.error("Backend verification failed - Response text:", responseText)
-            
+            console.error(
+              "Backend verification failed - Status:",
+              response.status
+            )
+            console.error(
+              "Backend verification failed - Response text:",
+              responseText
+            )
+
             try {
               errorData = JSON.parse(responseText)
             } catch {
@@ -284,15 +298,15 @@ function AuthCallbackContent() {
 
             // Start prefetching all dashboard data in background (don't await)
             console.log("🚀 Starting data prefetch during login...")
-            
+
             // Skip analytics for mentors (they don't need GitHub PR data)
             const isMentor = data.user?.isMentor === true
-            
+
             // Prefetch dashboard stats first (highest priority for dashboard loading)
             if (!isMentor) {
               backgroundPrefetchDashboardStats(data.accessToken)
             }
-            
+
             // Then prefetch all other data (skip analytics for mentors)
             if (!isMentor) {
               backgroundPrefetchStatistics()
@@ -318,25 +332,26 @@ function AuthCallbackContent() {
             let authReady = false
             let attempts = 0
             const maxAttempts = 30 // 3 seconds max wait (30 * 100ms)
-            
+
             while (attempts < maxAttempts && !authReady) {
               // Verify that token and user are stored
               const token = localStorage.getItem("auth_token")
               const user = localStorage.getItem("user")
-              
+
               if (!token || !user) {
                 console.error("❌ Token or user not stored properly")
                 router.push("/login?error=storage_failed")
                 return
               }
-              
+
               // Give AuthContext time to process the event
               // After a reasonable delay, assume auth is ready
-              if (attempts >= 5) { // After 500ms, consider auth ready
+              if (attempts >= 5) {
+                // After 500ms, consider auth ready
                 authReady = true
                 break
               }
-              
+
               await new Promise((resolve) => setTimeout(resolve, 100))
               attempts++
             }
@@ -344,7 +359,7 @@ function AuthCallbackContent() {
             // Final verification before redirect
             const finalToken = localStorage.getItem("auth_token")
             const finalUser = localStorage.getItem("user")
-            
+
             if (!finalToken || !finalUser) {
               console.error("❌ Token or user lost during wait")
               router.push("/login?error=storage_failed")
@@ -430,7 +445,7 @@ function AuthCallbackContent() {
       const storedRedirect = localStorage.getItem("auth_redirect")
       const redirectUrl = validateRedirectPath(storedRedirect)
       localStorage.removeItem("auth_redirect") // Clear after use
-      
+
       // Wait for AuthContext to process the token
       let attempts = 0
       const maxAttempts = 50 // 5 seconds max wait
@@ -438,14 +453,14 @@ function AuthCallbackContent() {
         while (attempts < maxAttempts) {
           const storedToken = localStorage.getItem("auth_token")
           const storedUser = localStorage.getItem("user")
-          
+
           if (storedToken && storedUser) {
             // Give AuthContext a moment to process
             await new Promise((resolve) => setTimeout(resolve, 200))
             router.push(redirectUrl)
             return
           }
-          
+
           await new Promise((resolve) => setTimeout(resolve, 100))
           attempts++
         }

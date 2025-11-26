@@ -310,20 +310,16 @@ export const emailTemplates = {
 
   subscriptionActivated: (planType: "pro" | "premium", amount: number, expiryDate: Date) => {
     const planName = planType === "pro" ? "Pro" : "Premium";
-    const features = planType === "premium" 
-      ? [
-          "Everything in Pro Plan",
-          "Proposal Showcase",
-          "Mentor Features",
-          "Priority Support"
-        ]
-      : [
-          "Access to all organizations",
-          "Timeline tracking",
-          "Program comparison",
-          "Statistics & Analytics",
-          "Wishlist features"
-        ];
+    const features =
+      planType === "premium"
+        ? ["Everything in Pro Plan", "Proposal Showcase", "Mentor Features", "Priority Support"]
+        : [
+            "Access to all organizations",
+            "Timeline tracking",
+            "Program comparison",
+            "Statistics & Analytics",
+            "Wishlist features",
+          ];
 
     return {
       subject: `🎉 Welcome to ${planName} Plan - OS Atlas`,
@@ -358,7 +354,7 @@ export const emailTemplates = {
             <div style="margin: 30px 0;">
               <h3 style="color: #333; margin-bottom: 15px;">Your ${planName} Plan Features:</h3>
               <ul style="color: #666; font-size: 15px; line-height: 1.8; padding-left: 20px;">
-                ${features.map(feature => `<li style="margin-bottom: 8px;">${feature}</li>`).join('')}
+                ${features.map((feature) => `<li style="margin-bottom: 8px;">${feature}</li>`).join("")}
               </ul>
             </div>
 
@@ -435,33 +431,46 @@ export const emailTemplates = {
     };
   },
 
-  subscriptionChangedByAdmin: (newPlan: "pro" | "premium" | "free", previousPlan: string | null) => {
-    const isPromotion = (previousPlan === null || previousPlan === "free" || previousPlan === "pro") && (newPlan === "premium" || newPlan === "pro");
-    const isDemotion = (previousPlan === "premium" || previousPlan === "pro") && (newPlan === "free" || newPlan === "pro");
-    
+  subscriptionChangedByAdmin: (
+    newPlan: "pro" | "premium" | "free",
+    previousPlan: string | null
+  ) => {
+    const isPromotion =
+      (previousPlan === null || previousPlan === "free" || previousPlan === "pro") &&
+      (newPlan === "premium" || newPlan === "pro");
+    const isDemotion =
+      (previousPlan === "premium" || previousPlan === "pro") &&
+      (newPlan === "free" || newPlan === "pro");
+
     const planName = newPlan === "free" ? "Free" : newPlan === "pro" ? "Pro" : "Premium";
-    const previousPlanName = previousPlan === "pro" ? "Pro" : previousPlan ? previousPlan.charAt(0).toUpperCase() + previousPlan.slice(1) : "Free";
+    const previousPlanName =
+      previousPlan === "pro"
+        ? "Pro"
+        : previousPlan
+          ? previousPlan.charAt(0).toUpperCase() + previousPlan.slice(1)
+          : "Free";
 
     return {
-      subject: isPromotion 
+      subject: isPromotion
         ? `🎉 Your Subscription Has Been Upgraded - OS Atlas`
         : isDemotion
-        ? `📋 Your Subscription Plan Has Been Changed - OS Atlas`
-        : `📋 Your Subscription Plan Has Been Updated - OS Atlas`,
+          ? `📋 Your Subscription Plan Has Been Changed - OS Atlas`
+          : `📋 Your Subscription Plan Has Been Updated - OS Atlas`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9fafb;">
-          <div style="background: ${isPromotion ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' : 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)'}; padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
-            <h1 style="color: white; margin: 0; font-size: 28px;">${isPromotion ? '🎉 Plan Upgraded!' : '📋 Plan Changed'}</h1>
+          <div style="background: ${isPromotion ? "linear-gradient(135deg, #667eea 0%, #764ba2 100%)" : "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)"}; padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
+            <h1 style="color: white; margin: 0; font-size: 28px;">${isPromotion ? "🎉 Plan Upgraded!" : "📋 Plan Changed"}</h1>
             <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 16px;">Your subscription has been updated</p>
           </div>
           <div style="background: white; padding: 30px; border-radius: 0 0 10px 10px;">
             <p style="color: #333; font-size: 16px; line-height: 1.6;">Hello,</p>
             <p style="color: #666; font-size: 16px; line-height: 1.6;">
-              ${isPromotion 
-                ? `Great news! Your subscription has been upgraded from ${previousPlanName} to ${planName} Plan by our admin team.`
-                : isDemotion
-                ? `Your subscription plan has been changed from ${previousPlanName} to ${planName} Plan by our admin team.`
-                : `Your subscription plan has been updated from ${previousPlanName} to ${planName} Plan by our admin team.`
+              ${
+                isPromotion
+                  ? `Great news! Your subscription has been upgraded from ${previousPlanName} to ${planName} Plan by our admin team.`
+                  : isDemotion
+                    ? `Your subscription plan has been changed from ${previousPlanName} to ${planName} Plan by our admin team.`
+                    : `Your subscription plan has been updated from ${previousPlanName} to ${planName} Plan by our admin team.`
               }
             </p>
             
@@ -479,18 +488,21 @@ export const emailTemplates = {
               </table>
             </div>
 
-            ${newPlan !== "free" ? `
+            ${
+              newPlan !== "free"
+                ? `
             <div style="margin: 30px 0;">
               <h3 style="color: #333; margin-bottom: 15px;">Your ${planName} Plan Features:</h3>
               <ul style="color: #666; font-size: 15px; line-height: 1.8; padding-left: 20px;">
-                ${newPlan === "premium" 
-                  ? `
+                ${
+                  newPlan === "premium"
+                    ? `
                     <li style="margin-bottom: 8px;">Everything in Pro Plan</li>
                     <li style="margin-bottom: 8px;">Proposal Showcase</li>
                     <li style="margin-bottom: 8px;">Mentor Features</li>
                     <li style="margin-bottom: 8px;">Priority Support</li>
                   `
-                  : `
+                    : `
                     <li style="margin-bottom: 8px;">Access to all organizations</li>
                     <li style="margin-bottom: 8px;">Timeline tracking</li>
                     <li style="margin-bottom: 8px;">Program comparison</li>
@@ -500,11 +512,13 @@ export const emailTemplates = {
                 }
               </ul>
             </div>
-            ` : ''}
+            `
+                : ""
+            }
 
             <div style="text-align: center; margin: 30px 0;">
               <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}/dashboard" 
-                 style="display: inline-block; padding: 14px 28px; background: ${isPromotion ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' : 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)'}; color: white; text-decoration: none; border-radius: 6px; font-weight: bold;">
+                 style="display: inline-block; padding: 14px 28px; background: ${isPromotion ? "linear-gradient(135deg, #667eea 0%, #764ba2 100%)" : "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)"}; color: white; text-decoration: none; border-radius: 6px; font-weight: bold;">
                 Go to Dashboard
               </a>
             </div>
@@ -519,7 +533,9 @@ export const emailTemplates = {
   },
 
   subscriptionCancelled: (previousPlan: string | null) => {
-    const planName = previousPlan ? previousPlan.charAt(0).toUpperCase() + previousPlan.slice(1) : "Active";
+    const planName = previousPlan
+      ? previousPlan.charAt(0).toUpperCase() + previousPlan.slice(1)
+      : "Active";
 
     return {
       subject: `Subscription Cancelled - OS Atlas`,
@@ -560,7 +576,12 @@ export const emailTemplates = {
     };
   },
 
-  teamMemberPromoCode: (promoCode: string, planType: "pro" | "premium", duration: "monthly" | "quarterly" | "half-yearly", buyerName?: string) => {
+  teamMemberPromoCode: (
+    promoCode: string,
+    planType: "pro" | "premium",
+    duration: "monthly" | "quarterly" | "half-yearly",
+    buyerName?: string
+  ) => {
     const planName = planType.charAt(0).toUpperCase() + planType.slice(1);
     const durationText = {
       monthly: "monthly",
@@ -608,14 +629,15 @@ export const emailTemplates = {
             <div style="margin: 30px 0;">
               <h3 style="color: #333; margin-bottom: 15px;">Your ${planName} Plan Includes:</h3>
               <ul style="color: #666; font-size: 15px; line-height: 1.8; padding-left: 20px;">
-                ${planType === "premium"
-                  ? `
+                ${
+                  planType === "premium"
+                    ? `
                     <li style="margin-bottom: 8px;">Everything in Pro Plan</li>
                     <li style="margin-bottom: 8px;">Proposal Showcase</li>
                     <li style="margin-bottom: 8px;">Mentor Features</li>
                     <li style="margin-bottom: 8px;">Priority Support</li>
                   `
-                  : `
+                    : `
                     <li style="margin-bottom: 8px;">Access to all organizations</li>
                     <li style="margin-bottom: 8px;">Timeline tracking</li>
                     <li style="margin-bottom: 8px;">Program comparison</li>

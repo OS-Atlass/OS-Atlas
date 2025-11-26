@@ -279,20 +279,35 @@ export default function AdminUsersPage() {
     }
   }
 
-  const handleUpdateSubscription = async (action: "cancel" | "change_plan", planType?: "pro" | "premium" | "free") => {
+  const handleUpdateSubscription = async (
+    action: "cancel" | "change_plan",
+    planType?: "pro" | "premium" | "free"
+  ) => {
     if (!selectedUser || !adminToken) return
 
     try {
-      const subscription = action === "cancel" 
-        ? { subscriptionPlan: null, subscriptionExpiresAt: null }
-        : { 
-            subscriptionPlan: planType === "free" ? null : planType, 
-            subscriptionExpiresAt: planType === "free" ? null : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // 30 days from now
-          }
-      await updateAdminUserSubscription(adminToken, selectedUser._id, subscription)
+      const subscription =
+        action === "cancel"
+          ? { subscriptionPlan: null, subscriptionExpiresAt: null }
+          : {
+              subscriptionPlan: planType === "free" ? null : planType,
+              subscriptionExpiresAt:
+                planType === "free"
+                  ? null
+                  : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
+            }
+      await updateAdminUserSubscription(
+        adminToken,
+        selectedUser._id,
+        subscription
+      )
       setSubscriptionDialogOpen(false)
       loadUsers()
-      alert(action === "cancel" ? "Subscription cancelled successfully" : `Subscription changed to ${planType} successfully`)
+      alert(
+        action === "cancel"
+          ? "Subscription cancelled successfully"
+          : `Subscription changed to ${planType} successfully`
+      )
     } catch (err: unknown) {
       console.error("Error updating subscription:", err)
       const errorMessage =
@@ -467,9 +482,12 @@ export default function AdminUsersPage() {
                                   user.subscriptionPlan.slice(1)}
                               </Badge>
                               {user.subscriptionExpiresAt &&
-                              new Date(user.subscriptionExpiresAt) > new Date() ? (
+                              new Date(user.subscriptionExpiresAt) >
+                                new Date() ? (
                                 <span className="text-xs text-white/40">
-                                  {new Date(user.subscriptionExpiresAt).toLocaleDateString()}
+                                  {new Date(
+                                    user.subscriptionExpiresAt
+                                  ).toLocaleDateString()}
                                 </span>
                               ) : null}
                             </div>
@@ -769,7 +787,9 @@ export default function AdminUsersPage() {
                 </DialogHeader>
                 <div className="py-4 space-y-4">
                   <div className="bg-white/5 p-4 rounded-xl border border-white/10">
-                    <p className="text-sm text-white/60 mb-2">Current Status:</p>
+                    <p className="text-sm text-white/60 mb-2">
+                      Current Status:
+                    </p>
                     <div className="flex items-center gap-2">
                       {selectedUser?.subscriptionPlan ? (
                         <>
@@ -784,12 +804,17 @@ export default function AdminUsersPage() {
                             {selectedUser.subscriptionPlan === "premium" ? (
                               <Crown className="w-3 h-3 mr-1" />
                             ) : null}
-                            {selectedUser.subscriptionPlan.charAt(0).toUpperCase() +
+                            {selectedUser.subscriptionPlan
+                              .charAt(0)
+                              .toUpperCase() +
                               selectedUser.subscriptionPlan.slice(1)}
                           </Badge>
                           {selectedUser.subscriptionExpiresAt && (
                             <span className="text-xs text-white/40">
-                              Expires: {new Date(selectedUser.subscriptionExpiresAt).toLocaleDateString()}
+                              Expires:{" "}
+                              {new Date(
+                                selectedUser.subscriptionExpiresAt
+                              ).toLocaleDateString()}
                             </span>
                           )}
                         </>
@@ -805,8 +830,10 @@ export default function AdminUsersPage() {
                   </div>
 
                   <div className="space-y-3">
-                    <p className="text-sm font-medium text-white/80">Actions:</p>
-                    
+                    <p className="text-sm font-medium text-white/80">
+                      Actions:
+                    </p>
+
                     {selectedUser?.subscriptionPlan && (
                       <Button
                         onClick={() => handleUpdateSubscription("cancel")}
@@ -820,7 +847,9 @@ export default function AdminUsersPage() {
 
                     <div className="grid grid-cols-3 gap-2">
                       <Button
-                        onClick={() => handleUpdateSubscription("change_plan", "free")}
+                        onClick={() =>
+                          handleUpdateSubscription("change_plan", "free")
+                        }
                         variant="outline"
                         className="border-white/10 text-white hover:bg-white/5"
                         disabled={!selectedUser?.subscriptionPlan}
@@ -828,7 +857,9 @@ export default function AdminUsersPage() {
                         Set to Free
                       </Button>
                       <Button
-                        onClick={() => handleUpdateSubscription("change_plan", "pro")}
+                        onClick={() =>
+                          handleUpdateSubscription("change_plan", "pro")
+                        }
                         variant="outline"
                         className="border-blue-500/30 text-blue-400 hover:bg-blue-500/10"
                         disabled={selectedUser?.subscriptionPlan === "pro"}
@@ -836,7 +867,9 @@ export default function AdminUsersPage() {
                         Set to Pro
                       </Button>
                       <Button
-                        onClick={() => handleUpdateSubscription("change_plan", "premium")}
+                        onClick={() =>
+                          handleUpdateSubscription("change_plan", "premium")
+                        }
                         variant="outline"
                         className="border-purple-500/30 text-purple-400 hover:bg-purple-500/10"
                         disabled={selectedUser?.subscriptionPlan === "premium"}

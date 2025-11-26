@@ -9,8 +9,19 @@ import {
   completePayout,
   fetchCommissionConfig,
   updateCommissionConfig,
+  AdminPaymentStats,
+  AdminPaymentsResponse,
+  AdminPayoutsResponse,
+  CommissionConfig,
+  AdminPayment,
 } from "@/lib/api"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
@@ -30,20 +41,23 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { Loader2, Check, X } from "lucide-react"
+import { Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { AdminSidebar } from "@/components/admin/AdminSidebar"
 
 export default function AdminPaymentsPage() {
   const router = useRouter()
   const [loading, setLoading] = useState(true)
-  const [stats, setStats] = useState<any>(null)
-  const [payments, setPayments] = useState<any[]>([])
-  const [payouts, setPayouts] = useState<any[]>([])
-  const [commissionConfig, setCommissionConfig] = useState<any>(null)
+  const [stats, setStats] = useState<AdminPaymentStats | null>(null)
+  const [payments, setPayments] = useState<AdminPayment[]>([])
+  const [payouts, setPayouts] = useState<AdminPayoutsResponse["payouts"]>([])
+  const [commissionConfig, setCommissionConfig] =
+    useState<CommissionConfig | null>(null)
   const [paymentPage, setPaymentPage] = useState(1)
-  const [payoutPage, setPayoutPage] = useState(1)
-  const [paymentPagination, setPaymentPagination] = useState<any>(null)
+  const [payoutPage] = useState(1)
+  const [paymentPagination, setPaymentPagination] = useState<
+    AdminPaymentsResponse["pagination"] | null
+  >(null)
   const [paymentFilter, setPaymentFilter] = useState<{
     type?: string
     status?: string
@@ -93,9 +107,11 @@ export default function AdminPaymentsPage() {
         value: commissionData.value,
         isActive: commissionData.isActive,
       })
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Failed to load payment data:", error)
-      toast.error(error.message || "Failed to load payment data")
+      toast.error(
+        error instanceof Error ? error.message : "Failed to load payment data"
+      )
     } finally {
       setLoading(false)
     }
@@ -109,8 +125,10 @@ export default function AdminPaymentsPage() {
       await completePayout(token, payoutId)
       toast.success("Payout marked as completed")
       loadData(token)
-    } catch (error: any) {
-      toast.error(error.message || "Failed to complete payout")
+    } catch (error: unknown) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to complete payout"
+      )
     }
   }
 
@@ -123,8 +141,10 @@ export default function AdminPaymentsPage() {
       toast.success("Commission configuration updated")
       setCommissionDialogOpen(false)
       loadData(token)
-    } catch (error: any) {
-      toast.error(error.message || "Failed to update commission")
+    } catch (error: unknown) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to update commission"
+      )
     }
   }
 
@@ -144,7 +164,9 @@ export default function AdminPaymentsPage() {
       <AdminSidebar />
       <div className="flex-1 overflow-auto ml-64">
         <div className="max-w-[1600px] mx-auto px-6 py-8">
-          <h1 className="text-3xl font-bold text-white mb-8">Payment Management</h1>
+          <h1 className="text-3xl font-bold text-white mb-8">
+            Payment Management
+          </h1>
 
           {/* Stats */}
           {stats && (
@@ -162,7 +184,9 @@ export default function AdminPaymentsPage() {
                   <CardTitle className="text-sm">Total Commission</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-2xl font-bold">₹{stats.commission.total}</p>
+                  <p className="text-2xl font-bold">
+                    ₹{stats.commission.total}
+                  </p>
                 </CardContent>
               </Card>
               <Card>
@@ -178,7 +202,9 @@ export default function AdminPaymentsPage() {
                   <CardTitle className="text-sm">Completed Payouts</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-2xl font-bold">₹{stats.payouts.completed}</p>
+                  <p className="text-2xl font-bold">
+                    ₹{stats.payouts.completed}
+                  </p>
                 </CardContent>
               </Card>
             </div>
@@ -191,9 +217,10 @@ export default function AdminPaymentsPage() {
                 <div>
                   <CardTitle>Commission Configuration</CardTitle>
                   <CardDescription>
-                    Current: {commissionConfig?.type === "percentage"
+                    Current:{" "}
+                    {commissionConfig?.type === "percentage"
                       ? `${commissionConfig.value}%`
-                      : `₹${commissionConfig?.value / 100}`}
+                      : `₹${(commissionConfig?.value ?? 0) / 100}`}
                   </CardDescription>
                 </div>
                 <Dialog
@@ -216,14 +243,19 @@ export default function AdminPaymentsPage() {
                         <Select
                           value={commissionForm.type}
                           onValueChange={(value: "percentage" | "flat") =>
-                            setCommissionForm({ ...commissionForm, type: value })
+                            setCommissionForm({
+                              ...commissionForm,
+                              type: value,
+                            })
                           }
                         >
                           <SelectTrigger>
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="percentage">Percentage</SelectItem>
+                            <SelectItem value="percentage">
+                              Percentage
+                            </SelectItem>
                             <SelectItem value="flat">Flat Amount</SelectItem>
                           </SelectContent>
                         </Select>
@@ -245,7 +277,11 @@ export default function AdminPaymentsPage() {
                             })
                           }
                           min={0}
-                          max={commissionForm.type === "percentage" ? 100 : undefined}
+                          max={
+                            commissionForm.type === "percentage"
+                              ? 100
+                              : undefined
+                          }
                         />
                       </div>
                       <Button onClick={handleUpdateCommission}>Update</Button>
@@ -261,7 +297,8 @@ export default function AdminPaymentsPage() {
             <CardHeader>
               <CardTitle>All Payments</CardTitle>
               <CardDescription>
-                Complete payment details with user information, timestamps, and transaction IDs
+                Complete payment details with user information, timestamps, and
+                transaction IDs
               </CardDescription>
               <div className="flex gap-2 mt-4">
                 <Select
@@ -279,7 +316,9 @@ export default function AdminPaymentsPage() {
                   <SelectContent>
                     <SelectItem value="all">All Types</SelectItem>
                     <SelectItem value="subscription">Subscription</SelectItem>
-                    <SelectItem value="mentor_listing">Mentor Listing</SelectItem>
+                    <SelectItem value="mentor_listing">
+                      Mentor Listing
+                    </SelectItem>
                     <SelectItem value="service">Service</SelectItem>
                   </SelectContent>
                 </Select>
@@ -309,44 +348,77 @@ export default function AdminPaymentsPage() {
                 <table className="w-full border-collapse">
                   <thead>
                     <tr className="border-b border-white/10">
-                      <th className="text-left p-3 text-sm font-semibold text-white/80">Date & Time</th>
-                      <th className="text-left p-3 text-sm font-semibold text-white/80">Username</th>
-                      <th className="text-left p-3 text-sm font-semibold text-white/80">Email</th>
-                      <th className="text-left p-3 text-sm font-semibold text-white/80">Type</th>
-                      <th className="text-left p-3 text-sm font-semibold text-white/80">Amount</th>
-                      <th className="text-left p-3 text-sm font-semibold text-white/80">Plan/Details</th>
-                      <th className="text-left p-3 text-sm font-semibold text-white/80">Razorpay Order ID</th>
-                      <th className="text-left p-3 text-sm font-semibold text-white/80">Razorpay Payment ID</th>
-                      <th className="text-left p-3 text-sm font-semibold text-white/80">Commission</th>
-                      <th className="text-left p-3 text-sm font-semibold text-white/80">Status</th>
+                      <th className="text-left p-3 text-sm font-semibold text-white/80">
+                        Date & Time
+                      </th>
+                      <th className="text-left p-3 text-sm font-semibold text-white/80">
+                        Username
+                      </th>
+                      <th className="text-left p-3 text-sm font-semibold text-white/80">
+                        Email
+                      </th>
+                      <th className="text-left p-3 text-sm font-semibold text-white/80">
+                        Type
+                      </th>
+                      <th className="text-left p-3 text-sm font-semibold text-white/80">
+                        Amount
+                      </th>
+                      <th className="text-left p-3 text-sm font-semibold text-white/80">
+                        Plan/Details
+                      </th>
+                      <th className="text-left p-3 text-sm font-semibold text-white/80">
+                        Razorpay Order ID
+                      </th>
+                      <th className="text-left p-3 text-sm font-semibold text-white/80">
+                        Razorpay Payment ID
+                      </th>
+                      <th className="text-left p-3 text-sm font-semibold text-white/80">
+                        Commission
+                      </th>
+                      <th className="text-left p-3 text-sm font-semibold text-white/80">
+                        Status
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
                     {payments.length === 0 ? (
                       <tr>
-                        <td colSpan={10} className="text-center p-8 text-white/60">
+                        <td
+                          colSpan={10}
+                          className="text-center p-8 text-white/60"
+                        >
                           No payments found
                         </td>
                       </tr>
                     ) : (
-                      payments.map((payment: any) => (
+                      payments.map((payment) => (
                         <tr
                           key={payment._id}
                           className="border-b border-white/5 hover:bg-white/5 transition-colors"
                         >
                           <td className="p-3 text-sm text-white/90">
                             <div>
-                              <div>{new Date(payment.createdAt).toLocaleDateString()}</div>
+                              <div>
+                                {new Date(
+                                  payment.createdAt
+                                ).toLocaleDateString()}
+                              </div>
                               <div className="text-xs text-white/60">
-                                {new Date(payment.createdAt).toLocaleTimeString()}
+                                {new Date(
+                                  payment.createdAt
+                                ).toLocaleTimeString()}
                               </div>
                             </div>
                           </td>
                           <td className="p-3 text-sm text-white/90">
-                            {payment.userId?.username || "N/A"}
+                            {typeof payment.userId === "object"
+                              ? payment.userId.username
+                              : "N/A"}
                           </td>
                           <td className="p-3 text-sm text-white/90">
-                            {payment.userId?.email || "N/A"}
+                            {typeof payment.userId === "object"
+                              ? payment.userId.email
+                              : "N/A"}
                           </td>
                           <td className="p-3 text-sm text-white/90">
                             <Badge variant="outline" className="capitalize">
@@ -357,24 +429,29 @@ export default function AdminPaymentsPage() {
                             ₹{(payment.amount / 100).toFixed(2)}
                           </td>
                           <td className="p-3 text-sm text-white/90">
-                            {payment.type === "subscription" && payment.metadata?.planType ? (
+                            {payment.type === "subscription" &&
+                            payment.metadata?.planType ? (
                               <Badge variant="secondary" className="capitalize">
                                 {payment.metadata.planType}
                                 {payment.metadata.isUpgrade && " (Upgrade)"}
                               </Badge>
                             ) : payment.type === "service" ? (
                               <div className="text-xs">
-                                <div>Service: {payment.metadata?.serviceId || "N/A"}</div>
+                                <div>
+                                  Service:{" "}
+                                  {payment.metadata?.serviceId || "N/A"}
+                                </div>
                                 {payment.metadata?.mentorId && (
                                   <div className="text-white/60">
-                                    Mentor: {typeof payment.metadata.mentorId === "object" 
-                                      ? payment.metadata.mentorId.username 
-                                      : "N/A"}
+                                    Mentor ID:{" "}
+                                    {payment.metadata.mentorId || "N/A"}
                                   </div>
                                 )}
                               </div>
                             ) : payment.type === "mentor_listing" ? (
-                              <span className="text-xs text-white/60">Mentor Listing Fee</span>
+                              <span className="text-xs text-white/60">
+                                Mentor Listing Fee
+                              </span>
                             ) : (
                               "N/A"
                             )}
@@ -386,10 +463,13 @@ export default function AdminPaymentsPage() {
                             {payment.razorpayPaymentId || "Pending"}
                           </td>
                           <td className="p-3 text-sm text-white/90">
-                            {payment.commission ? `₹${(payment.commission / 100).toFixed(2)}` : "N/A"}
+                            {payment.commission
+                              ? `₹${(payment.commission / 100).toFixed(2)}`
+                              : "N/A"}
                             {payment.commission && payment.mentorReceives && (
                               <div className="text-xs text-white/60">
-                                Mentor: ₹{(payment.mentorReceives / 100).toFixed(2)}
+                                Mentor: ₹
+                                {(payment.mentorReceives / 100).toFixed(2)}
                               </div>
                             )}
                           </td>
@@ -415,9 +495,14 @@ export default function AdminPaymentsPage() {
               {paymentPagination && (
                 <div className="mt-4 flex items-center justify-between text-sm text-white/60">
                   <div>
-                    Showing {((paymentPagination.page - 1) * paymentPagination.limit) + 1} to{" "}
-                    {Math.min(paymentPagination.page * paymentPagination.limit, paymentPagination.total)} of{" "}
-                    {paymentPagination.total} payment(s)
+                    Showing{" "}
+                    {(paymentPagination.page - 1) * paymentPagination.limit + 1}{" "}
+                    to{" "}
+                    {Math.min(
+                      paymentPagination.page * paymentPagination.limit,
+                      paymentPagination.total
+                    )}{" "}
+                    of {paymentPagination.total} payment(s)
                   </div>
                   <div className="flex gap-2">
                     <Button
@@ -515,4 +600,3 @@ export default function AdminPaymentsPage() {
     </div>
   )
 }
-

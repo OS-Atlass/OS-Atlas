@@ -60,7 +60,10 @@ export async function validateAndApplyPromoCode(
 
     // Check if applicable to payment type
     const applicableKey = paymentType === "mentor_listing" ? "mentor_listing" : paymentType;
-    if (!promoCode.applicableTo || !promoCode.applicableTo[applicableKey as keyof typeof promoCode.applicableTo]) {
+    if (
+      !promoCode.applicableTo ||
+      !promoCode.applicableTo[applicableKey as keyof typeof promoCode.applicableTo]
+    ) {
       return {
         isValid: false,
         discountAmount: 0,
@@ -176,7 +179,7 @@ export async function createTeamMemberPromoCode(
   validUntil: Date
 ): Promise<string> {
   const code = await generateUniquePromoCode();
-  
+
   // Create promo code with 100% discount (fixed discount equal to plan price)
   const promoCode = await PromoCode.create({
     code,
@@ -197,4 +200,3 @@ export async function createTeamMemberPromoCode(
 
   return code;
 }
-
