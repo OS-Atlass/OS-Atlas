@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion"
 import Navbar from "./Navbar"
-import Footer from "./Footer"
+import Footer from "@/components/GlobalFooter"
 import GalaxyWrapper from "./GalaxyWrapper"
 import StarryNight from "./StarryNight"
 import ActiveProgramsBanner from "@/components/ActiveProgramsBanner"
