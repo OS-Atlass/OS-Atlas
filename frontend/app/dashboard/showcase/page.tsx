@@ -19,7 +19,6 @@ import {
   ShowcaseProject,
 } from "@/lib/api"
 import { 
-  getCachedShowcase, 
   saveShowcaseCache,
   loadShowcaseCache 
 } from "@/lib/showcasePrefetch"

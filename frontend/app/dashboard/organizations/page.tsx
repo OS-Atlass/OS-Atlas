@@ -16,8 +16,7 @@ import {
   getCachedOrganizations, 
   saveOrganizationsCache,
   loadOrganizationsCache,
-  loadFilterOptionsCache,
-  filterCachedOrganizations
+  loadFilterOptionsCache
 } from "@/lib/organizationsPrefetch"
 import FilterSidebar from "@/components/FilterSidebar"
 import MobileFilterDrawer from "@/components/MobileFilterDrawer"

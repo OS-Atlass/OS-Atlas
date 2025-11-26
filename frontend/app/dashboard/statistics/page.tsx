@@ -33,7 +33,6 @@ import {
 import { TreemapChart } from "@/components/statistics/TreemapChart"
 import { fetchStatistics, StatisticsResponse } from "@/lib/api"
 import { 
-  getCachedStatistics, 
   prefetchStatistics as utilPrefetchStatistics,
   loadStatisticsCache 
 } from "@/lib/statisticsPrefetch"

@@ -1,8 +1,8 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "@/contexts/AuthContext"
-import { Bell, Check, CheckCheck, X, ExternalLink, Trash2 } from "lucide-react"
+import { Bell, Check, CheckCheck, ExternalLink, Trash2 } from "lucide-react"
 import {
   fetchNotifications,
   markNotificationAsRead,
@@ -12,16 +12,16 @@ import {
 } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 
 export default function NotificationsPage() {
-  const { user, token, isAuthenticated } = useAuth()
+  const { token, isAuthenticated } = useAuth()
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [markingAllAsRead, setMarkingAllAsRead] = useState(false)
 
-  const loadNotifications = async () => {
+  const loadNotifications = useCallback(async () => {
     if (!token || !isAuthenticated) return
 
     try {
@@ -35,11 +35,11 @@ export default function NotificationsPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [token, isAuthenticated])
 
   useEffect(() => {
     loadNotifications()
-  }, [token, isAuthenticated])
+  }, [token, isAuthenticated, loadNotifications])
 
   const handleMarkAsRead = async (notificationId: string) => {
     if (!token) return
@@ -184,7 +184,7 @@ export default function NotificationsPage() {
               <Bell className="h-16 w-16 text-white/20 mx-auto mb-4" />
               <h3 className="text-xl font-semibold text-white mb-2">No notifications yet</h3>
               <p className="text-white/60">
-                When you have notifications, they'll appear here.
+                When you have notifications, they&apos;ll appear here.
               </p>
             </CardContent>
           </Card>

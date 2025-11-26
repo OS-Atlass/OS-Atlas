@@ -4,7 +4,6 @@ import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import Link from "next/link"
 import { 
-  getCachedWishlist, 
   fetchWishlistData, 
   saveWishlistCache,
   loadWishlistCache 

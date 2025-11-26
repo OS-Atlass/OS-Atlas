@@ -103,7 +103,7 @@ export default function AdminDashboard() {
         setPendingCount(suggestionsData.suggestions.length)
         // Count only pending projects (new submissions + updated submissions)
         const pendingProjects = showcaseData.projects.filter(
-          (p: any) => p.status === "pending"
+          (p: { status: string }) => p.status === "pending"
         )
         setPendingShowcaseCount(pendingProjects.length)
         setPendingMentorCount(mentorApplicationsData.applications.length)
