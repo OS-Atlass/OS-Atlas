@@ -27,6 +27,7 @@ const analyticsRoutes = (await import("./routes/analyticsRoutes.js")).default;
 const adminRoutes = (await import("./routes/adminRoutes.js")).default;
 const adminAuthRoutes = (await import("./routes/adminAuthRoutes.js")).default;
 const mentorRoutes = (await import("./routes/mentorRoutes.js")).default;
+const { keepAliveService } = await import("./utils/keepAlive.js");
 
 const app: Express = express();
 
@@ -165,4 +166,7 @@ const PORT = process.env.PORT || 4000;
 
 app.listen(PORT, () => {
   console.log(`🚀 Server is running on http://localhost:${PORT}`);
+  
+  // Start keep-alive service for free tier deployments
+  keepAliveService.start();
 });
