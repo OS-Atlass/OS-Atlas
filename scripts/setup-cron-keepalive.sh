@@ -5,7 +5,7 @@
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 KEEPALIVE_SCRIPT="$SCRIPT_DIR/external-keepalive.js"
-CRON_ENTRY="*/14 * * * * /usr/bin/node $KEEPALIVE_SCRIPT --single >> /tmp/keepalive.log 2>&1"
+CRON_ENTRY="0,14,28,42,56 * * * * /usr/bin/node $KEEPALIVE_SCRIPT --single >> /tmp/keepalive.log 2>&1"
 
 echo "Setting up cron job for Render keep-alive service..."
 
