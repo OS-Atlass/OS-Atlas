@@ -18,7 +18,7 @@ export default function ContactUsPage() {
           <div>
             <h3 className="font-semibold text-lg mb-2">Registered Address:</h3>
             <p className="text-muted-foreground">
-              DevaGanga Vila, Mirzapur, P.O- J.J.Mirjapur, Kotulpur, Bankura, WEST BENGAL 722154
+              Mirzapur, Kotulpur, Bankura, WEST BENGAL 722154
             </p>
           </div>
 

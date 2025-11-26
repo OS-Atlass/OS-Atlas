@@ -6,7 +6,7 @@ export default function TermsAndConditionsPage() {
       
       <div className="prose prose-lg dark:prose-invert max-w-none space-y-6">
         <p>
-          For the purpose of these Terms and Conditions, The term &quot;we&quot;, &quot;us&quot;, &quot;our&quot; used anywhere on this page shall mean OS ATLAS, whose registered/operational office is DevaGanga Vila, Mirzapur, P.O- J.J.Mirjapur, Kotulpur, Bankura, WEST BENGAL 722154. &quot;you&quot;, &quot;your&quot;, &quot;user&quot;, &quot;visitor&quot; shall mean any natural or legal person who is visiting our website and/or agreed to purchase from us.
+          For the purpose of these Terms and Conditions, The term &quot;we&quot;, &quot;us&quot;, &quot;our&quot; used anywhere on this page shall mean OS ATLAS, whose registered/operational office is Mirzapur, Kotulpur, Bankura, WEST BENGAL 722154. &quot;you&quot;, &quot;your&quot;, &quot;user&quot;, &quot;visitor&quot; shall mean any natural or legal person who is visiting our website and/or agreed to purchase from us.
         </p>
 
         <p>

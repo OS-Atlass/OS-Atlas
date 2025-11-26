@@ -71,7 +71,7 @@ export default function PrivacyPolicyPage() {
         </p>
 
         <p>
-          If you believe that any information we are holding on you is incorrect or incomplete, please write to DevaGanga Vila, Mirzapur, P.O- J.J.Mirjapur, Kotulpur, Bankura, WEST BENGAL 722154 or contact us as soon as possible. We will promptly correct any information found to be incorrect.
+          If you believe that any information we are holding on you is incorrect or incomplete, please write to Mirzapur, Kotulpur, Bankura, WEST BENGAL 722154 or contact us as soon as possible. We will promptly correct any information found to be incorrect.
         </p>
 
         <div className="mt-8 p-4 bg-muted/50 rounded-lg border border-border">
