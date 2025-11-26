@@ -12,7 +12,7 @@ export default function ContactUsPage() {
         <div className="bg-muted/50 rounded-lg p-8 border border-border space-y-4">
           <div>
             <h3 className="font-semibold text-lg mb-2">Merchant Legal entity name:</h3>
-            <p className="text-muted-foreground">OS ATLAS</p>
+            <p className="text-muted-foreground">Soumyajit Nandi</p>
           </div>
 
           <div>

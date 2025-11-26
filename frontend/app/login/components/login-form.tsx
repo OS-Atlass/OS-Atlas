@@ -67,9 +67,15 @@ export function LoginForm() {
       }
 
       // Use redirectPath from backend response if available (for mentor redirect)
-      // Otherwise use redirect param or default to dashboard
+      // Otherwise use redirect param, localStorage, or default to dashboard
       const redirectParam = searchParams.get("redirect")
-      const redirectPath = data.redirectPath || redirectParam || "/dashboard"
+      const storedRedirect = localStorage.getItem("auth_redirect")
+      const redirectPath = data.redirectPath || redirectParam || storedRedirect || "/dashboard"
+      
+      // Clear stored redirect after use
+      if (storedRedirect) {
+        localStorage.removeItem("auth_redirect")
+      }
 
       // Use router.push - AuthContext will detect user in localStorage and verify via cookies
       router.push(redirectPath)
@@ -259,8 +265,12 @@ export function LoginForm() {
                   try {
                     // Store redirect URL before OAuth
                     const redirectParam = searchParams.get("redirect")
+                    const storedRedirect = localStorage.getItem("auth_redirect")
                     if (redirectParam) {
                       localStorage.setItem("auth_redirect", redirectParam)
+                    } else if (storedRedirect) {
+                      // Keep existing redirect from localStorage (e.g., from pricing page)
+                      // Don't overwrite it
                     } else {
                       // Default to dashboard if no redirect specified
                       localStorage.setItem("auth_redirect", "/dashboard")
@@ -295,8 +305,12 @@ export function LoginForm() {
                   try {
                     // Store redirect URL before OAuth
                     const redirectParam = searchParams.get("redirect")
+                    const storedRedirect = localStorage.getItem("auth_redirect")
                     if (redirectParam) {
                       localStorage.setItem("auth_redirect", redirectParam)
+                    } else if (storedRedirect) {
+                      // Keep existing redirect from localStorage (e.g., from pricing page)
+                      // Don't overwrite it
                     } else {
                       // Default to dashboard if no redirect specified
                       localStorage.setItem("auth_redirect", "/dashboard")
