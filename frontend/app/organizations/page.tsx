@@ -12,14 +12,15 @@ import { useSearchParams, useRouter } from "next/navigation"
 import Image from "next/image"
 import { Scale } from "lucide-react"
 import { fetchOrganizations, Organization } from "@/lib/api"
-import { 
-  getCachedOrganizations, 
+import {
+  getCachedOrganizations,
   saveOrganizationsCache,
   loadOrganizationsCache,
-  loadFilterOptionsCache
+  loadFilterOptionsCache,
 } from "@/lib/organizationsPrefetch"
 import FilterSidebar from "@/components/FilterSidebar"
 import OrganizationGrid from "@/components/OrganizationGrid"
+import { toast } from "sonner"
 
 type ProgramName = "GSoC" | "LFX" | "SoB" | "ESoC"
 
@@ -202,9 +203,18 @@ function OrganizationsPageContent() {
   )
 
   const handleCompareToggle = useCallback((orgId: string, checked: boolean) => {
+    // Compare feature is now free - no subscription check needed
+    const maxCompare = 5 // Free users can compare up to 5 organizations
+
     setSelectedForCompare((prev) => {
       const newSet = new Set(prev)
-      if (checked && newSet.size < 5) {
+      if (checked) {
+        if (newSet.size >= maxCompare) {
+          toast.error("Maximum organizations reached", {
+            description: `You can compare up to ${maxCompare} organizations.`,
+          })
+          return prev
+        }
         newSet.add(orgId)
       } else if (!checked) {
         newSet.delete(orgId)
@@ -413,7 +423,8 @@ function OrganizationsPageContent() {
       program: selectedPrograms.length > 0 ? selectedPrograms : undefined,
       year: selectedYears.length > 0 ? selectedYears : undefined,
       category: selectedCategories.length > 0 ? selectedCategories : undefined,
-      technology: selectedTechnologies.length > 0 ? selectedTechnologies : undefined,
+      technology:
+        selectedTechnologies.length > 0 ? selectedTechnologies : undefined,
       topic: selectedTopics.length > 0 ? selectedTopics : undefined,
     }
 
@@ -431,14 +442,16 @@ function OrganizationsPageContent() {
         contribution_types: cachedData.filterOptions.contribution_types || [],
         difficulties: cachedData.filterOptions.difficulties || [],
         eligibility: cachedData.filterOptions.eligibility || [],
-        communication_channels: cachedData.filterOptions.communication_channels || [],
+        communication_channels:
+          cachedData.filterOptions.communication_channels || [],
       })
       setLoading(false)
       setInitialLoad(false)
-      
+
       // Still refresh in background if cache is getting old
       const cacheAge = Date.now() - cachedData.timestamp
-      if (cacheAge > 12.5 * 60 * 1000) { // Refresh if older than 12.5 minutes
+      if (cacheAge > 12.5 * 60 * 1000) {
+        // Refresh if older than 12.5 minutes
         // Continue to fetch fresh data in background
       } else {
         return // Use cache and don't fetch

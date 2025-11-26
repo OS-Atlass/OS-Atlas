@@ -27,6 +27,9 @@ const analyticsRoutes = (await import("./routes/analyticsRoutes.js")).default;
 const adminRoutes = (await import("./routes/adminRoutes.js")).default;
 const adminAuthRoutes = (await import("./routes/adminAuthRoutes.js")).default;
 const mentorRoutes = (await import("./routes/mentorRoutes.js")).default;
+const paymentRoutes = (await import("./routes/paymentRoutes.js")).default;
+const adminPaymentRoutes = (await import("./routes/adminPaymentRoutes.js")).default;
+const testSupabaseRoutes = (await import("./routes/testSupabase.js")).default;
 
 const app: Express = express();
 
@@ -143,6 +146,10 @@ const connectToMongoDB = async () => {
 
 await connectToMongoDB();
 
+// Initialize commission config if it doesn't exist
+const { initializeCommissionConfig } = await import("./utils/commissionUtils.js");
+await initializeCommissionConfig();
+
 // Routes
 app.use("/", healthRoutes);
 app.use("/api/auth", authRoutes); // Keep old routes for backward compatibility
@@ -160,6 +167,10 @@ app.use("/api/analytics", analyticsRoutes);
 app.use("/api/admin-auth", adminAuthRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/mentor", mentorRoutes);
+app.use("/api/admin", adminPaymentRoutes);
+app.use("/api/payments", paymentRoutes);
+app.use("/api/mentors", mentorRoutes);
+app.use("/api/test", testSupabaseRoutes);
 
 const PORT = process.env.PORT || 4000;
 

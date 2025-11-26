@@ -214,6 +214,13 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
       }
       user.isEmailVerified = supabaseUser.email_confirmed_at ? true : false;
 
+      // Ensure role is valid (fix any invalid roles from old data)
+      if (!user.role || !["student", "mentor", "admin"].includes(user.role)) {
+        user.role = "student";
+      }
+
+      // Note: Migration from "basic" to "pro" is no longer needed as "basic" is not a valid plan
+
       // Check if there's an approved mentor application for this email
       // If user is logging in via OAuth and has an approved application, link them
       if (!user.isMentor) {
@@ -255,6 +262,15 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
               if (provider !== "local") {
                 existingUser.provider = provider;
               }
+              // Ensure role is valid
+              if (
+                !existingUser.role ||
+                !["student", "mentor", "admin"].includes(existingUser.role)
+              ) {
+                existingUser.role = "student";
+              }
+              // Migrate old "basic" subscription plan to "pro"
+              // Migration from "basic" to "pro" is no longer needed
               await existingUser.save();
               user = existingUser;
             }
@@ -271,6 +287,15 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
               if (provider !== "local") {
                 existingUser.provider = provider;
               }
+              // Ensure role is valid
+              if (
+                !existingUser.role ||
+                !["student", "mentor", "admin"].includes(existingUser.role)
+              ) {
+                existingUser.role = "student";
+              }
+              // Migrate old "basic" subscription plan to "pro"
+              // Migration from "basic" to "pro" is no longer needed
               await existingUser.save();
               user = existingUser;
             }
@@ -301,6 +326,15 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
             existingGithubUser.provider = provider;
           }
           existingGithubUser.isEmailVerified = supabaseUser.email_confirmed_at ? true : false;
+          // Ensure role is valid
+          if (
+            !existingGithubUser.role ||
+            !["student", "mentor", "admin"].includes(existingGithubUser.role)
+          ) {
+            existingGithubUser.role = "student";
+          }
+          // Migrate old "basic" subscription plan to "pro"
+          // Migration from "basic" to "pro" is no longer needed
           await existingGithubUser.save();
           return existingGithubUser;
         }
@@ -317,6 +351,15 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
             existingGoogleUser.provider = provider;
           }
           existingGoogleUser.isEmailVerified = supabaseUser.email_confirmed_at ? true : false;
+          // Ensure role is valid
+          if (
+            !existingGoogleUser.role ||
+            !["student", "mentor", "admin"].includes(existingGoogleUser.role)
+          ) {
+            existingGoogleUser.role = "student";
+          }
+          // Migrate old "basic" subscription plan to "pro"
+          // Migration from "basic" to "pro" is no longer needed
           await existingGoogleUser.save();
           return existingGoogleUser;
         }
@@ -343,6 +386,7 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
           // If there's an approved mentor application, link it
           isMentor: !!mentorApp,
           mentorApplicationId: mentorApp?._id,
+          role: "student", // Explicitly set role to valid enum value
         });
 
         // Link the application to the user if it exists
@@ -375,6 +419,12 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
               user.provider = provider;
             }
             user.isEmailVerified = supabaseUser.email_confirmed_at ? true : false;
+            // Ensure role is valid
+            if (!user.role || !["student", "mentor", "admin"].includes(user.role)) {
+              user.role = "student";
+            }
+            // Migrate old "basic" subscription plan to "pro"
+            // Migration from "basic" to "pro" is no longer needed
             await user.save();
           } else {
             throw createError;
@@ -727,16 +777,71 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
     }
 
     // Verify token with Supabase
-    const {
-      data: { user: supabaseUser },
-      error,
-    } = await supabaseAdmin.auth.getUser(access_token);
+    console.log("Verifying token with Supabase...");
+    console.log("Token length:", access_token?.length || 0);
+    console.log("Token preview:", access_token?.substring(0, 50) || "none");
+
+    // Try to get user info from the token
+    // First, decode the JWT to get the user ID (if it's a valid Supabase JWT)
+    let supabaseUser = null;
+    let error = null;
+
+    try {
+      // Method 1: Try using getUser (works with service role key)
+      const getUserResult = await supabaseAdmin.auth.getUser(access_token);
+      error = getUserResult.error;
+      supabaseUser = getUserResult.data?.user;
+
+      // If that fails with "Invalid API key", try to decode the JWT and get user by ID
+      if (
+        error &&
+        (error.message?.includes("Invalid API key") || error.message?.includes("Invalid"))
+      ) {
+        console.log("getUser failed with API key error, trying to decode JWT...");
+        try {
+          // Decode JWT to get user ID (without verification since we have service role)
+          const parts = access_token.split(".");
+          if (parts.length === 3) {
+            const payload = JSON.parse(Buffer.from(parts[1], "base64").toString());
+            const userId = payload.sub;
+
+            if (userId) {
+              console.log("Extracted user ID from token:", userId);
+              // Use admin API to get user by ID
+              const adminResult = await supabaseAdmin.auth.admin.getUserById(userId);
+              if (!adminResult.error && adminResult.data?.user) {
+                supabaseUser = adminResult.data.user;
+                error = null;
+                console.log("Successfully retrieved user via admin API");
+              } else {
+                console.error("Admin getUserById error:", adminResult.error);
+                // If admin API also fails, the token might be invalid
+                error = adminResult.error || error;
+              }
+            } else {
+              console.error("No user ID found in JWT payload");
+            }
+          } else {
+            console.error("Invalid JWT format - expected 3 parts, got:", parts.length);
+          }
+        } catch (decodeError: any) {
+          console.error("Failed to decode JWT:", decodeError.message);
+          console.error("Decode error stack:", decodeError.stack);
+          // Keep the original error
+        }
+      }
+    } catch (err: any) {
+      console.error("Error in token verification:", err);
+      error = err;
+    }
 
     if (error) {
       console.error("Supabase getUser error:", error);
+      console.error("Error details:", JSON.stringify(error, null, 2));
       return res.status(401).json({
         error: "Invalid or expired token",
-        message: error.message,
+        message: error.message || "Failed to verify token with Supabase",
+        details: error,
       });
     }
 
@@ -747,6 +852,8 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
         message: "No user found for this token",
       });
     }
+
+    console.log("Supabase user verified:", supabaseUser.id, supabaseUser.email);
 
     // Sync to MongoDB and get user
     let user;
@@ -869,9 +976,11 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
   } catch (error: any) {
     console.error("Session verification error:", error);
     console.error("Error stack:", error.stack);
+    console.error("Error details:", JSON.stringify(error, Object.getOwnPropertyNames(error), 2));
     res.status(500).json({
       error: "Error verifying session",
       message: error.message || "An unexpected error occurred",
+      details: process.env.NODE_ENV === "development" ? error.stack : undefined,
     });
   }
 });

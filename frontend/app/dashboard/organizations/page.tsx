@@ -12,12 +12,12 @@ import { useSearchParams, useRouter } from "next/navigation"
 import { GitCompare } from "lucide-react"
 import Image from "next/image"
 import { fetchOrganizations, Organization } from "@/lib/api"
-import { 
-  getCachedOrganizations, 
+import {
+  getCachedOrganizations,
   saveOrganizationsCache,
   loadOrganizationsCache,
   loadFilterOptionsCache,
-  filterCachedOrganizations
+  filterCachedOrganizations,
 } from "@/lib/organizationsPrefetch"
 import FilterSidebar from "@/components/FilterSidebar"
 import MobileFilterDrawer from "@/components/MobileFilterDrawer"
@@ -883,7 +883,8 @@ function OrganizationsPageContent() {
       program: selectedPrograms.length > 0 ? selectedPrograms : undefined,
       year: selectedYears.length > 0 ? selectedYears : undefined,
       category: selectedCategories.length > 0 ? selectedCategories : undefined,
-      technology: selectedTechnologies.length > 0 ? selectedTechnologies : undefined,
+      technology:
+        selectedTechnologies.length > 0 ? selectedTechnologies : undefined,
       topic: selectedTopics.length > 0 ? selectedTopics : undefined,
     }
 
@@ -901,14 +902,16 @@ function OrganizationsPageContent() {
         contribution_types: cachedData.filterOptions.contribution_types || [],
         difficulties: cachedData.filterOptions.difficulties || [],
         eligibility: cachedData.filterOptions.eligibility || [],
-        communication_channels: cachedData.filterOptions.communication_channels || [],
+        communication_channels:
+          cachedData.filterOptions.communication_channels || [],
       })
       setLoading(false)
       setInitialLoad(false)
-      
+
       // Still refresh in background if cache is getting old
       const cacheAge = Date.now() - cachedData.timestamp
-      if (cacheAge > 12.5 * 60 * 1000) { // Refresh if older than 12.5 minutes
+      if (cacheAge > 12.5 * 60 * 1000) {
+        // Refresh if older than 12.5 minutes
         // Continue to fetch fresh data in background
       } else {
         return // Use cache and don't fetch

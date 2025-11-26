@@ -7,6 +7,7 @@ import Wishlist from "../models/Wishlist.js";
 import EmailAlert from "../models/EmailAlert.js";
 import DailyStat from "../models/DailyStat.js";
 import Activity from "../models/Activity.js";
+import { sendEmail, emailTemplates } from "../utils/emailService.js";
 
 const router = express.Router();
 
@@ -568,6 +569,129 @@ router.put("/users/:id", async (req: Request, res: Response) => {
     console.error("Error updating user:", error);
     res.status(500).json({
       error: "Error updating user",
+      message: error.message,
+    });
+  }
+});
+
+/**
+ * PATCH /api/admin/users/:id/subscription
+ * Update user subscription (cancel, change plan)
+ */
+router.patch("/users/:id/subscription", async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const { action, planType } = req.body;
+
+    const user = await User.findById(id);
+    if (!user) {
+      return res.status(404).json({
+        error: "User not found",
+      });
+    }
+
+    if (action === "cancel") {
+      // Cancel subscription - set to null
+      const previousPlan = user.subscriptionPlan;
+      user.subscriptionPlan = null;
+      user.subscriptionExpiresAt = null;
+      await user.save();
+
+      // Log activity
+      await Activity.create({
+        action: "subscription_cancelled",
+        details: `Admin cancelled subscription for user ${user.username} (${user.email})`,
+        userId: user._id,
+      });
+
+      // Send cancellation email
+      if (user.email) {
+        const emailTemplate = emailTemplates.subscriptionCancelled(previousPlan ?? null);
+        await sendEmail({
+          to: user.email,
+          subject: emailTemplate.subject,
+          html: emailTemplate.html,
+        }).catch((err) => {
+          console.error("Failed to send cancellation email:", err);
+        });
+      }
+
+      const updatedUser = await User.findById(id).select(
+        "-password -refreshToken -passwordResetToken -passwordResetOTP -githubAccessToken"
+      );
+
+      return res.json({
+        message: "Subscription cancelled successfully",
+        user: updatedUser,
+      });
+    } else if (action === "change_plan") {
+      // Change subscription plan
+      if (!planType || !["pro", "premium", "free"].includes(planType)) {
+        return res.status(400).json({
+          error: "Invalid plan type. Must be 'pro', 'premium', or 'free'",
+        });
+      }
+
+      const previousPlan = user.subscriptionPlan;
+
+      if (planType === "free") {
+        // Set to free (no subscription)
+        user.subscriptionPlan = null;
+        user.subscriptionExpiresAt = null;
+      } else {
+        // Set to pro or premium
+        user.subscriptionPlan = planType as "pro" | "premium";
+
+        // If user already has an active subscription, keep the expiry date
+        // Otherwise, set expiry to 1 month from now
+        if (!user.subscriptionExpiresAt || new Date(user.subscriptionExpiresAt) <= new Date()) {
+          const expiryDate = new Date();
+          expiryDate.setMonth(expiryDate.getMonth() + 1);
+          user.subscriptionExpiresAt = expiryDate;
+        }
+      }
+
+      await user.save();
+
+      // Log activity
+      await Activity.create({
+        action: "subscription_changed",
+        details: `Admin changed subscription for user ${user.username} (${user.email}) from ${previousPlan || "free"} to ${planType}`,
+        userId: user._id,
+      });
+
+      // Send plan change email
+      if (user.email) {
+        const emailTemplate = emailTemplates.subscriptionChangedByAdmin(
+          planType as "pro" | "premium" | "free",
+          previousPlan ?? null
+        );
+        await sendEmail({
+          to: user.email,
+          subject: emailTemplate.subject,
+          html: emailTemplate.html,
+        }).catch((err) => {
+          console.error("Failed to send plan change email:", err);
+        });
+      }
+
+      const updatedUser = await User.findById(id).select(
+        "-password -refreshToken -passwordResetToken -passwordResetOTP -githubAccessToken"
+      );
+
+      return res.json({
+        message: `Subscription changed to ${planType} successfully`,
+        user: updatedUser,
+      });
+    } else {
+      return res.status(400).json({
+        error: "Invalid action. Must be 'cancel' or 'change_plan'",
+      });
+    }
+  } catch (error: any) {
+    console.error("Error updating subscription:", error);
+    res.status(500).json({
+      error: "Error updating subscription",
       message: error.message,
     });
   }

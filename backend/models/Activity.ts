@@ -31,6 +31,9 @@ const activitySchema = new mongoose.Schema({
       "pr_closed",
       "pr_merged",
       "pr_commented",
+      "subscription_cancelled",
+      "subscription_changed",
+      "user_updated",
     ],
   },
   details: {

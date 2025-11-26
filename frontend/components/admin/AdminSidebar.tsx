@@ -80,7 +80,6 @@ export const AdminSidebar = memo(function AdminSidebar({
           </svg>
           <span className="text-sm font-medium">Dashboard</span>
         </button>
-
         <button
           onClick={() => router.push("/pgpnsn/users")}
           className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
@@ -104,7 +103,6 @@ export const AdminSidebar = memo(function AdminSidebar({
           </svg>
           <span className="text-sm font-medium">Users</span>
         </button>
-
         <div className="relative">
           <button
             onClick={() => router.push("/pgpnsn/suggestions")}
@@ -135,7 +133,6 @@ export const AdminSidebar = memo(function AdminSidebar({
             </span>
           )}
         </div>
-
         <div className="relative">
           <button
             onClick={() => router.push("/pgpnsn/showcase")}
@@ -166,7 +163,6 @@ export const AdminSidebar = memo(function AdminSidebar({
             </span>
           )}
         </div>
-
         <div className="relative">
           <button
             onClick={() => router.push("/pgpnsn/mentors")}
@@ -197,6 +193,53 @@ export const AdminSidebar = memo(function AdminSidebar({
             </span>
           )}
         </div>
+        =======
+        <button
+          onClick={() => router.push("/pgpnsn/payments")}
+          className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+            isActive("/pgpnsn/payments")
+              ? "bg-[#b026ff]/10 text-[#b026ff] border border-[#b026ff]/20"
+              : "text-white/60 hover:bg-white/5 hover:text-white"
+          }`}
+        >
+          <svg
+            className="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"
+            />
+          </svg>
+          <span className="text-sm font-medium">Payments</span>
+        </button>
+        <button
+          onClick={() => router.push("/pgpnsn/promo-codes")}
+          className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+            isActive("/pgpnsn/promo-codes")
+              ? "bg-[#b026ff]/10 text-[#b026ff] border border-[#b026ff]/20"
+              : "text-white/60 hover:bg-white/5 hover:text-white"
+          }`}
+        >
+          <svg
+            className="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
+            />
+          </svg>
+          <span className="text-sm font-medium">Promo Codes</span>
+        </button>
       </nav>
 
       {/* User Section - Only render when adminUser is set (after useEffect runs) */}

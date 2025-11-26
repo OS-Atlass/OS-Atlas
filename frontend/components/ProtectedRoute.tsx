@@ -54,7 +54,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
             // The component will re-render when AuthContext updates
           }
         }, 1000)
-        
+
         return () => clearTimeout(timeoutId)
       }
 

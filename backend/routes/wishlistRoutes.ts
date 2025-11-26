@@ -2,6 +2,7 @@ import express, { Request, Response } from "express";
 import Wishlist from "../models/Wishlist.js";
 import { authMiddleware, AuthRequest } from "../middleware/authMiddleware.js";
 import Activity from "../models/Activity.js";
+import { canAccessFeature } from "../utils/subscriptionUtils.js";
 
 const router = express.Router();
 
@@ -37,6 +38,16 @@ router.get("/", authMiddleware, async (req: AuthRequest, res: Response) => {
     const userId = req.user?._id;
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    // Check pro subscription
+    const hasAccess = await canAccessFeature(userId.toString(), "pro");
+    if (!hasAccess) {
+      return res.status(403).json({
+        error: "Pro subscription required",
+        message:
+          "Wishlist feature requires a Pro subscription. Please subscribe to access wishlist features.",
+      });
     }
 
     // Check cache
@@ -88,6 +99,16 @@ router.post("/add", authMiddleware, async (req: AuthRequest, res: Response) => {
     const userId = req.user?._id;
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    // Check pro subscription
+    const hasAccess = await canAccessFeature(userId.toString(), "pro");
+    if (!hasAccess) {
+      return res.status(403).json({
+        error: "Pro subscription required",
+        message:
+          "Wishlist feature requires a Pro subscription. Please subscribe to access wishlist features.",
+      });
     }
 
     const { organization_id, notes } = req.body;
@@ -204,6 +225,16 @@ router.post("/remove", authMiddleware, async (req: AuthRequest, res: Response) =
       return res.status(401).json({ error: "Unauthorized" });
     }
 
+    // Check pro subscription
+    const hasAccess = await canAccessFeature(userId.toString(), "pro");
+    if (!hasAccess) {
+      return res.status(403).json({
+        error: "Pro subscription required",
+        message:
+          "Wishlist feature requires a Pro subscription. Please subscribe to access wishlist features.",
+      });
+    }
+
     const { organization_id } = req.body;
     if (!organization_id) {
       return res.status(400).json({ error: "organization_id is required" });
@@ -270,6 +301,16 @@ router.patch("/notes", authMiddleware, async (req: AuthRequest, res: Response) =
       return res.status(401).json({ error: "Unauthorized" });
     }
 
+    // Check pro subscription
+    const hasAccess = await canAccessFeature(userId.toString(), "pro");
+    if (!hasAccess) {
+      return res.status(403).json({
+        error: "Pro subscription required",
+        message:
+          "Wishlist feature requires a Pro subscription. Please subscribe to access wishlist features.",
+      });
+    }
+
     const { organization_id, notes } = req.body;
     if (!organization_id) {
       return res.status(400).json({ error: "organization_id is required" });
@@ -314,6 +355,16 @@ router.get("/check/:organizationId", authMiddleware, async (req: AuthRequest, re
     const userId = req.user?._id;
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    // Check pro subscription
+    const hasAccess = await canAccessFeature(userId.toString(), "pro");
+    if (!hasAccess) {
+      return res.status(403).json({
+        error: "Pro subscription required",
+        message:
+          "Wishlist feature requires a Pro subscription. Please subscribe to access wishlist features.",
+      });
     }
 
     const { organizationId } = req.params;

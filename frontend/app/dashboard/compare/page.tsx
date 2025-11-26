@@ -7,7 +7,7 @@ import { Organization } from "@/lib/api"
 import {
   getCachedComparison,
   saveComparisonCache,
-  fetchComparisonOrganizations
+  fetchComparisonOrganizations,
 } from "@/lib/comparisonPrefetch"
 
 import Image from "next/image"
@@ -25,7 +25,6 @@ import {
   Layers,
   ExternalLink,
 } from "lucide-react"
-
 
 function CompareContent() {
   const searchParams = useSearchParams()
@@ -68,15 +67,15 @@ function CompareContent() {
       // Try to load from cache first
       const cachedOrgs = getCachedComparison(slugs)
       if (cachedOrgs && cachedOrgs.length === slugs.length) {
-        console.log(`🔄 Loading comparison from cache for: ${slugs.join(', ')}`)
+        console.log(`🔄 Loading comparison from cache for: ${slugs.join(", ")}`)
         setOrganizations(cachedOrgs)
         setLoading(false)
         return
       }
 
-      console.log(`🔄 Fetching comparison for: ${slugs.join(', ')}`)
+      console.log(`🔄 Fetching comparison for: ${slugs.join(", ")}`)
       const organizations = await fetchComparisonOrganizations(slugs)
-      
+
       if (organizations.length > 0) {
         // Save to cache
         saveComparisonCache(slugs, organizations)

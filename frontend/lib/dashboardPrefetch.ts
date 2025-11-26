@@ -44,7 +44,10 @@ export const loadDashboardStatsCache = (): DashboardStats | null => {
 }
 
 // Save dashboard stats cache to localStorage
-export const saveDashboardStatsCache = (stats: { wishlistCount: number; alertsCount: number }): void => {
+export const saveDashboardStatsCache = (stats: {
+  wishlistCount: number
+  alertsCount: number
+}): void => {
   if (typeof window === "undefined") return
 
   try {
@@ -53,10 +56,13 @@ export const saveDashboardStatsCache = (stats: { wishlistCount: number; alertsCo
       alertsCount: stats.alertsCount,
       timestamp: Date.now(),
     }
-    
+
     globalDashboardStatsCache = cache
-    
-    const success = safeSetItem(DASHBOARD_STATS_CACHE_KEY, JSON.stringify(cache))
+
+    const success = safeSetItem(
+      DASHBOARD_STATS_CACHE_KEY,
+      JSON.stringify(cache)
+    )
     if (success) {
       console.log("✅ Dashboard stats cache saved")
     }
@@ -66,7 +72,10 @@ export const saveDashboardStatsCache = (stats: { wishlistCount: number; alertsCo
 }
 
 // Get cached dashboard stats
-export const getCachedDashboardStats = (): { wishlistCount: number; alertsCount: number } | null => {
+export const getCachedDashboardStats = (): {
+  wishlistCount: number
+  alertsCount: number
+} | null => {
   if (globalDashboardStatsCache) {
     const cacheAge = Date.now() - globalDashboardStatsCache.timestamp
     if (cacheAge < DASHBOARD_STATS_CACHE_DURATION) {
@@ -81,14 +90,18 @@ export const getCachedDashboardStats = (): { wishlistCount: number; alertsCount:
 
   // Try loading from localStorage
   const loadedCache = loadDashboardStatsCache()
-  return loadedCache ? {
-    wishlistCount: loadedCache.wishlistCount,
-    alertsCount: loadedCache.alertsCount,
-  } : null
+  return loadedCache
+    ? {
+        wishlistCount: loadedCache.wishlistCount,
+        alertsCount: loadedCache.alertsCount,
+      }
+    : null
 }
 
 // Fetch dashboard stats efficiently
-export const fetchDashboardStats = async (token: string): Promise<{ wishlistCount: number; alertsCount: number }> => {
+export const fetchDashboardStats = async (
+  token: string
+): Promise<{ wishlistCount: number; alertsCount: number }> => {
   try {
     // Fetch both stats in parallel for better performance
     const [wishlistResponse, alertsResponse] = await Promise.allSettled([
@@ -101,14 +114,14 @@ export const fetchDashboardStats = async (token: string): Promise<{ wishlistCoun
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      })
+      }),
     ])
 
     let wishlistCount = 0
     let alertsCount = 0
 
     // Process wishlist response
-    if (wishlistResponse.status === 'fulfilled' && wishlistResponse.value.ok) {
+    if (wishlistResponse.status === "fulfilled" && wishlistResponse.value.ok) {
       try {
         const wishlistData = await wishlistResponse.value.json()
         wishlistCount = wishlistData.wishlist?.items?.length || 0
@@ -118,7 +131,7 @@ export const fetchDashboardStats = async (token: string): Promise<{ wishlistCoun
     }
 
     // Process alerts response
-    if (alertsResponse.status === 'fulfilled' && alertsResponse.value.ok) {
+    if (alertsResponse.status === "fulfilled" && alertsResponse.value.ok) {
       try {
         const alertsData = await alertsResponse.value.json()
         alertsCount = alertsData.alerts?.length || 0
@@ -128,10 +141,10 @@ export const fetchDashboardStats = async (token: string): Promise<{ wishlistCoun
     }
 
     const stats = { wishlistCount, alertsCount }
-    
+
     // Save to cache
     saveDashboardStatsCache(stats)
-    
+
     return stats
   } catch (error) {
     console.error("Failed to fetch dashboard stats:", error)
@@ -150,7 +163,8 @@ export const prefetchDashboardStats = async (token: string): Promise<void> => {
   const cached = getCachedDashboardStats()
   if (cached) {
     const cacheAge = Date.now() - (globalDashboardStatsCache?.timestamp || 0)
-    if (cacheAge < DASHBOARD_STATS_CACHE_DURATION / 2) { // Don't refetch if cache is less than 2.5 minutes old
+    if (cacheAge < DASHBOARD_STATS_CACHE_DURATION / 2) {
+      // Don't refetch if cache is less than 2.5 minutes old
       return Promise.resolve()
     }
   }
@@ -176,7 +190,7 @@ export const backgroundPrefetchDashboardStats = (token: string): void => {
   if (typeof window === "undefined" || !token) return
 
   const scheduleWork = (callback: () => void) => {
-    if ('requestIdleCallback' in window) {
+    if ("requestIdleCallback" in window) {
       requestIdleCallback(callback, { timeout: 3000 })
     } else {
       setTimeout(callback, 500)
@@ -186,7 +200,7 @@ export const backgroundPrefetchDashboardStats = (token: string): void => {
   scheduleWork(() => {
     prefetchDashboardStats(token).catch((error) => {
       console.warn("Background dashboard stats prefetch failed:", error)
-      
+
       // Retry once after 3 seconds
       setTimeout(() => {
         prefetchDashboardStats(token).catch(() => {
@@ -201,7 +215,7 @@ export const backgroundPrefetchDashboardStats = (token: string): void => {
 export const clearDashboardStatsCache = (): void => {
   globalDashboardStatsCache = null
   prefetchPromise = null
-  
+
   if (typeof window !== "undefined") {
     try {
       localStorage.removeItem(DASHBOARD_STATS_CACHE_KEY)

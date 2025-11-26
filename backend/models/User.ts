@@ -27,6 +27,9 @@ export interface IUser extends Document {
   googleCalendarAccessToken?: string; // Encrypted Google Calendar OAuth token
   googleCalendarRefreshToken?: string; // Encrypted Google Calendar refresh token
   googleCalendarConnected?: boolean;
+  role?: "student" | "mentor" | "admin";
+  subscriptionPlan?: "pro" | "premium" | null;
+  subscriptionExpiresAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -127,6 +130,22 @@ const userSchema = new Schema<IUser>(
     googleCalendarConnected: {
       type: Boolean,
       default: false,
+    },
+    role: {
+      type: String,
+      enum: ["student", "mentor", "admin"],
+      default: "student",
+      index: true,
+    },
+    subscriptionPlan: {
+      type: String,
+      enum: ["pro", "premium"],
+      default: null,
+    },
+    subscriptionExpiresAt: {
+      type: Date,
+      default: null,
+      index: true,
     },
   },
   {

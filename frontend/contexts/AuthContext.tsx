@@ -369,16 +369,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (user && !loading && token) {
       // Skip analytics prefetch for mentors (they don't need GitHub PR data)
       const isMentor = user.isMentor === true
-      
+
       // Small delay to avoid blocking the UI after login
       const timeoutId = setTimeout(() => {
         console.log("🚀 AuthContext: Starting background data prefetch...")
-        
+
         // Only prefetch dashboard data for non-mentors
         if (!isMentor) {
           // Prefetch dashboard stats first (highest priority)
           backgroundPrefetchDashboardStats(token)
-          
+
           // Then prefetch all other dashboard data in parallel
           backgroundPrefetchStatistics()
           backgroundPrefetchWishlist(token)
@@ -387,10 +387,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           backgroundPrefetchAlerts(token)
           backgroundPrefetchComparisons()
         }
-        
+
         // Always prefetch organizations (used by both mentors and regular users)
         backgroundPrefetchOrganizations()
-        
+
         // Prefetch popular individual organizations (with delay)
         if (!isMentor) {
           setTimeout(() => {
@@ -400,7 +400,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }, 5000)
         }
       }, 1000)
-      
+
       return () => clearTimeout(timeoutId)
     }
   }, [user, loading, token])
