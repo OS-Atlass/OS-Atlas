@@ -219,10 +219,7 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
         user.role = "student";
       }
 
-      // Migrate old "basic" subscription plan to "pro"
-      if (user.subscriptionPlan === "basic") {
-        user.subscriptionPlan = "pro";
-      }
+      // Note: Migration from "basic" to "pro" is no longer needed as "basic" is not a valid plan
 
       // Check if there's an approved mentor application for this email
       // If user is logging in via OAuth and has an approved application, link them
@@ -270,9 +267,7 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
                 existingUser.role = "student";
               }
               // Migrate old "basic" subscription plan to "pro"
-              if (existingUser.subscriptionPlan === "basic") {
-                existingUser.subscriptionPlan = "pro";
-              }
+              // Migration from "basic" to "pro" is no longer needed
               await existingUser.save();
               user = existingUser;
             }
@@ -294,9 +289,7 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
                 existingUser.role = "student";
               }
               // Migrate old "basic" subscription plan to "pro"
-              if (existingUser.subscriptionPlan === "basic") {
-                existingUser.subscriptionPlan = "pro";
-              }
+              // Migration from "basic" to "pro" is no longer needed
               await existingUser.save();
               user = existingUser;
             }
@@ -332,9 +325,7 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
             existingGithubUser.role = "student";
           }
           // Migrate old "basic" subscription plan to "pro"
-          if (existingGithubUser.subscriptionPlan === "basic") {
-            existingGithubUser.subscriptionPlan = "pro";
-          }
+          // Migration from "basic" to "pro" is no longer needed
           await existingGithubUser.save();
           return existingGithubUser;
         }
@@ -356,9 +347,7 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
             existingGoogleUser.role = "student";
           }
           // Migrate old "basic" subscription plan to "pro"
-          if (existingGoogleUser.subscriptionPlan === "basic") {
-            existingGoogleUser.subscriptionPlan = "pro";
-          }
+          // Migration from "basic" to "pro" is no longer needed
           await existingGoogleUser.save();
           return existingGoogleUser;
         }
@@ -423,9 +412,7 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
               user.role = "student";
             }
             // Migrate old "basic" subscription plan to "pro"
-            if (user.subscriptionPlan === "basic") {
-              user.subscriptionPlan = "pro";
-            }
+            // Migration from "basic" to "pro" is no longer needed
             await user.save();
           } else {
             throw createError;

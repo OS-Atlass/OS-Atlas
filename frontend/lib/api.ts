@@ -1310,6 +1310,8 @@ export interface AdminUser {
   avatar: string
   provider: "github" | "google" | "local"
   isEmailVerified?: boolean
+  subscriptionPlan?: "pro" | "premium" | null
+  subscriptionExpiresAt?: string | null
   createdAt: string
   updatedAt: string
 }
@@ -2849,11 +2851,20 @@ export const updateCommissionConfig = async (
 export interface PromoCode {
   _id: string
   code: string
-  type: "percentage" | "flat"
-  value: number
-  maxUses?: number
+  description?: string
+  discountType: "percentage" | "fixed"
+  discountValue: number
+  minAmount?: number
+  maxDiscount?: number
+  validFrom: string
+  validUntil: string
+  usageLimit?: number
   usedCount: number
-  expiresAt?: Date
+  applicableTo: {
+    subscription?: boolean
+    mentor_listing?: boolean
+    service?: boolean
+  }
   isActive: boolean
   createdAt: string
   updatedAt: string

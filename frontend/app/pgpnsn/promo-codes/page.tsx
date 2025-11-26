@@ -38,29 +38,11 @@ import {
   createAdminPromoCode,
   updateAdminPromoCode,
   deleteAdminPromoCode,
+  PromoCode,
 } from "@/lib/api"
 import { toast } from "sonner"
 
-interface PromoCode {
-  _id: string
-  code: string
-  description?: string
-  discountType: "percentage" | "fixed"
-  discountValue: number
-  minAmount?: number
-  maxDiscount?: number
-  validFrom: string
-  validUntil: string
-  usageLimit?: number
-  usedCount: number
-  applicableTo: {
-    subscription?: boolean
-    mentor_listing?: boolean
-    service?: boolean
-  }
-  isActive: boolean
-  createdAt: string
-}
+// Using PromoCode interface from @/lib/api
 
 export default function PromoCodesPage() {
   const [promoCodes, setPromoCodes] = useState<PromoCode[]>([])
@@ -235,7 +217,11 @@ export default function PromoCodesPage() {
       validFrom: code.validFrom ? new Date(code.validFrom).toISOString().split("T")[0] : "",
       validUntil: new Date(code.validUntil).toISOString().split("T")[0],
       usageLimit: code.usageLimit?.toString() || "",
-      applicableTo: code.applicableTo,
+      applicableTo: {
+        subscription: code.applicableTo?.subscription ?? true,
+        mentor_listing: code.applicableTo?.mentor_listing ?? true,
+        service: code.applicableTo?.service ?? true,
+      },
     })
   }
 

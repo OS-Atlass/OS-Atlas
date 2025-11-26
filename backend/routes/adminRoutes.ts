@@ -606,7 +606,7 @@ router.patch("/users/:id/subscription", async (req: Request, res: Response) => {
 
       // Send cancellation email
       if (user.email) {
-        const emailTemplate = emailTemplates.subscriptionCancelled(previousPlan);
+        const emailTemplate = emailTemplates.subscriptionCancelled(previousPlan ?? null);
         await sendEmail({
           to: user.email,
           subject: emailTemplate.subject,
@@ -664,7 +664,7 @@ router.patch("/users/:id/subscription", async (req: Request, res: Response) => {
       if (user.email) {
         const emailTemplate = emailTemplates.subscriptionChangedByAdmin(
           planType as "pro" | "premium" | "free",
-          previousPlan
+          previousPlan ?? null
         );
         await sendEmail({
           to: user.email,

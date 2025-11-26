@@ -187,20 +187,32 @@ export function RazorpayCheckout({
     setValidatingPromo(true)
     try {
       console.log("Validating promo code:", promoCode.trim(), "for amount:", amount, "type:", type)
-      const validation = await validatePromoCode(token, promoCode.trim(), amount, type)
+      const validation = await validatePromoCode(token, promoCode.trim())
       console.log("Validation result:", validation)
       
-      if (validation.isValid) {
-        setPromoValidation(validation)
+      if (validation.valid && validation.promoCode) {
+        // Calculate discount based on promo code
+        const discountAmount = validation.promoCode.discountType === "percentage" 
+          ? Math.min((amount * validation.promoCode.discountValue) / 100, validation.promoCode.maxDiscount || Infinity)
+          : validation.promoCode.discountValue
+        const finalAmount = Math.max(0, amount - discountAmount)
+        
+        setPromoValidation({
+          isValid: true,
+          discountAmount,
+          finalAmount,
+          discountInRupees: discountAmount / 100,
+          finalAmountInRupees: finalAmount / 100,
+        })
         setAppliedPromoCode(promoCode.trim().toUpperCase())
-        toast.success(`Promo code applied! You save ₹${validation.discountInRupees.toFixed(2)}`, {
+        toast.success(`Promo code applied! You save ₹${(discountAmount / 100).toFixed(2)}`, {
           duration: 4000,
         })
       } else {
         // Show specific error message from backend
         setPromoValidation(null)
         setAppliedPromoCode(null)
-        const errorMessage = validation.error || "Invalid promo code"
+        const errorMessage = validation.message || "Invalid promo code"
         console.log("Showing error toast:", errorMessage)
         toast.error(errorMessage, {
           duration: 6000, // Show for 6 seconds so user can read it
@@ -301,11 +313,6 @@ export function RazorpayCheckout({
                 )}
               </Button>
             </div>
-            {promoValidation && !promoValidation.isValid && promoValidation.error && (
-              <div className="text-sm text-red-400 bg-red-500/10 border border-red-500/30 rounded-lg p-2">
-                {promoValidation.error}
-              </div>
-            )}
           </div>
         )}
       </div>

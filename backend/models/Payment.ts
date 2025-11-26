@@ -14,6 +14,7 @@ export interface IPayment extends Document {
     planType?: "pro" | "premium"; // For subscriptions
     duration?: "monthly" | "quarterly" | "half-yearly"; // For subscriptions
     isUpgrade?: boolean; // For subscription upgrades
+    currentPlan?: "pro" | "premium"; // Current plan before upgrade
     teamSize?: number; // For team subscriptions
     teamMemberEmails?: string[]; // Email addresses of team members (excluding buyer)
     generatedPromoCodes?: Array<{

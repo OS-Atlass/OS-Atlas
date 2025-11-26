@@ -1,6 +1,7 @@
 import mongoose, { Document, Schema } from "mongoose";
 
 export interface IMentorService {
+  _id?: mongoose.Types.ObjectId;
   name: string;
   price: number; // Price in paise
   description?: string;

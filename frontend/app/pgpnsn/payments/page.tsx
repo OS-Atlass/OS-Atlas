@@ -53,6 +53,7 @@ export default function AdminPaymentsPage() {
   const [commissionForm, setCommissionForm] = useState({
     type: "percentage" as "percentage" | "flat",
     value: 10,
+    isActive: true,
   })
 
   useEffect(() => {
@@ -90,6 +91,7 @@ export default function AdminPaymentsPage() {
       setCommissionForm({
         type: commissionData.type,
         value: commissionData.value,
+        isActive: commissionData.isActive,
       })
     } catch (error: any) {
       console.error("Failed to load payment data:", error)

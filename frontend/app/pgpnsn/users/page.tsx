@@ -283,7 +283,13 @@ export default function AdminUsersPage() {
     if (!selectedUser || !adminToken) return
 
     try {
-      await updateAdminUserSubscription(adminToken, selectedUser._id, action, planType)
+      const subscription = action === "cancel" 
+        ? { subscriptionPlan: null, subscriptionExpiresAt: null }
+        : { 
+            subscriptionPlan: planType === "free" ? null : planType, 
+            subscriptionExpiresAt: planType === "free" ? null : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // 30 days from now
+          }
+      await updateAdminUserSubscription(adminToken, selectedUser._id, subscription)
       setSubscriptionDialogOpen(false)
       loadUsers()
       alert(action === "cancel" ? "Subscription cancelled successfully" : `Subscription changed to ${planType} successfully`)

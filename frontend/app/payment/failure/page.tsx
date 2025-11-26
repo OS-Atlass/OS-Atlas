@@ -5,8 +5,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { X } from "lucide-react"
 import Link from "next/link"
+import { Suspense } from "react"
 
-export default function PaymentFailurePage() {
+function PaymentFailureContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const error = searchParams.get("error")
@@ -43,6 +44,14 @@ export default function PaymentFailurePage() {
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+export default function PaymentFailurePage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <PaymentFailureContent />
+    </Suspense>
   )
 }
 

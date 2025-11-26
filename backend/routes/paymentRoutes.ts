@@ -90,7 +90,7 @@ router.post(
           }
 
           amount = UPGRADE_PRO_TO_PREMIUM;
-          receipt = generateReceipt("upg", authReq.user.id, "p2p");
+          receipt = generateReceipt("upg", authReq.user?.id ?? "", "p2p");
           notes.planType = "premium";
           notes.isUpgrade = true;
           notes.currentPlan = "pro";
@@ -101,19 +101,22 @@ router.post(
             return res.status(400).json({ message: "Invalid duration. Must be monthly, quarterly, or half-yearly" });
           }
           
-          const planPricing = SUBSCRIPTION_PLANS[planType];
+          if (!planType || !["pro", "premium"].includes(planType)) {
+            return res.status(400).json({ message: "Invalid plan type. Must be pro or premium" });
+          }
+          const planPricing = SUBSCRIPTION_PLANS[planType as keyof typeof SUBSCRIPTION_PLANS];
           if (!planPricing || !planPricing[subscriptionDuration as keyof typeof planPricing]) {
             return res.status(400).json({ message: "Invalid plan or duration combination" });
           }
           
           amount = planPricing[subscriptionDuration as keyof typeof planPricing].offer;
-          receipt = generateReceipt("sub", authReq.user.id, `${planType}_${subscriptionDuration.substring(0, 3)}`);
+          receipt = generateReceipt("sub", authReq.user?.id ?? "", `${planType}_${subscriptionDuration.substring(0, 3)}`);
           notes.planType = planType;
           notes.duration = subscriptionDuration;
         }
       } else if (type === "mentor_listing") {
         amount = MENTOR_LISTING_FEE;
-        receipt = generateReceipt("lst", authReq.user.id);
+        receipt = generateReceipt("lst", authReq.user?.id ?? "");
       } else if (type === "service") {
         if (!mentorId || !serviceId) {
           return res.status(400).json({ message: "mentorId and serviceId are required" });
@@ -125,7 +128,7 @@ router.post(
           return res.status(404).json({ message: "Mentor not found" });
         }
 
-        const service = mentor.services.find((s) => s._id?.toString() === serviceId);
+        const service = mentor.services.find((s) => s._id && s._id.toString() === serviceId);
         if (!service || !service.isActive) {
           return res.status(404).json({ message: "Service not found or inactive" });
         }
@@ -133,7 +136,7 @@ router.post(
         amount = service.price;
         // Shorten service receipt: "svc" + short user ID + short service ID + timestamp
         const shortServiceId = serviceId.length > 6 ? serviceId.slice(-6) : serviceId;
-        receipt = generateReceipt("svc", authReq.user.id, shortServiceId);
+        receipt = generateReceipt("svc", authReq.user?.id ?? "", shortServiceId);
         notes.mentorId = mentorId;
         notes.serviceId = serviceId;
       } else {
@@ -311,7 +314,7 @@ router.post(
         const user = await User.findById(authReq.user.id);
         if (user) {
           // Check if this is an upgrade
-          if (payment.metadata?.isUpgrade && payment.metadata?.currentPlan === "pro") {
+          if (payment.metadata?.isUpgrade && payment.metadata.currentPlan === "pro") {
             // Upgrade: Keep existing expiry date, just change plan
             user.subscriptionPlan = "premium";
             // Don't change expiry date for upgrades
@@ -350,9 +353,9 @@ router.post(
             await user.save();
 
             // Send subscription activation email
-            if (user.email && planType) {
+            if (user.email && planType && (planType === "pro" || planType === "premium")) {
               const subscriptionAmount = payment.originalAmount ? paiseToRupees(payment.originalAmount) : paiseToRupees(payment.amount);
-              const emailTemplate = emailTemplates.subscriptionActivated(planType, subscriptionAmount, expiryDate, duration);
+              const emailTemplate = emailTemplates.subscriptionActivated(planType, subscriptionAmount, expiryDate);
               await sendEmail({
                 to: user.email,
                 subject: emailTemplate.subject,
@@ -390,7 +393,7 @@ router.post(
                     });
 
                     // Send email to team member with their promo code
-                    const buyerName = user.name || user.username || "Your team leader";
+                    const buyerName = user.username || "Your team leader";
                     const emailTemplate = emailTemplates.teamMemberPromoCode(promoCode, planType!, duration, buyerName);
                     await sendEmail({
                       to: email.trim(),
@@ -535,7 +538,7 @@ router.post("/webhook", express.raw({ type: "application/json" }), async (req: e
         const user = await User.findById(payment.userId);
         if (user) {
           // Check if this is an upgrade
-          if (payment.metadata?.isUpgrade && payment.metadata?.currentPlan === "pro") {
+          if (payment.metadata?.isUpgrade && payment.metadata.currentPlan === "pro") {
             // Upgrade: Keep existing expiry date, just change plan
             user.subscriptionPlan = "premium";
             // Don't change expiry date for upgrades
@@ -574,9 +577,9 @@ router.post("/webhook", express.raw({ type: "application/json" }), async (req: e
             await user.save();
 
             // Send subscription activation email
-            if (user.email && planType) {
+            if (user.email && planType && (planType === "pro" || planType === "premium")) {
               const subscriptionAmount = payment.originalAmount ? paiseToRupees(payment.originalAmount) : paiseToRupees(payment.amount);
-              const emailTemplate = emailTemplates.subscriptionActivated(planType, subscriptionAmount, expiryDate, duration);
+              const emailTemplate = emailTemplates.subscriptionActivated(planType, subscriptionAmount, expiryDate);
               await sendEmail({
                 to: user.email,
                 subject: emailTemplate.subject,
@@ -614,7 +617,7 @@ router.post("/webhook", express.raw({ type: "application/json" }), async (req: e
                     });
 
                     // Send email to team member with their promo code
-                    const buyerName = user.name || user.username || "Your team leader";
+                    const buyerName = user.username || "Your team leader";
                     const emailTemplate = emailTemplates.teamMemberPromoCode(promoCode, planType!, duration, buyerName);
                     await sendEmail({
                       to: email.trim(),

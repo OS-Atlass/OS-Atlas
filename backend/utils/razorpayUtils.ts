@@ -48,9 +48,9 @@ export async function createRazorpayOrder(
     const order = await razorpay.orders.create(options);
     return {
       id: order.id,
-      amount: order.amount,
+      amount: typeof order.amount === 'string' ? parseInt(order.amount, 10) : order.amount,
       currency: order.currency,
-      receipt: order.receipt,
+      receipt: order.receipt ?? "",
     };
   } catch (error: any) {
     console.error("Error creating Razorpay order:", error);
