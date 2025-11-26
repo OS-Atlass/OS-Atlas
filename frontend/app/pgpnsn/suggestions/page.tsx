@@ -42,6 +42,7 @@ interface Suggestion {
     | "add_mentor_link"
     | "add_community_chat"
     | "update_description"
+    | "add_logo"
     | "add_other"
   suggestedValue: string
   additionalInfo?: string
@@ -271,6 +272,8 @@ export default function AdminSuggestionsPage() {
         return <MessageSquare className="w-4 h-4 text-green-400" />
       case "update_description":
         return <FileText className="w-4 h-4 text-orange-400" />
+      case "add_logo":
+        return <Edit className="w-4 h-4 text-yellow-400" />
       default:
         return <Edit className="w-4 h-4 text-gray-400" />
     }
