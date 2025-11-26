@@ -56,7 +56,7 @@ const programData: ProgramComparison[] = [
       "Can participate multiple times",
     ],
     stipend: {
-      amount: "₹1,99,200 - ₹4,98,000",
+      amount: "₹2,13,984 - ₹5,35,200",
       currency: "INR",
       notes: "Amount varies by project size (175h or 350h) and location (approx. $2,400 - $6,000 USD)",
     },
@@ -100,7 +100,7 @@ const programData: ProgramComparison[] = [
       "Can participate multiple times",
     ],
     stipend: {
-      amount: "₹2,49,000 - ₹4,98,000",
+      amount: "₹2,67,600 - ₹5,35,200",
       currency: "INR",
       notes: "Varies by project and mentorship term (Spring/Summer/Fall) (approx. $3,000 - $6,000 USD)",
     },
@@ -145,7 +145,7 @@ const programData: ProgramComparison[] = [
       "Bitcoin/cryptocurrency interest required",
     ],
     stipend: {
-      amount: "₹2,49,000 - ₹4,98,000",
+      amount: "₹2,67,600 - ₹5,35,200",
       currency: "INR",
       notes:
         "Amount varies by project complexity and track (Developer/Designer) (approx. $3,000 - $6,000 USD)",
@@ -191,7 +191,7 @@ const programData: ProgramComparison[] = [
       "Focus on European timezone-friendly collaboration",
     ],
     stipend: {
-      amount: "₹90,000 - ₹4,50,000",
+      amount: "₹1,02,300 - ₹5,11,500",
       currency: "INR",
       notes:
         "Varies by project and sponsor (e.g., prefix.dev, German Center for Open Source AI) (approx. €1,000 - €5,000 EUR)",
