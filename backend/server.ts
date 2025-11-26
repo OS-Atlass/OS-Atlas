@@ -5,6 +5,7 @@ import session from "express-session";
 import cors from "cors";
 import compression from "compression";
 import cookieParser from "cookie-parser";
+import path from "path";
 
 // Load environment variables first
 dotenv.config();
@@ -25,6 +26,10 @@ const communitySuggestionRoutes = (await import("./routes/communitySuggestionRou
 const analyticsRoutes = (await import("./routes/analyticsRoutes.js")).default;
 const adminRoutes = (await import("./routes/adminRoutes.js")).default;
 const adminAuthRoutes = (await import("./routes/adminAuthRoutes.js")).default;
+<<<<<<< HEAD
+=======
+const mentorRoutes = (await import("./routes/mentorRoutes.js")).default;
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
 const bugReportRoutes = (await import("./routes/bugReportRoutes.js")).default;
 const notificationRoutes = (await import("./routes/notificationRoutes.js")).default;
 
@@ -80,6 +85,10 @@ app.use(
 
 // Body parser
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Serve uploaded files
+app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
 // Cookie parser for reading cookies
 app.use(cookieParser());
@@ -155,6 +164,10 @@ app.use("/api/community-suggestions", communitySuggestionRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/admin-auth", adminAuthRoutes);
 app.use("/api/admin", adminRoutes);
+<<<<<<< HEAD
+=======
+app.use("/api/mentor", mentorRoutes);
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
 app.use("/api/bug-reports", bugReportRoutes);
 app.use("/api/notifications", notificationRoutes);
 

@@ -3,6 +3,7 @@
 import { MoreVertical, LogOut, User, Bell, Bug } from "lucide-react"
 import Link from "next/link"
 import { useAuth } from "@/contexts/AuthContext"
+import { usePathname } from "next/navigation"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
@@ -32,6 +33,14 @@ export function NavUser({
 }) {
   const { isMobile } = useSidebar()
   const { logout } = useAuth()
+  const pathname = usePathname()
+
+  // Determine base path for account and notifications links
+  const isMentorPortal = pathname?.startsWith("/mentor-portal")
+  const accountPath = isMentorPortal ? "/mentor-portal/account" : "/settings/account"
+  const notificationsPath = isMentorPortal
+    ? "/mentor-portal/notifications"
+    : "/settings/notifications"
 
   const handleLogout = async () => {
     await logout()
@@ -104,15 +113,25 @@ export function NavUser({
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem asChild>
+<<<<<<< HEAD
                 <Link href="/settings/account">
+=======
+                <Link href={accountPath}>
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
                   <User className="mr-2 h-4 w-4" />
                   Account
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
+<<<<<<< HEAD
                 <Link href="/settings/alerts">
                   <Bell className="mr-2 h-4 w-4" />
                   Alerts
+=======
+                <Link href={notificationsPath}>
+                  <Bell className="mr-2 h-4 w-4" />
+                  Notifications
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>

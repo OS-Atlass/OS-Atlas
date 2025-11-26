@@ -214,6 +214,27 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
       }
       user.isEmailVerified = supabaseUser.email_confirmed_at ? true : false;
 
+      // Check if there's an approved mentor application for this email
+      // If user is logging in via OAuth and has an approved application, link them
+      if (!user.isMentor) {
+        const MentorApplication = (await import("../models/MentorApplication.js")).default;
+        const mentorApp = await MentorApplication.findOne({
+          email: email.toLowerCase(),
+          status: "APPROVED",
+        });
+
+        if (mentorApp) {
+          // Link the application to this user and mark as mentor
+          user.isMentor = true;
+          user.mentorApplicationId = mentorApp._id;
+          if (!mentorApp.userId) {
+            mentorApp.userId = user._id;
+            await mentorApp.save();
+          }
+          console.log(`✅ Auto-linked mentor application to user ${user.email} via OAuth`);
+        }
+      }
+
       try {
         await user.save();
       } catch (saveError: any) {
@@ -301,6 +322,13 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
         }
       }
 
+      // Before creating new user, check if there's an approved mentor application for this email
+      const MentorApplication = (await import("../models/MentorApplication.js")).default;
+      const mentorApp = await MentorApplication.findOne({
+        email: email.toLowerCase(),
+        status: "APPROVED",
+      });
+
       // Create new user
       try {
         user = await User.create({
@@ -312,7 +340,17 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
           googleId,
           provider,
           isEmailVerified: supabaseUser.email_confirmed_at ? true : false,
+          // If there's an approved mentor application, link it
+          isMentor: !!mentorApp,
+          mentorApplicationId: mentorApp?._id,
         });
+
+        // Link the application to the user if it exists
+        if (mentorApp && !mentorApp.userId) {
+          mentorApp.userId = user._id;
+          await mentorApp.save();
+          console.log(`✅ Auto-linked mentor application to new user ${user.email} via OAuth`);
+        }
       } catch (createError: any) {
         // Handle duplicate key errors during creation
         if (createError.code === 11000) {
@@ -743,7 +781,7 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
         isNewUser = false;
       }
 
-      // If this is a login attempt and user doesn't exist, return error
+      // If this is a login attempt and user doesn't exist, check for mentor applications
       // Check if isLogin is explicitly true (boolean) or "true" (string from query params)
       // Default to false (signup) if undefined to allow account creation
       const isLoginAttempt = isLogin === true || isLogin === "true";
@@ -760,27 +798,42 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
       );
 
       if (isLoginAttempt && !existingUser) {
-        // Determine which provider was used for better error message
-        let providerName = "OAuth";
-        if (supabaseUser.identities && Array.isArray(supabaseUser.identities)) {
-          const githubIdentity = supabaseUser.identities.find(
-            (id: any) => id.provider === "github"
-          );
-          const googleIdentity = supabaseUser.identities.find(
-            (id: any) => id.provider === "google"
-          );
-          if (githubIdentity) {
-            providerName = "GitHub";
-          } else if (googleIdentity) {
-            providerName = "Google";
-          }
-        }
-
-        console.log("User not found during login attempt, returning 404");
-        return res.status(404).json({
-          error: "User not found",
-          message: `No account found with this ${providerName} account. Please sign up first.`,
+        // Check for approved mentor applications - if found, allow login
+        const MentorApplication = (await import("../models/MentorApplication.js")).default;
+        const mentorApp = await MentorApplication.findOne({
+          email: supabaseUser.email?.toLowerCase(),
+          status: "APPROVED",
         });
+
+        if (mentorApp) {
+          // There's an approved mentor application - allow login and create account
+          console.log(
+            `✅ Found approved mentor application for ${supabaseUser.email}, allowing OAuth login`
+          );
+          // Continue to sync which will create the user and link the application
+        } else {
+          // Determine which provider was used for better error message
+          let providerName = "OAuth";
+          if (supabaseUser.identities && Array.isArray(supabaseUser.identities)) {
+            const githubIdentity = supabaseUser.identities.find(
+              (id: any) => id.provider === "github"
+            );
+            const googleIdentity = supabaseUser.identities.find(
+              (id: any) => id.provider === "google"
+            );
+            if (githubIdentity) {
+              providerName = "GitHub";
+            } else if (googleIdentity) {
+              providerName = "Google";
+            }
+          }
+
+          console.log("User not found during login attempt, returning 404");
+          return res.status(404).json({
+            error: "User not found",
+            message: `No account found with this ${providerName} account. Please sign up first.`,
+          });
+        }
       }
 
       user = await syncSupabaseUserToMongoDB(supabaseUser);
@@ -802,12 +855,16 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
     delete userResponse.password;
     delete userResponse.refreshToken;
 
+    // Determine redirect path based on mentor status
+    const redirectPath = user.isMentor ? "/mentor-portal" : "/dashboard";
+
     res.json({
       user: userResponse,
       valid: true,
       accessToken,
       refreshToken,
       isNewUser, // Indicate if this is a new user or existing user
+      redirectPath, // Include redirect path for mentor users
     });
   } catch (error: any) {
     console.error("Session verification error:", error);

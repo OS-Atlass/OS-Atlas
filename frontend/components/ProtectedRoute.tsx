@@ -40,8 +40,22 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
         console.log(
           "🔍 ProtectedRoute: Token and user found in localStorage, waiting for AuthContext to sync..."
         )
-        // The component will re-render when AuthContext updates, so we'll check again
-        return
+        // Wait a bit longer for AuthContext to process, then check again
+        const timeoutId = setTimeout(() => {
+          // Re-check after delay - if still not authenticated, it might be a real issue
+          // But give it more time (up to 3 seconds total)
+          const recheckToken = getToken()
+          const recheckUser = localStorage.getItem("user")
+          if (recheckToken && recheckUser && !isAuthenticated) {
+            console.log(
+              "⏳ ProtectedRoute: Still waiting for AuthContext after delay..."
+            )
+            // Don't redirect yet - AuthContext might still be processing
+            // The component will re-render when AuthContext updates
+          }
+        }, 1000)
+        
+        return () => clearTimeout(timeoutId)
       }
 
       // No token or user, definitely redirect

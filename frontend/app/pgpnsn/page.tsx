@@ -6,6 +6,10 @@ import {
   fetchAdminStats,
   fetchAdminSuggestions,
   fetchAdminShowcaseProjects,
+<<<<<<< HEAD
+=======
+  fetchMentorApplications,
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
   fetchAdminBugReports,
   AuthError,
 } from "@/lib/api"
@@ -60,6 +64,10 @@ export default function AdminDashboard() {
   const [error, setError] = useState<string | null>(null)
   const [pendingCount, setPendingCount] = useState(0)
   const [pendingShowcaseCount, setPendingShowcaseCount] = useState(0)
+<<<<<<< HEAD
+=======
+  const [pendingMentorCount, setPendingMentorCount] = useState(0)
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
   const [pendingBugReportsCount, setPendingBugReportsCount] = useState(0)
 
   // Monitor inactivity - logout after 10 seconds of no activity
@@ -79,6 +87,7 @@ export default function AdminDashboard() {
     const loadStats = async () => {
       try {
         setLoading(true)
+<<<<<<< HEAD
         const [statsData, suggestionsData, showcaseData, bugReportsData] =
           await Promise.all([
             fetchAdminStats(adminToken),
@@ -93,14 +102,37 @@ export default function AdminDashboard() {
                 return { bugReports: [] }
               }
             ),
+=======
+        const [statsData, suggestionsData, showcaseData, mentorApplicationsData, bugReportsData] = await Promise.all([
+          fetchAdminStats(adminToken),
+          fetchAdminSuggestions(adminToken, "pending"),
+          fetchAdminShowcaseProjects(adminToken).catch((error) => {
+            console.error("Error fetching admin showcase projects:", error)
+            return { projects: [] }
+          }),
+          fetchMentorApplications(adminToken, "PENDING").catch((error: unknown) => {
+            console.error("Error fetching mentor applications:", error)
+            return { applications: [] }
+            }),
+          fetchAdminBugReports(adminToken, { status: "pending" }).catch(
+            (error: unknown) => {
+              console.error("Error fetching bug reports:", error)
+              return { bugReports: [] }
+            }
+          ),
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
           ])
         setStats(statsData)
         setPendingCount(suggestionsData.suggestions.length)
         // Count only pending projects (new submissions + updated submissions)
         const pendingProjects = showcaseData.projects.filter(
-          (p) => p.status === "pending"
+          (p: { status: string }) => p.status === "pending"
         )
         setPendingShowcaseCount(pendingProjects.length)
+<<<<<<< HEAD
+=======
+        setPendingMentorCount(mentorApplicationsData.applications.length)
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
         setPendingBugReportsCount(bugReportsData.bugReports.length)
       } catch (err: unknown) {
         console.error("Error loading admin stats:", err)
@@ -154,6 +186,10 @@ export default function AdminDashboard() {
       <AdminSidebar
         pendingCount={pendingCount}
         pendingShowcaseCount={pendingShowcaseCount}
+<<<<<<< HEAD
+=======
+        pendingMentorCount={pendingMentorCount}
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
         pendingBugReportsCount={pendingBugReportsCount}
       />
 

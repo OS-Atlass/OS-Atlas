@@ -4,6 +4,11 @@ import { useState, useEffect, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { Organization } from "@/lib/api"
+import {
+  getCachedComparison,
+  saveComparisonCache,
+  fetchComparisonOrganizations
+} from "@/lib/comparisonPrefetch"
 
 import Image from "next/image"
 import { normalizeCategoryName } from "@/lib/categoryUtils"
@@ -21,10 +26,6 @@ import {
   ExternalLink,
 } from "lucide-react"
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:4000"
 
 function CompareContent() {
   const searchParams = useSearchParams()
@@ -64,23 +65,25 @@ function CompareContent() {
     setError(null)
 
     try {
-      const response = await fetch(
-        `${API_BASE_URL}/api/organizations/compare`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ slugs }),
-        }
-      )
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch organizations")
+      // Try to load from cache first
+      const cachedOrgs = getCachedComparison(slugs)
+      if (cachedOrgs && cachedOrgs.length === slugs.length) {
+        console.log(`🔄 Loading comparison from cache for: ${slugs.join(', ')}`)
+        setOrganizations(cachedOrgs)
+        setLoading(false)
+        return
       }
 
-      const data = await response.json()
-      setOrganizations(data.organizations)
+      console.log(`🔄 Fetching comparison for: ${slugs.join(', ')}`)
+      const organizations = await fetchComparisonOrganizations(slugs)
+      
+      if (organizations.length > 0) {
+        // Save to cache
+        saveComparisonCache(slugs, organizations)
+        setOrganizations(organizations)
+      } else {
+        throw new Error("No organizations found")
+      }
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to fetch organizations"

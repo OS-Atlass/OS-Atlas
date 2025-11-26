@@ -37,11 +37,19 @@ export function NotificationBell() {
     try {
       setLoading(true)
       const [notificationsData, unreadData] = await Promise.all([
+<<<<<<< HEAD
         fetchNotifications(token, { limit: 10, unread: false }),
         fetchUnreadNotifications(token),
       ])
       setNotifications(notificationsData.notifications)
       setUnreadCount(unreadData.count)
+=======
+        fetchNotifications(token, { limit: 10, isRead: false }),
+        fetchUnreadNotifications(token),
+      ])
+      setNotifications(notificationsData.notifications)
+      setUnreadCount(unreadData.unreadCount)
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
     } catch (error) {
       console.error("Failed to load notifications:", error)
     } finally {

@@ -3,6 +3,17 @@
 import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import Link from "next/link"
+import { backgroundPrefetchStatistics } from "@/lib/statisticsPrefetch"
+import { backgroundPrefetchWishlist } from "@/lib/wishlistPrefetch"
+import { backgroundPrefetchShowcase } from "@/lib/showcasePrefetch"
+import { backgroundPrefetchOrganizations } from "@/lib/organizationsPrefetch"
+import { backgroundPrefetchAnalytics } from "@/lib/analyticsPrefetch"
+import { backgroundPrefetchAlerts } from "@/lib/alertsPrefetch"
+import {
+  getCachedDashboardStats,
+  fetchDashboardStats,
+  loadDashboardStatsCache
+} from "@/lib/dashboardPrefetch"
 import {
   Building2,
   Calendar,
@@ -14,12 +25,9 @@ import {
   ArrowRight,
   BookOpen,
   Target,
+  Users,
 } from "lucide-react"
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:4000"
 
 interface DashboardStats {
   wishlistCount: number
@@ -36,53 +44,89 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    // Load cached dashboard stats immediately for instant display
+    const cachedStats = getCachedDashboardStats()
+    if (cachedStats) {
+      console.log("📊 Loading dashboard stats from cache")
+      setStats(cachedStats)
+      setLoading(false)
+    }
+    
     if (authLoading) {
       return
     }
 
     if (isAuthenticated) {
-      fetchDashboardStats()
+      loadDashboardStats()
+      
+      // Start prefetching all dashboard data in background immediately (no delay)
+      const token = localStorage.getItem("auth_token")
+      if (token) {
+        // Use requestIdleCallback for non-blocking prefetch
+        if ('requestIdleCallback' in window) {
+          requestIdleCallback(() => {
+            backgroundPrefetchStatistics()
+            backgroundPrefetchWishlist(token)
+            backgroundPrefetchShowcase(token)
+            backgroundPrefetchOrganizations()
+            backgroundPrefetchAnalytics(token)
+            backgroundPrefetchAlerts(token)
+          }, { timeout: 2000 })
+        } else {
+          setTimeout(() => {
+            backgroundPrefetchStatistics()
+            backgroundPrefetchWishlist(token)
+            backgroundPrefetchShowcase(token)
+            backgroundPrefetchOrganizations()
+            backgroundPrefetchAnalytics(token)
+            backgroundPrefetchAlerts(token)
+          }, 500)
+        }
+      }
     } else {
       setLoading(false)
     }
   }, [isAuthenticated, authLoading])
 
-  const fetchDashboardStats = async () => {
-    setLoading(true)
+  const loadDashboardStats = async () => {
+    const token = localStorage.getItem("auth_token")
+    if (!token) return
+    
     try {
-      const token = localStorage.getItem("auth_token")
-
-      // Fetch wishlist count
-      const wishlistResponse = await fetch(`${API_BASE_URL}/api/wishlist`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      })
-
-      if (wishlistResponse.ok) {
-        const wishlistData = await wishlistResponse.json()
-        setStats((prev) => ({
-          ...prev,
-          wishlistCount: wishlistData.wishlist?.items?.length || 0,
-        }))
+      // Check if we already have cached data loaded
+      const cachedStats = getCachedDashboardStats()
+      if (cachedStats && (stats.wishlistCount > 0 || stats.alertsCount > 0)) {
+        // We already have cache loaded, just check if we need background refresh
+        const cacheAge = Date.now() - (loadDashboardStatsCache()?.timestamp || 0)
+        if (cacheAge > 2.5 * 60 * 1000) { // 2.5 minutes
+          console.log("🔄 Background refreshing dashboard stats")
+          fetchDashboardStats(token)
+            .then(freshStats => {
+              setStats(freshStats)
+            })
+            .catch(err => console.warn("Background dashboard stats refresh failed:", err))
+        }
+        return
+      }
+      
+      // If we have cache but no stats loaded yet, load from cache
+      if (cachedStats) {
+        console.log("📊 Loading dashboard stats from cache")
+        setStats(cachedStats)
+        setLoading(false)
+        return
       }
 
-      // Fetch alerts count
-      const alertsResponse = await fetch(`${API_BASE_URL}/api/email-alerts`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      })
-
-      if (alertsResponse.ok) {
-        const alertsData = await alertsResponse.json()
-        setStats((prev) => ({
-          ...prev,
-          alertsCount: alertsData.alerts?.length || 0,
-        }))
+      // If no cache, show loading and fetch data
+      if (!cachedStats) {
+        setLoading(true)
       }
+      
+      const freshStats = await fetchDashboardStats(token)
+      setStats(freshStats)
+      
     } catch (error) {
-      console.error("Error fetching dashboard stats:", error)
+      console.error("Error loading dashboard stats:", error)
     } finally {
       setLoading(false)
     }
@@ -142,6 +186,15 @@ export default function DashboardPage() {
       color: "from-yellow-500/20 to-yellow-600/20",
       borderColor: "border-yellow-500/30",
       hoverColor: "hover:border-yellow-500/50",
+    },
+    {
+      name: "Mentors",
+      href: "/dashboard/mentors",
+      icon: Users,
+      description: "Find and book mentoring sessions",
+      color: "from-indigo-500/20 to-indigo-600/20",
+      borderColor: "border-indigo-500/30",
+      hoverColor: "hover:border-indigo-500/50",
     },
   ]
 
@@ -226,7 +279,7 @@ export default function DashboardPage() {
               </Link>
 
               <Link
-                href="/settings/alerts"
+                href="/dashboard/settings/alerts"
                 className="bg-gradient-to-br from-[#271E37]/60 to-[#533F67]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-6 hover:border-[#8A6FA0]/50 transition-all group"
               >
                 <div className="flex items-center justify-between mb-4">

@@ -22,6 +22,11 @@ export interface IUser extends Document {
   emailVerificationOTP?: string;
   emailVerificationOTPExpires?: Date;
   totalActiveTime?: number; // in seconds
+  isMentor?: boolean;
+  mentorApplicationId?: mongoose.Types.ObjectId; // Reference to mentor application
+  googleCalendarAccessToken?: string; // Encrypted Google Calendar OAuth token
+  googleCalendarRefreshToken?: string; // Encrypted Google Calendar refresh token
+  googleCalendarConnected?: boolean;
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -102,18 +107,34 @@ const userSchema = new Schema<IUser>(
       type: Number,
       default: 0, // in seconds
     },
+    isMentor: {
+      type: Boolean,
+      default: false,
+    },
+    mentorApplicationId: {
+      type: Schema.Types.ObjectId,
+      ref: "MentorApplication",
+      sparse: true,
+    },
+    googleCalendarAccessToken: {
+      type: String,
+      select: false, // Don't return in queries by default for security
+    },
+    googleCalendarRefreshToken: {
+      type: String,
+      select: false, // Don't return in queries by default for security
+    },
+    googleCalendarConnected: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,
   }
 );
 
-// Create compound indexes
-userSchema.index({ supabaseId: 1 }, { unique: true, sparse: true });
-userSchema.index({ githubId: 1 }, { unique: true, sparse: true });
-userSchema.index({ googleId: 1 }, { unique: true, sparse: true });
-userSchema.index({ email: 1 }, { unique: true });
-userSchema.index({ username: 1 }, { unique: true });
+// Indexes are automatically created by the unique: true option in the schema definition above
 
 // Encryption/Decryption helpers for GitHub access token
 const ENCRYPTION_ALGORITHM = "aes-256-gcm";

@@ -20,7 +20,7 @@ const DEFAULT_AVATAR = "https://api.dicebear.com/7.x/avataaars/svg?seed=";
 
 router.post("/signup", authLimiter, async (req: Request, res: Response) => {
   try {
-    const { email, password, username } = req.body;
+    const { email, password, username, wantToBeMentor } = req.body;
 
     if (!email || !password || !username) {
       return res.status(400).json({
@@ -113,9 +113,31 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
         isEmailVerified: false,
         emailVerificationOTP: otpHash,
         emailVerificationOTPExpires: otpExpires,
+        isMentor: false,
       });
 
       console.log(`✅ User created successfully: ${user.email} (ID: ${user._id})`);
+
+      // If user wants to be a mentor, create a mentor application
+      if (wantToBeMentor) {
+        const MentorApplication = (await import("../models/MentorApplication.js")).default;
+        try {
+          await MentorApplication.create({
+            userId: user._id,
+            fullName: username, // Default to username, can be updated later
+            bio: "Mentor application submitted during signup",
+            expertise: [],
+            experience: "",
+            whyMentor: "Applied during signup",
+            weeklyAvailability: "",
+            status: "PENDING",
+          });
+          console.log(`✅ Mentor application created for: ${user.email}`);
+        } catch (appError: any) {
+          console.error("Error creating mentor application:", appError);
+          // Don't fail signup if application creation fails
+        }
+      }
     } catch (dbError: any) {
       // User creation failed after email was sent
       // Log this critical error for manual cleanup if needed
@@ -336,11 +358,34 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
       });
     }
 
+    // Validate password first to prevent account enumeration
     const isPasswordValid = await user.comparePassword(password);
     if (!isPasswordValid) {
       return res.status(401).json({
         error: "Invalid email or password",
       });
+    }
+
+    // Check if user is a mentor - mentors must use Google OAuth via "Login as Mentor" button
+    // This check happens AFTER password validation to prevent information leakage
+    if (user.isMentor) {
+      return res.status(403).json({
+        error: "mentor_login_required",
+        message: "You are a mentor. Please use the 'Login as Mentor' button with Google OAuth.",
+      });
+    }
+
+    // Check if user has an approved mentor application but isMentor is false
+    const MentorApplication = (await import("../models/MentorApplication.js")).default;
+    const mentorApp = await MentorApplication.findOne({
+      userId: user._id,
+      status: "APPROVED",
+    });
+
+    if (mentorApp && !user.isMentor) {
+      user.isMentor = true;
+      await user.save();
+      console.log(`✅ Auto-updated user ${user.email} to mentor status`);
     }
 
     const { accessToken, refreshToken } = generateTokenPair((user._id as any).toString());
@@ -363,9 +408,13 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
     // Set authentication cookies (HttpOnly, Secure, SameSite)
     setAuthCookies(res, accessToken, refreshToken);
 
+    // Determine redirect path based on mentor status
+    const redirectPath = user.isMentor ? "/mentor-portal" : "/dashboard";
+
     res.json({
       message: "Login successful",
       user: userResponse,
+      redirectPath,
       // Tokens are now in HttpOnly cookies, not in response
     });
   } catch (error: any) {
@@ -539,6 +588,7 @@ router.post("/change-password", authLimiter, async (req: Request, res: Response)
 
 async function handleAuthCallback(req: Request, res: Response, provider: string) {
   const user = req.user as any;
+
   if (!user) {
     return res.redirect(`${FRONTEND_URL}/login?error=authentication_failed`);
   }
@@ -606,7 +656,15 @@ router.get(
 
 router.get("/verify", verifyLimiter, async (req: Request, res: Response) => {
   try {
-    const token = req.headers.authorization?.replace("Bearer ", "");
+    // Try to get token from Authorization header first
+    let token = req.headers.authorization?.replace("Bearer ", "");
+
+    // If no token in header, try to get from cookies (for cookie-based auth)
+    if (!token) {
+      const { getAccessTokenFromCookies } = await import("../utils/cookieUtils.js");
+      token = getAccessTokenFromCookies(req.cookies);
+    }
+
     if (!token) {
       return res.status(401).json({ error: "No token provided" });
     }
@@ -619,7 +677,11 @@ router.get("/verify", verifyLimiter, async (req: Request, res: Response) => {
       return res.status(401).json({ error: "User not found" });
     }
 
-    res.json({ user, valid: true });
+    const userResponse = user.toObject();
+    delete userResponse.password;
+    delete userResponse.refreshToken;
+
+    res.json({ user: userResponse, valid: true });
   } catch (error: any) {
     res.status(401).json({ error: "Invalid token", message: error.message });
   }

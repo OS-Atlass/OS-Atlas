@@ -3,6 +3,11 @@
 import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import Link from "next/link"
+import { 
+  fetchWishlistData, 
+  saveWishlistCache,
+  loadWishlistCache 
+} from "@/lib/wishlistPrefetch"
 import { Heart, Plus, Trash2, ExternalLink } from "lucide-react"
 import { Organization } from "@/lib/api"
 import OrganizationCard from "@/components/OrganizationCard"
@@ -31,36 +36,60 @@ export default function WishlistPage() {
     }
 
     if (isAuthenticated) {
-      fetchWishlist()
+      // Try to load from cache first for instant loading
+      const cached = loadWishlistCache()
+      if (cached) {
+        setWishlist(cached.wishlist)
+        setLoading(false)
+        setError(null)
+        console.log("✅ Instant load from cached wishlist data")
+        
+        // Still fetch fresh data in background if cache is getting old
+        const cacheAge = Date.now() - cached.timestamp
+        if (cacheAge > 7.5 * 60 * 1000) { // Refresh if older than 7.5 minutes
+          fetchWishlist(true) // true = background refresh
+        }
+      } else {
+        fetchWishlist()
+      }
     } else {
       // Not authenticated, stop loading
       setLoading(false)
     }
   }, [isAuthenticated, authLoading])
 
-  const fetchWishlist = async () => {
-    setLoading(true)
-    setError(null)
+  const fetchWishlist = async (isBackgroundRefresh = false) => {
+    if (!isBackgroundRefresh) {
+      setLoading(true)
+      setError(null)
+    }
 
     try {
       const token = localStorage.getItem("auth_token")
-      const response = await fetch(`${API_BASE_URL}/api/wishlist`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      })
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch wishlist")
+      if (!token) {
+        throw new Error("No auth token found")
       }
 
-      const data = await response.json()
-      setWishlist(data.wishlist?.items || [])
+      const wishlistData = await fetchWishlistData(token)
+      setWishlist(wishlistData)
+      
+      // Save to cache for future instant loading
+      saveWishlistCache(wishlistData)
+      
+      if (!isBackgroundRefresh) {
+        console.log("✅ Wishlist data loaded and cached")
+      } else {
+        console.log("✅ Wishlist cache refreshed in background")
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to fetch wishlist")
+      if (!isBackgroundRefresh) {
+        setError(err instanceof Error ? err.message : "Failed to fetch wishlist")
+      }
       console.error("Error fetching wishlist:", err)
     } finally {
-      setLoading(false)
+      if (!isBackgroundRefresh) {
+        setLoading(false)
+      }
     }
   }
 
@@ -78,9 +107,11 @@ export default function WishlistPage() {
 
       if (response.ok) {
         // Remove from local state
-        setWishlist((prev) =>
-          prev.filter((item) => item.organization_id._id !== organizationId)
-        )
+        const updatedWishlist = wishlist.filter((item) => item.organization_id._id !== organizationId)
+        setWishlist(updatedWishlist)
+        
+        // Update cache with new data
+        saveWishlistCache(updatedWishlist)
       }
     } catch (error) {
       console.error("Error removing from wishlist:", error)

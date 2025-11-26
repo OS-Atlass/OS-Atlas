@@ -40,6 +40,14 @@ import {
   fetchUserActivities,
   type UserActivity,
 } from "@/lib/api"
+import {
+  getCachedAnalytics,
+  saveAnalyticsCache,
+  getCachedUserActivities,
+  saveUserActivitiesCache,
+  loadAnalyticsCache,
+  loadUserActivitiesCache
+} from "@/lib/analyticsPrefetch"
 import { useAuth } from "@/contexts/AuthContext"
 import { DistributionPieChart } from "@/components/DistributionPieChart"
 import { StatsCard } from "@/components/dashboard/StatsCard"
@@ -139,12 +147,43 @@ export default function AnalyticsPage() {
           setProgramAnalytics(null)
         }
 
+        // Try to load from cache first (unless refreshing)
+        if (!showRefreshing) {
+          const cachedData = getCachedAnalytics(program)
+          if (cachedData) {
+            console.log(`📊 Loading analytics from cache for ${program}`)
+            setProgramAnalytics(cachedData)
+            setLoading(false)
+            
+            // Start background refresh if cache is getting stale
+            const cacheAge = Date.now() - (loadAnalyticsCache()[program]?.timestamp || 0)
+            if (cacheAge > 7.5 * 60 * 1000) { // 7.5 minutes
+              console.log(`🔄 Background refreshing analytics for ${program}`)
+              fetchProgramAnalytics(token, program, false)
+                .then(freshData => {
+                  saveAnalyticsCache(program, freshData)
+                  if (loadingProgramRef.current === program) {
+                    setProgramAnalytics(freshData)
+                  }
+                })
+                .catch(err => console.warn("Background refresh failed:", err))
+            }
+            return
+          }
+        }
+
         // Pass refresh flag to bypass cache when refreshing
         const programData = await fetchProgramAnalytics(
           token,
           program,
           showRefreshing
         )
+<<<<<<< HEAD
+=======
+
+        // Save to cache
+        saveAnalyticsCache(program, programData)
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
 
         // Only set data if this is still the program we're loading (prevent race conditions)
         if (loadingProgramRef.current === program) {
@@ -241,6 +280,75 @@ export default function AnalyticsPage() {
     try {
       loadingActivitiesRef.current = true
       setLoadingActivities(true)
+      
+      // Try to load from cache first
+      const cachedActivities = getCachedUserActivities()
+      if (cachedActivities) {
+        console.log("📊 Loading user activities from cache")
+        setRecentActivities(cachedActivities)
+        hasLoadedRef.current = true
+        setLoadingActivities(false)
+        
+        // Start background refresh if cache is getting stale
+        const cacheAge = Date.now() - (loadUserActivitiesCache()?.timestamp || 0)
+        if (cacheAge > 5 * 60 * 1000) { // 5 minutes
+          console.log("🔄 Background refreshing user activities")
+          fetchUserActivities(token, 50)
+            .then(async (data) => {
+      const activities = data.activities || []
+
+      // Enhance activities with organization names for old format activities
+      const enhancedActivities = await Promise.all(
+        activities.map(async (activity) => {
+          // Check if this is a wishlist activity with an organization ID
+          if (
+            (activity.action === "wishlist_add" ||
+              activity.action === "wishlist_remove") &&
+            activity.details &&
+            activity.details.includes("organization")
+          ) {
+            // Check if details contains an ObjectId (24 hex characters)
+            const orgIdMatch = activity.details.match(
+              /organization\s+([a-f0-9]{24})(\s|$)/i
+            )
+            if (orgIdMatch) {
+              const orgId = orgIdMatch[1]
+              try {
+                const { fetchOrganizationNameById } = await import("@/lib/api")
+                const orgData = await fetchOrganizationNameById(orgId)
+                // Update details with organization name
+                return {
+                  ...activity,
+                  details: activity.details.replace(
+                    `organization ${orgId}`,
+                    `organization ${orgData.name}`
+                  ),
+                }
+              } catch (err) {
+                console.warn(
+                  `Failed to fetch organization name for ${orgId}:`,
+                  err
+                )
+                // Return activity as-is if fetch fails
+                return activity
+              }
+            }
+          }
+          return activity
+        })
+<<<<<<< HEAD
+      )
+=======
+      );
+              
+              saveUserActivitiesCache(enhancedActivities)
+              setRecentActivities(enhancedActivities)
+            })
+            .catch(err => console.warn("Background activities refresh failed:", err))
+        }
+        return
+      }
+      
       const data = await fetchUserActivities(token, 50)
       const activities = data.activities || []
 
@@ -284,6 +392,9 @@ export default function AnalyticsPage() {
           return activity
         })
       )
+      // Save to cache
+      saveUserActivitiesCache(enhancedActivities)
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
 
       setRecentActivities(enhancedActivities)
       hasLoadedRef.current = true
@@ -889,11 +1000,19 @@ export default function AnalyticsPage() {
                 <span
                   className={`px-3 py-1 rounded-full text-xs font-semibold border ${
                     category === "open"
+<<<<<<< HEAD
                       ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
                       : category === "merged"
                         ? "bg-violet-500/10 text-violet-400 border-violet-500/20"
                         : "bg-red-600/10 text-red-500 border-red-600/20"
                   }`}
+=======
+                    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                    : category === "merged"
+                      ? "bg-violet-500/10 text-violet-400 border-violet-500/20"
+                      : "bg-red-600/10 text-red-500 border-red-600/20"
+                    }`}
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
                 >
                   {category === "open"
                     ? "Open"
@@ -990,9 +1109,15 @@ export default function AnalyticsPage() {
                 <span
                   className={`px-3 py-1 rounded-full text-xs font-semibold border ${
                     category === "closed"
+<<<<<<< HEAD
                       ? "bg-red-500/10 text-red-400 border-red-500/20"
                       : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
                   }`}
+=======
+                    ? "bg-red-500/10 text-red-400 border-red-500/20"
+                    : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                    }`}
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
                 >
                   {category === "closed" ? "Closed" : "Open"}
                 </span>
@@ -1024,19 +1149,33 @@ export default function AnalyticsPage() {
               <div className="flex items-center gap-2 p-1 bg-white/5 rounded-xl">
                 {(["GSoC", "LFX", "SoB", "ESoC"] as Program[]).map(
                   (program) => (
+<<<<<<< HEAD
                     <button
                       key={program}
+=======
+                  <button
+                    key={program}
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
                       onClick={() =>
                         router.push(`/dashboard/analytics?program=${program}`)
                       }
                       className={`px-4 py-1.5 text-xs font-medium rounded-lg transition-all ${
                         selectedProgram === program
+<<<<<<< HEAD
                           ? "bg-[#b026ff] text-white shadow-lg"
                           : "text-white/60 hover:text-white hover:bg-white/5"
                       }`}
                     >
                       {program}
                     </button>
+=======
+                      ? "bg-[#b026ff] text-white shadow-lg"
+                      : "text-white/60 hover:text-white hover:bg-white/5"
+                      }`}
+                  >
+                    {program}
+                  </button>
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
                   )
                 )}
               </div>
@@ -1142,9 +1281,15 @@ export default function AnalyticsPage() {
                     onClick={() => setPieChartType("prs")}
                     className={`px-3 py-1 rounded text-xs font-medium transition-all ${
                       pieChartType === "prs"
+<<<<<<< HEAD
                         ? "bg-white/10 text-white"
                         : "text-white/40 hover:text-white/60"
                     }`}
+=======
+                      ? "bg-white/10 text-white"
+                      : "text-white/40 hover:text-white/60"
+                      }`}
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
                   >
                     PRs
                   </button>
@@ -1152,9 +1297,15 @@ export default function AnalyticsPage() {
                     onClick={() => setPieChartType("issues")}
                     className={`px-3 py-1 rounded text-xs font-medium transition-all ${
                       pieChartType === "issues"
+<<<<<<< HEAD
                         ? "bg-white/10 text-white"
                         : "text-white/40 hover:text-white/60"
                     }`}
+=======
+                      ? "bg-white/10 text-white"
+                      : "text-white/40 hover:text-white/60"
+                      }`}
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
                   >
                     Issues
                   </button>
@@ -1394,9 +1545,15 @@ export default function AnalyticsPage() {
                     onClick={() => setActivityChartType("bar")}
                     className={`px-3 py-1 rounded text-xs font-medium transition-all ${
                       activityChartType === "bar"
+<<<<<<< HEAD
                         ? "bg-white/10 text-white"
                         : "text-white/40 hover:text-white/60"
                     }`}
+=======
+                      ? "bg-white/10 text-white"
+                      : "text-white/40 hover:text-white/60"
+                      }`}
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
                   >
                     Bar
                   </button>
@@ -1404,9 +1561,15 @@ export default function AnalyticsPage() {
                     onClick={() => setActivityChartType("area")}
                     className={`px-3 py-1 rounded text-xs font-medium transition-all ${
                       activityChartType === "area"
+<<<<<<< HEAD
                         ? "bg-white/10 text-white"
                         : "text-white/40 hover:text-white/60"
                     }`}
+=======
+                      ? "bg-white/10 text-white"
+                      : "text-white/40 hover:text-white/60"
+                      }`}
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
                   >
                     Area
                   </button>
@@ -1622,9 +1785,13 @@ export default function AnalyticsPage() {
                 </ResponsiveContainer>
               )}
             </div>
+            </div>
           </div>
         </div>
+<<<<<<< HEAD
       </div>
+=======
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
 
       {/* Main Tabs */}
       <div className="mb-8">
@@ -1634,9 +1801,15 @@ export default function AnalyticsPage() {
               onClick={() => setActiveMainTab("prs")}
               className={`pb-3 font-medium text-sm transition-all relative ${
                 activeMainTab === "prs"
+<<<<<<< HEAD
                   ? "text-white"
                   : "text-white/40 hover:text-white/70"
               }`}
+=======
+                ? "text-white"
+                : "text-white/40 hover:text-white/70"
+                }`}
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
             >
               Pull Requests ({stats.totalPRs})
               {activeMainTab === "prs" && (
@@ -1647,9 +1820,15 @@ export default function AnalyticsPage() {
               onClick={() => setActiveMainTab("issues")}
               className={`pb-3 font-medium text-sm transition-all relative ${
                 activeMainTab === "issues"
+<<<<<<< HEAD
                   ? "text-white"
                   : "text-white/40 hover:text-white/70"
               }`}
+=======
+                ? "text-white"
+                : "text-white/40 hover:text-white/70"
+                }`}
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
             >
               Issues ({stats.uniqueTotalIssues})
               {activeMainTab === "issues" && (
@@ -1667,7 +1846,11 @@ export default function AnalyticsPage() {
                   isDateFilterOpen
                     ? "scale-100 opacity-100"
                     : "scale-95 opacity-0 pointer-events-none"
+<<<<<<< HEAD
                 }`}
+=======
+                  }`}
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
               >
                 <div className="absolute right-0 top-12 w-72 bg-[#1A1528] border border-white/10 rounded-xl shadow-2xl p-4 backdrop-blur-xl z-50">
                   <h4 className="text-white/90 font-medium mb-3 text-sm">
@@ -1735,7 +1918,11 @@ export default function AnalyticsPage() {
                         >
                           <option value="" className="bg-[#1A1528]">
                             Month
+<<<<<<< HEAD
                           </option>
+=======
+                            </option>
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
                           {Array.from({ length: 12 }, (_, i) => i + 1).map(
                             (month) => (
                               <option
@@ -1784,9 +1971,15 @@ export default function AnalyticsPage() {
                 onClick={() => setIsDateFilterOpen(!isDateFilterOpen)}
                 className={`p-2.5 rounded-xl transition-all border ${
                   isDateFilterOpen || dateFilter !== "all"
+<<<<<<< HEAD
                     ? "bg-[#b026ff]/20 text-white border-[#b026ff]/30"
                     : "bg-white/5 text-white/60 hover:text-white border-white/5 hover:border-white/10"
                 }`}
+=======
+                  ? "bg-[#b026ff]/20 text-white border-[#b026ff]/30"
+                  : "bg-white/5 text-white/60 hover:text-white border-white/5 hover:border-white/10"
+                  }`}
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
                 title="Filter by Date"
               >
                 <Calendar className="w-4 h-4" />
@@ -1811,7 +2004,11 @@ export default function AnalyticsPage() {
                   isSearchOpen
                     ? "opacity-100 px-10"
                     : "opacity-0 px-0 w-0 pointer-events-none"
+<<<<<<< HEAD
                 }`}
+=======
+                  }`}
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
               />
               <button
                 onClick={() => {
@@ -1823,9 +2020,15 @@ export default function AnalyticsPage() {
                 }}
                 className={`absolute right-0 top-0 bottom-0 p-2.5 rounded-xl transition-all flex items-center justify-center ${
                   !isSearchOpen
+<<<<<<< HEAD
                     ? "bg-white/5 text-white/60 hover:text-white border border-white/5 hover:border-white/10 w-10"
                     : "text-white/40 hover:text-white w-10"
                 }`}
+=======
+                  ? "bg-white/5 text-white/60 hover:text-white border border-white/5 hover:border-white/10 w-10"
+                  : "text-white/40 hover:text-white w-10"
+                  }`}
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
               >
                 {isSearchOpen ? (
                   <X className="w-4 h-4" />
@@ -1841,6 +2044,7 @@ export default function AnalyticsPage() {
       {/* Content */}
       <div className="bg-[#1A1528]/40 backdrop-blur-xl border border-white/5 rounded-2xl p-6 shadow-lg min-h-[200px] mb-8">
         {programAnalytics ? (
+<<<<<<< HEAD
           <>
             {activeMainTab === "prs" && (
               <>
@@ -1849,26 +2053,54 @@ export default function AnalyticsPage() {
                   <div className="flex gap-2 p-1 bg-white/5 rounded-xl inline-flex">
                     <button
                       onClick={() => setActivePRTab("open")}
+=======
+            <>
+              {activeMainTab === "prs" && (
+                <>
+                  {/* PR Sub Tabs */}
+                  <div className="mb-6">
+                    <div className="flex gap-2 p-1 bg-white/5 rounded-xl inline-flex">
+                      <button
+                        onClick={() => setActivePRTab("open")}
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
                       className={`px-4 py-1.5 text-xs font-medium rounded-lg transition-all ${
                         activePRTab === "open"
                           ? "bg-[#b026ff] text-white shadow-lg"
                           : "text-white/60 hover:text-white hover:bg-white/5"
+<<<<<<< HEAD
                       }`}
                     >
                       Open ({filteredCounts.openPRs})
                     </button>
                     <button
                       onClick={() => setActivePRTab("merged")}
+=======
+                          }`}
+                      >
+                        Open ({filteredCounts.openPRs})
+                      </button>
+                      <button
+                        onClick={() => setActivePRTab("merged")}
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
                       className={`px-4 py-1.5 text-xs font-medium rounded-lg transition-all ${
                         activePRTab === "merged"
                           ? "bg-[#b026ff] text-white shadow-lg"
                           : "text-white/60 hover:text-white hover:bg-white/5"
+<<<<<<< HEAD
                       }`}
                     >
                       Merged ({filteredCounts.mergedPRs})
                     </button>
                     <button
                       onClick={() => setActivePRTab("closed")}
+=======
+                          }`}
+                      >
+                        Merged ({filteredCounts.mergedPRs})
+                      </button>
+                      <button
+                        onClick={() => setActivePRTab("closed")}
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
                       className={`px-4 py-1.5 text-xs font-medium rounded-lg transition-all ${
                         activePRTab === "closed"
                           ? "bg-[#b026ff] text-white shadow-lg"
@@ -1880,6 +2112,7 @@ export default function AnalyticsPage() {
                   </div>
                 </div>
 
+<<<<<<< HEAD
                 {/* PR Content */}
                 {activePRTab === "open" && (
                   <div>
@@ -2001,6 +2234,129 @@ export default function AnalyticsPage() {
             )}
           </div>
         )}
+=======
+                  {/* PR Content */}
+                  {activePRTab === "open" && (
+                    <div>
+                      {renderProgramPRs(programAnalytics.pr.open, "open")}
+                    </div>
+                  )}
+                  {activePRTab === "merged" && (
+                    <div>
+                      {renderProgramPRs(programAnalytics.pr.merged, "merged")}
+                    </div>
+                  )}
+                  {activePRTab === "closed" && (
+                    <div>
+                      {renderProgramPRs(programAnalytics.pr.closed, "closed")}
+                    </div>
+                  )}
+                </>
+            )}
+
+            {activeMainTab === "issues" && (
+                  <>
+                    {/* Issue Sub Tabs */}
+                    <div className="mb-6">
+                      <div className="flex gap-2 p-1 bg-white/5 rounded-xl inline-flex">
+                        <button
+                          onClick={() => setActiveIssueTab("open")}
+                      className={`px-4 py-1.5 text-xs font-medium rounded-lg transition-all ${
+                        activeIssueTab === "open"
+                            ? "bg-[#b026ff] text-white shadow-lg"
+                            : "text-white/60 hover:text-white hover:bg-white/5"
+                            }`}
+                        >
+                          Open ({filteredCounts.openIssues})
+                        </button>
+                        <button
+                          onClick={() => setActiveIssueTab("assigned")}
+                      className={`px-4 py-1.5 text-xs font-medium rounded-lg transition-all ${
+                        activeIssueTab === "assigned"
+                            ? "bg-[#b026ff] text-white shadow-lg"
+                            : "text-white/60 hover:text-white hover:bg-white/5"
+                            }`}
+                        >
+                          Assigned ({filteredCounts.assignedIssues})
+                        </button>
+                        <button
+                          onClick={() => setActiveIssueTab("closed")}
+                      className={`px-4 py-1.5 text-xs font-medium rounded-lg transition-all ${
+                        activeIssueTab === "closed"
+                            ? "bg-[#b026ff] text-white shadow-lg"
+                            : "text-white/60 hover:text-white hover:bg-white/5"
+                            }`}
+                        >
+                          Closed ({filteredCounts.closedIssues})
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Issue Content */}
+                    {activeIssueTab === "open" && (
+                      <div>
+                    {renderProgramIssues(programAnalytics.issues.open, "open")}
+                      </div>
+                    )}
+                    {activeIssueTab === "closed" && (
+                      <div>
+                        {renderProgramIssues(
+                          programAnalytics.issues.closed,
+                          "closed"
+                        )}
+                      </div>
+                    )}
+                    {activeIssueTab === "assigned" && (
+                      <div>
+                        {renderProgramIssues(
+                          programAnalytics.issues.assignedOpen,
+                          "assignedOpen"
+                        )}
+                      </div>
+                    )}
+                  </>
+            )}
+            </>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-20 text-center">
+              {loading ? (
+                <>
+                  <div className="w-12 h-12 border-2 border-[#b026ff] border-t-transparent rounded-full animate-spin mb-4" />
+                  <p className="text-white/60">Loading analytics data...</p>
+                </>
+              ) : error ? (
+                <>
+                  <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mb-4">
+                    <AlertCircle className="w-8 h-8 text-red-400" />
+                  </div>
+                <h3 className="text-xl font-bold text-white mb-2">
+                  Failed to load data
+                </h3>
+                  <p className="text-white/50 max-w-md mx-auto mb-6">{error}</p>
+                  <button
+                    onClick={() => loadData(true)}
+                    className="px-6 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-white transition-all"
+                  >
+                    Try Again
+                  </button>
+                </>
+              ) : (
+                <>
+                  <div className="w-20 h-20 bg-gradient-to-br from-[#b026ff]/20 to-[#26efff]/20 rounded-2xl flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(176,38,255,0.15)]">
+                    <BarChart3 className="w-10 h-10 text-white/80" />
+                  </div>
+                <h3 className="text-2xl font-bold text-white mb-2">
+                  Ready to Analyze
+                </h3>
+                  <p className="text-white/50 max-w-md mx-auto">
+                  Select a program above to view detailed analytics and track
+                  your open source contributions.
+                  </p>
+                </>
+              )}
+            </div>
+          )}
+>>>>>>> bc144bb82b9b18b755e02f9119fe9c09c82cc24d
       </div>
 
       {/* Recent Activities */}

@@ -16,7 +16,6 @@ let Session: any = null;
 const loadSessionModel = async () => {
   if (Session !== null) return Session; // Already loaded or confirmed missing
   try {
-    // @ts-expect-error - Session model may not exist
     const sessionModule = await import("../models/Session.js");
     Session = sessionModule.default;
   } catch {

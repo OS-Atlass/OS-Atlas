@@ -13,6 +13,7 @@ import {
   TrendingUp,
   Heart,
   Bell,
+  Users,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react"
@@ -31,6 +32,7 @@ const navItems: NavItem[] = [
   { name: "Programs", href: "/dashboard/programs/compare", icon: GitCompare },
   { name: "Statistics", href: "/dashboard/statistics", icon: BarChart3 },
   { name: "Showcase", href: "/dashboard/showcase", icon: Award },
+  { name: "Mentors", href: "/dashboard/mentors", icon: Users },
   {
     name: "Analytics",
     href: "/dashboard/analytics",
