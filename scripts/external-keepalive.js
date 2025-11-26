@@ -11,7 +11,7 @@
  * node external-keepalive.js
  * 
  * Or set up as a cron job:
- * */14 * * * * /usr/bin/node /path/to/external-keepalive.js
+ * 0,14,28,42,56 * * * * /usr/bin/node /path/to/external-keepalive.js
  */
 
 const BACKEND_URL = 'https://os-atlas-main-xnp6.onrender.com';
