@@ -9,15 +9,19 @@ if (typeof window !== "undefined" && process.env.NODE_ENV === "production") {
   console.error = (...args: unknown[]) => {
     // Only log error messages, not full objects that might contain sensitive data
     const sanitizedArgs = args.map((arg) => {
+      // Preserve Error objects with message only
+      if (arg instanceof Error) {
+        return `${arg.name}: ${arg.message}`
+      }
       if (typeof arg === "object" && arg !== null) {
         return "[Object - details hidden in production]"
       }
       if (
         typeof arg === "string" &&
-        (arg.includes("token") ||
-          arg.includes("password") ||
-          arg.includes("email") ||
-          arg.includes("user") ||
+        (arg.toLowerCase().includes("token") ||
+          arg.toLowerCase().includes("password") ||
+          arg.toLowerCase().includes("email") ||
+          arg.toLowerCase().includes("user") ||
           arg.includes("@"))
       ) {
         return "[Sensitive data hidden in production]"

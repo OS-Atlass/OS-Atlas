@@ -12,6 +12,7 @@
 // See: https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html
 
 import { supabase } from "./supabase"
+import { logger } from "./logger"
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
@@ -47,7 +48,7 @@ function deduplicateRequest<T>(
   requestFn: () => Promise<T>
 ): Promise<T> {
   if (pendingRequests.has(key)) {
-    console.log(`🔄 Deduplicating request: ${key}`)
+    // Deduplicated request - key intentionally not logged to avoid token leakage
     return pendingRequests.get(key)! as Promise<T>
   }
 
@@ -779,11 +780,11 @@ export async function logout(): Promise<void> {
     }),
   ])
     .then(() => {
-      console.log("✅ Background logout cleanup completed")
+      logger.debug("✅ Background logout cleanup completed")
     })
     .catch(() => {
       // Ignore background cleanup errors
-      console.log(
+      logger.debug(
         "⚠️ Background logout cleanup had some errors (user still logged out)"
       )
     })

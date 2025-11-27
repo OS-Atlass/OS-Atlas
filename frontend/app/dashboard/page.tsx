@@ -38,6 +38,10 @@ export default function DashboardPage() {
     alertsCount: 0,
   })
   const [loading, setLoading] = useState(true)
+  
+  // Use ref to avoid callback recreation on stats changes
+  const statsRef = useRef(stats)
+  statsRef.current = stats
 
   const loadDashboardStats = useCallback(async () => {
     const token = localStorage.getItem("auth_token")
@@ -46,7 +50,7 @@ export default function DashboardPage() {
     try {
       // Check if we already have cached data loaded
       const cachedStats = getCachedDashboardStats()
-      if (cachedStats && (stats.wishlistCount > 0 || stats.alertsCount > 0)) {
+      if (cachedStats && (statsRef.current.wishlistCount > 0 || statsRef.current.alertsCount > 0)) {
         // We already have cache loaded, just check if we need background refresh
         const cacheAge =
           Date.now() - (loadDashboardStatsCache()?.timestamp || 0)
@@ -82,7 +86,7 @@ export default function DashboardPage() {
     } finally {
       setLoading(false)
     }
-  }, [stats.wishlistCount, stats.alertsCount])
+  }, [])
 
   useEffect(() => {
     // Load cached dashboard stats immediately for instant display

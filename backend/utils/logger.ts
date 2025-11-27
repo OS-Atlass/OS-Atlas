@@ -29,13 +29,20 @@ class Logger {
       return data;
     }
 
-    const sanitized = { ...data };
+    // Deep clone to avoid mutating original data
+    let sanitized: any;
+    try {
+      sanitized = JSON.parse(JSON.stringify(data));
+    } catch {
+      // If serialization fails (e.g. circular refs), return safe placeholder
+      return "[OBJECT WITH SENSITIVE DATA REDACTED]";
+    }
 
     // Remove sensitive fields
     const sensitiveFields = [
       "password",
       "token",
-      "access_token",
+      "access_token", 
       "refresh_token",
       "secret",
       "apiKey",
@@ -48,12 +55,23 @@ class Logger {
       "ssn",
       "credit_card",
       "cvv",
+      "ip", // Add IP for GDPR compliance
     ];
 
     const redactValue = (obj: any, key: string) => {
-      if (sensitiveFields.some((field) => key.toLowerCase().includes(field))) {
+      const lowerKey = key.toLowerCase();
+      // More precise field matching to avoid false positives
+      const shouldRedact = sensitiveFields.some((field) => 
+        lowerKey === field || 
+        lowerKey.startsWith(field + "_") || 
+        lowerKey.endsWith("_" + field) ||
+        lowerKey.includes("_" + field + "_")
+      );
+      
+      if (shouldRedact) {
         obj[key] = "[REDACTED]";
       } else if (typeof obj[key] === "object" && obj[key] !== null) {
+        // Recursively sanitize nested objects
         obj[key] = this.sanitizeData(obj[key]);
       }
     };
@@ -124,9 +142,13 @@ class Logger {
     const timestamp = new Date().toISOString();
     const status = context?.success ? "SUCCESS" : "FAILURE";
     const endpoint = context?.endpoint || "unknown";
-    const ip = context?.ip || "unknown";
+    
+    // Mask IP address for GDPR/CCPA compliance
+    const rawIp = context?.ip || "unknown";
+    const maskedIp = rawIp === "unknown" ? "unknown" : 
+      rawIp.replace(/\d+\.\d+\.\d+\.\d+/, "xxx.xxx.xxx.xxx");
 
-    console.log(`[${timestamp}] SECURITY [${endpoint}]: ${event} - ${status} from ${ip}`);
+    console.log(`[${timestamp}] SECURITY [${endpoint}]: ${event} - ${status} from ${maskedIp}`);
   }
 
   // Performance logging

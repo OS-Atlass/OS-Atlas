@@ -88,6 +88,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return
       }
 
+      // Set flag immediately to prevent race conditions
+      isVerifying.current = true
+
       const token = getToken()
       const authProvider = localStorage.getItem("authProvider")
       const cachedUser = localStorage.getItem("user")
@@ -112,6 +115,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(null)
         setAuthStatus("invalid")
         setLoading(false)
+        isVerifying.current = false
         return
       }
 
@@ -231,6 +235,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               // Store user for persistence
               localStorage.setItem("user", JSON.stringify(response.user))
               hasVerifiedOnce.current = true
+              verificationCount.current = 0 // Reset on successful verification
             } else if (response.cached) {
               // Unverified cached user - use it but log warning
               logger.warn("Using unverified cached user data")
@@ -298,7 +303,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Prevent multiple AuthContext instances from initializing simultaneously
     if (globalAuthInitialized) {
-      console.log(
+      logger.debug(
         "⏸️ AuthContext: Another instance already initialized, skipping"
       )
       setLoading(false)
@@ -311,7 +316,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!user) {
       checkAuth()
     } else {
-      console.log(
+      logger.debug(
         "✅ AuthContext: User already loaded from cache, skipping initial checkAuth"
       )
       setLoading(false)
@@ -326,7 +331,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // AND we're not currently verifying to prevent duplicate requests
     const token = getToken()
     if (token && !user && !loading && !isVerifying.current) {
-      console.log(
+      logger.debug(
         "🔄 AuthContext: Route changed, token exists but no user - re-checking..."
       )
       // Don't reset verification flags - let throttling handle it

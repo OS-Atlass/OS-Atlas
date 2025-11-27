@@ -71,7 +71,6 @@ router.use((req, res, next) => {
   const now = Date.now();
 
   // Track requests by endpoint and user
-  const userAgent = req.headers["user-agent"] || "unknown";
   const trackingKey = `${req.method}:${req.path}:${req.ip}`;
 
   const existing = requestTracker.get(trackingKey);
@@ -746,19 +745,8 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
   }
 });
 
-// In-memory cache for recent verify-session requests to prevent duplicates
-const verifySessionCache = new Map<string, { result: any; timestamp: number }>();
-const VERIFY_CACHE_TTL = 30000; // 30 seconds - more aggressive caching
-
-// Clean up old cache entries periodically
-setInterval(() => {
-  const now = Date.now();
-  for (const [key, data] of verifySessionCache.entries()) {
-    if (now - data.timestamp > VERIFY_CACHE_TTL) {
-      verifySessionCache.delete(key);
-    }
-  }
-}, 30000); // Clean up every 30 seconds
+// Note: Authentication responses should not be cached for security reasons
+// Tokens should be validated fresh on each request
 
 // Verify Supabase session and return user
 router.post("/verify-session", verifyLimiter, async (req: Request, res: Response) => {
@@ -766,17 +754,6 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
     const { access_token, isLogin } = req.body; // isLogin indicates if this is a login attempt (true) or signup (false)
 
     logger.debug("verify-session called", { isLogin, type: typeof isLogin });
-
-    // Create cache key based on token, login type, and IP for better deduplication
-    const cacheKey = `${access_token?.substring(0, 20)}_${isLogin}_${req.ip}`;
-    const now = Date.now();
-
-    // Check if we have a recent response for this exact request
-    const cached = verifySessionCache.get(cacheKey);
-    if (cached && now - cached.timestamp < VERIFY_CACHE_TTL) {
-      logger.debug("Returning cached verify-session response");
-      return res.json(cached.result);
-    }
 
     if (!access_token) {
       return res.status(400).json({
@@ -932,9 +909,6 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
       isNewUser, // Indicate if this is a new user or existing user
       redirectPath, // Include redirect path for mentor users
     };
-
-    // Cache the successful result
-    verifySessionCache.set(cacheKey, { result, timestamp: now });
 
     res.json(result);
   } catch (error: any) {

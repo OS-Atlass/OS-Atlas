@@ -42,11 +42,16 @@ if (process.env.NODE_ENV === "production") {
       }
 
       // For objects, check if they might contain sensitive data
-      const str = JSON.stringify(arg).toLowerCase();
-      for (const pattern of sensitivePatterns) {
-        if (pattern.test(str)) {
-          return "[OBJECT WITH SENSITIVE DATA REDACTED]";
+      try {
+        const str = JSON.stringify(arg).toLowerCase();
+        for (const pattern of sensitivePatterns) {
+          if (pattern.test(str)) {
+            return "[OBJECT WITH SENSITIVE DATA REDACTED]";
+          }
         }
+      } catch {
+        // If serialization fails (e.g. circular refs), fall back to generic redaction
+        return "[OBJECT WITH SENSITIVE DATA REDACTED]";
       }
 
       return "[OBJECT - details hidden in production]";
