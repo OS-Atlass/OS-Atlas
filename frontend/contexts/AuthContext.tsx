@@ -57,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Throttle and debounce verification to prevent rate limiting
   const lastVerifyTime = useRef<number>(0)
   const verifyPromise = useRef<Promise<void> | null>(null)
-  const VERIFY_THROTTLE_MS = 60000 // Minimum 60 seconds between verifications (very aggressive throttling)
+  const VERIFY_THROTTLE_MS = 30000 // Minimum 30 seconds between verifications (balanced throttling)
   const hasVerifiedOnce = useRef<boolean>(false)
   const isVerifying = useRef<boolean>(false)
   const verificationCount = useRef<number>(0)
@@ -129,8 +129,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       // Check verification limits
-      if (!force && verificationCount.current >= MAX_VERIFICATIONS_PER_SESSION) {
-        console.log("⏸️ AuthContext: Max verifications reached for this session")
+      if (
+        !force &&
+        verificationCount.current >= MAX_VERIFICATIONS_PER_SESSION
+      ) {
+        console.log(
+          "⏸️ AuthContext: Max verifications reached for this session"
+        )
         if (cachedUser && !user) {
           try {
             const parsedUser = JSON.parse(cachedUser)
@@ -213,7 +218,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
           lastVerifyTime.current = Date.now()
           verificationCount.current++
-          console.log(`✅ AuthContext: Token found, verifying... (${verificationCount.current}/${MAX_VERIFICATIONS_PER_SESSION})`)
+          console.log(
+            `✅ AuthContext: Token found, verifying... (${verificationCount.current}/${MAX_VERIFICATIONS_PER_SESSION})`
+          )
           const response = await verifyToken()
 
           if (response) {
@@ -291,18 +298,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Prevent multiple AuthContext instances from initializing simultaneously
     if (globalAuthInitialized) {
-      console.log("⏸️ AuthContext: Another instance already initialized, skipping")
+      console.log(
+        "⏸️ AuthContext: Another instance already initialized, skipping"
+      )
       setLoading(false)
       return
     }
-    
+
     globalAuthInitialized = true
-    
+
     // Only run checkAuth on mount if we don't have a user already loaded from cache
     if (!user) {
       checkAuth()
     } else {
-      console.log("✅ AuthContext: User already loaded from cache, skipping initial checkAuth")
+      console.log(
+        "✅ AuthContext: User already loaded from cache, skipping initial checkAuth"
+      )
       setLoading(false)
     }
     // Only run once on mount
@@ -411,38 +422,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (user && !loading && token) {
       // Skip analytics prefetch for mentors (they don't need GitHub PR data)
       const isMentor = user.isMentor === true
-      
-      // Small delay to avoid blocking the UI after login
+
+      // Immediate prefetch for critical data (no delay for faster UX)
+      if (!isMentor) {
+        // Prefetch dashboard stats immediately (highest priority)
+        backgroundPrefetchDashboardStats(token)
+      }
+
+      // Always prefetch organizations immediately (used by both mentors and regular users)
+      backgroundPrefetchOrganizations()
+
+      // Delayed prefetch for non-critical data to avoid blocking UI
       const timeoutId = setTimeout(() => {
-        console.log("🚀 AuthContext: Starting background data prefetch...")
-        
-        // Only prefetch dashboard data for non-mentors
+        logger.debug("Starting background data prefetch")
+
+        // Only prefetch remaining dashboard data for non-mentors
         if (!isMentor) {
-          // Prefetch dashboard stats first (highest priority)
-          backgroundPrefetchDashboardStats(token)
-          
-          // Then prefetch all other dashboard data in parallel
+          // Stagger the prefetching to reduce server load
           backgroundPrefetchStatistics()
-          backgroundPrefetchWishlist(token)
-          backgroundPrefetchShowcase(token)
-          backgroundPrefetchAnalytics(token)
-          backgroundPrefetchAlerts(token)
-          backgroundPrefetchComparisons()
+          setTimeout(() => backgroundPrefetchWishlist(token), 500)
+          setTimeout(() => backgroundPrefetchShowcase(token), 1000)
+          setTimeout(() => backgroundPrefetchAnalytics(token), 1500)
+          setTimeout(() => backgroundPrefetchAlerts(token), 2000)
+          setTimeout(() => backgroundPrefetchComparisons(), 2500)
         }
-        
-        // Always prefetch organizations (used by both mentors and regular users)
-        backgroundPrefetchOrganizations()
-        
-        // Prefetch popular individual organizations (with delay)
+
+        // Prefetch popular individual organizations (with longer delay)
         if (!isMentor) {
           setTimeout(() => {
             prefetchPopularOrganizations().catch(() => {
-              console.warn("Failed to prefetch popular organizations")
+              logger.warn("Failed to prefetch popular organizations")
             })
-          }, 5000)
+          }, 3000)
         }
-      }, 1000)
-      
+      }, 2000) // Increased delay to let UI load first
+
       return () => clearTimeout(timeoutId)
     }
   }, [user, loading, token])

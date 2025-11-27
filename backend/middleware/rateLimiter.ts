@@ -34,6 +34,6 @@ export const verifyLimiter = rateLimit({
   skipSuccessfulRequests: true, // Don't count successful requests
   skip: (req) => {
     // Skip rate limiting for health checks
-    return req.path === '/health' || req.path === '/api/health'
-  }
+    return req.path === "/health" || req.path === "/api/health";
+  },
 });

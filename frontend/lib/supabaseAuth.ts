@@ -28,20 +28,24 @@ let tokenVerificationCache: {
 const TOKEN_CACHE_TTL = 60 * 1000 // 60 seconds
 
 // Circuit breaker for verification requests
+// eslint-disable-next-line prefer-const
 let verificationCircuitBreaker = {
   failures: 0,
   lastFailure: 0,
   isOpen: false,
-  openUntil: 0
+  openUntil: 0,
 }
 
 const MAX_FAILURES = 3
 const CIRCUIT_BREAKER_TIMEOUT = 120000 // 2 minutes
 
 // Global request deduplication
-const pendingRequests = new Map<string, Promise<any>>()
+const pendingRequests = new Map<string, Promise<unknown>>()
 
-function deduplicateRequest<T>(key: string, requestFn: () => Promise<T>): Promise<T> {
+function deduplicateRequest<T>(
+  key: string,
+  requestFn: () => Promise<T>
+): Promise<T> {
   if (pendingRequests.has(key)) {
     console.log(`🔄 Deduplicating request: ${key}`)
     return pendingRequests.get(key)!
@@ -541,11 +545,15 @@ export async function verifyToken(): Promise<AuthResponse | null> {
 }
 
 // Internal verification function
-async function _verifyTokenInternal(token: string): Promise<AuthResponse | null> {
-
+async function _verifyTokenInternal(
+  token: string
+): Promise<AuthResponse | null> {
   // Check circuit breaker
   const now = Date.now()
-  if (verificationCircuitBreaker.isOpen && now < verificationCircuitBreaker.openUntil) {
+  if (
+    verificationCircuitBreaker.isOpen &&
+    now < verificationCircuitBreaker.openUntil
+  ) {
     console.log("⚠️ Verification circuit breaker is open, using cached data")
     const cachedUser = localStorage.getItem("user")
     if (cachedUser) {
@@ -564,7 +572,10 @@ async function _verifyTokenInternal(token: string): Promise<AuthResponse | null>
   }
 
   // Reset circuit breaker if timeout has passed
-  if (verificationCircuitBreaker.isOpen && now >= verificationCircuitBreaker.openUntil) {
+  if (
+    verificationCircuitBreaker.isOpen &&
+    now >= verificationCircuitBreaker.openUntil
+  ) {
     verificationCircuitBreaker.isOpen = false
     verificationCircuitBreaker.failures = 0
   }
@@ -612,18 +623,21 @@ async function _verifyTokenInternal(token: string): Promise<AuthResponse | null>
         return data
       }
 
-        // If verify-session fails, fall through to try backend token verification
-        if (response.status === 429) {
-          // Increment circuit breaker failures
-          verificationCircuitBreaker.failures++
-          verificationCircuitBreaker.lastFailure = Date.now()
-          if (verificationCircuitBreaker.failures >= MAX_FAILURES) {
-            verificationCircuitBreaker.isOpen = true
-            verificationCircuitBreaker.openUntil = Date.now() + CIRCUIT_BREAKER_TIMEOUT
-            console.log("🚨 Verification circuit breaker opened due to rate limiting")
-          }
-          throw new Error("429 Too Many Requests")
+      // If verify-session fails, fall through to try backend token verification
+      if (response.status === 429) {
+        // Increment circuit breaker failures
+        verificationCircuitBreaker.failures++
+        verificationCircuitBreaker.lastFailure = Date.now()
+        if (verificationCircuitBreaker.failures >= MAX_FAILURES) {
+          verificationCircuitBreaker.isOpen = true
+          verificationCircuitBreaker.openUntil =
+            Date.now() + CIRCUIT_BREAKER_TIMEOUT
+          console.log(
+            "🚨 Verification circuit breaker opened due to rate limiting"
+          )
         }
+        throw new Error("429 Too Many Requests")
+      }
     }
 
     // Fallback: Try to verify using stored Supabase session from localStorage

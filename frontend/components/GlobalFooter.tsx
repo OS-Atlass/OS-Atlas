@@ -32,7 +32,6 @@ export default function GlobalFooter() {
               tracking open-source mentorship programs. Discover organizations,
               track deadlines, and prepare smarter.
             </p>
-
           </div>
 
           {/* Quick Links */}
@@ -147,4 +146,3 @@ export default function GlobalFooter() {
     </footer>
   )
 }
-

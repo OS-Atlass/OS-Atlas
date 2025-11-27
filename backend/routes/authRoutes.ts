@@ -36,23 +36,25 @@ setInterval(() => {
 router.use((req, res, next) => {
   const now = Date.now();
   const trackingKey = `${req.method}:${req.path}:${req.ip}`;
-  
+
   const existing = authRequestTracker.get(trackingKey);
   if (existing) {
     existing.count++;
     existing.lastSeen = now;
-    
+
     // Log if we're seeing too many requests
     if (existing.count > 5) {
-      console.log(`⚠️  AUTH HIGH FREQUENCY: ${trackingKey} - ${existing.count} requests in last minute`);
+      console.log(
+        `⚠️  AUTH HIGH FREQUENCY: ${trackingKey} - ${existing.count} requests in last minute`
+      );
     }
   } else {
     authRequestTracker.set(trackingKey, { count: 1, lastSeen: now });
   }
 
-  const freq = existing ? ` (${existing.count}x)` : '';
+  const freq = existing ? ` (${existing.count}x)` : "";
   console.log(`🔐 ${req.method} ${req.path}${freq}`);
-  
+
   next();
 });
 

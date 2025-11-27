@@ -69,25 +69,25 @@ setInterval(() => {
 router.use((req, res, next) => {
   const isDebugMode = process.env.NODE_ENV !== "production" || process.env.DEBUG_AUTH === "true";
   const now = Date.now();
-  
+
   // Track requests by endpoint and user
-  const userAgent = req.headers['user-agent'] || 'unknown';
+  const userAgent = req.headers["user-agent"] || "unknown";
   const trackingKey = `${req.method}:${req.path}:${req.ip}`;
-  
+
   const existing = requestTracker.get(trackingKey);
   if (existing) {
     existing.count++;
     existing.lastSeen = now;
-    
+
     // Log if we're seeing too many requests
     if (existing.count > 5) {
-      logger.warn(`High frequency requests detected`, { 
-        endpoint: trackingKey, 
-        count: existing.count 
+      logger.warn(`High frequency requests detected`, {
+        endpoint: trackingKey,
+        count: existing.count,
       });
-      
+
       // If we're seeing rapid requests to verify-session, suggest optimization
-      if (req.path === '/verify-session' && existing.count > 3) {
+      if (req.path === "/verify-session" && existing.count > 3) {
         logger.debug(`Consider implementing client-side caching for verify-session requests`);
       }
     }
@@ -96,7 +96,7 @@ router.use((req, res, next) => {
   }
 
   // Always log basic request info with frequency
-  const freq = existing ? ` (${existing.count}x)` : '';
+  const freq = existing ? ` (${existing.count}x)` : "";
   logger.debug(`${req.method} ${req.path}${freq}`, undefined, { endpoint: req.path });
 
   // Only log detailed headers/body in debug mode
@@ -770,10 +770,10 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
     // Create cache key based on token, login type, and IP for better deduplication
     const cacheKey = `${access_token?.substring(0, 20)}_${isLogin}_${req.ip}`;
     const now = Date.now();
-    
+
     // Check if we have a recent response for this exact request
     const cached = verifySessionCache.get(cacheKey);
-    if (cached && (now - cached.timestamp) < VERIFY_CACHE_TTL) {
+    if (cached && now - cached.timestamp < VERIFY_CACHE_TTL) {
       logger.debug("Returning cached verify-session response");
       return res.json(cached.result);
     }

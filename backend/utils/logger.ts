@@ -13,96 +13,108 @@ class Logger {
   private isDebugEnabled: boolean;
 
   constructor() {
-    this.isDevelopment = process.env.NODE_ENV !== 'production';
-    this.isDebugEnabled = process.env.DEBUG_LOGS === 'true';
+    this.isDevelopment = process.env.NODE_ENV !== "production";
+    this.isDebugEnabled = process.env.DEBUG_LOGS === "true";
   }
 
-  private shouldLog(level: 'info' | 'warn' | 'error' | 'debug'): boolean {
-    if (level === 'error') return true; // Always log errors
-    if (level === 'warn') return true; // Always log warnings
-    if (level === 'debug') return this.isDebugEnabled;
+  private shouldLog(level: "info" | "warn" | "error" | "debug"): boolean {
+    if (level === "error") return true; // Always log errors
+    if (level === "warn") return true; // Always log warnings
+    if (level === "debug") return this.isDebugEnabled;
     return this.isDevelopment; // Info logs only in development
   }
 
   private sanitizeData(data: any): any {
-    if (typeof data !== 'object' || data === null) {
+    if (typeof data !== "object" || data === null) {
       return data;
     }
 
     const sanitized = { ...data };
-    
+
     // Remove sensitive fields
     const sensitiveFields = [
-      'password', 'token', 'access_token', 'refresh_token', 'secret',
-      'apiKey', 'api_key', 'authorization', 'cookie', 'session',
-      'email', 'phone', 'ssn', 'credit_card', 'cvv'
+      "password",
+      "token",
+      "access_token",
+      "refresh_token",
+      "secret",
+      "apiKey",
+      "api_key",
+      "authorization",
+      "cookie",
+      "session",
+      "email",
+      "phone",
+      "ssn",
+      "credit_card",
+      "cvv",
     ];
 
     const redactValue = (obj: any, key: string) => {
-      if (sensitiveFields.some(field => key.toLowerCase().includes(field))) {
-        obj[key] = '[REDACTED]';
-      } else if (typeof obj[key] === 'object' && obj[key] !== null) {
+      if (sensitiveFields.some((field) => key.toLowerCase().includes(field))) {
+        obj[key] = "[REDACTED]";
+      } else if (typeof obj[key] === "object" && obj[key] !== null) {
         obj[key] = this.sanitizeData(obj[key]);
       }
     };
 
     if (Array.isArray(sanitized)) {
-      return sanitized.map(item => this.sanitizeData(item));
+      return sanitized.map((item) => this.sanitizeData(item));
     }
 
-    Object.keys(sanitized).forEach(key => redactValue(sanitized, key));
+    Object.keys(sanitized).forEach((key) => redactValue(sanitized, key));
     return sanitized;
   }
 
   private formatMessage(level: string, message: string, context?: LogContext): string {
     const timestamp = new Date().toISOString();
-    const contextStr = context ? ` [${context.endpoint || 'unknown'}]` : '';
+    const contextStr = context ? ` [${context.endpoint || "unknown"}]` : "";
     return `[${timestamp}] ${level.toUpperCase()}${contextStr}: ${message}`;
   }
 
   info(message: string, data?: any, context?: LogContext): void {
-    if (!this.shouldLog('info')) return;
-    
+    if (!this.shouldLog("info")) return;
+
     const sanitizedData = data ? this.sanitizeData(data) : undefined;
-    console.log(this.formatMessage('info', message, context));
+    console.log(this.formatMessage("info", message, context));
     if (sanitizedData) {
-      console.log('  Data:', JSON.stringify(sanitizedData, null, 2));
+      console.log("  Data:", JSON.stringify(sanitizedData, null, 2));
     }
   }
 
   warn(message: string, data?: any, context?: LogContext): void {
-    if (!this.shouldLog('warn')) return;
-    
+    if (!this.shouldLog("warn")) return;
+
     const sanitizedData = data ? this.sanitizeData(data) : undefined;
-    console.warn(this.formatMessage('warn', message, context));
+    console.warn(this.formatMessage("warn", message, context));
     if (sanitizedData) {
-      console.warn('  Data:', JSON.stringify(sanitizedData, null, 2));
+      console.warn("  Data:", JSON.stringify(sanitizedData, null, 2));
     }
   }
 
   error(message: string, error?: any, context?: LogContext): void {
-    if (!this.shouldLog('error')) return;
-    
-    console.error(this.formatMessage('error', message, context));
+    if (!this.shouldLog("error")) return;
+
+    console.error(this.formatMessage("error", message, context));
     if (error) {
       if (error instanceof Error) {
-        console.error('  Error:', error.message);
+        console.error("  Error:", error.message);
         if (this.isDevelopment) {
-          console.error('  Stack:', error.stack);
+          console.error("  Stack:", error.stack);
         }
       } else {
-        console.error('  Error:', this.sanitizeData(error));
+        console.error("  Error:", this.sanitizeData(error));
       }
     }
   }
 
   debug(message: string, data?: any, context?: LogContext): void {
-    if (!this.shouldLog('debug')) return;
-    
+    if (!this.shouldLog("debug")) return;
+
     const sanitizedData = data ? this.sanitizeData(data) : undefined;
-    console.log(this.formatMessage('debug', message, context));
+    console.log(this.formatMessage("debug", message, context));
     if (sanitizedData) {
-      console.log('  Data:', JSON.stringify(sanitizedData, null, 2));
+      console.log("  Data:", JSON.stringify(sanitizedData, null, 2));
     }
   }
 
@@ -110,17 +122,17 @@ class Logger {
   security(event: string, context?: LogContext & { success?: boolean }): void {
     // Security events are always logged but with minimal data
     const timestamp = new Date().toISOString();
-    const status = context?.success ? 'SUCCESS' : 'FAILURE';
-    const endpoint = context?.endpoint || 'unknown';
-    const ip = context?.ip || 'unknown';
-    
+    const status = context?.success ? "SUCCESS" : "FAILURE";
+    const endpoint = context?.endpoint || "unknown";
+    const ip = context?.ip || "unknown";
+
     console.log(`[${timestamp}] SECURITY [${endpoint}]: ${event} - ${status} from ${ip}`);
   }
 
   // Performance logging
   performance(operation: string, duration: number, context?: LogContext): void {
     if (!this.isDevelopment) return;
-    
+
     const message = `${operation} completed in ${duration}ms`;
     if (duration > 1000) {
       this.warn(`Slow operation: ${message}`, undefined, context);

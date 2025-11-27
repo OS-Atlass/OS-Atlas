@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/card"
 import { Calendar, Clock, CheckCircle, AlertCircle } from "lucide-react"
 import { useRouter } from "next/navigation"
+import { logger } from "@/lib/logger"
 
 export default function MentorPortalPage() {
   const { user } = useAuth()
@@ -29,17 +30,27 @@ export default function MentorPortalPage() {
         return
       }
 
+      // Show UI immediately, load data in background
+      setLoading(false)
+
       try {
-        const [sessionsRes, slotsRes] = await Promise.all([
-          getSessions(token, "mentor"),
-          getMentorSlots(token),
-        ])
-        setSessions(sessionsRes.sessions)
-        setSlots(slotsRes.slots)
+        // Fetch data with timeout to prevent hanging
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("Request timeout")), 10000)
+        )
+
+        const [sessionsRes, slotsRes] = (await Promise.race([
+          Promise.all([getSessions(token, "mentor"), getMentorSlots(token)]),
+          timeoutPromise,
+        ])) as [unknown, unknown]
+
+        setSessions(sessionsRes.sessions || [])
+        setSlots(slotsRes.slots || [])
       } catch (error) {
-        console.error("Error fetching data:", error)
-      } finally {
-        setLoading(false)
+        logger.error("Error fetching mentor data", error)
+        // Don't show error to user, just log it
+        setSessions([])
+        setSlots([])
       }
     }
 

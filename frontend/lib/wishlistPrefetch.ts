@@ -21,18 +21,21 @@ interface WishlistItem {
     participation: Array<{
       program: "GSoC" | "LFX" | "SoB" | "ESoC"
       years: number[]
-      yearData?: Record<number, {
-        projects_url: string
-        num_projects: number
-        projects: Array<{
-          title: string
-          short_description?: string
-          technologies?: string[]
-          topics?: string[]
-          difficulty?: string
-          project_url?: string
-        }>
-      }>
+      yearData?: Record<
+        number,
+        {
+          projects_url: string
+          num_projects: number
+          projects: Array<{
+            title: string
+            short_description?: string
+            technologies?: string[]
+            topics?: string[]
+            difficulty?: string
+            project_url?: string
+          }>
+        }
+      >
     }>
     github_url?: string
     community_health?: Record<string, unknown>
@@ -85,13 +88,13 @@ export const saveWishlistCache = (wishlist: WishlistItem[]): void => {
       wishlist,
       timestamp: Date.now(),
     }
-    
+
     globalWishlistCache = cache
-    
+
     try {
       localStorage.setItem(WISHLIST_CACHE_KEY, JSON.stringify(cache))
       console.log("✅ Wishlist cache saved to localStorage")
-    } catch (_storageError) {
+    } catch {
       console.warn("localStorage quota exceeded for wishlist cache")
       // Clear cache on quota exceeded
       try {
@@ -122,7 +125,9 @@ export const getCachedWishlist = (): WishlistCache | null => {
 }
 
 // Fetch wishlist data
-export const fetchWishlistData = async (token: string): Promise<WishlistItem[]> => {
+export const fetchWishlistData = async (
+  token: string
+): Promise<WishlistItem[]> => {
   const response = await fetch(`${API_BASE_URL}/api/wishlist`, {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -149,7 +154,8 @@ export const prefetchWishlist = async (token: string): Promise<void> => {
   const cached = getCachedWishlist()
   if (cached) {
     const cacheAge = Date.now() - cached.timestamp
-    if (cacheAge < WISHLIST_CACHE_DURATION / 2) { // Don't refetch if cache is less than 7.5 minutes old
+    if (cacheAge < WISHLIST_CACHE_DURATION / 2) {
+      // Don't refetch if cache is less than 7.5 minutes old
       return Promise.resolve()
     }
   }
@@ -177,7 +183,7 @@ export const backgroundPrefetchWishlist = (token: string): void => {
 
   // Use requestIdleCallback if available, otherwise setTimeout
   const scheduleWork = (callback: () => void) => {
-    if ('requestIdleCallback' in window) {
+    if ("requestIdleCallback" in window) {
       requestIdleCallback(callback, { timeout: 5000 })
     } else {
       setTimeout(callback, 1000)
@@ -187,7 +193,7 @@ export const backgroundPrefetchWishlist = (token: string): void => {
   scheduleWork(() => {
     prefetchWishlist(token).catch((error) => {
       console.warn("Background wishlist prefetch failed:", error)
-      
+
       // Retry once after 3 seconds
       setTimeout(() => {
         prefetchWishlist(token).catch(() => {
