@@ -11,6 +11,7 @@ import {
 import { useSearchParams, useRouter } from "next/navigation"
 import Image from "next/image"
 import { Scale } from "lucide-react"
+import { toast } from "sonner"
 import { fetchOrganizations, Organization } from "@/lib/api"
 import {
   getCachedOrganizations,
@@ -202,16 +203,71 @@ function OrganizationsPageContent() {
   )
 
   const handleCompareToggle = useCallback((orgId: string, checked: boolean) => {
-    setSelectedForCompare((prev) => {
-      const newSet = new Set(prev)
-      if (checked && newSet.size < 5) {
-        newSet.add(orgId)
-      } else if (!checked) {
+    if (!checked) {
+      // Removing is always allowed
+      setSelectedForCompare((prev) => {
+        const newSet = new Set(prev)
         newSet.delete(orgId)
+        return newSet
+      })
+      return
+    }
+
+    // When adding, check if organization shares a program with already selected ones
+    const orgToAdd = organizations.find((org) => org._id === orgId)
+    if (!orgToAdd) return
+
+    const selectedOrgs = Array.from(selectedForCompare)
+      .map((id) => organizations.find((org) => org._id === id))
+      .filter((org): org is Organization => org !== undefined)
+
+    if (selectedOrgs.length === 0) {
+      // First selection is always allowed
+      if (selectedForCompare.size < 5) {
+        setSelectedForCompare((prev) => {
+          const newSet = new Set(prev)
+          newSet.add(orgId)
+          return newSet
+        })
       }
-      return newSet
+      return
+    }
+
+    // Get programs from already selected organizations
+    const selectedPrograms = new Set<string>()
+    selectedOrgs.forEach((org) => {
+      org.participation?.forEach((p) => {
+        selectedPrograms.add(p.program)
+      })
     })
-  }, [])
+
+    // Get programs from the organization being added
+    const orgToAddPrograms = new Set<string>()
+    orgToAdd.participation?.forEach((p) => {
+      orgToAddPrograms.add(p.program)
+    })
+
+    // Check if there's any common program
+    const hasCommonProgram = Array.from(selectedPrograms).some((program) =>
+      orgToAddPrograms.has(program)
+    )
+
+    if (!hasCommonProgram) {
+      toast.error(
+        "Cannot compare organizations from different programs. Please select organizations from the same program."
+      )
+      return
+    }
+
+    // If they share a program, allow selection
+    if (selectedForCompare.size < 5) {
+      setSelectedForCompare((prev) => {
+        const newSet = new Set(prev)
+        newSet.add(orgId)
+        return newSet
+      })
+    }
+  }, [organizations, selectedForCompare])
 
   const handleCompare = useCallback(() => {
     if (selectedForCompare.size >= 2) {
@@ -1045,17 +1101,12 @@ function OrganizationsPageContent() {
               </div>
             </div>
 
-            {/* Compare Button - Shows when organizations are selected */}
-            {selectedForCompare.size > 0 && (
+            {/* Compare Button - Shows when at least 2 organizations are selected */}
+            {selectedForCompare.size >= 2 && (
               <button
                 onClick={handleCompare}
-                disabled={selectedForCompare.size < 2}
-                className="px-4 py-3 bg-teal-600 hover:bg-teal-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white rounded-xl font-medium transition-all flex items-center gap-2 shadow-lg hover:shadow-xl disabled:hover:shadow-lg whitespace-nowrap"
-                title={
-                  selectedForCompare.size < 2
-                    ? "Select at least 2 organizations"
-                    : `Compare ${selectedForCompare.size} organizations`
-                }
+                className="px-4 py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-medium transition-all flex items-center gap-2 shadow-lg hover:shadow-xl whitespace-nowrap"
+                title={`Compare ${selectedForCompare.size} organizations`}
               >
                 <Scale className="w-5 h-5" />
                 Compare ({selectedForCompare.size})
