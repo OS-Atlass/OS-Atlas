@@ -164,7 +164,7 @@ export default function ReportBugPage() {
       const response = await fetch(`${API_BASE_URL}/api/bug-reports`, {
         method: "POST",
         headers: {
-          ...(token && { Authorization: `Bearer ${token}` }),
+          Authorization: `Bearer ${token}`,
         },
         body: submitData,
         credentials: "include",
