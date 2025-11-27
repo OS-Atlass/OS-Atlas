@@ -1003,23 +1003,6 @@ function OrganizationsPageContent() {
                   </button>
                 )
               })}
-              {selectedPrograms.length > 0 && (
-                <button
-                  onClick={() => {
-                    setSelectedPrograms([])
-                    // Update URL without triggering navigation
-                    if (typeof window !== "undefined") {
-                      const url = new URL(window.location.href)
-                      url.searchParams.delete("program")
-                      window.history.replaceState({}, "", url.toString())
-                      localStorage.removeItem("lastOpenedProgram")
-                    }
-                  }}
-                  className="px-3 py-2 text-sm text-foreground/80 dark:text-white/70 hover:text-foreground dark:hover:text-white border border-border dark:border-white/20 hover:border-foreground/50 dark:hover:border-white/40 rounded-lg transition-all font-medium"
-                >
-                  Clear All
-                </button>
-              )}
             </div>
           </div>
         </div>

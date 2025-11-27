@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import {
   fetchWishlistData,
   saveWishlistCache,
@@ -25,10 +26,10 @@ interface WishlistItem {
 
 export default function WishlistPage() {
   const { isAuthenticated, loading: authLoading } = useAuth()
+  const router = useRouter()
   const [wishlist, setWishlist] = useState<WishlistItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [, setShowProgramModal] = useState(false)
 
   useEffect(() => {
     if (authLoading) {
@@ -205,7 +206,7 @@ export default function WishlistPage() {
               Start adding organizations you&apos;re interested in!
             </p>
             <button
-              onClick={() => setShowProgramModal(true)}
+              onClick={() => router.push('/dashboard/organizations')}
               className="inline-block px-6 py-3 bg-[#1A1528] border border-white/5 hover:border-white/10 text-white rounded-xl font-medium transition-all hover:bg-[#1A1528]/80"
             >
               Explore Organizations

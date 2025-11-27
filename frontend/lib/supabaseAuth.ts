@@ -756,29 +756,33 @@ async function _verifyTokenInternal(
 export async function logout(): Promise<void> {
   const token = getToken()
 
-  // Clear token verification cache
+  // Clear token verification cache immediately
   tokenVerificationCache = null
+  
+  // Clear local data immediately for instant UI response
+  removeToken()
+  clearRateLimitState()
 
-  try {
-    // Logout from Supabase
-    if (supabase) {
-      await supabase.auth.signOut()
-    }
-
-    // Logout from backend
-    await fetch(`${API_BASE_URL}/api/auth/logout`, {
+  // Perform server-side cleanup in background (non-blocking)
+  Promise.allSettled([
+    // Logout from Supabase in background
+    supabase ? supabase.auth.signOut() : Promise.resolve(),
+    // Logout from backend in background
+    fetch(`${API_BASE_URL}/api/auth/logout`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,
       },
+      signal: AbortSignal.timeout(3000), // 3 second timeout
+    }).catch(() => {
+      // Silently handle logout errors - user is already logged out locally
     })
-  } catch {
-    // Silently handle logout errors
-  } finally {
-    removeToken()
-    // Clear rate limit state on logout
-    clearRateLimitState()
-  }
+  ]).then(() => {
+    console.log("✅ Background logout cleanup completed")
+  }).catch(() => {
+    // Ignore background cleanup errors
+    console.log("⚠️ Background logout cleanup had some errors (user still logged out)")
+  })
 }
 
 // Export clearRateLimitState for external use if needed

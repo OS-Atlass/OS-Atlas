@@ -402,11 +402,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [checkAuth])
 
   const handleLogout = async () => {
-    console.log("🔄 AuthContext: Logging out...")
-    await authLogout()
+    logger.debug("AuthContext: Starting logout...")
+    
+    // Immediately update UI state for instant feedback
     setUser(null)
     setAuthStatus("invalid")
+    setLoading(false)
+    
+    // Navigate immediately
     router.push("/")
+    
+    // Perform actual logout in background
+    authLogout().catch(() => {
+      // Silently handle logout errors - user is already logged out in UI
+      logger.debug("Background logout cleanup completed with some errors")
+    })
   }
 
   const handleRefresh = async () => {

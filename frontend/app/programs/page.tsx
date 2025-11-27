@@ -71,7 +71,7 @@ const programData: ProgramComparison[] = [
       steps: [
         "Browse accepted organizations",
         "Discuss project ideas with mentors",
-        "Submit proposal (1-2 pages)",
+        "Submit proposal (10-20 pages)",
         "Mentors review and rank proposals",
         "Google selects final contributors",
       ],
