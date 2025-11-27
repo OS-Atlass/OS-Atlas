@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import Link from "next/link"
 import { backgroundPrefetchStatistics } from "@/lib/statisticsPrefetch"
