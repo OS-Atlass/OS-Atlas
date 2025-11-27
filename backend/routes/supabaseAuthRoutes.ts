@@ -49,16 +49,54 @@ function redactSensitiveData(obj: any): any {
   return redacted;
 }
 
+// Request tracking for debugging excessive requests
+const requestTracker = new Map<string, { count: number; lastSeen: number }>();
+const REQUEST_TRACKING_WINDOW = 60000; // 1 minute window
+
+// Clean up old tracking entries
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, data] of requestTracker.entries()) {
+    if (now - data.lastSeen > REQUEST_TRACKING_WINDOW) {
+      requestTracker.delete(key);
+    }
+  }
+}, 30000);
+
 // Logging middleware for debugging
 // Only runs in non-production or when DEBUG_AUTH is set
 router.use((req, res, next) => {
   const isDebugMode = process.env.NODE_ENV !== "production" || process.env.DEBUG_AUTH === "true";
+  const now = Date.now();
+  
+  // Track requests by endpoint and user
+  const userAgent = req.headers['user-agent'] || 'unknown';
+  const trackingKey = `${req.method}:${req.path}:${req.ip}`;
+  
+  const existing = requestTracker.get(trackingKey);
+  if (existing) {
+    existing.count++;
+    existing.lastSeen = now;
+    
+    // Log if we're seeing too many requests
+    if (existing.count > 5) {
+      console.log(`⚠️  HIGH FREQUENCY: ${trackingKey} - ${existing.count} requests in last minute`);
+      
+      // If we're seeing rapid requests to verify-session, suggest optimization
+      if (req.path === '/verify-session' && existing.count > 3) {
+        console.log(`💡 SUGGESTION: Consider implementing client-side caching for verify-session requests`);
+      }
+    }
+  } else {
+    requestTracker.set(trackingKey, { count: 1, lastSeen: now });
+  }
 
-  // Always log basic request info
-  console.log(`📥 ${req.method} ${req.path}`);
+  // Always log basic request info with frequency
+  const freq = existing ? ` (${existing.count}x)` : '';
+  console.log(`📥 ${req.method} ${req.path}${freq}`);
 
   // Only log detailed headers/body in debug mode
-  if (isDebugMode) {
+  if (isDebugMode && (!existing || existing.count <= 3)) {
     const redactedHeaders = redactSensitiveData(req.headers);
     const redactedBody = redactSensitiveData(req.body);
     console.log("   Headers:", JSON.stringify(redactedHeaders, null, 2));
@@ -705,12 +743,37 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
   }
 });
 
+// In-memory cache for recent verify-session requests to prevent duplicates
+const verifySessionCache = new Map<string, { result: any; timestamp: number }>();
+const VERIFY_CACHE_TTL = 30000; // 30 seconds - more aggressive caching
+
+// Clean up old cache entries periodically
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, data] of verifySessionCache.entries()) {
+    if (now - data.timestamp > VERIFY_CACHE_TTL) {
+      verifySessionCache.delete(key);
+    }
+  }
+}, 30000); // Clean up every 30 seconds
+
 // Verify Supabase session and return user
 router.post("/verify-session", verifyLimiter, async (req: Request, res: Response) => {
   try {
     const { access_token, isLogin } = req.body; // isLogin indicates if this is a login attempt (true) or signup (false)
 
     console.log("verify-session called with isLogin:", isLogin, "type:", typeof isLogin);
+
+    // Create cache key based on token, login type, and IP for better deduplication
+    const cacheKey = `${access_token?.substring(0, 20)}_${isLogin}_${req.ip}`;
+    const now = Date.now();
+    
+    // Check if we have a recent response for this exact request
+    const cached = verifySessionCache.get(cacheKey);
+    if (cached && (now - cached.timestamp) < VERIFY_CACHE_TTL) {
+      console.log("🔄 Returning cached verify-session response (30s cache)");
+      return res.json(cached.result);
+    }
 
     if (!access_token) {
       return res.status(400).json({
@@ -858,14 +921,19 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
     // Determine redirect path based on mentor status
     const redirectPath = user.isMentor ? "/mentor-portal" : "/dashboard";
 
-    res.json({
+    const result = {
       user: userResponse,
       valid: true,
       accessToken,
       refreshToken,
       isNewUser, // Indicate if this is a new user or existing user
       redirectPath, // Include redirect path for mentor users
-    });
+    };
+
+    // Cache the successful result
+    verifySessionCache.set(cacheKey, { result, timestamp: now });
+
+    res.json(result);
   } catch (error: any) {
     console.error("Session verification error:", error);
     console.error("Error stack:", error.stack);
