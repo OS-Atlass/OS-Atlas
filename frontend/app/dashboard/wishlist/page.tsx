@@ -3,11 +3,11 @@
 import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import Link from "next/link"
-import { 
-  getCachedWishlist, 
-  fetchWishlistData, 
+import { useRouter } from "next/navigation"
+import {
+  fetchWishlistData,
   saveWishlistCache,
-  loadWishlistCache 
+  loadWishlistCache,
 } from "@/lib/wishlistPrefetch"
 import { Heart, Plus, Trash2, ExternalLink } from "lucide-react"
 import { Organization } from "@/lib/api"
@@ -26,10 +26,10 @@ interface WishlistItem {
 
 export default function WishlistPage() {
   const { isAuthenticated, loading: authLoading } = useAuth()
+  const router = useRouter()
   const [wishlist, setWishlist] = useState<WishlistItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [, setShowProgramModal] = useState(false)
 
   useEffect(() => {
     if (authLoading) {
@@ -44,10 +44,11 @@ export default function WishlistPage() {
         setLoading(false)
         setError(null)
         console.log("✅ Instant load from cached wishlist data")
-        
+
         // Still fetch fresh data in background if cache is getting old
         const cacheAge = Date.now() - cached.timestamp
-        if (cacheAge > 7.5 * 60 * 1000) { // Refresh if older than 7.5 minutes
+        if (cacheAge > 7.5 * 60 * 1000) {
+          // Refresh if older than 7.5 minutes
           fetchWishlist(true) // true = background refresh
         }
       } else {
@@ -73,10 +74,10 @@ export default function WishlistPage() {
 
       const wishlistData = await fetchWishlistData(token)
       setWishlist(wishlistData)
-      
+
       // Save to cache for future instant loading
       saveWishlistCache(wishlistData)
-      
+
       if (!isBackgroundRefresh) {
         console.log("✅ Wishlist data loaded and cached")
       } else {
@@ -84,7 +85,9 @@ export default function WishlistPage() {
       }
     } catch (err) {
       if (!isBackgroundRefresh) {
-        setError(err instanceof Error ? err.message : "Failed to fetch wishlist")
+        setError(
+          err instanceof Error ? err.message : "Failed to fetch wishlist"
+        )
       }
       console.error("Error fetching wishlist:", err)
     } finally {
@@ -108,9 +111,11 @@ export default function WishlistPage() {
 
       if (response.ok) {
         // Remove from local state
-        const updatedWishlist = wishlist.filter((item) => item.organization_id._id !== organizationId)
+        const updatedWishlist = wishlist.filter(
+          (item) => item.organization_id._id !== organizationId
+        )
         setWishlist(updatedWishlist)
-        
+
         // Update cache with new data
         saveWishlistCache(updatedWishlist)
       }
@@ -201,7 +206,7 @@ export default function WishlistPage() {
               Start adding organizations you&apos;re interested in!
             </p>
             <button
-              onClick={() => setShowProgramModal(true)}
+              onClick={() => router.push("/dashboard/organizations")}
               className="inline-block px-6 py-3 bg-[#1A1528] border border-white/5 hover:border-white/10 text-white rounded-xl font-medium transition-all hover:bg-[#1A1528]/80"
             >
               Explore Organizations

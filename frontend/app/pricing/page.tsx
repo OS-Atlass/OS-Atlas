@@ -6,7 +6,13 @@ import { Check, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/contexts/AuthContext"
 import { toast } from "sonner"
@@ -23,7 +29,10 @@ interface PricingPlan {
   perMemberPrice?: number
 }
 
-const pricingData: Record<BillingPeriod, Omit<PricingPlan, "teamSize" | "perMemberPrice">[]> = {
+const pricingData: Record<
+  BillingPeriod,
+  Omit<PricingPlan, "teamSize" | "perMemberPrice">[]
+> = {
   monthly: [
     {
       name: "Pro",
@@ -107,20 +116,21 @@ const pricingData: Record<BillingPeriod, Omit<PricingPlan, "teamSize" | "perMemb
   ],
 }
 
-const teamPricingData: Record<BillingPeriod, { pro: number; premium: number }> = {
-  monthly: {
-    pro: 449,
-    premium: 1399,
-  },
-  quarterly: {
-    pro: 1199,
-    premium: 2999,
-  },
-  halfYearly: {
-    pro: 1899,
-    premium: 5499,
-  },
-}
+const teamPricingData: Record<BillingPeriod, { pro: number; premium: number }> =
+  {
+    monthly: {
+      pro: 449,
+      premium: 1399,
+    },
+    quarterly: {
+      pro: 1199,
+      premium: 2999,
+    },
+    halfYearly: {
+      pro: 1899,
+      premium: 5499,
+    },
+  }
 
 function PricingPageContent() {
   const router = useRouter()
@@ -156,7 +166,10 @@ function PricingPageContent() {
     halfYearly: "Half-Yearly",
   }
 
-  const handleGetStarted = (planType: "pro" | "premium" | "proTeam" | "premiumTeam") => {
+  const handleGetStarted = (
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    _planType: "pro" | "premium" | "proTeam" | "premiumTeam"
+  ) => {
     if (isAuthenticated) {
       toast.info("Payment feature integrated soon")
     } else {
@@ -171,29 +184,31 @@ function PricingPageContent() {
       <div className="text-center mb-12">
         <h1 className="text-4xl font-bold mb-4">Pricing</h1>
         <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-          Choose the perfect plan for your needs. All plans include access to our comprehensive
-          open-source platform.
+          Choose the perfect plan for your needs. All plans include access to
+          our comprehensive open-source platform.
         </p>
       </div>
 
       {/* Billing Period Toggle */}
       <div className="flex justify-center mb-12">
         <div className="inline-flex rounded-lg border border-border bg-muted p-1">
-          {(["monthly", "quarterly", "halfYearly"] as BillingPeriod[]).map((period) => (
-            <Button
-              key={period}
-              variant={billingPeriod === period ? "default" : "ghost"}
-              onClick={() => setBillingPeriod(period)}
-              className={cn(
-                "px-6 py-2",
-                billingPeriod === period
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              {periodLabel[period]}
-            </Button>
-          ))}
+          {(["monthly", "quarterly", "halfYearly"] as BillingPeriod[]).map(
+            (period) => (
+              <Button
+                key={period}
+                variant={billingPeriod === period ? "default" : "ghost"}
+                onClick={() => setBillingPeriod(period)}
+                className={cn(
+                  "px-6 py-2",
+                  billingPeriod === period
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {periodLabel[period]}
+              </Button>
+            )
+          )}
         </div>
       </div>
 
@@ -207,7 +222,12 @@ function PricingPageContent() {
             <div className="mt-4">
               <span className="text-4xl font-bold">₹{plans[0].price}</span>
               <span className="text-muted-foreground ml-2">
-                /{billingPeriod === "monthly" ? "month" : billingPeriod === "quarterly" ? "quarter" : "6 months"}
+                /
+                {billingPeriod === "monthly"
+                  ? "month"
+                  : billingPeriod === "quarterly"
+                    ? "quarter"
+                    : "6 months"}
               </span>
             </div>
           </CardHeader>
@@ -220,8 +240,8 @@ function PricingPageContent() {
                 </li>
               ))}
             </ul>
-            <Button 
-              className="w-full" 
+            <Button
+              className="w-full"
               variant="outline"
               onClick={() => handleGetStarted("pro")}
             >
@@ -243,7 +263,12 @@ function PricingPageContent() {
             <div className="mt-4">
               <span className="text-4xl font-bold">₹{plans[1].price}</span>
               <span className="text-muted-foreground ml-2">
-                /{billingPeriod === "monthly" ? "month" : billingPeriod === "quarterly" ? "quarter" : "6 months"}
+                /
+                {billingPeriod === "monthly"
+                  ? "month"
+                  : billingPeriod === "quarterly"
+                    ? "quarter"
+                    : "6 months"}
               </span>
             </div>
           </CardHeader>
@@ -256,7 +281,7 @@ function PricingPageContent() {
                 </li>
               ))}
             </ul>
-            <Button 
+            <Button
               className="w-full"
               onClick={() => handleGetStarted("premium")}
             >
@@ -276,7 +301,7 @@ function PricingPageContent() {
           <CardHeader>
             <CardTitle className="text-2xl">Team</CardTitle>
             <CardDescription>For teams and organizations</CardDescription>
-            
+
             {/* Team Size Input */}
             <div className="mt-4 space-y-2">
               <Label htmlFor="teamSize" className="text-sm">
@@ -314,13 +339,18 @@ function PricingPageContent() {
                   <div className="text-right">
                     <div className="text-2xl font-bold">₹{proTeamPrice}</div>
                     <div className="text-xs text-muted-foreground">
-                      /{billingPeriod === "monthly" ? "month" : billingPeriod === "quarterly" ? "quarter" : "6 months"}
+                      /
+                      {billingPeriod === "monthly"
+                        ? "month"
+                        : billingPeriod === "quarterly"
+                          ? "quarter"
+                          : "6 months"}
                     </div>
                   </div>
                 </div>
-                <Button 
-                  className="w-full mt-2" 
-                  variant="outline" 
+                <Button
+                  className="w-full mt-2"
+                  variant="outline"
                   size="sm"
                   onClick={() => handleGetStarted("proTeam")}
                 >
@@ -338,14 +368,21 @@ function PricingPageContent() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <div className="text-2xl font-bold">₹{premiumTeamPrice}</div>
+                    <div className="text-2xl font-bold">
+                      ₹{premiumTeamPrice}
+                    </div>
                     <div className="text-xs text-muted-foreground">
-                      /{billingPeriod === "monthly" ? "month" : billingPeriod === "quarterly" ? "quarter" : "6 months"}
+                      /
+                      {billingPeriod === "monthly"
+                        ? "month"
+                        : billingPeriod === "quarterly"
+                          ? "quarter"
+                          : "6 months"}
                     </div>
                   </div>
                 </div>
-                <Button 
-                  className="w-full mt-2" 
+                <Button
+                  className="w-full mt-2"
                   size="sm"
                   onClick={() => handleGetStarted("premiumTeam")}
                 >
@@ -380,4 +417,3 @@ export default function PricingPage() {
     </Suspense>
   )
 }
-

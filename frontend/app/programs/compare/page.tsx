@@ -58,7 +58,8 @@ const programData: ProgramComparison[] = [
     stipend: {
       amount: "₹2,13,984 - ₹5,35,200",
       currency: "INR",
-      notes: "Amount varies by project size (175h or 350h) and location (approx. $2,400 - $6,000 USD)",
+      notes:
+        "Amount varies by project size (175h or 350h) and location (approx. $2,400 - $6,000 USD)",
     },
     programFocus: [
       "General Open Source",
@@ -70,7 +71,7 @@ const programData: ProgramComparison[] = [
       steps: [
         "Browse accepted organizations",
         "Discuss project ideas with mentors",
-        "Submit proposal (1-2 pages)",
+        "Submit proposal (10-20 pages)",
         "Mentors review and rank proposals",
         "Google selects final contributors",
       ],
@@ -102,7 +103,8 @@ const programData: ProgramComparison[] = [
     stipend: {
       amount: "₹2,67,600 - ₹5,35,200",
       currency: "INR",
-      notes: "Varies by project and mentorship term (Spring/Summer/Fall) (approx. $3,000 - $6,000 USD)",
+      notes:
+        "Varies by project and mentorship term (Spring/Summer/Fall) (approx. $3,000 - $6,000 USD)",
     },
     programFocus: [
       "Cloud Native Technologies",

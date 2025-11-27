@@ -71,7 +71,7 @@ router.get(
   verifyToken as express.RequestHandler,
   async (req: express.Request, res: Response) => {
     try {
-      console.log("📥 GET /activities endpoint hit");
+      // GET /activities endpoint (reduced logging)
       const authReq = req as AuthRequest;
       if (!authReq.user) {
         console.log("❌ No user in request");

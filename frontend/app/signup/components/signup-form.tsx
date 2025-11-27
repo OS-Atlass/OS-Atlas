@@ -488,16 +488,16 @@ export function SignupForm() {
                   target="_blank"
                 >
                   T&C
-                </Link>
-                {" "}and{" "}
+                </Link>{" "}
+                and{" "}
                 <Link
                   href="/privacy-policy"
                   className="text-primary hover:underline"
                   target="_blank"
                 >
                   Privacy Policy
-                </Link>
-                {" "}apply.
+                </Link>{" "}
+                apply.
               </p>
             )}
 

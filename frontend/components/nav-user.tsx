@@ -42,8 +42,9 @@ export function NavUser({
     ? "/mentor-portal/notifications"
     : "/settings/notifications"
 
-  const handleLogout = async () => {
-    await logout()
+  const handleLogout = () => {
+    // Call logout without awaiting for instant UI response
+    logout()
   }
 
   const getInitials = (name: string) => {

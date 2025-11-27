@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { AuthProvider } from "@/contexts/AuthContext"
 import { ActivityTracker } from "@/components/ActivityTracker"
 import { Toaster } from "@/components/ui/sonner"
+import "@/lib/console-override" // Disable console logging in production
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

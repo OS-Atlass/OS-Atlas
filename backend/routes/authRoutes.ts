@@ -18,6 +18,46 @@ const router = express.Router();
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
 const DEFAULT_AVATAR = "https://api.dicebear.com/7.x/avataaars/svg?seed=";
 
+// Request tracking for debugging excessive requests
+const authRequestTracker = new Map<string, { count: number; lastSeen: number }>();
+const AUTH_REQUEST_TRACKING_WINDOW = 60000; // 1 minute window
+
+// Clean up old tracking entries
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, data] of authRequestTracker.entries()) {
+    if (now - data.lastSeen > AUTH_REQUEST_TRACKING_WINDOW) {
+      authRequestTracker.delete(key);
+    }
+  }
+}, 30000);
+
+// Add request tracking middleware
+router.use((req, res, next) => {
+  const now = Date.now();
+  const trackingKey = `${req.method}:${req.path}:${req.ip}`;
+
+  const existing = authRequestTracker.get(trackingKey);
+  if (existing) {
+    existing.count++;
+    existing.lastSeen = now;
+
+    // Log if we're seeing too many requests
+    if (existing.count > 5) {
+      console.log(
+        `⚠️  AUTH HIGH FREQUENCY: ${trackingKey} - ${existing.count} requests in last minute`
+      );
+    }
+  } else {
+    authRequestTracker.set(trackingKey, { count: 1, lastSeen: now });
+  }
+
+  const freq = existing ? ` (${existing.count}x)` : "";
+  console.log(`🔐 ${req.method} ${req.path}${freq}`);
+
+  next();
+});
+
 router.post("/signup", authLimiter, async (req: Request, res: Response) => {
   try {
     const { email, password, username, wantToBeMentor } = req.body;

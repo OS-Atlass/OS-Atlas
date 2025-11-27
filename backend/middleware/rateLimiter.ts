@@ -25,11 +25,15 @@ export const refreshLimiter = rateLimit({
 
 export const verifyLimiter = rateLimit({
   windowMs: 1 * 60 * 1000, // 1 minute
-  max: isDevelopment ? 100 : 60, // Increased limit for OAuth callbacks (60 per minute)
+  max: isDevelopment ? 200 : 120, // Increased limit for OAuth callbacks (120 per minute)
   message: {
     error: "Too many verification requests, please slow down",
   },
   standardHeaders: true,
   legacyHeaders: false,
   skipSuccessfulRequests: true, // Don't count successful requests
+  skip: (req) => {
+    // Skip rate limiting for health checks
+    return req.path === "/health" || req.path === "/api/health";
+  },
 });

@@ -6,6 +6,7 @@ import User from "../models/User.js";
 import { sendEmail, emailTemplates } from "../utils/emailService.js";
 import { validatePassword } from "../utils/passwordValidator.js";
 import crypto from "crypto";
+import { logger } from "../utils/logger.js";
 
 const router = express.Router();
 
@@ -49,20 +50,59 @@ function redactSensitiveData(obj: any): any {
   return redacted;
 }
 
+// Request tracking for debugging excessive requests
+const requestTracker = new Map<string, { count: number; lastSeen: number }>();
+const REQUEST_TRACKING_WINDOW = 60000; // 1 minute window
+
+// Clean up old tracking entries
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, data] of requestTracker.entries()) {
+    if (now - data.lastSeen > REQUEST_TRACKING_WINDOW) {
+      requestTracker.delete(key);
+    }
+  }
+}, 30000);
+
 // Logging middleware for debugging
 // Only runs in non-production or when DEBUG_AUTH is set
 router.use((req, res, next) => {
   const isDebugMode = process.env.NODE_ENV !== "production" || process.env.DEBUG_AUTH === "true";
+  const now = Date.now();
 
-  // Always log basic request info
-  console.log(`📥 ${req.method} ${req.path}`);
+  // Track requests by endpoint and user
+  const trackingKey = `${req.method}:${req.path}:${req.ip}`;
+
+  const existing = requestTracker.get(trackingKey);
+  if (existing) {
+    existing.count++;
+    existing.lastSeen = now;
+
+    // Log if we're seeing too many requests
+    if (existing.count > 5) {
+      logger.warn(`High frequency requests detected`, {
+        endpoint: trackingKey,
+        count: existing.count,
+      });
+
+      // If we're seeing rapid requests to verify-session, suggest optimization
+      if (req.path === "/verify-session" && existing.count > 3) {
+        logger.debug(`Consider implementing client-side caching for verify-session requests`);
+      }
+    }
+  } else {
+    requestTracker.set(trackingKey, { count: 1, lastSeen: now });
+  }
+
+  // Always log basic request info with frequency
+  const freq = existing ? ` (${existing.count}x)` : "";
+  logger.debug(`${req.method} ${req.path}${freq}`, undefined, { endpoint: req.path });
 
   // Only log detailed headers/body in debug mode
-  if (isDebugMode) {
+  if (isDebugMode && (!existing || existing.count <= 3)) {
     const redactedHeaders = redactSensitiveData(req.headers);
     const redactedBody = redactSensitiveData(req.body);
-    console.log("   Headers:", JSON.stringify(redactedHeaders, null, 2));
-    console.log("   Body:", JSON.stringify(redactedBody, null, 2));
+    logger.debug("Request details", { headers: redactedHeaders, body: redactedBody });
   }
 
   next();
@@ -705,12 +745,15 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
   }
 });
 
+// Note: Authentication responses should not be cached for security reasons
+// Tokens should be validated fresh on each request
+
 // Verify Supabase session and return user
 router.post("/verify-session", verifyLimiter, async (req: Request, res: Response) => {
   try {
     const { access_token, isLogin } = req.body; // isLogin indicates if this is a login attempt (true) or signup (false)
 
-    console.log("verify-session called with isLogin:", isLogin, "type:", typeof isLogin);
+    logger.debug("verify-session called", { isLogin, type: typeof isLogin });
 
     if (!access_token) {
       return res.status(400).json({
@@ -733,7 +776,7 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
     } = await supabaseAdmin.auth.getUser(access_token);
 
     if (error) {
-      console.error("Supabase getUser error:", error);
+      logger.error("Supabase getUser error", error);
       return res.status(401).json({
         error: "Invalid or expired token",
         message: error.message,
@@ -858,14 +901,16 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
     // Determine redirect path based on mentor status
     const redirectPath = user.isMentor ? "/mentor-portal" : "/dashboard";
 
-    res.json({
+    const result = {
       user: userResponse,
       valid: true,
       accessToken,
       refreshToken,
       isNewUser, // Indicate if this is a new user or existing user
       redirectPath, // Include redirect path for mentor users
-    });
+    };
+
+    res.json(result);
   } catch (error: any) {
     console.error("Session verification error:", error);
     console.error("Error stack:", error.stack);

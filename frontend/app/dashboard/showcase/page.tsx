@@ -18,11 +18,7 @@ import {
   updateShowcaseProject,
   ShowcaseProject,
 } from "@/lib/api"
-import { 
-  getCachedShowcase, 
-  saveShowcaseCache,
-  loadShowcaseCache 
-} from "@/lib/showcasePrefetch"
+import { saveShowcaseCache, loadShowcaseCache } from "@/lib/showcasePrefetch"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
@@ -70,10 +66,11 @@ export default function ShowcasePage() {
       setProjects(cached.projects)
       setLoading(false)
       console.log("✅ Instant load from cached showcase data")
-      
+
       // Still fetch fresh data in background if cache is getting old
       const cacheAge = Date.now() - cached.timestamp
-      if (cacheAge > 10 * 60 * 1000) { // Refresh if older than 10 minutes
+      if (cacheAge > 10 * 60 * 1000) {
+        // Refresh if older than 10 minutes
         loadProjects(true) // true = background refresh
       }
     } else {
@@ -109,10 +106,10 @@ export default function ShowcasePage() {
       })
 
       setProjects(data.projects)
-      
+
       // Save to cache for future instant loading
       saveShowcaseCache(data.projects, data.pendingCount)
-      
+
       if (!isBackgroundRefresh) {
         console.log("✅ Showcase data loaded and cached")
       } else {

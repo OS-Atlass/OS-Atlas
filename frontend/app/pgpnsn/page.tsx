@@ -79,7 +79,12 @@ export default function AdminDashboard() {
     const loadStats = async () => {
       try {
         setLoading(true)
-        const [statsData, suggestionsData, showcaseData, mentorApplicationsData] = await Promise.all([
+        const [
+          statsData,
+          suggestionsData,
+          showcaseData,
+          mentorApplicationsData,
+        ] = await Promise.all([
           fetchAdminStats(adminToken),
           fetchAdminSuggestions(adminToken, "pending"),
           fetchAdminShowcaseProjects(adminToken).catch((error) => {

@@ -70,8 +70,9 @@ export function LoginForm() {
       // Otherwise use redirect param, localStorage, or default to dashboard
       const redirectParam = searchParams.get("redirect")
       const storedRedirect = localStorage.getItem("auth_redirect")
-      const redirectPath = data.redirectPath || redirectParam || storedRedirect || "/dashboard"
-      
+      const redirectPath =
+        data.redirectPath || redirectParam || storedRedirect || "/dashboard"
+
       // Clear stored redirect after use
       if (storedRedirect) {
         localStorage.removeItem("auth_redirect")

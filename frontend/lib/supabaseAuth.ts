@@ -12,20 +12,53 @@
 // See: https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html
 
 import { supabase } from "./supabase"
+import { logger } from "./logger"
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
   "http://localhost:4000"
 
-// Token verification cache (30 second TTL)
+// Token verification cache (60 second TTL)
 let tokenVerificationCache: {
   token: string
   result: AuthResponse | null
   expires: number
 } | null = null
 
-const TOKEN_CACHE_TTL = 30 * 1000 // 30 seconds
+const TOKEN_CACHE_TTL = 60 * 1000 // 60 seconds
+
+// Circuit breaker for verification requests
+// eslint-disable-next-line prefer-const
+let verificationCircuitBreaker = {
+  failures: 0,
+  lastFailure: 0,
+  isOpen: false,
+  openUntil: 0,
+}
+
+const MAX_FAILURES = 3
+const CIRCUIT_BREAKER_TIMEOUT = 120000 // 2 minutes
+
+// Global request deduplication
+const pendingRequests = new Map<string, Promise<unknown>>()
+
+function deduplicateRequest<T>(
+  key: string,
+  requestFn: () => Promise<T>
+): Promise<T> {
+  if (pendingRequests.has(key)) {
+    // Deduplicated request - key intentionally not logged to avoid token leakage
+    return pendingRequests.get(key)! as Promise<T>
+  }
+
+  const promise = requestFn().finally(() => {
+    pendingRequests.delete(key)
+  })
+
+  pendingRequests.set(key, promise)
+  return promise
+}
 
 // Rate limiting utilities - prevents rapid consecutive requests
 const RATE_LIMIT_KEY = "supabase_auth_rate_limit"
@@ -505,12 +538,56 @@ export async function verifyToken(): Promise<AuthResponse | null> {
   const token = getToken()
   if (!token) return null
 
+  // Deduplicate verification requests
+  const deduplicationKey = `verify-token-${token?.substring(0, 20)}`
+  return deduplicateRequest(deduplicationKey, async () => {
+    return _verifyTokenInternal(token)
+  })
+}
+
+// Internal verification function
+async function _verifyTokenInternal(
+  token: string
+): Promise<AuthResponse | null> {
+  // Check circuit breaker
+  const now = Date.now()
+  if (
+    verificationCircuitBreaker.isOpen &&
+    now < verificationCircuitBreaker.openUntil
+  ) {
+    console.log("⚠️ Verification circuit breaker is open, using cached data")
+    const cachedUser = localStorage.getItem("user")
+    if (cachedUser) {
+      try {
+        const parsedUser = JSON.parse(cachedUser)
+        return {
+          user: parsedUser,
+          valid: false,
+          cached: true,
+        }
+      } catch {
+        return null
+      }
+    }
+    return null
+  }
+
+  // Reset circuit breaker if timeout has passed
+  if (
+    verificationCircuitBreaker.isOpen &&
+    now >= verificationCircuitBreaker.openUntil
+  ) {
+    verificationCircuitBreaker.isOpen = false
+    verificationCircuitBreaker.failures = 0
+  }
+
   // Check cache first
   if (
     tokenVerificationCache &&
     tokenVerificationCache.token === token &&
     tokenVerificationCache.expires > Date.now()
   ) {
+    console.log("✅ Using cached verification result")
     return tokenVerificationCache.result
   }
 
@@ -549,6 +626,17 @@ export async function verifyToken(): Promise<AuthResponse | null> {
 
       // If verify-session fails, fall through to try backend token verification
       if (response.status === 429) {
+        // Increment circuit breaker failures
+        verificationCircuitBreaker.failures++
+        verificationCircuitBreaker.lastFailure = Date.now()
+        if (verificationCircuitBreaker.failures >= MAX_FAILURES) {
+          verificationCircuitBreaker.isOpen = true
+          verificationCircuitBreaker.openUntil =
+            Date.now() + CIRCUIT_BREAKER_TIMEOUT
+          console.log(
+            "🚨 Verification circuit breaker opened due to rate limiting"
+          )
+        }
         throw new Error("429 Too Many Requests")
       }
     }
@@ -576,6 +664,9 @@ export async function verifyToken(): Promise<AuthResponse | null> {
           if (data.accessToken) {
             setToken(data.accessToken)
           }
+          // Reset circuit breaker on success
+          verificationCircuitBreaker.failures = 0
+          verificationCircuitBreaker.isOpen = false
           // Cache the result
           tokenVerificationCache = {
             token,
@@ -666,29 +757,37 @@ export async function verifyToken(): Promise<AuthResponse | null> {
 export async function logout(): Promise<void> {
   const token = getToken()
 
-  // Clear token verification cache
+  // Clear token verification cache immediately
   tokenVerificationCache = null
 
-  try {
-    // Logout from Supabase
-    if (supabase) {
-      await supabase.auth.signOut()
-    }
+  // Clear local data immediately for instant UI response
+  removeToken()
+  clearRateLimitState()
 
-    // Logout from backend
-    await fetch(`${API_BASE_URL}/api/auth/logout`, {
+  // Perform server-side cleanup in background (non-blocking)
+  Promise.allSettled([
+    // Logout from Supabase in background
+    supabase ? supabase.auth.signOut() : Promise.resolve(),
+    // Logout from backend in background
+    fetch(`${API_BASE_URL}/api/auth/logout`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,
       },
+      signal: AbortSignal.timeout(3000), // 3 second timeout
+    }).catch(() => {
+      // Silently handle logout errors - user is already logged out locally
+    }),
+  ])
+    .then(() => {
+      logger.debug("✅ Background logout cleanup completed")
     })
-  } catch {
-    // Silently handle logout errors
-  } finally {
-    removeToken()
-    // Clear rate limit state on logout
-    clearRateLimitState()
-  }
+    .catch(() => {
+      // Ignore background cleanup errors
+      logger.debug(
+        "⚠️ Background logout cleanup had some errors (user still logged out)"
+      )
+    })
 }
 
 // Export clearRateLimitState for external use if needed
