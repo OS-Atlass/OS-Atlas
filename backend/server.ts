@@ -27,6 +27,8 @@ const analyticsRoutes = (await import("./routes/analyticsRoutes.js")).default;
 const adminRoutes = (await import("./routes/adminRoutes.js")).default;
 const adminAuthRoutes = (await import("./routes/adminAuthRoutes.js")).default;
 const mentorRoutes = (await import("./routes/mentorRoutes.js")).default;
+const notificationRoutes = (await import("./routes/notificationRoutes.js")).default;
+const webhookRoutes = (await import("./routes/webhookRoutes.js")).default;
 
 const app: Express = express();
 
@@ -160,6 +162,8 @@ app.use("/api/analytics", analyticsRoutes);
 app.use("/api/admin-auth", adminAuthRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/mentor", mentorRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/webhooks", webhookRoutes);
 
 const PORT = process.env.PORT || 4000;
 
