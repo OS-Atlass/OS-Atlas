@@ -37,10 +37,12 @@ export function NavUser({
 
   // Determine base path for account and notifications links
   const isMentorPortal = pathname?.startsWith("/mentor-portal")
-  const accountPath = isMentorPortal ? "/mentor-portal/account" : "/settings"
+  const accountPath = isMentorPortal
+    ? "/mentor-portal/account"
+    : "/settings/account"
   const notificationsPath = isMentorPortal
     ? "/mentor-portal/notifications"
-    : "/settings/notifications"
+    : "/dashboard/settings/alerts"
 
   const handleLogout = async () => {
     await logout()

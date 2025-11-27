@@ -29,6 +29,7 @@ const adminAuthRoutes = (await import("./routes/adminAuthRoutes.js")).default;
 const mentorRoutes = (await import("./routes/mentorRoutes.js")).default;
 const notificationRoutes = (await import("./routes/notificationRoutes.js")).default;
 const webhookRoutes = (await import("./routes/webhookRoutes.js")).default;
+const creditCardRoutes = (await import("./routes/creditCardRoutes.js")).default;
 
 const app: Express = express();
 
@@ -164,6 +165,7 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/mentor", mentorRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/webhooks", webhookRoutes);
+app.use("/api/credit-cards", creditCardRoutes);
 
 const PORT = process.env.PORT || 4000;
 

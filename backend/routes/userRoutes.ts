@@ -105,4 +105,334 @@ router.get(
   }
 );
 
+// PUT /user/profile - Update user profile
+router.put(
+  "/profile",
+  verifyToken as express.RequestHandler,
+  async (req: express.Request, res: Response) => {
+    try {
+      const authReq = req as AuthRequest;
+      if (!authReq.user) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const { username, email, avatar } = req.body;
+      const userId = authReq.user.id;
+
+      // Find the user
+      const user = await User.findById(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Check if username is already taken by another user
+      if (username && username !== user.username) {
+        const existingUser = await User.findOne({
+          username,
+          _id: { $ne: userId },
+        });
+        if (existingUser) {
+          return res.status(400).json({
+            message: "Username already taken",
+          });
+        }
+      }
+
+      // Check if email is already taken by another user
+      if (email && email !== user.email) {
+        const existingUser = await User.findOne({
+          email: email.toLowerCase(),
+          _id: { $ne: userId },
+        });
+        if (existingUser) {
+          return res.status(400).json({
+            message: "Email already taken",
+          });
+        }
+      }
+
+      // Update allowed fields
+      if (username !== undefined) user.username = username;
+      if (email !== undefined) user.email = email.toLowerCase();
+      if (avatar !== undefined) user.avatar = avatar;
+
+      await user.save();
+
+      // Return updated user without sensitive fields
+      const updatedUser = await User.findById(userId).select(
+        "-password -refreshToken -passwordResetToken -passwordResetOTP -githubAccessToken -googleCalendarAccessToken -googleCalendarRefreshToken"
+      );
+
+      res.json({
+        message: "Profile updated successfully",
+        user: updatedUser,
+      });
+    } catch (error: any) {
+      console.error("Error updating profile:", error);
+      res.status(500).json({
+        message: "Error updating profile",
+        error: error.message,
+      });
+    }
+  }
+);
+
+// GET /user/account-settings - Get account settings
+router.get(
+  "/account-settings",
+  verifyToken as express.RequestHandler,
+  async (req: express.Request, res: Response) => {
+    try {
+      const authReq = req as AuthRequest;
+      if (!authReq.user) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const user = await User.findById(authReq.user.id).select(
+        "username fullName email avatar provider isEmailVerified isMentor googleCalendarConnected createdAt updatedAt totalActiveTime"
+      );
+
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      res.json({
+        user: {
+          ...user.toObject(),
+          totalActiveTimeFormatted: formatActiveTime(user.totalActiveTime || 0),
+        },
+      });
+    } catch (error: any) {
+      console.error("Error fetching account settings:", error);
+      res.status(500).json({
+        message: "Error fetching account settings",
+        error: error.message,
+      });
+    }
+  }
+);
+
+// GET /user/github-profile - Fetch GitHub profile data
+router.get(
+  "/github-profile",
+  verifyToken as express.RequestHandler,
+  async (req: express.Request, res: Response) => {
+    try {
+      const authReq = req as AuthRequest;
+      if (!authReq.user) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const user = await User.findById(authReq.user.id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      if (user.provider !== "github" || !user.githubAccessToken) {
+        return res.status(400).json({
+          message: "GitHub profile data not available for this user",
+        });
+      }
+
+      // Decrypt GitHub token
+      const githubToken = user.decryptGitHubToken();
+      if (!githubToken) {
+        return res.status(400).json({
+          message: "GitHub access token not available",
+        });
+      }
+
+      // Fetch GitHub user data
+      const githubResponse = await fetch("https://api.github.com/user", {
+        headers: {
+          Authorization: `token ${githubToken}`,
+          Accept: "application/vnd.github.v3+json",
+          "User-Agent": "OS-Atlas",
+        },
+      });
+
+      if (!githubResponse.ok) {
+        throw new Error("Failed to fetch GitHub profile");
+      }
+
+      const githubData = (await githubResponse.json()) as {
+        name?: string;
+        bio?: string;
+        location?: string;
+        company?: string;
+        blog?: string;
+        public_repos: number;
+        followers: number;
+        following: number;
+        created_at: string;
+      };
+
+      // Update user with GitHub data if available
+      if (githubData.name && githubData.name !== user.fullName) {
+        user.fullName = githubData.name;
+        await user.save();
+      }
+
+      res.json({
+        fullName: githubData.name,
+        bio: githubData.bio,
+        location: githubData.location,
+        company: githubData.company,
+        blog: githubData.blog,
+        publicRepos: githubData.public_repos,
+        followers: githubData.followers,
+        following: githubData.following,
+        createdAt: githubData.created_at,
+      });
+    } catch (error: any) {
+      console.error("Error fetching GitHub profile:", error);
+      res.status(500).json({
+        message: "Error fetching GitHub profile",
+        error: error.message,
+      });
+    }
+  }
+);
+
+// PUT /user/oauth-profile - Update profile for OAuth users (limited fields)
+router.put(
+  "/oauth-profile",
+  verifyToken as express.RequestHandler,
+  async (req: express.Request, res: Response) => {
+    try {
+      const authReq = req as AuthRequest;
+      if (!authReq.user) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const { avatar, fullName } = req.body;
+      const userId = authReq.user.id;
+
+      const user = await User.findById(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // For OAuth users, only allow updating avatar and fullName
+      if (user.provider !== "local") {
+        if (avatar !== undefined) user.avatar = avatar;
+        if (fullName !== undefined) user.fullName = fullName;
+
+        await user.save();
+
+        const updatedUser = await User.findById(userId).select(
+          "-password -refreshToken -passwordResetToken -passwordResetOTP -githubAccessToken -googleCalendarAccessToken -googleCalendarRefreshToken"
+        );
+
+        res.json({
+          message: "Profile updated successfully",
+          user: updatedUser,
+        });
+      } else {
+        res.status(400).json({
+          message: "Use /user/profile endpoint for local users",
+        });
+      }
+    } catch (error: any) {
+      console.error("Error updating OAuth profile:", error);
+      res.status(500).json({
+        message: "Error updating OAuth profile",
+        error: error.message,
+      });
+    }
+  }
+);
+
+// PUT /user/change-password - Change password for local users
+router.put(
+  "/change-password",
+  verifyToken as express.RequestHandler,
+  async (req: express.Request, res: Response) => {
+    try {
+      const authReq = req as AuthRequest;
+      if (!authReq.user) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const { currentPassword, newPassword } = req.body;
+      const userId = authReq.user.id;
+
+      // Validate required fields
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({
+          message: "Current password and new password are required",
+        });
+      }
+
+      // Find the user with password field
+      const user = await User.findById(userId).select("+password");
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Only allow password change for local users
+      if (user.provider !== "local") {
+        return res.status(400).json({
+          message: "Password change is only available for email signup users",
+        });
+      }
+
+      // Check if user has a password (should have for local users)
+      if (!user.password) {
+        return res.status(400).json({
+          message: "No password set for this account",
+        });
+      }
+
+      // Verify current password
+      const isCurrentPasswordValid = await user.comparePassword(currentPassword);
+      if (!isCurrentPasswordValid) {
+        return res.status(400).json({
+          message: "Current password is incorrect",
+        });
+      }
+
+      // Validate new password strength
+      if (newPassword.length < 8) {
+        return res.status(400).json({
+          message: "New password must be at least 8 characters long",
+        });
+      }
+
+      // Check if new password is different from current
+      const isSamePassword = await user.comparePassword(newPassword);
+      if (isSamePassword) {
+        return res.status(400).json({
+          message: "New password must be different from current password",
+        });
+      }
+
+      // Update password (will be hashed in pre-save hook)
+      user.password = newPassword;
+      await user.save();
+
+      res.json({
+        message: "Password changed successfully",
+      });
+    } catch (error: any) {
+      console.error("Error changing password:", error);
+      res.status(500).json({
+        message: "Error changing password",
+        error: error.message,
+      });
+    }
+  }
+);
+
+// Helper function to format active time
+function formatActiveTime(seconds: number): string {
+  if (seconds < 60) return `${seconds}s`;
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
+  if (seconds < 86400)
+    return `${Math.floor(seconds / 3600)}h ${Math.floor((seconds % 3600) / 60)}m`;
+  const days = Math.floor(seconds / 86400);
+  const hours = Math.floor((seconds % 86400) / 3600);
+  return `${days}d ${hours}h`;
+}
+
 export default router;

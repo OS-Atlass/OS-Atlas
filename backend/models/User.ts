@@ -8,6 +8,7 @@ export interface IUser extends Document {
   githubAccessToken?: string; // GitHub OAuth access token (encrypted in DB)
   googleId?: string;
   username: string;
+  fullName?: string; // Full name from OAuth provider
   avatar: string;
   email: string;
   password?: string;
@@ -55,6 +56,7 @@ const userSchema = new Schema<IUser>(
       unique: true,
     },
     username: { type: String, required: true, unique: true },
+    fullName: { type: String }, // Full name from OAuth provider
     avatar: { type: String, required: true },
     email: { type: String, required: true, unique: true, lowercase: true },
     password: {
