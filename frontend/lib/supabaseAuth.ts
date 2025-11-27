@@ -48,7 +48,7 @@ function deduplicateRequest<T>(
 ): Promise<T> {
   if (pendingRequests.has(key)) {
     console.log(`🔄 Deduplicating request: ${key}`)
-    return pendingRequests.get(key)!
+    return pendingRequests.get(key)! as Promise<T>
   }
 
   const promise = requestFn().finally(() => {
@@ -758,7 +758,7 @@ export async function logout(): Promise<void> {
 
   // Clear token verification cache immediately
   tokenVerificationCache = null
-  
+
   // Clear local data immediately for instant UI response
   removeToken()
   clearRateLimitState()
@@ -776,13 +776,17 @@ export async function logout(): Promise<void> {
       signal: AbortSignal.timeout(3000), // 3 second timeout
     }).catch(() => {
       // Silently handle logout errors - user is already logged out locally
+    }),
+  ])
+    .then(() => {
+      console.log("✅ Background logout cleanup completed")
     })
-  ]).then(() => {
-    console.log("✅ Background logout cleanup completed")
-  }).catch(() => {
-    // Ignore background cleanup errors
-    console.log("⚠️ Background logout cleanup had some errors (user still logged out)")
-  })
+    .catch(() => {
+      // Ignore background cleanup errors
+      console.log(
+        "⚠️ Background logout cleanup had some errors (user still logged out)"
+      )
+    })
 }
 
 // Export clearRateLimitState for external use if needed

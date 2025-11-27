@@ -206,7 +206,7 @@ export default function WishlistPage() {
               Start adding organizations you&apos;re interested in!
             </p>
             <button
-              onClick={() => router.push('/dashboard/organizations')}
+              onClick={() => router.push("/dashboard/organizations")}
               className="inline-block px-6 py-3 bg-[#1A1528] border border-white/5 hover:border-white/10 text-white rounded-xl font-medium transition-all hover:bg-[#1A1528]/80"
             >
               Explore Organizations

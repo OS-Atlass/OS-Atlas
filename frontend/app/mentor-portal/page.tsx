@@ -42,7 +42,7 @@ export default function MentorPortalPage() {
         const [sessionsRes, slotsRes] = (await Promise.race([
           Promise.all([getSessions(token, "mentor"), getMentorSlots(token)]),
           timeoutPromise,
-        ])) as [unknown, unknown]
+        ])) as [{ sessions: Session[] }, { slots: Slot[] }]
 
         setSessions(sessionsRes.sessions || [])
         setSlots(slotsRes.slots || [])

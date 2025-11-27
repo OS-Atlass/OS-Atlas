@@ -48,7 +48,7 @@ if (typeof window !== "undefined" && process.env.NODE_ENV === "production") {
 
   // Add a notice that console is disabled
   if (typeof window !== "undefined") {
-    ;(window as Record<string, unknown>).__CONSOLE_DISABLED__ = true
+    ;(window as unknown as Record<string, unknown>).__CONSOLE_DISABLED__ = true
     originalConsole.info(
       "%c🔒 Console logging disabled in production for security",
       "color: #ff6b6b; font-weight: bold; font-size: 14px;"
