@@ -63,7 +63,7 @@ export default function SettingsPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Bell className="h-5 w-5" />
-              Notifications
+              Alerts
             </CardTitle>
             <CardDescription>
               Configure email alerts and notification preferences
@@ -72,7 +72,7 @@ export default function SettingsPage() {
           <CardContent>
             <Link href="/dashboard/settings/alerts">
               <Button className="w-full justify-between" variant="outline">
-                Manage Notifications
+                Manage Alerts
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>

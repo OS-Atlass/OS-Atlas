@@ -11,8 +11,8 @@ import {
   Award,
   TrendingUp,
   Heart,
-  Bell,
   Users,
+  type LucideIcon,
 } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
@@ -75,13 +75,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     },
   ]
 
-  const navSecondary = [
-    {
-      title: "Alerts",
-      url: "/dashboard/settings/alerts",
-      icon: Bell,
-    },
-  ]
+  const navSecondary: { title: string; url: string; icon: LucideIcon }[] = []
 
   const userData = user
     ? {
