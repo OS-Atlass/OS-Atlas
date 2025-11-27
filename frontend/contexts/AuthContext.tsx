@@ -18,6 +18,7 @@ import {
   logout as authLogout,
 } from "@/lib/supabaseAuth"
 import { backgroundPrefetchStatistics } from "@/lib/statisticsPrefetch"
+import { logger } from "@/lib/logger"
 import { backgroundPrefetchWishlist } from "@/lib/wishlistPrefetch"
 import { backgroundPrefetchShowcase } from "@/lib/showcasePrefetch"
 import { backgroundPrefetchOrganizations } from "@/lib/organizationsPrefetch"
@@ -70,14 +71,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const parsedUser = JSON.parse(cachedUser)
         setUser(parsedUser)
-        console.log(
-          "✅ AuthContext: Loaded cached user immediately:",
-          parsedUser.username
-        )
+        logger.debug("Loaded cached user immediately")
         // Note: Don't set loading to false here - let checkAuth handle it
         // This ensures verification still happens in the background
       } catch (e) {
-        console.error("Failed to parse cached user:", e)
+        logger.error("Failed to parse cached user", e)
       }
     }
   }, [])
@@ -86,7 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (force = false) => {
       // Prevent multiple simultaneous verification attempts
       if (isVerifying.current && !force) {
-        console.log("⏸️ AuthContext: Verification already in progress, skipping")
+        logger.debug("Verification already in progress, skipping")
         return
       }
 
@@ -104,7 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           console.log("✅ AuthContext: Using cached user for local auth")
           // Still verify in background if not throttled
         } catch (e) {
-          console.error("Failed to parse cached user:", e)
+          logger.error("Failed to parse cached user", e)
         }
       }
 
@@ -126,7 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setAuthStatus("cached")
           console.log("✅ AuthContext: Set user from cache before verification")
         } catch (e) {
-          console.error("Failed to parse cached user:", e)
+          logger.error("Failed to parse cached user", e)
         }
       }
 
@@ -220,10 +218,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
           if (response) {
             if (response.valid) {
-              console.log(
-                "✅ AuthContext: Token valid, user:",
-                response.user.username
-              )
+              logger.debug("Token valid, user authenticated")
               setUser(response.user)
               setAuthStatus("valid")
               // Store user for persistence
@@ -231,10 +226,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               hasVerifiedOnce.current = true
             } else if (response.cached) {
               // Unverified cached user - use it but log warning
-              console.warn(
-                "⚠️ AuthContext: Using unverified cached user data:",
-                response.user.username
-              )
+              logger.warn("Using unverified cached user data")
               setUser(response.user)
               setAuthStatus("cached")
               // Store user for persistence (but it's unverified)
@@ -276,7 +268,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                   "✅ AuthContext: Using cached user due to rate limit"
                 )
               } catch (e) {
-                console.error("Failed to parse cached user:", e)
+                logger.error("Failed to parse cached user", e)
               }
             }
           } else {

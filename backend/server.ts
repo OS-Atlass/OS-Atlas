@@ -10,6 +10,9 @@ import path from "path";
 // Load environment variables first
 dotenv.config();
 
+// Secure console logging in production
+import "./utils/console-override.js";
+
 // Dynamic imports to ensure env vars are loaded
 const passport = (await import("./config/passport.js")).default;
 const healthRoutes = (await import("./routes/healthRoutes.js")).default;
@@ -51,24 +54,25 @@ app.use(
     origin: (origin, callback) => {
       // Allow requests with no origin (like mobile apps or curl requests)
       if (!origin) {
-        console.log("CORS: Request with no origin, allowing");
+        // console.log("CORS: Request with no origin, allowing");
         return callback(null, true);
       }
 
-      console.log(`CORS: Checking origin: ${origin}`);
-      console.log(`CORS: Allowed origins:`, allowedOrigins);
+      // Reduced CORS logging to prevent spam
+      // console.log(`CORS: Checking origin: ${origin}`);
+      // console.log(`CORS: Allowed origins:`, allowedOrigins);
 
       // Check if origin is in allowed list
       if (allowedOrigins.includes(origin)) {
-        console.log(`CORS: Origin ${origin} is allowed`);
+        // console.log(`CORS: Origin ${origin} is allowed`);
         callback(null, true);
       } else {
         // For development, allow localhost variations
         if (origin.startsWith("http://localhost:") || origin.startsWith("https://localhost:")) {
-          console.log(`CORS: Localhost origin ${origin} is allowed`);
+          // console.log(`CORS: Localhost origin ${origin} is allowed`);
           callback(null, true);
         } else {
-          console.log(`CORS: Origin ${origin} is NOT allowed`);
+          console.log(`CORS: Origin ${origin} is NOT allowed`); // Keep this for security
           callback(new Error(`Not allowed by CORS: ${origin}`));
         }
       }

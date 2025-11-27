@@ -291,7 +291,7 @@ router.get("/prs", authMiddleware, async (req: AuthRequest, res: Response) => {
       console.log(`Fetching PRs for authenticated user: ${verifiedUsername}`);
       prsData = await githubRequest(prsUrl, userAccessToken || undefined, false, forceRefresh);
     } else {
-      console.log(`Fetching PRs for user: ${verifiedUsername}`);
+      // Reduced logging to prevent spam
       prsData = await githubRequest(prsUrl, undefined, false, forceRefresh);
     }
 
@@ -438,7 +438,7 @@ router.get("/issues/opened", authMiddleware, async (req: AuthRequest, res: Respo
 
     // Fetch all issues opened by the user
     const issuesUrl = `${GITHUB_API_BASE}/search/issues?q=author:${verifiedUsername}+type:issue&sort=updated&order=desc&per_page=100`;
-    console.log(`Fetching opened issues for user: ${verifiedUsername}`);
+    // Reduced logging to prevent spam
     const issuesData = await githubRequest(
       issuesUrl,
       userAccessToken || undefined,
@@ -570,7 +570,7 @@ router.get("/issues/assigned", authMiddleware, async (req: AuthRequest, res: Res
 
     // Fetch all issues assigned to the user
     const issuesUrl = `${GITHUB_API_BASE}/search/issues?q=assignee:${verifiedUsername}+type:issue&sort=updated&order=desc&per_page=100`;
-    console.log(`Fetching assigned issues for user: ${verifiedUsername}`);
+    // Reduced logging to prevent spam
     const issuesData = await githubRequest(
       issuesUrl,
       userAccessToken || undefined,

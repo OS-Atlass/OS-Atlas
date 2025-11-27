@@ -4,6 +4,20 @@ import { verifyAccessToken } from "../utils/tokenUtils.js";
 import { supabaseAdmin } from "../config/supabase.js";
 import User from "../models/User.js";
 
+// Token verification cache to prevent repeated JWT verifications
+const tokenCache = new Map<string, { userId: string; expires: number }>();
+const TOKEN_CACHE_TTL = 300000; // 5 minutes
+
+// Clean up expired tokens every 10 minutes
+setInterval(() => {
+  const now = Date.now();
+  for (const [token, data] of tokenCache.entries()) {
+    if (now > data.expires) {
+      tokenCache.delete(token);
+    }
+  }
+}, 600000);
+
 export interface AuthRequest extends Request {
   user?: {
     _id?: string;
@@ -27,10 +41,33 @@ export const authMiddleware = async (
 
   const token = authHeader.split(" ")[1];
 
+  // Check cache first to avoid repeated JWT verifications
+  const tokenKey = token.substring(0, 32); // Use first 32 chars as key
+  const cached = tokenCache.get(tokenKey);
+  const now = Date.now();
+  
+  if (cached && now < cached.expires) {
+    // Use cached result - no logging to reduce spam
+    (req as AuthRequest).user = { _id: cached.userId, id: cached.userId };
+    next();
+    return;
+  }
+
   // Try JWT token verification first (backend generates JWT tokens)
   try {
     const decoded = verifyAccessToken(token);
-    console.log("✅ JWT token verified, user ID:", decoded.id);
+    
+    // Cache the successful verification
+    tokenCache.set(tokenKey, {
+      userId: decoded.id,
+      expires: now + TOKEN_CACHE_TTL
+    });
+    
+    // Only log on first verification, not on cached hits
+    if (!cached) {
+      console.log("✅ JWT token verified, user ID:", decoded.id);
+    }
+    
     (req as AuthRequest).user = { _id: decoded.id, id: decoded.id };
     next();
     return;
@@ -95,9 +132,27 @@ export const verifyToken = (req: Request, res: Response, next: NextFunction): vo
   }
 
   const token = authHeader.split(" ")[1];
+  
+  // Check cache first
+  const tokenKey = token.substring(0, 32);
+  const cached = tokenCache.get(tokenKey);
+  const now = Date.now();
+  
+  if (cached && now < cached.expires) {
+    (req as AuthRequest).user = { id: cached.userId };
+    next();
+    return;
+  }
 
   try {
     const decoded = verifyAccessToken(token);
+    
+    // Cache the successful verification
+    tokenCache.set(tokenKey, {
+      userId: decoded.id,
+      expires: now + TOKEN_CACHE_TTL
+    });
+    
     (req as AuthRequest).user = { id: decoded.id };
     next();
   } catch {

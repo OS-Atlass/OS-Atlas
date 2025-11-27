@@ -6,6 +6,7 @@ import User from "../models/User.js";
 import { sendEmail, emailTemplates } from "../utils/emailService.js";
 import { validatePassword } from "../utils/passwordValidator.js";
 import crypto from "crypto";
+import { logger } from "../utils/logger.js";
 
 const router = express.Router();
 
@@ -80,11 +81,14 @@ router.use((req, res, next) => {
     
     // Log if we're seeing too many requests
     if (existing.count > 5) {
-      console.log(`⚠️  HIGH FREQUENCY: ${trackingKey} - ${existing.count} requests in last minute`);
+      logger.warn(`High frequency requests detected`, { 
+        endpoint: trackingKey, 
+        count: existing.count 
+      });
       
       // If we're seeing rapid requests to verify-session, suggest optimization
       if (req.path === '/verify-session' && existing.count > 3) {
-        console.log(`💡 SUGGESTION: Consider implementing client-side caching for verify-session requests`);
+        logger.debug(`Consider implementing client-side caching for verify-session requests`);
       }
     }
   } else {
@@ -93,14 +97,13 @@ router.use((req, res, next) => {
 
   // Always log basic request info with frequency
   const freq = existing ? ` (${existing.count}x)` : '';
-  console.log(`📥 ${req.method} ${req.path}${freq}`);
+  logger.debug(`${req.method} ${req.path}${freq}`, undefined, { endpoint: req.path });
 
   // Only log detailed headers/body in debug mode
   if (isDebugMode && (!existing || existing.count <= 3)) {
     const redactedHeaders = redactSensitiveData(req.headers);
     const redactedBody = redactSensitiveData(req.body);
-    console.log("   Headers:", JSON.stringify(redactedHeaders, null, 2));
-    console.log("   Body:", JSON.stringify(redactedBody, null, 2));
+    logger.debug("Request details", { headers: redactedHeaders, body: redactedBody });
   }
 
   next();
@@ -762,7 +765,7 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
   try {
     const { access_token, isLogin } = req.body; // isLogin indicates if this is a login attempt (true) or signup (false)
 
-    console.log("verify-session called with isLogin:", isLogin, "type:", typeof isLogin);
+    logger.debug("verify-session called", { isLogin, type: typeof isLogin });
 
     // Create cache key based on token, login type, and IP for better deduplication
     const cacheKey = `${access_token?.substring(0, 20)}_${isLogin}_${req.ip}`;
@@ -771,7 +774,7 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
     // Check if we have a recent response for this exact request
     const cached = verifySessionCache.get(cacheKey);
     if (cached && (now - cached.timestamp) < VERIFY_CACHE_TTL) {
-      console.log("🔄 Returning cached verify-session response (30s cache)");
+      logger.debug("Returning cached verify-session response");
       return res.json(cached.result);
     }
 
@@ -796,7 +799,7 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
     } = await supabaseAdmin.auth.getUser(access_token);
 
     if (error) {
-      console.error("Supabase getUser error:", error);
+      logger.error("Supabase getUser error", error);
       return res.status(401).json({
         error: "Invalid or expired token",
         message: error.message,

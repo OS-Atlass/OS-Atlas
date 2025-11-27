@@ -51,7 +51,7 @@ router.get("/", async (req: Request, res: Response) => {
         try {
           const decoded = verifyAccessToken(token);
           userId = decoded.id;
-          console.log(`[Showcase] User authenticated via JWT: ${userId}`);
+          // User authenticated via JWT (reduced logging)
         } catch {
           // JWT failed, try Supabase
           const { supabaseAdmin } = await import("../config/supabase.js");
@@ -73,7 +73,7 @@ router.get("/", async (req: Request, res: Response) => {
                   user._id instanceof mongoose.Types.ObjectId
                     ? user._id.toString()
                     : String(user._id);
-                console.log(`[Showcase] User authenticated via Supabase: ${userId}`);
+                // User authenticated via Supabase (reduced logging)
               } else {
                 console.warn(
                   `[Showcase] Supabase user found but no matching User record: ${supabaseUser.email}`
