@@ -1,14 +1,10 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import Link from "next/link"
 import { backgroundPrefetchStatistics } from "@/lib/statisticsPrefetch"
-import { backgroundPrefetchWishlist } from "@/lib/wishlistPrefetch"
-import { backgroundPrefetchShowcase } from "@/lib/showcasePrefetch"
 import { backgroundPrefetchOrganizations } from "@/lib/organizationsPrefetch"
-import { backgroundPrefetchAnalytics } from "@/lib/analyticsPrefetch"
-import { backgroundPrefetchAlerts } from "@/lib/alertsPrefetch"
 import {
   getCachedDashboardStats,
   fetchDashboardStats,
@@ -27,6 +23,7 @@ import {
   Target,
   Users,
 } from "lucide-react"
+import { logger } from "@/lib/logger"
 
 interface DashboardStats {
   wishlistCount: number
@@ -42,62 +39,21 @@ export default function DashboardPage() {
   })
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    // Load cached dashboard stats immediately for instant display
-    const cachedStats = getCachedDashboardStats()
-    if (cachedStats) {
-      console.log("📊 Loading dashboard stats from cache")
-      setStats(cachedStats)
-      setLoading(false)
-    }
+  // Use ref to avoid callback recreation on stats changes
+  const statsRef = useRef(stats)
+  statsRef.current = stats
 
-    if (authLoading) {
-      return
-    }
-
-    if (isAuthenticated) {
-      loadDashboardStats()
-
-      // Start prefetching all dashboard data in background immediately (no delay)
-      const token = localStorage.getItem("auth_token")
-      if (token) {
-        // Use requestIdleCallback for non-blocking prefetch
-        if ("requestIdleCallback" in window) {
-          requestIdleCallback(
-            () => {
-              backgroundPrefetchStatistics()
-              backgroundPrefetchWishlist(token)
-              backgroundPrefetchShowcase(token)
-              backgroundPrefetchOrganizations()
-              backgroundPrefetchAnalytics(token)
-              backgroundPrefetchAlerts(token)
-            },
-            { timeout: 2000 }
-          )
-        } else {
-          setTimeout(() => {
-            backgroundPrefetchStatistics()
-            backgroundPrefetchWishlist(token)
-            backgroundPrefetchShowcase(token)
-            backgroundPrefetchOrganizations()
-            backgroundPrefetchAnalytics(token)
-            backgroundPrefetchAlerts(token)
-          }, 500)
-        }
-      }
-    } else {
-      setLoading(false)
-    }
-  }, [isAuthenticated, authLoading])
-
-  const loadDashboardStats = async () => {
+  const loadDashboardStats = useCallback(async () => {
     const token = localStorage.getItem("auth_token")
     if (!token) return
 
     try {
       // Check if we already have cached data loaded
       const cachedStats = getCachedDashboardStats()
-      if (cachedStats && (stats.wishlistCount > 0 || stats.alertsCount > 0)) {
+      if (
+        cachedStats &&
+        (statsRef.current.wishlistCount > 0 || statsRef.current.alertsCount > 0)
+      ) {
         // We already have cache loaded, just check if we need background refresh
         const cacheAge =
           Date.now() - (loadDashboardStatsCache()?.timestamp || 0)
@@ -117,25 +73,64 @@ export default function DashboardPage() {
 
       // If we have cache but no stats loaded yet, load from cache
       if (cachedStats) {
-        console.log("📊 Loading dashboard stats from cache")
+        logger.debug("Loading dashboard stats from cache")
         setStats(cachedStats)
         setLoading(false)
         return
       }
 
-      // If no cache, show loading and fetch data
-      if (!cachedStats) {
-        setLoading(true)
-      }
+      // If no cache, don't show loading - fetch in background
+      // This prevents the loading spinner and shows UI immediately
 
       const freshStats = await fetchDashboardStats(token)
       setStats(freshStats)
     } catch (error) {
-      console.error("Error loading dashboard stats:", error)
+      logger.error("Error loading dashboard stats", error)
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    // Load cached dashboard stats immediately for instant display
+    const cachedStats = getCachedDashboardStats()
+    if (cachedStats) {
+      logger.debug("Loading dashboard stats from cache")
+      setStats(cachedStats)
+      setLoading(false)
+    } else {
+      // If no cache, show loading but don't block UI
+      setLoading(false) // Show UI immediately, load data in background
+    }
+
+    if (authLoading) {
+      return
+    }
+
+    if (isAuthenticated) {
+      // Load dashboard stats in background (non-blocking)
+      loadDashboardStats()
+
+      // Minimal prefetching - let AuthContext handle the rest
+      const token = localStorage.getItem("auth_token")
+      if (token && !cachedStats) {
+        // Only prefetch if we don't have cached data
+        // Use requestIdleCallback for truly non-blocking prefetch
+        if ("requestIdleCallback" in window) {
+          requestIdleCallback(
+            () => {
+              // Only prefetch the most critical data
+              backgroundPrefetchStatistics()
+              backgroundPrefetchOrganizations()
+            },
+            { timeout: 5000 } // Longer timeout to avoid blocking
+          )
+        }
+      }
+    } else {
+      setLoading(false)
+    }
+  }, [isAuthenticated, authLoading, loadDashboardStats])
 
   const quickLinks = [
     {

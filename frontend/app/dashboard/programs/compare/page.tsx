@@ -56,9 +56,10 @@ const programData: ProgramComparison[] = [
       "Can participate multiple times",
     ],
     stipend: {
-      amount: "$2,400 - $6,000",
-      currency: "USD",
-      notes: "Amount varies by project size (175h or 350h) and location",
+      amount: "₹2,13,984 - ₹5,35,200",
+      currency: "INR",
+      notes:
+        "Amount varies by project size (175h or 350h) and location (approx. $2,400 - $6,000 USD)",
     },
     programFocus: [
       "General Open Source",
@@ -100,9 +101,10 @@ const programData: ProgramComparison[] = [
       "Can participate multiple times",
     ],
     stipend: {
-      amount: "$3,000 - $6,000",
-      currency: "USD",
-      notes: "Varies by project and mentorship term (Spring/Summer/Fall)",
+      amount: "₹2,67,600 - ₹5,35,200",
+      currency: "INR",
+      notes:
+        "Varies by project and mentorship term (Spring/Summer/Fall) (approx. $3,000 - $6,000 USD)",
     },
     programFocus: [
       "Cloud Native Technologies",
@@ -145,10 +147,10 @@ const programData: ProgramComparison[] = [
       "Bitcoin/cryptocurrency interest required",
     ],
     stipend: {
-      amount: "$3,000 - $6,000",
-      currency: "USD",
+      amount: "₹2,67,600 - ₹5,35,200",
+      currency: "INR",
       notes:
-        "Amount varies by project complexity and track (Developer/Designer)",
+        "Amount varies by project complexity and track (Developer/Designer) (approx. $3,000 - $6,000 USD)",
     },
     programFocus: [
       "Bitcoin & Cryptocurrency",
@@ -191,10 +193,10 @@ const programData: ProgramComparison[] = [
       "Focus on European timezone-friendly collaboration",
     ],
     stipend: {
-      amount: "€1,000 - €5,000",
-      currency: "EUR",
+      amount: "₹1,02,300 - ₹5,11,500",
+      currency: "INR",
       notes:
-        "Varies by project and sponsor (e.g., prefix.dev, German Center for Open Source AI)",
+        "Varies by project and sponsor (e.g., prefix.dev, German Center for Open Source AI) (approx. €1,000 - €5,000 EUR)",
     },
     programFocus: [
       "AI & Machine Learning",

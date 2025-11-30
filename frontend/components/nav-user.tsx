@@ -45,8 +45,9 @@ export function NavUser({
     : "/dashboard/settings/alerts"
   const bugReportPath = "/dashboard/settings/report_bug"
 
-  const handleLogout = async () => {
-    await logout()
+  const handleLogout = () => {
+    // Call logout without awaiting for instant UI response
+    logout()
   }
 
   const getInitials = (name: string) => {

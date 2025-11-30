@@ -18,11 +18,7 @@ import {
   updateShowcaseProject,
   ShowcaseProject,
 } from "@/lib/api"
-import {
-  getCachedShowcase,
-  saveShowcaseCache,
-  loadShowcaseCache,
-} from "@/lib/showcasePrefetch"
+import { saveShowcaseCache, loadShowcaseCache } from "@/lib/showcasePrefetch"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 

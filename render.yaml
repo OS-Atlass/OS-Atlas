@@ -5,8 +5,11 @@ services:
     region: oregon
     plan: starter
     rootDir: backend
-    buildCommand: npm install && npm run build
+    buildCommand: npm ci --only=production && npm run build
     startCommand: npm start
+    # Starter tier optimizations
+    healthCheckPath: /health
+    autoDeploy: false  # Manual deploys for better control
     envVars:
       - key: NODE_ENV
         value: production
@@ -48,4 +51,9 @@ services:
         sync: false
       - key: FRONTEND_URL
         sync: false
+      # Starter tier optimizations
+      - key: NODE_OPTIONS
+        value: "--max-old-space-size=512"  # Limit memory for starter tier
+      - key: WEB_CONCURRENCY
+        value: "1"  # Single process for starter tier
 

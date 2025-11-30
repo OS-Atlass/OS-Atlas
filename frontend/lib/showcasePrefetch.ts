@@ -59,7 +59,7 @@ export const saveShowcaseCache = (
     try {
       localStorage.setItem(SHOWCASE_CACHE_KEY, JSON.stringify(cache))
       console.log("✅ Showcase cache saved to localStorage")
-    } catch (_storageError) {
+    } catch {
       console.warn("localStorage quota exceeded for showcase cache")
       // Clear cache on quota exceeded
       try {

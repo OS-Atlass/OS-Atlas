@@ -211,7 +211,7 @@ export const saveOrganizationsCache = (
       console.log(
         `✅ Organizations cache saved for key: ${cacheKey} (${Math.round(cacheSize / 1024)}KB)`
       )
-    } catch (_storageError) {
+    } catch {
       console.warn("localStorage quota exceeded, clearing cache and retrying")
       // Clear cache and try with just this entry
       globalOrganizationsCache.clear()

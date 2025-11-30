@@ -1,0 +1,36 @@
+name: Keep Render Service Alive
+
+on:
+  schedule:
+    # Run every 14 minutes to prevent Render starter tier from sleeping
+    - cron: '*/14 * * * *'
+  workflow_dispatch: # Allow manual triggering
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Ping Backend Service
+      run: |
+        echo "Pinging backend service to prevent sleep..."
+        
+        # Ping the health endpoint
+        response=$(curl -s -o /dev/null -w "%{http_code}" \
+          --max-time 30 \
+          --retry 3 \
+          --retry-delay 10 \
+          -H "User-Agent: GitHub-Actions-KeepAlive/1.0" \
+          https://os-atlas-main-xnp6.onrender.com/health)
+        
+        if [ "$response" = "200" ]; then
+          echo "✓ Backend service is alive (HTTP $response)"
+        else
+          echo "✗ Backend service returned HTTP $response"
+          exit 1
+        fi
+        
+    - name: Log Status
+      run: |
+        echo "Keep-alive ping completed at $(date)"
+        echo "Next ping scheduled in 14 minutes"

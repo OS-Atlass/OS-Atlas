@@ -44,7 +44,7 @@ export default function CTA() {
   }
 
   const handleExploreClick = () => {
-    router.push("/organizations?showModal=true")
+    router.push("/organizations?program=GSoC")
   }
 
   return (

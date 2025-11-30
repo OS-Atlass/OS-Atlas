@@ -33,7 +33,6 @@ import {
 import { TreemapChart } from "@/components/statistics/TreemapChart"
 import { fetchStatistics, StatisticsResponse } from "@/lib/api"
 import {
-  getCachedStatistics,
   prefetchStatistics as utilPrefetchStatistics,
   loadStatisticsCache,
 } from "@/lib/statisticsPrefetch"
@@ -284,6 +283,7 @@ export default function StatisticsPage() {
       // Fallback to old method if new utility fails
       preFetchAllStatistics().catch(console.error)
     })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Fetch statistics

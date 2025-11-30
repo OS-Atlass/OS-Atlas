@@ -10,6 +10,7 @@ import {
 } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { GitCompare } from "lucide-react"
+import { toast } from "sonner"
 import Image from "next/image"
 import { fetchOrganizations, Organization } from "@/lib/api"
 import {
@@ -538,17 +539,75 @@ function OrganizationsPageContent() {
     }
   }, [selectedForCompare])
 
-  const handleCompareToggle = useCallback((orgId: string, checked: boolean) => {
-    setSelectedForCompare((prev) => {
-      const newSet = new Set(prev)
-      if (checked && newSet.size < 5) {
-        newSet.add(orgId)
-      } else if (!checked) {
-        newSet.delete(orgId)
+  const handleCompareToggle = useCallback(
+    (orgId: string, checked: boolean) => {
+      if (!checked) {
+        // Removing is always allowed
+        setSelectedForCompare((prev) => {
+          const newSet = new Set(prev)
+          newSet.delete(orgId)
+          return newSet
+        })
+        return
       }
-      return newSet
-    })
-  }, [])
+
+      // When adding, check if organization shares a program with already selected ones
+      const orgToAdd = organizations.find((org) => org._id === orgId)
+      if (!orgToAdd) return
+
+      const selectedOrgs = Array.from(selectedForCompare)
+        .map((id) => organizations.find((org) => org._id === id))
+        .filter((org): org is Organization => org !== undefined)
+
+      if (selectedOrgs.length === 0) {
+        // First selection is always allowed
+        if (selectedForCompare.size < 5) {
+          setSelectedForCompare((prev) => {
+            const newSet = new Set(prev)
+            newSet.add(orgId)
+            return newSet
+          })
+        }
+        return
+      }
+
+      // Get programs from already selected organizations
+      const selectedPrograms = new Set<string>()
+      selectedOrgs.forEach((org) => {
+        org.participation?.forEach((p) => {
+          selectedPrograms.add(p.program)
+        })
+      })
+
+      // Get programs from the organization being added
+      const orgToAddPrograms = new Set<string>()
+      orgToAdd.participation?.forEach((p) => {
+        orgToAddPrograms.add(p.program)
+      })
+
+      // Check if there's any common program
+      const hasCommonProgram = Array.from(selectedPrograms).some((program) =>
+        orgToAddPrograms.has(program)
+      )
+
+      if (!hasCommonProgram) {
+        toast.error(
+          "Cannot compare organizations from different programs. Please select organizations from the same program."
+        )
+        return
+      }
+
+      // If they share a program, allow selection
+      if (selectedForCompare.size < 5) {
+        setSelectedForCompare((prev) => {
+          const newSet = new Set(prev)
+          newSet.add(orgId)
+          return newSet
+        })
+      }
+    },
+    [organizations, selectedForCompare]
+  )
 
   const handleCompare = useCallback(() => {
     if (selectedForCompare.size >= 2) {
@@ -1105,7 +1164,8 @@ function OrganizationsPageContent() {
     }
 
     // PRIORITY 3: Only if no cache available, set loading and make API call
-    if (programChanged) {
+    if (programChanged && organizations.length === 0) {
+      // Only show loading if we have no data to display
       setLoading(true)
       setInitialLoad(false)
     }
@@ -1126,7 +1186,10 @@ function OrganizationsPageContent() {
     abortControllerRef.current = abortController
 
     isFetchingRef.current = true
-    setLoading(true)
+    // Only show loading if we don't have existing data
+    if (organizations.length === 0) {
+      setLoading(true)
+    }
     setError(null)
 
     try {
@@ -1239,6 +1302,7 @@ function OrganizationsPageContent() {
     debouncedSearchTerm,
     selectedPrograms,
     selectedYears,
+    organizations.length,
     selectedCategories,
     selectedTechnologies,
     selectedTopics,
@@ -1858,25 +1922,18 @@ function OrganizationsPageContent() {
             {/* Actions and Results - Hide when scrolled on large screens */}
             {!isScrolled && (
               <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0">
-                {/* Compare Button */}
-                {selectedForCompare.size > 0 && (
+                {/* Compare Button - Shows when at least 2 organizations are selected */}
+                {selectedForCompare.size >= 2 && (
                   <button
                     onClick={handleCompare}
-                    disabled={selectedForCompare.size < 2}
-                    className="relative px-3 sm:px-4 py-2.5 sm:py-3 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed text-white rounded-xl font-medium transition-all flex items-center justify-center shadow-lg hover:shadow-xl disabled:hover:shadow-lg"
-                    title={
-                      selectedForCompare.size < 2
-                        ? "Select at least 2 organizations"
-                        : `Compare ${selectedForCompare.size} organizations`
-                    }
+                    className="relative px-3 sm:px-4 py-2.5 sm:py-3 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] text-white rounded-xl font-medium transition-all flex items-center justify-center shadow-lg hover:shadow-xl"
+                    title={`Compare ${selectedForCompare.size} organizations`}
                   >
                     <GitCompare className="w-5 h-5 sm:w-6 sm:h-6 mr-2" />
                     <span className="hidden sm:inline">Compare</span>
-                    {selectedForCompare.size > 0 && (
-                      <span className="ml-2 bg-white/20 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
-                        {selectedForCompare.size}
-                      </span>
-                    )}
+                    <span className="ml-2 bg-white/20 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                      {selectedForCompare.size}
+                    </span>
                   </button>
                 )}
 

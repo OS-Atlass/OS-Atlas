@@ -188,7 +188,7 @@ export const safeSetItem = (key: string, value: string): boolean => {
         localStorage.setItem(key, value)
         console.log("✅ Successfully saved after cleanup")
         return true
-      } catch (_retryError) {
+      } catch {
         // If still failing, clear all caches
         console.warn(
           "🚨 Still failing after smart cleanup, clearing all caches"

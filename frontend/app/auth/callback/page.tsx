@@ -126,6 +126,9 @@ function AuthCallbackContent() {
           console.log("Sending verify-session request with isLogin:", isLogin)
           console.log("API_BASE_URL:", API_BASE_URL)
 
+          // Add a small delay to prevent rapid requests
+          await new Promise((resolve) => setTimeout(resolve, 1000))
+
           // First check if backend is reachable
           try {
             const healthCheck = await fetch(`${API_BASE_URL}/health`, {

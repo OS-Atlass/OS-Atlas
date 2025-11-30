@@ -94,7 +94,7 @@ export const saveWishlistCache = (wishlist: WishlistItem[]): void => {
     try {
       localStorage.setItem(WISHLIST_CACHE_KEY, JSON.stringify(cache))
       console.log("✅ Wishlist cache saved to localStorage")
-    } catch (_storageError) {
+    } catch {
       console.warn("localStorage quota exceeded for wishlist cache")
       // Clear cache on quota exceeded
       try {
