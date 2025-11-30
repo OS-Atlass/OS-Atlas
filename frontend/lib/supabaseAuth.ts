@@ -184,6 +184,7 @@ export interface User {
   githubId?: string
   googleId?: string
   username: string
+  fullName?: string
   avatar: string
   email: string
   provider: "github" | "google" | "local"

@@ -42,7 +42,7 @@ class Logger {
     const sensitiveFields = [
       "password",
       "token",
-      "access_token", 
+      "access_token",
       "refresh_token",
       "secret",
       "apiKey",
@@ -61,13 +61,14 @@ class Logger {
     const redactValue = (obj: any, key: string) => {
       const lowerKey = key.toLowerCase();
       // More precise field matching to avoid false positives
-      const shouldRedact = sensitiveFields.some((field) => 
-        lowerKey === field || 
-        lowerKey.startsWith(field + "_") || 
-        lowerKey.endsWith("_" + field) ||
-        lowerKey.includes("_" + field + "_")
+      const shouldRedact = sensitiveFields.some(
+        (field) =>
+          lowerKey === field ||
+          lowerKey.startsWith(field + "_") ||
+          lowerKey.endsWith("_" + field) ||
+          lowerKey.includes("_" + field + "_")
       );
-      
+
       if (shouldRedact) {
         obj[key] = "[REDACTED]";
       } else if (typeof obj[key] === "object" && obj[key] !== null) {
@@ -142,11 +143,11 @@ class Logger {
     const timestamp = new Date().toISOString();
     const status = context?.success ? "SUCCESS" : "FAILURE";
     const endpoint = context?.endpoint || "unknown";
-    
+
     // Mask IP address for GDPR/CCPA compliance
     const rawIp = context?.ip || "unknown";
-    const maskedIp = rawIp === "unknown" ? "unknown" : 
-      rawIp.replace(/\d+\.\d+\.\d+\.\d+/, "xxx.xxx.xxx.xxx");
+    const maskedIp =
+      rawIp === "unknown" ? "unknown" : rawIp.replace(/\d+\.\d+\.\d+\.\d+/, "xxx.xxx.xxx.xxx");
 
     console.log(`[${timestamp}] SECURITY [${endpoint}]: ${event} - ${status} from ${maskedIp}`);
   }

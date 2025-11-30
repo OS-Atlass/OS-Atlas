@@ -8,6 +8,7 @@ export interface ICommunitySuggestion extends Document {
     | "add_mentor_link"
     | "add_community_chat"
     | "update_description"
+    | "add_logo"
     | "add_other";
   field?: string; // Which field to update
   currentValue?: string; // Current value (if updating)
@@ -43,6 +44,7 @@ const communitySuggestionSchema = new Schema<ICommunitySuggestion>(
         "add_mentor_link",
         "add_community_chat",
         "update_description",
+        "add_logo",
         "add_other",
       ],
       required: true,

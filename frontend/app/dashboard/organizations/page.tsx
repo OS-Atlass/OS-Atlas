@@ -18,6 +18,7 @@ import {
   saveOrganizationsCache,
   loadOrganizationsCache,
   loadFilterOptionsCache,
+  filterCachedOrganizations,
 } from "@/lib/organizationsPrefetch"
 import FilterSidebar from "@/components/FilterSidebar"
 import MobileFilterDrawer from "@/components/MobileFilterDrawer"
@@ -538,27 +539,65 @@ function OrganizationsPageContent() {
     }
   }, [selectedForCompare])
 
-  const handleCompareToggle = useCallback((orgId: string, checked: boolean) => {
-    if (!checked) {
-      // Removing is always allowed
-      setSelectedForCompare((prev) => {
-        const newSet = new Set(prev)
-        newSet.delete(orgId)
-        return newSet
+  const handleCompareToggle = useCallback(
+    (orgId: string, checked: boolean) => {
+      if (!checked) {
+        // Removing is always allowed
+        setSelectedForCompare((prev) => {
+          const newSet = new Set(prev)
+          newSet.delete(orgId)
+          return newSet
+        })
+        return
+      }
+
+      // When adding, check if organization shares a program with already selected ones
+      const orgToAdd = organizations.find((org) => org._id === orgId)
+      if (!orgToAdd) return
+
+      const selectedOrgs = Array.from(selectedForCompare)
+        .map((id) => organizations.find((org) => org._id === id))
+        .filter((org): org is Organization => org !== undefined)
+
+      if (selectedOrgs.length === 0) {
+        // First selection is always allowed
+        if (selectedForCompare.size < 5) {
+          setSelectedForCompare((prev) => {
+            const newSet = new Set(prev)
+            newSet.add(orgId)
+            return newSet
+          })
+        }
+        return
+      }
+
+      // Get programs from already selected organizations
+      const selectedPrograms = new Set<string>()
+      selectedOrgs.forEach((org) => {
+        org.participation?.forEach((p) => {
+          selectedPrograms.add(p.program)
+        })
       })
-      return
-    }
 
-    // When adding, check if organization shares a program with already selected ones
-    const orgToAdd = organizations.find((org) => org._id === orgId)
-    if (!orgToAdd) return
+      // Get programs from the organization being added
+      const orgToAddPrograms = new Set<string>()
+      orgToAdd.participation?.forEach((p) => {
+        orgToAddPrograms.add(p.program)
+      })
 
-    const selectedOrgs = Array.from(selectedForCompare)
-      .map((id) => organizations.find((org) => org._id === id))
-      .filter((org): org is Organization => org !== undefined)
+      // Check if there's any common program
+      const hasCommonProgram = Array.from(selectedPrograms).some((program) =>
+        orgToAddPrograms.has(program)
+      )
 
-    if (selectedOrgs.length === 0) {
-      // First selection is always allowed
+      if (!hasCommonProgram) {
+        toast.error(
+          "Cannot compare organizations from different programs. Please select organizations from the same program."
+        )
+        return
+      }
+
+      // If they share a program, allow selection
       if (selectedForCompare.size < 5) {
         setSelectedForCompare((prev) => {
           const newSet = new Set(prev)
@@ -566,44 +605,9 @@ function OrganizationsPageContent() {
           return newSet
         })
       }
-      return
-    }
-
-    // Get programs from already selected organizations
-    const selectedPrograms = new Set<string>()
-    selectedOrgs.forEach((org) => {
-      org.participation?.forEach((p) => {
-        selectedPrograms.add(p.program)
-      })
-    })
-
-    // Get programs from the organization being added
-    const orgToAddPrograms = new Set<string>()
-    orgToAdd.participation?.forEach((p) => {
-      orgToAddPrograms.add(p.program)
-    })
-
-    // Check if there's any common program
-    const hasCommonProgram = Array.from(selectedPrograms).some((program) =>
-      orgToAddPrograms.has(program)
-    )
-
-    if (!hasCommonProgram) {
-      toast.error(
-        "Cannot compare organizations from different programs. Please select organizations from the same program."
-      )
-      return
-    }
-
-    // If they share a program, allow selection
-    if (selectedForCompare.size < 5) {
-      setSelectedForCompare((prev) => {
-        const newSet = new Set(prev)
-        newSet.add(orgId)
-        return newSet
-      })
-    }
-  }, [organizations, selectedForCompare])
+    },
+    [organizations, selectedForCompare]
+  )
 
   const handleCompare = useCallback(() => {
     if (selectedForCompare.size >= 2) {

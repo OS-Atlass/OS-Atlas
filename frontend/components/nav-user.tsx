@@ -1,6 +1,6 @@
 "use client"
 
-import { MoreVertical, LogOut, User, Bell } from "lucide-react"
+import { MoreVertical, LogOut, User, Bell, Bug } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
@@ -35,12 +35,15 @@ export function NavUser({
   const { logout } = useAuth()
   const pathname = usePathname()
 
-  // Determine base path for account and notifications links
+  // Determine base path for account, notifications, and bug report links
   const isMentorPortal = pathname?.startsWith("/mentor-portal")
-  const accountPath = isMentorPortal ? "/mentor-portal/account" : "/settings"
+  const accountPath = isMentorPortal
+    ? "/mentor-portal/account"
+    : "/dashboard/settings/account"
   const notificationsPath = isMentorPortal
     ? "/mentor-portal/notifications"
-    : "/settings/notifications"
+    : "/dashboard/settings/alerts"
+  const bugReportPath = "/dashboard/settings/report_bug"
 
   const handleLogout = () => {
     // Call logout without awaiting for instant UI response
@@ -122,7 +125,13 @@ export function NavUser({
               <DropdownMenuItem asChild>
                 <Link href={notificationsPath}>
                   <Bell className="mr-2 h-4 w-4" />
-                  Notifications
+                  Alerts
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href={bugReportPath}>
+                  <Bug className="mr-2 h-4 w-4" />
+                  Report a Bug
                 </Link>
               </DropdownMenuItem>
             </DropdownMenuGroup>

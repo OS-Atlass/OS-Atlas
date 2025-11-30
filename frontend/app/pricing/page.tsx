@@ -6,7 +6,13 @@ import { Check, Users, BadgeCheck } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/contexts/AuthContext"
 import { toast } from "sonner"
@@ -24,7 +30,10 @@ interface PricingPlan {
   perMemberPrice?: number
 }
 
-const pricingData: Record<BillingPeriod, Omit<PricingPlan, "teamSize" | "perMemberPrice">[]> = {
+const pricingData: Record<
+  BillingPeriod,
+  Omit<PricingPlan, "teamSize" | "perMemberPrice">[]
+> = {
   monthly: [
     {
       name: "Pro",
@@ -117,20 +126,21 @@ const pricingData: Record<BillingPeriod, Omit<PricingPlan, "teamSize" | "perMemb
   ],
 }
 
-const teamPricingData: Record<BillingPeriod, { pro: number; premium: number }> = {
-  monthly: {
-    pro: 449,
-    premium: 1399,
-  },
-  quarterly: {
-    pro: 1199,
-    premium: 2999,
-  },
-  halfYearly: {
-    pro: 1899,
-    premium: 5499,
-  },
-}
+const teamPricingData: Record<BillingPeriod, { pro: number; premium: number }> =
+  {
+    monthly: {
+      pro: 449,
+      premium: 1399,
+    },
+    quarterly: {
+      pro: 1199,
+      premium: 2999,
+    },
+    halfYearly: {
+      pro: 1899,
+      premium: 5499,
+    },
+  }
 
 function PricingPageContent() {
   const router = useRouter()
@@ -172,7 +182,9 @@ function PricingPageContent() {
     halfYearly: "Half-Yearly",
   }
 
-  const handleGetStarted = (planType: "pro" | "premium" | "proTeam" | "premiumTeam") => {
+  const handleGetStarted = (
+    planType: "pro" | "premium" | "proTeam" | "premiumTeam"
+  ) => {
     if (isAuthenticated) {
       toast.info("Payment feature integrated soon")
     } else {
@@ -186,12 +198,15 @@ function PricingPageContent() {
     <div className="min-h-screen bg-gradient-to-b from-background via-background to-muted/20">
       {/* Subtle background pattern */}
       <div className="absolute inset-0 opacity-[0.02] dark:opacity-[0.05]">
-        <div className="absolute inset-0" style={{
-          backgroundImage: `radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)`,
-          backgroundSize: '24px 24px'
-        }} />
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage: `radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)`,
+            backgroundSize: "24px 24px",
+          }}
+        />
       </div>
-      
+
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24 max-w-7xl relative">
         {/* Header Section */}
         <motion.div
@@ -215,7 +230,8 @@ function PricingPageContent() {
             Choose Your Plan
           </h1>
           <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
-            Start your journey with confidence. No hidden fees, just clear plans that grow with you.
+            Start your journey with confidence. No hidden fees, just clear plans
+            that grow with you.
           </p>
         </motion.div>
 
@@ -227,20 +243,22 @@ function PricingPageContent() {
           className="flex justify-center mb-12"
         >
           <div className="inline-flex rounded-lg border bg-card p-1 shadow-sm">
-            {(["monthly", "quarterly", "halfYearly"] as BillingPeriod[]).map((period) => (
-              <button
-                key={period}
-                onClick={() => setBillingPeriod(period)}
-                className={cn(
-                  "px-6 py-2.5 rounded-md text-sm font-medium transition-all duration-200",
-                  billingPeriod === period
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                )}
-              >
-                {periodLabel[period]}
-              </button>
-            ))}
+            {(["monthly", "quarterly", "halfYearly"] as BillingPeriod[]).map(
+              (period) => (
+                <button
+                  key={period}
+                  onClick={() => setBillingPeriod(period)}
+                  className={cn(
+                    "px-6 py-2.5 rounded-md text-sm font-medium transition-all duration-200",
+                    billingPeriod === period
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                  )}
+                >
+                  {periodLabel[period]}
+                </button>
+              )
+            )}
           </div>
         </motion.div>
 
@@ -259,22 +277,31 @@ function PricingPageContent() {
                   50% OFF
                 </span>
               </div>
-              
+
               <CardHeader className="pb-4 pt-6">
                 <CardTitle className="text-2xl font-bold mb-1">Pro</CardTitle>
-                <CardDescription className="text-base">{plans[0].description}</CardDescription>
-                
+                <CardDescription className="text-base">
+                  {plans[0].description}
+                </CardDescription>
+
                 <div className="mt-6">
                   <div className="flex items-baseline gap-3 mb-2">
                     <span className="text-xl font-semibold text-muted-foreground line-through">
                       ₹{getOriginalPrice(plans[0].price)}
                     </span>
                     <div className="flex items-baseline">
-                      <span className="text-4xl font-bold">₹{plans[0].price}</span>
+                      <span className="text-4xl font-bold">
+                        ₹{plans[0].price}
+                      </span>
                     </div>
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    per {billingPeriod === "monthly" ? "month" : billingPeriod === "quarterly" ? "quarter" : "6 months"}
+                    per{" "}
+                    {billingPeriod === "monthly"
+                      ? "month"
+                      : billingPeriod === "quarterly"
+                        ? "quarter"
+                        : "6 months"}
                   </p>
                 </div>
               </CardHeader>
@@ -288,7 +315,7 @@ function PricingPageContent() {
                     </li>
                   ))}
                 </ul>
-                
+
                 <Button
                   className="w-full"
                   variant="outline"
@@ -315,22 +342,33 @@ function PricingPageContent() {
                   Most Popular
                 </span>
               </div>
-              
+
               <CardHeader className="pb-4 pt-8">
-                <CardTitle className="text-2xl font-bold mb-1">Premium</CardTitle>
-                <CardDescription className="text-base">{plans[1].description}</CardDescription>
-                
+                <CardTitle className="text-2xl font-bold mb-1">
+                  Premium
+                </CardTitle>
+                <CardDescription className="text-base">
+                  {plans[1].description}
+                </CardDescription>
+
                 <div className="mt-6">
                   <div className="flex items-baseline gap-3 mb-2">
                     <span className="text-xl font-semibold text-muted-foreground line-through">
                       ₹{getOriginalPrice(plans[1].price)}
                     </span>
                     <div className="flex items-baseline">
-                      <span className="text-5xl font-bold">₹{plans[1].price}</span>
+                      <span className="text-5xl font-bold">
+                        ₹{plans[1].price}
+                      </span>
                     </div>
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    per {billingPeriod === "monthly" ? "month" : billingPeriod === "quarterly" ? "quarter" : "6 months"}
+                    per{" "}
+                    {billingPeriod === "monthly"
+                      ? "month"
+                      : billingPeriod === "quarterly"
+                        ? "quarter"
+                        : "6 months"}
                   </p>
                 </div>
               </CardHeader>
@@ -340,11 +378,13 @@ function PricingPageContent() {
                   {plans[1].features.map((feature, index) => (
                     <li key={index} className="flex items-start gap-3">
                       <Check className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                      <span className="text-sm text-foreground font-medium">{feature}</span>
+                      <span className="text-sm text-foreground font-medium">
+                        {feature}
+                      </span>
                     </li>
                   ))}
                 </ul>
-                
+
                 <Button
                   className="w-full"
                   size="lg"
@@ -370,7 +410,7 @@ function PricingPageContent() {
                   Teams
                 </span>
               </div>
-              
+
               <CardHeader className="pb-4 pt-6">
                 <CardTitle className="text-2xl font-bold mb-1">Team</CardTitle>
                 <CardDescription>For teams and organizations</CardDescription>
@@ -394,7 +434,9 @@ function PricingPageContent() {
                       }}
                       className="flex-1"
                     />
-                    <span className="text-sm text-muted-foreground whitespace-nowrap">members</span>
+                    <span className="text-sm text-muted-foreground whitespace-nowrap">
+                      members
+                    </span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
                     Minimum 5 members required
@@ -409,7 +451,9 @@ function PricingPageContent() {
                   <div className="rounded-lg border-2 border-border bg-card p-4 hover:border-primary/50 hover:bg-muted/50 transition-all">
                     <div className="flex justify-between items-start mb-3">
                       <div>
-                        <h4 className="font-semibold text-base mb-1">Pro Team</h4>
+                        <h4 className="font-semibold text-base mb-1">
+                          Pro Team
+                        </h4>
                         <p className="text-xs text-muted-foreground">
                           ₹{Math.round(proTeamPrice / teamSize)} per member
                         </p>
@@ -419,10 +463,17 @@ function PricingPageContent() {
                           <span className="text-sm font-semibold text-muted-foreground line-through">
                             ₹{getOriginalPrice(proTeamPrice)}
                           </span>
-                          <span className="text-2xl font-bold">₹{proTeamPrice}</span>
+                          <span className="text-2xl font-bold">
+                            ₹{proTeamPrice}
+                          </span>
                         </div>
                         <p className="text-xs text-muted-foreground">
-                          per {billingPeriod === "monthly" ? "month" : billingPeriod === "quarterly" ? "quarter" : "6 months"}
+                          per{" "}
+                          {billingPeriod === "monthly"
+                            ? "month"
+                            : billingPeriod === "quarterly"
+                              ? "quarter"
+                              : "6 months"}
                         </p>
                       </div>
                     </div>
@@ -439,7 +490,9 @@ function PricingPageContent() {
                   <div className="rounded-lg border-2 border-primary/30 bg-primary/5 p-4 hover:border-primary/50 hover:bg-primary/10 transition-all">
                     <div className="flex justify-between items-start mb-3">
                       <div>
-                        <h4 className="font-semibold text-base mb-1">Premium Team</h4>
+                        <h4 className="font-semibold text-base mb-1">
+                          Premium Team
+                        </h4>
                         <p className="text-xs text-muted-foreground">
                           ₹{Math.round(premiumTeamPrice / teamSize)} per member
                         </p>
@@ -449,10 +502,17 @@ function PricingPageContent() {
                           <span className="text-sm font-semibold text-muted-foreground line-through">
                             ₹{getOriginalPrice(premiumTeamPrice)}
                           </span>
-                          <span className="text-2xl font-bold">₹{premiumTeamPrice}</span>
+                          <span className="text-2xl font-bold">
+                            ₹{premiumTeamPrice}
+                          </span>
                         </div>
                         <p className="text-xs text-muted-foreground">
-                          per {billingPeriod === "monthly" ? "month" : billingPeriod === "quarterly" ? "quarter" : "6 months"}
+                          per{" "}
+                          {billingPeriod === "monthly"
+                            ? "month"
+                            : billingPeriod === "quarterly"
+                              ? "quarter"
+                              : "6 months"}
                         </p>
                       </div>
                     </div>
@@ -477,7 +537,8 @@ function PricingPageContent() {
           className="text-center"
         >
           <p className="text-sm text-muted-foreground">
-            All plans include our core features. Upgrade or downgrade at any time.
+            All plans include our core features. Upgrade or downgrade at any
+            time.
           </p>
         </motion.div>
       </div>

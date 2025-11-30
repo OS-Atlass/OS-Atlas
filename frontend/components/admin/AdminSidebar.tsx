@@ -14,12 +14,14 @@ interface AdminSidebarProps {
   pendingCount?: number
   pendingShowcaseCount?: number
   pendingMentorCount?: number
+  pendingBugReportCount?: number
 }
 
 export const AdminSidebar = memo(function AdminSidebar({
   pendingCount = 0,
   pendingShowcaseCount = 0,
   pendingMentorCount = 0,
+  pendingBugReportCount = 0,
 }: AdminSidebarProps) {
   const router = useRouter()
   const pathname = usePathname()
@@ -194,6 +196,37 @@ export const AdminSidebar = memo(function AdminSidebar({
           {pendingMentorCount > 0 && (
             <span className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-red-500 to-red-600 text-[10px] font-semibold text-white shadow-lg shadow-red-500/50">
               {pendingMentorCount}
+            </span>
+          )}
+        </div>
+
+        <div className="relative">
+          <button
+            onClick={() => router.push("/pgpnsn/bug-reports")}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+              isActive("/pgpnsn/bug-reports")
+                ? "bg-[#b026ff]/10 text-[#b026ff] border border-[#b026ff]/20"
+                : "text-white/60 hover:bg-white/5 hover:text-white"
+            }`}
+          >
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            <span className="text-sm font-medium">Bug Reports</span>
+          </button>
+          {pendingBugReportCount > 0 && (
+            <span className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-red-500 to-red-600 text-[10px] font-semibold text-white shadow-lg shadow-red-500/50">
+              {pendingBugReportCount}
             </span>
           )}
         </div>

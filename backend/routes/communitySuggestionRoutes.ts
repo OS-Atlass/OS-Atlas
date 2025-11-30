@@ -191,6 +191,10 @@ router.patch("/:id/status", adminMiddleware, async (req: Request, res: Response)
           organization.description = finalValue;
           break;
 
+        case "add_logo":
+          organization.image_url = finalValue;
+          break;
+
         case "add_other":
           // No automatic update for "other", just mark as approved
           break;
