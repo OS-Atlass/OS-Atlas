@@ -351,7 +351,6 @@ function CompareContent() {
                                 src={logoUrl}
                                 alt={normalizedTech}
                                 width={12}
-                                unoptimized
                                 height={12}
                                 className="w-3 h-3 object-contain"
                                 onError={(e) => {

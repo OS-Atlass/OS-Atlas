@@ -26,12 +26,8 @@ const nextConfig: NextConfig = {
   },
   // Compress output (gzip/brotli)
   compress: true,
-  // Enable SWC minification (faster than Terser)
-  swcMinify: true,
   // Optimize production builds
   productionBrowserSourceMaps: false,
-  // Optimize fonts (preload critical fonts)
-  optimizeFonts: true,
   // Remove X-Powered-By header
   poweredByHeader: false,
   // Experimental optimizations
