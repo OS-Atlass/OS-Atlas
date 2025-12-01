@@ -13,10 +13,17 @@ export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   useEffect(() => {
+    let ticking = false
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20)
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          setIsScrolled(window.scrollY > 20)
+          ticking = false
+        })
+        ticking = true
+      }
     }
-    window.addEventListener("scroll", handleScroll)
+    window.addEventListener("scroll", handleScroll, { passive: true })
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
@@ -48,7 +55,7 @@ export default function Navbar() {
                 unoptimized
               />
             </motion.div>
-            <span className="text-xl font-bold bg-gradient-to-r from-foreground via-[#B899D6] to-[#8A6FA0] dark:from-white dark:via-[#B899D6] dark:to-[#8A6FA0] bg-clip-text text-transparent group-hover:from-[#B899D6] group-hover:via-foreground group-hover:to-[#B899D6] dark:group-hover:from-[#B899D6] dark:group-hover:via-white dark:group-hover:to-[#B899D6] transition-all duration-300">
+            <span className="text-lg sm:text-xl font-bold bg-gradient-to-r from-foreground via-[#B899D6] to-[#8A6FA0] dark:from-white dark:via-[#B899D6] dark:to-[#8A6FA0] bg-clip-text text-transparent group-hover:from-[#B899D6] group-hover:via-foreground group-hover:to-[#B899D6] dark:group-hover:from-[#B899D6] dark:group-hover:via-white dark:group-hover:to-[#B899D6] transition-all duration-300">
               OS Atlas
             </span>
           </Link>
@@ -116,7 +123,7 @@ export default function Navbar() {
                 >
                   <Link
                     href="/dashboard"
-                    className="px-4 py-2 bg-gradient-to-r from-[#533F67] via-[#8A6FA0] to-[#533F67] bg-[length:200%_auto] text-white rounded-xl hover:bg-[position:100%_0] transition-all duration-500 shadow-lg hover:shadow-xl font-semibold border border-[#8A6FA0]/50 backdrop-blur-sm"
+                    className="px-3 sm:px-4 py-1.5 sm:py-2 bg-gradient-to-r from-[#533F67] via-[#8A6FA0] to-[#533F67] bg-[length:200%_auto] text-white rounded-lg sm:rounded-xl hover:bg-[position:100%_0] transition-all duration-500 shadow-lg hover:shadow-xl text-xs sm:text-sm font-semibold border border-[#8A6FA0]/50 backdrop-blur-sm"
                   >
                     Dashboard
                   </Link>
@@ -149,7 +156,7 @@ export default function Navbar() {
                 >
                   <Link
                     href="/signup"
-                    className="px-6 py-2.5 bg-gradient-to-r from-[#533F67] via-[#8A6FA0] to-[#533F67] bg-[length:200%_auto] text-white rounded-xl hover:bg-[position:100%_0] transition-all duration-500 shadow-lg hover:shadow-xl font-semibold border border-[#8A6FA0]/50 backdrop-blur-sm"
+                    className="px-4 sm:px-6 py-2 sm:py-2.5 bg-gradient-to-r from-[#533F67] via-[#8A6FA0] to-[#533F67] bg-[length:200%_auto] text-white rounded-lg sm:rounded-xl hover:bg-[position:100%_0] transition-all duration-500 shadow-lg hover:shadow-xl text-xs sm:text-sm font-semibold border border-[#8A6FA0]/50 backdrop-blur-sm"
                   >
                     Sign Up
                   </Link>

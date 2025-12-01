@@ -9,6 +9,7 @@ import {
   Suspense,
 } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
+import dynamic from "next/dynamic"
 import Image from "next/image"
 import { Scale } from "lucide-react"
 import { toast } from "sonner"
@@ -19,8 +20,18 @@ import {
   loadOrganizationsCache,
   loadFilterOptionsCache,
 } from "@/lib/organizationsPrefetch"
-import FilterSidebar from "@/components/FilterSidebar"
-import OrganizationGrid from "@/components/OrganizationGrid"
+
+// Lazy load heavy components for better initial performance
+const FilterSidebar = dynamic(() => import("@/components/FilterSidebar"), {
+  loading: () => <div className="w-64 min-h-screen" />,
+})
+
+const OrganizationGrid = dynamic(
+  () => import("@/components/OrganizationGrid"),
+  {
+    loading: () => <div className="min-h-[400px]" />,
+  }
+)
 
 type ProgramName = "GSoC" | "LFX" | "SoB" | "ESoC"
 
@@ -167,7 +178,7 @@ function OrganizationsPageContent() {
 
   // Filter states - initialize from saved filters if available
   const [searchTerm, setSearchTerm] = useState(savedFilters?.searchTerm || "")
-  const debouncedSearchTerm = useDebounce(searchTerm, 150)
+  const debouncedSearchTerm = useDebounce(searchTerm, 300) // Increased debounce for better performance
   const [selectedYears, setSelectedYears] = useState<number[]>(
     savedFilters?.years || []
   )
@@ -466,7 +477,7 @@ function OrganizationsPageContent() {
       return
     }
 
-    // Check cache first for instant results
+    // Check cache first for instant results - show immediately even if stale
     const filterParams = {
       search: debouncedSearchTerm.trim() || undefined,
       program: selectedPrograms.length > 0 ? selectedPrograms : undefined,
@@ -479,7 +490,7 @@ function OrganizationsPageContent() {
 
     const cachedData = getCachedOrganizations(filterParams)
     if (cachedData) {
-      console.log("✅ Using cached organizations data")
+      // Show cached data immediately for instant UI update
       setOrganizations(cachedData.organizations)
       setTotalResults(cachedData.totalResults)
       setFilterOptions({
@@ -497,13 +508,15 @@ function OrganizationsPageContent() {
       setLoading(false)
       setInitialLoad(false)
 
-      // Still refresh in background if cache is getting old
+      // Check cache age - refresh in background if stale, but don't block UI
       const cacheAge = Date.now() - cachedData.timestamp
-      if (cacheAge > 12.5 * 60 * 1000) {
-        // Refresh if older than 12.5 minutes
-        // Continue to fetch fresh data in background
+      if (cacheAge > 5 * 60 * 1000) {
+        // Cache is older than 5 minutes, refresh in background
+        // Continue to fetch fresh data below, but don't show loading
+        isFetchingRef.current = true
       } else {
-        return // Use cache and don't fetch
+        // Cache is fresh, don't fetch
+        return
       }
     }
 
@@ -518,9 +531,8 @@ function OrganizationsPageContent() {
     }
     previousProgramsRef.current = [...selectedPrograms]
 
-    // Prevent concurrent requests
-    if (isFetchingRef.current) {
-      console.log("Request already in progress, skipping...")
+    // Prevent concurrent requests (unless we're refreshing stale cache)
+    if (isFetchingRef.current && !cachedData) {
       return
     }
 
@@ -586,7 +598,7 @@ function OrganizationsPageContent() {
         fetchOrganizations({
           program: selectedPrograms,
           page: 1,
-          limit: 1000,
+          limit: 500, // Reduced for faster background refresh
         })
           .then((response) => {
             organizationsCache.set(cacheKey, {
@@ -634,12 +646,22 @@ function OrganizationsPageContent() {
       }
     }
 
-    isFetchingRef.current = true
-    setLoading(true)
+    // Only show loading if we don't have cached data
+    if (!cachedData) {
+      isFetchingRef.current = true
+      setLoading(true)
+    } else {
+      // We have cached data, fetch in background without showing loading
+      isFetchingRef.current = true
+    }
     setError(null)
 
     try {
       const searchQuery = debouncedSearchTerm.trim() || undefined
+
+      // Create abort controller for this request
+      const controller = new AbortController()
+      abortControllerRef.current = controller
 
       const response = await fetchOrganizations({
         search: searchQuery,
@@ -664,8 +686,19 @@ function OrganizationsPageContent() {
             : undefined,
         min_score: minScore || undefined,
         page: 1,
-        limit: 1000,
+        limit: 500, // Reduced from 1000 for faster initial load
+        signal: controller.signal,
       })
+
+      // Check if request was aborted before updating state
+      if (controller.signal.aborted) {
+        return
+      }
+
+      // Check if request was aborted before updating state
+      if (controller.signal.aborted) {
+        return
+      }
 
       setOrganizations(response.organizations)
       setTotalResults(response.pagination.total)
@@ -718,16 +751,20 @@ function OrganizationsPageContent() {
         })
       }
     } catch (err: unknown) {
-      // Don't set error if request was aborted
+      // Don't set error if request was aborted or if we have cached data
       if (err instanceof Error && err.name === "AbortError") {
-        console.log("Request was aborted")
         return
       }
 
-      const errorMessage =
-        err instanceof Error ? err.message : "Failed to load organizations"
-      setError(errorMessage)
-      console.error("Failed to load organizations:", err)
+      // Only show error if we don't have cached data to fall back to
+      if (!cachedData) {
+        const errorMessage =
+          err instanceof Error ? err.message : "Failed to load organizations"
+        setError(errorMessage)
+        if (process.env.NODE_ENV === "development") {
+          console.error("Failed to load organizations:", err)
+        }
+      }
     } finally {
       setLoading(false)
       isFetchingRef.current = false
@@ -902,27 +939,27 @@ function OrganizationsPageContent() {
     <>
       {/* Hero Section */}
       <div className="relative border-b border-border dark:border-[#8A6FA0]/30">
-        <div className="relative w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="relative w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           {/* Title and Description */}
-          <div className="mb-6">
+          <div className="mb-4 sm:mb-6">
             {selectedPrograms.length > 0 ? (
               <>
                 <h1
-                  className={`text-3xl font-bold mb-2 transition-opacity ${
+                  className={`text-2xl sm:text-3xl md:text-4xl font-bold mb-2 transition-opacity ${
                     loading && !initialLoad ? "opacity-70" : ""
                   }`}
                 >
                   <span className="bg-gradient-to-r from-foreground via-[#8A6FA0] to-foreground dark:from-white dark:via-[#B899D6] dark:to-white bg-clip-text text-transparent">
                     {selectedPrograms[0]} Organizations
                     {loading && !initialLoad && (
-                      <span className="ml-3 inline-block">
-                        <div className="w-5 h-5 border-2 border-accent/50 dark:border-[#B899D6]/50 border-t-accent dark:border-t-[#B899D6] rounded-full animate-spin"></div>
+                      <span className="ml-2 sm:ml-3 inline-block">
+                        <div className="w-4 h-4 sm:w-5 sm:h-5 border-2 border-accent/50 dark:border-[#B899D6]/50 border-t-accent dark:border-t-[#B899D6] rounded-full animate-spin"></div>
                       </span>
                     )}
                   </span>
                 </h1>
                 <p
-                  className={`text-muted-foreground dark:text-white/70 text-base transition-opacity ${
+                  className={`text-sm sm:text-base text-muted-foreground dark:text-white/70 transition-opacity ${
                     loading && !initialLoad ? "opacity-60" : ""
                   }`}
                 >
@@ -932,12 +969,12 @@ function OrganizationsPageContent() {
               </>
             ) : (
               <>
-                <h1 className="text-3xl font-bold mb-2">
+                <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2">
                   <span className="bg-gradient-to-r from-foreground via-[#8A6FA0] to-foreground dark:from-white dark:via-[#B899D6] dark:to-white bg-clip-text text-transparent">
                     Explore Organizations
                   </span>
                 </h1>
-                <p className="text-muted-foreground dark:text-white/70 text-base">
+                <p className="text-sm sm:text-base text-muted-foreground dark:text-white/70">
                   Find the perfect open source organization for your mentorship
                   journey
                 </p>
@@ -946,9 +983,9 @@ function OrganizationsPageContent() {
           </div>
 
           {/* Program Selector - Always Visible */}
-          <div className="mb-6">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="text-sm font-medium text-foreground/80 dark:text-white/70">
+          <div className="mb-4 sm:mb-6">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              <span className="text-xs sm:text-sm font-medium text-foreground/80 dark:text-white/70">
                 Filter by program:
               </span>
               {[
@@ -1042,7 +1079,7 @@ function OrganizationsPageContent() {
                         )
                       }
                     }}
-                    className={`px-3 py-2.5 rounded-lg font-medium text-sm transition-all flex items-center justify-center ${
+                    className={`px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg font-medium text-xs sm:text-sm transition-all flex items-center justify-center ${
                       isSelected
                         ? `${colors.bg} ${colors.text} ${colors.border} shadow-lg`
                         : `${colors.bg} ${colors.text} ${colors.border}`
@@ -1054,7 +1091,7 @@ function OrganizationsPageContent() {
                       alt={program}
                       width={24}
                       height={24}
-                      className={`w-6 h-6 object-contain ${
+                      className={`w-5 h-5 sm:w-6 sm:h-6 object-contain ${
                         program === "LFX" ? "brightness-0 invert" : ""
                       }`}
                       unoptimized
@@ -1068,10 +1105,10 @@ function OrganizationsPageContent() {
       </div>
 
       {/* Main Layout */}
-      <div className="w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 md:py-8">
         {/* Search Bar Section - Above filters */}
-        <div className="mb-6">
-          <div className="flex flex-col sm:flex-row items-center gap-4">
+        <div className="mb-4 sm:mb-6">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
             {/* Search Bar */}
             <div className="flex-1 w-full">
               <div className="relative">
@@ -1086,10 +1123,10 @@ function OrganizationsPageContent() {
                       loadOrganizations()
                     }
                   }}
-                  className="w-full px-5 py-3 pl-12 bg-card/50 dark:bg-[#271E37]/40 backdrop-blur-md border border-border dark:border-[#8A6FA0]/30 text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-white/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:border-[#8A6FA0]/50 transition-all shadow-lg"
+                  className="w-full px-4 sm:px-5 py-2.5 sm:py-3 pl-10 sm:pl-12 bg-card/50 dark:bg-[#271E37]/40 backdrop-blur-md border border-border dark:border-[#8A6FA0]/30 text-foreground dark:text-white placeholder:text-muted-foreground dark:placeholder:text-white/50 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:border-[#8A6FA0]/50 transition-all shadow-lg text-sm sm:text-base"
                 />
                 <svg
-                  className="absolute left-4 top-3.5 w-5 h-5 text-muted-foreground dark:text-white/70"
+                  className="absolute left-3 sm:left-4 top-2.5 sm:top-3.5 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground dark:text-white/70"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -1108,22 +1145,24 @@ function OrganizationsPageContent() {
             {selectedForCompare.size >= 2 && (
               <button
                 onClick={handleCompare}
-                className="px-4 py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-medium transition-all flex items-center gap-2 shadow-lg hover:shadow-xl whitespace-nowrap"
+                className="px-3 sm:px-4 py-2.5 sm:py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-lg sm:rounded-xl font-medium transition-all flex items-center justify-center gap-2 shadow-lg hover:shadow-xl whitespace-nowrap text-sm sm:text-base"
                 title={`Compare ${selectedForCompare.size} organizations`}
               >
-                <Scale className="w-5 h-5" />
-                Compare ({selectedForCompare.size})
+                <Scale className="w-4 h-4 sm:w-5 sm:h-5" />
+                <span className="hidden sm:inline">Compare</span>
+                <span className="sm:hidden">Compare</span>
+                <span className="ml-1">({selectedForCompare.size})</span>
               </button>
             )}
 
             {/* Results Count */}
             {loading && initialLoad ? (
-              <div className="px-5 py-3 bg-muted/50 dark:bg-[#533F67]/50 border border-border dark:border-[#8A6FA0]/30 rounded-xl text-muted-foreground dark:text-white/70 text-sm font-medium whitespace-nowrap">
+              <div className="px-4 sm:px-5 py-2.5 sm:py-3 bg-muted/50 dark:bg-[#533F67]/50 border border-border dark:border-[#8A6FA0]/30 rounded-lg sm:rounded-xl text-muted-foreground dark:text-white/70 text-xs sm:text-sm font-medium whitespace-nowrap">
                 Loading...
               </div>
             ) : (
               <div
-                className={`px-5 py-3 bg-muted/50 dark:bg-[#533F67]/50 border border-border dark:border-[#8A6FA0]/30 rounded-xl text-foreground dark:text-white text-sm font-semibold whitespace-nowrap shadow-lg transition-opacity ${
+                className={`px-4 sm:px-5 py-2.5 sm:py-3 bg-muted/50 dark:bg-[#533F67]/50 border border-border dark:border-[#8A6FA0]/30 rounded-lg sm:rounded-xl text-foreground dark:text-white text-xs sm:text-sm font-semibold whitespace-nowrap shadow-lg transition-opacity ${
                   loading && !initialLoad ? "opacity-50" : ""
                 }`}
               >
@@ -1163,11 +1202,11 @@ function OrganizationsPageContent() {
           </div>
 
           {/* Mobile Filter Button */}
-          <div className="lg:hidden">
-            <button className="w-full px-4 py-3 bg-card/50 dark:bg-[#271E37]/40 backdrop-blur-md border border-border dark:border-[#8A6FA0]/30 rounded-xl font-medium text-foreground dark:text-white hover:bg-muted dark:hover:bg-[#271E37]/60 transition-colors shadow-lg">
+          <div className="lg:hidden mb-4">
+            <button className="w-full px-4 py-2.5 sm:py-3 bg-card/50 dark:bg-[#271E37]/40 backdrop-blur-md border border-border dark:border-[#8A6FA0]/30 rounded-lg sm:rounded-xl font-medium text-sm sm:text-base text-foreground dark:text-white hover:bg-muted dark:hover:bg-[#271E37]/60 transition-colors shadow-lg">
               <span className="flex items-center justify-center gap-2">
                 <svg
-                  className="w-5 h-5"
+                  className="w-4 h-4 sm:w-5 sm:h-5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -1188,10 +1227,10 @@ function OrganizationsPageContent() {
           <div className="flex-1 min-w-0">
             {/* Error Message */}
             {error && (
-              <div className="mb-6 p-4 bg-red-900/20 backdrop-blur-md border border-red-500/30 rounded-xl text-red-200">
+              <div className="mb-4 sm:mb-6 p-3 sm:p-4 bg-red-900/20 backdrop-blur-md border border-red-500/30 rounded-lg sm:rounded-xl text-red-200">
                 <div className="flex items-center gap-2">
                   <svg
-                    className="w-5 h-5"
+                    className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -1203,35 +1242,35 @@ function OrganizationsPageContent() {
                       d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                     />
                   </svg>
-                  <span className="font-medium">{error}</span>
+                  <span className="font-medium text-sm sm:text-base break-words">
+                    {error}
+                  </span>
                 </div>
               </div>
             )}
 
             {/* Organization Grid */}
-            {loading && initialLoad ? (
-              <div className="text-center py-20">
-                <div className="inline-flex flex-col items-center gap-4">
-                  <div className="relative">
-                    <div className="w-12 h-12 border-3 border-border dark:border-white/20 rounded-full"></div>
-                    <div className="absolute top-0 left-0 w-12 h-12 border-3 border-[#8A6FA0] border-t-transparent rounded-full animate-spin"></div>
+            {loading && initialLoad && organizations.length === 0 ? (
+              // Skeleton loader for initial load
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                {[...Array(6)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="bg-card/50 dark:bg-[#271E37]/40 backdrop-blur-md rounded-xl border border-border dark:border-[#8A6FA0]/30 p-4 animate-pulse"
+                  >
+                    <div className="flex items-start gap-3 mb-3">
+                      <div className="w-14 h-14 bg-muted/50 dark:bg-[#533F67]/40 rounded-lg"></div>
+                      <div className="flex-1 space-y-2">
+                        <div className="h-4 bg-muted/50 dark:bg-[#533F67]/40 rounded w-3/4"></div>
+                        <div className="h-3 bg-muted/50 dark:bg-[#533F67]/40 rounded w-1/2"></div>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="h-3 bg-muted/50 dark:bg-[#533F67]/40 rounded"></div>
+                      <div className="h-3 bg-muted/50 dark:bg-[#533F67]/40 rounded w-5/6"></div>
+                    </div>
                   </div>
-                  <p className="text-muted-foreground dark:text-white/70 font-medium">
-                    Loading organizations...
-                  </p>
-                </div>
-              </div>
-            ) : loading && organizations.length === 0 ? (
-              <div className="text-center py-20">
-                <div className="inline-flex flex-col items-center gap-4">
-                  <div className="relative">
-                    <div className="w-12 h-12 border-3 border-border dark:border-white/20 rounded-full"></div>
-                    <div className="absolute top-0 left-0 w-12 h-12 border-3 border-[#8A6FA0] border-t-transparent rounded-full animate-spin"></div>
-                  </div>
-                  <p className="text-muted-foreground dark:text-white/70 font-medium">
-                    Loading {selectedPrograms[0]} organizations...
-                  </p>
-                </div>
+                ))}
               </div>
             ) : (
               <OrganizationGrid

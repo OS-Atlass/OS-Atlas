@@ -31,7 +31,6 @@ import {
   X,
   FileText,
   Monitor,
-  Smartphone,
 } from "lucide-react"
 
 interface BugReportForm {
@@ -44,6 +43,32 @@ interface BugReportForm {
   osInfo: string
   priority: "low" | "medium" | "high" | "critical"
   category: "ui" | "functionality" | "performance" | "security" | "other"
+}
+
+const getVersion = (userAgent: string, browser: string): string => {
+  const regex = new RegExp(`${browser}\/([0-9.]+)`)
+  const match = userAgent.match(regex)
+  return match ? match[1] : ""
+}
+
+const getBrowserInfo = (userAgent: string): string => {
+  if (userAgent.includes("Chrome"))
+    return `Chrome ${getVersion(userAgent, "Chrome")}`
+  if (userAgent.includes("Firefox"))
+    return `Firefox ${getVersion(userAgent, "Firefox")}`
+  if (userAgent.includes("Safari"))
+    return `Safari ${getVersion(userAgent, "Version")}`
+  if (userAgent.includes("Edge")) return `Edge ${getVersion(userAgent, "Edg")}`
+  return "Unknown Browser"
+}
+
+const getOSInfo = (userAgent: string): string => {
+  if (userAgent.includes("Windows")) return "Windows"
+  if (userAgent.includes("Mac OS")) return "macOS"
+  if (userAgent.includes("Linux")) return "Linux"
+  if (userAgent.includes("Android")) return "Android"
+  if (userAgent.includes("iOS")) return "iOS"
+  return "Unknown OS"
 }
 
 export default function ReportBugPage() {
@@ -61,33 +86,6 @@ export default function ReportBugPage() {
     priority: "medium",
     category: "functionality",
   })
-
-  const getBrowserInfo = (userAgent: string): string => {
-    if (userAgent.includes("Chrome"))
-      return `Chrome ${getVersion(userAgent, "Chrome")}`
-    if (userAgent.includes("Firefox"))
-      return `Firefox ${getVersion(userAgent, "Firefox")}`
-    if (userAgent.includes("Safari"))
-      return `Safari ${getVersion(userAgent, "Version")}`
-    if (userAgent.includes("Edge"))
-      return `Edge ${getVersion(userAgent, "Edg")}`
-    return "Unknown Browser"
-  }
-
-  const getOSInfo = (userAgent: string): string => {
-    if (userAgent.includes("Windows")) return "Windows"
-    if (userAgent.includes("Mac OS")) return "macOS"
-    if (userAgent.includes("Linux")) return "Linux"
-    if (userAgent.includes("Android")) return "Android"
-    if (userAgent.includes("iOS")) return "iOS"
-    return "Unknown OS"
-  }
-
-  const getVersion = (userAgent: string, browser: string): string => {
-    const regex = new RegExp(`${browser}\/([0-9.]+)`)
-    const match = userAgent.match(regex)
-    return match ? match[1] : ""
-  }
 
   // Auto-detect browser and OS info on component mount
   useEffect(() => {

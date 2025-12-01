@@ -43,7 +43,7 @@ export function NotificationBell() {
           setHasMore(data.pagination.hasNextPage)
           setPage(page + 1)
         }
-      } catch (err) {
+      } catch {
         // Error is handled in the hook
       }
     }

@@ -255,15 +255,15 @@ export default function CompareProgramsPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-4xl font-bold mb-3">
+      <div className="mb-6 sm:mb-8">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 sm:mb-3">
           <span className="bg-gradient-to-r from-foreground via-[#8A6FA0] to-foreground dark:from-white dark:via-[#B899D6] dark:to-white bg-clip-text text-transparent">
             Compare Open Source Programs
           </span>
         </h1>
-        <p className="text-lg text-muted-foreground dark:text-white/70">
+        <p className="text-sm sm:text-base md:text-lg text-muted-foreground dark:text-white/70">
           Find the perfect program for you by comparing eligibility, stipends,
           focus areas, and application processes
         </p>
@@ -271,238 +271,243 @@ export default function CompareProgramsPage() {
 
       {/* Comparison Table */}
       <div className="bg-card/50 dark:bg-[#271E37]/40 backdrop-blur-md border border-border dark:border-[#8A6FA0]/30 rounded-lg shadow-lg overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse">
-            <thead>
-              <tr className="bg-muted/50 dark:bg-[#533F67]/40 border-b-2 border-border dark:border-[#8A6FA0]/30">
-                <th className="text-left p-4 font-semibold text-foreground dark:text-white sticky left-0 bg-muted/50 dark:bg-[#533F67]/40 z-10 min-w-[200px]">
-                  Feature
-                </th>
-                {programData.map((program) => (
-                  <th
-                    key={program.program}
-                    className={`p-4 text-center min-w-[250px] bg-card/50 dark:bg-[#271E37]/60 border-l border-border dark:border-[#8A6FA0]/30`}
-                  >
-                    <div className="flex flex-col items-center gap-2">
-                      <div className="relative w-12 h-12 flex items-center justify-center mb-1">
-                        {getProgramLogo(program.program) && (
-                          <Image
-                            src={getProgramLogo(program.program)}
-                            alt={`${program.program} logo`}
-                            width={48}
-                            height={48}
-                            className="object-contain w-full h-full"
-                            unoptimized
-                            onError={(e) => {
-                              e.currentTarget.style.display = "none"
-                            }}
-                          />
-                        )}
-                      </div>
-                      <div
-                        className={`px-4 py-2 rounded-full font-bold text-sm ${program.color.solid} text-white`}
-                      >
-                        {program.program}
-                      </div>
-                      <div className="text-xs font-medium text-muted-foreground dark:text-white/70">
-                        {program.name}
-                      </div>
-                    </div>
+        <div className="overflow-x-auto -mx-4 sm:mx-0">
+          <div className="inline-block min-w-full align-middle">
+            <table className="w-full border-collapse min-w-[800px]">
+              <thead>
+                <tr className="bg-muted/50 dark:bg-[#533F67]/40 border-b-2 border-border dark:border-[#8A6FA0]/30">
+                  <th className="text-left p-3 sm:p-4 font-semibold text-xs sm:text-sm text-foreground dark:text-white sticky left-0 bg-muted/50 dark:bg-[#533F67]/40 z-10 min-w-[150px] sm:min-w-[200px]">
+                    Feature
                   </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {/* Eligibility Row */}
-              <tr className="border-b border-border dark:border-[#8A6FA0]/30 hover:bg-muted/30 dark:hover:bg-[#271E37]/40 transition-colors">
-                <td className="p-4 font-semibold text-foreground dark:text-white sticky left-0 bg-card/50 dark:bg-[#271E37]/40 z-10">
-                  <div className="flex items-center gap-2">
-                    <Info className="w-4 h-4 text-muted-foreground dark:text-white/70" />
-                    Eligibility
-                  </div>
-                </td>
-                {programData.map((program) => (
-                  <td
-                    key={program.program}
-                    className="p-4 border-l border-border dark:border-[#8A6FA0]/30"
-                  >
-                    <ul className="space-y-2">
-                      {program.eligibility.map((item, idx) => (
-                        <li
-                          key={idx}
-                          className="flex items-start gap-2 text-sm"
-                        >
-                          <CheckCircle2 className="w-4 h-4 text-[#34A853] mt-0.5 flex-shrink-0" />
-                          <span className="text-foreground/90 dark:text-white/90">
-                            {item}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </td>
-                ))}
-              </tr>
-
-              {/* Stipend Amount Row */}
-              <tr className="border-b border-border dark:border-[#8A6FA0]/30 hover:bg-muted/30 dark:hover:bg-[#271E37]/40 transition-colors">
-                <td className="p-4 font-semibold text-foreground dark:text-white sticky left-0 bg-card/50 dark:bg-[#271E37]/40 z-10">
-                  <div className="flex items-center gap-2">
-                    <Info className="w-4 h-4 text-muted-foreground dark:text-white/70" />
-                    Stipend Amount
-                  </div>
-                </td>
-                {programData.map((program) => (
-                  <td
-                    key={program.program}
-                    className="p-4 border-l border-border dark:border-[#8A6FA0]/30"
-                  >
-                    <div className="space-y-2">
-                      <div className="text-lg font-bold text-foreground dark:text-white">
-                        {program.stipend.amount}
-                      </div>
-                      <div className="text-sm text-muted-foreground dark:text-white/70">
-                        {program.stipend.currency}
-                      </div>
-                      {program.stipend.notes && (
-                        <div className="text-xs text-muted-foreground dark:text-white/60 italic mt-1">
-                          {program.stipend.notes}
+                  {programData.map((program) => (
+                    <th
+                      key={program.program}
+                      className={`p-3 sm:p-4 text-center min-w-[200px] sm:min-w-[250px] bg-card/50 dark:bg-[#271E37]/60 border-l border-border dark:border-[#8A6FA0]/30`}
+                    >
+                      <div className="flex flex-col items-center gap-1.5 sm:gap-2">
+                        <div className="relative w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center mb-1">
+                          {getProgramLogo(program.program) && (
+                            <Image
+                              src={getProgramLogo(program.program)}
+                              alt={`${program.program} logo`}
+                              width={48}
+                              height={48}
+                              className="object-contain w-full h-full"
+                              loading="lazy"
+                              unoptimized
+                              onError={(e) => {
+                                e.currentTarget.style.display = "none"
+                              }}
+                            />
+                          )}
                         </div>
-                      )}
-                    </div>
-                  </td>
-                ))}
-              </tr>
-
-              {/* Program Focus Row */}
-              <tr className="border-b border-border dark:border-[#8A6FA0]/30 hover:bg-muted/30 dark:hover:bg-[#271E37]/40 transition-colors">
-                <td className="p-4 font-semibold text-foreground dark:text-white sticky left-0 bg-card/50 dark:bg-[#271E37]/40 z-10">
-                  <div className="flex items-center gap-2">
-                    <Info className="w-4 h-4 text-muted-foreground dark:text-white/70" />
-                    Program Focus
-                  </div>
-                </td>
-                {programData.map((program) => (
-                  <td
-                    key={program.program}
-                    className="p-4 border-l border-border dark:border-[#8A6FA0]/30"
-                  >
-                    <div className="flex flex-wrap gap-2">
-                      {program.programFocus.map((focus, idx) => (
-                        <span
-                          key={idx}
-                          className={`px-3 py-1 rounded-full text-xs font-medium bg-[#8A6FA0]/10 dark:bg-[#8A6FA0]/20 text-foreground dark:text-white border border-[#8A6FA0]/30 dark:border-[#8A6FA0]/40`}
+                        <div
+                          className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-full font-bold text-xs sm:text-sm ${program.color.solid} text-white`}
                         >
-                          {focus}
-                        </span>
-                      ))}
+                          {program.program}
+                        </div>
+                        <div className="text-[10px] sm:text-xs font-medium text-muted-foreground dark:text-white/70 text-center px-1">
+                          {program.name}
+                        </div>
+                      </div>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {/* Eligibility Row */}
+                <tr className="border-b border-border dark:border-[#8A6FA0]/30 hover:bg-muted/30 dark:hover:bg-[#271E37]/40 transition-colors">
+                  <td className="p-3 sm:p-4 font-semibold text-xs sm:text-sm text-foreground dark:text-white sticky left-0 bg-card/50 dark:bg-[#271E37]/40 z-10">
+                    <div className="flex items-center gap-1.5 sm:gap-2">
+                      <Info className="w-3 h-3 sm:w-4 sm:h-4 text-muted-foreground dark:text-white/70 flex-shrink-0" />
+                      <span>Eligibility</span>
                     </div>
                   </td>
-                ))}
-              </tr>
-
-              {/* Application Process Row */}
-              <tr className="border-b border-border dark:border-[#8A6FA0]/30">
-                <td className="p-4 font-semibold text-foreground dark:text-white sticky left-0 bg-card/50 dark:bg-[#271E37]/40 z-10 align-top">
-                  <div className="flex items-center gap-2">
-                    <Info className="w-4 h-4 text-muted-foreground dark:text-white/70" />
-                    Application Process
-                  </div>
-                </td>
-                {programData.map((program) => {
-                  const rowKey = `app-process-${program.program}`
-                  const isExpanded = expandedRows.has(rowKey)
-                  // Check if all rows are expanded
-                  const allRowKeys = programData.map(
-                    (p) => `app-process-${p.program}`
-                  )
-                  const allExpanded = allRowKeys.every((key) =>
-                    expandedRows.has(key)
-                  )
-                  return (
+                  {programData.map((program) => (
                     <td
                       key={program.program}
-                      className="p-4 border-l border-border dark:border-[#8A6FA0]/30"
+                      className="p-3 sm:p-4 border-l border-border dark:border-[#8A6FA0]/30"
                     >
-                      <button
-                        onClick={toggleRow}
-                        className="w-full text-left flex items-center justify-between group mb-2"
-                      >
-                        <span className="font-medium text-foreground dark:text-white group-hover:text-[#8A6FA0] dark:group-hover:text-[#B899D6] transition-colors">
-                          View Details
-                        </span>
-                        <ChevronDown
-                          className={`w-4 h-4 text-white/70 transition-transform duration-300 ${
-                            allExpanded ? "rotate-180" : ""
-                          }`}
-                        />
-                      </button>
-                      {isExpanded && (
-                        <div className="mt-4 space-y-4">
-                          <div>
-                            <h4 className="font-semibold text-sm text-white mb-2">
-                              Steps:
-                            </h4>
-                            <ol className="list-decimal list-inside space-y-1 text-sm text-white/90">
-                              {program.applicationProcess.steps.map(
-                                (step, idx) => (
-                                  <li key={idx}>{step}</li>
-                                )
-                              )}
-                            </ol>
-                          </div>
-                          <div>
-                            <h4 className="font-semibold text-sm text-white mb-1">
-                              Timeline:
-                            </h4>
-                            <p className="text-sm text-white/70">
-                              {program.applicationProcess.timeline}
-                            </p>
-                          </div>
-                          <div>
-                            <h4 className="font-semibold text-sm text-white mb-2">
-                              Requirements:
-                            </h4>
-                            <ul className="space-y-1 text-sm text-white/90">
-                              {program.applicationProcess.requirements.map(
-                                (req, idx) => (
-                                  <li
-                                    key={idx}
-                                    className="flex items-start gap-2"
-                                  >
-                                    <span className="text-[#B899D6]">•</span>
-                                    <span>{req}</span>
-                                  </li>
-                                )
-                              )}
-                            </ul>
-                          </div>
-                          <a
-                            href={program.officialUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white ${program.color.solid} hover:opacity-90 transition-opacity`}
+                      <ul className="space-y-1.5 sm:space-y-2">
+                        {program.eligibility.map((item, idx) => (
+                          <li
+                            key={idx}
+                            className="flex items-start gap-1.5 sm:gap-2 text-xs sm:text-sm"
                           >
-                            Visit Official Site
-                            <ExternalLink className="w-4 h-4" />
-                          </a>
-                        </div>
-                      )}
+                            <CheckCircle2 className="w-3 h-3 sm:w-4 sm:h-4 text-[#34A853] mt-0.5 flex-shrink-0" />
+                            <span className="text-foreground/90 dark:text-white/90">
+                              {item}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
                     </td>
-                  )
-                })}
-              </tr>
-            </tbody>
-          </table>
+                  ))}
+                </tr>
+
+                {/* Stipend Amount Row */}
+                <tr className="border-b border-border dark:border-[#8A6FA0]/30 hover:bg-muted/30 dark:hover:bg-[#271E37]/40 transition-colors">
+                  <td className="p-3 sm:p-4 font-semibold text-xs sm:text-sm text-foreground dark:text-white sticky left-0 bg-card/50 dark:bg-[#271E37]/40 z-10">
+                    <div className="flex items-center gap-1.5 sm:gap-2">
+                      <Info className="w-3 h-3 sm:w-4 sm:h-4 text-muted-foreground dark:text-white/70 flex-shrink-0" />
+                      <span>Stipend Amount</span>
+                    </div>
+                  </td>
+                  {programData.map((program) => (
+                    <td
+                      key={program.program}
+                      className="p-3 sm:p-4 border-l border-border dark:border-[#8A6FA0]/30"
+                    >
+                      <div className="space-y-1.5 sm:space-y-2">
+                        <div className="text-sm sm:text-base md:text-lg font-bold text-foreground dark:text-white">
+                          {program.stipend.amount}
+                        </div>
+                        <div className="text-xs sm:text-sm text-muted-foreground dark:text-white/70">
+                          {program.stipend.currency}
+                        </div>
+                        {program.stipend.notes && (
+                          <div className="text-[10px] sm:text-xs text-muted-foreground dark:text-white/60 italic mt-1">
+                            {program.stipend.notes}
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Program Focus Row */}
+                <tr className="border-b border-border dark:border-[#8A6FA0]/30 hover:bg-muted/30 dark:hover:bg-[#271E37]/40 transition-colors">
+                  <td className="p-3 sm:p-4 font-semibold text-xs sm:text-sm text-foreground dark:text-white sticky left-0 bg-card/50 dark:bg-[#271E37]/40 z-10">
+                    <div className="flex items-center gap-1.5 sm:gap-2">
+                      <Info className="w-3 h-3 sm:w-4 sm:h-4 text-muted-foreground dark:text-white/70 flex-shrink-0" />
+                      <span>Program Focus</span>
+                    </div>
+                  </td>
+                  {programData.map((program) => (
+                    <td
+                      key={program.program}
+                      className="p-3 sm:p-4 border-l border-border dark:border-[#8A6FA0]/30"
+                    >
+                      <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                        {program.programFocus.map((focus, idx) => (
+                          <span
+                            key={idx}
+                            className={`px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-medium bg-[#8A6FA0]/10 dark:bg-[#8A6FA0]/20 text-foreground dark:text-white border border-[#8A6FA0]/30 dark:border-[#8A6FA0]/40`}
+                          >
+                            {focus}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Application Process Row */}
+                <tr className="border-b border-border dark:border-[#8A6FA0]/30">
+                  <td className="p-3 sm:p-4 font-semibold text-xs sm:text-sm text-foreground dark:text-white sticky left-0 bg-card/50 dark:bg-[#271E37]/40 z-10 align-top">
+                    <div className="flex items-center gap-1.5 sm:gap-2">
+                      <Info className="w-3 h-3 sm:w-4 sm:h-4 text-muted-foreground dark:text-white/70 flex-shrink-0" />
+                      <span>Application Process</span>
+                    </div>
+                  </td>
+                  {programData.map((program) => {
+                    const rowKey = `app-process-${program.program}`
+                    const isExpanded = expandedRows.has(rowKey)
+                    // Check if all rows are expanded
+                    const allRowKeys = programData.map(
+                      (p) => `app-process-${p.program}`
+                    )
+                    const allExpanded = allRowKeys.every((key) =>
+                      expandedRows.has(key)
+                    )
+                    return (
+                      <td
+                        key={program.program}
+                        className="p-3 sm:p-4 border-l border-border dark:border-[#8A6FA0]/30"
+                      >
+                        <button
+                          onClick={toggleRow}
+                          className="w-full text-left flex items-center justify-between group mb-2"
+                        >
+                          <span className="font-medium text-xs sm:text-sm text-foreground dark:text-white group-hover:text-[#8A6FA0] dark:group-hover:text-[#B899D6] transition-colors">
+                            View Details
+                          </span>
+                          <ChevronDown
+                            className={`w-3 h-3 sm:w-4 sm:h-4 text-white/70 transition-transform duration-300 flex-shrink-0 ${
+                              allExpanded ? "rotate-180" : ""
+                            }`}
+                          />
+                        </button>
+                        {isExpanded && (
+                          <div className="mt-3 sm:mt-4 space-y-3 sm:space-y-4">
+                            <div>
+                              <h4 className="font-semibold text-xs sm:text-sm text-white mb-1.5 sm:mb-2">
+                                Steps:
+                              </h4>
+                              <ol className="list-decimal list-inside space-y-1 text-xs sm:text-sm text-white/90">
+                                {program.applicationProcess.steps.map(
+                                  (step, idx) => (
+                                    <li key={idx}>{step}</li>
+                                  )
+                                )}
+                              </ol>
+                            </div>
+                            <div>
+                              <h4 className="font-semibold text-xs sm:text-sm text-white mb-1">
+                                Timeline:
+                              </h4>
+                              <p className="text-xs sm:text-sm text-white/70">
+                                {program.applicationProcess.timeline}
+                              </p>
+                            </div>
+                            <div>
+                              <h4 className="font-semibold text-xs sm:text-sm text-white mb-1.5 sm:mb-2">
+                                Requirements:
+                              </h4>
+                              <ul className="space-y-1 text-xs sm:text-sm text-white/90">
+                                {program.applicationProcess.requirements.map(
+                                  (req, idx) => (
+                                    <li
+                                      key={idx}
+                                      className="flex items-start gap-1.5 sm:gap-2"
+                                    >
+                                      <span className="text-[#B899D6] flex-shrink-0">
+                                        •
+                                      </span>
+                                      <span>{req}</span>
+                                    </li>
+                                  )
+                                )}
+                              </ul>
+                            </div>
+                            <a
+                              href={program.officialUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium text-white ${program.color.solid} hover:opacity-90 transition-opacity`}
+                            >
+                              Visit Official Site
+                              <ExternalLink className="w-3 h-3 sm:w-4 sm:h-4" />
+                            </a>
+                          </div>
+                        )}
+                      </td>
+                    )
+                  })}
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
       {/* Additional Information */}
-      <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg p-6">
-          <h3 className="text-xl font-bold text-white mb-4">
+      <div className="mt-6 sm:mt-8 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+        <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg p-4 sm:p-5 md:p-6">
+          <h3 className="text-lg sm:text-xl font-bold text-white mb-3 sm:mb-4">
             💡 Tips for Choosing
           </h3>
-          <ul className="space-y-3 text-white/70">
+          <ul className="space-y-2 sm:space-y-3 text-sm sm:text-base text-white/70">
             <li className="flex items-start gap-2">
               <span className="text-[#B899D6] mt-0.5">•</span>
               <span className="flex-1">
@@ -539,11 +544,11 @@ export default function CompareProgramsPage() {
           </ul>
         </div>
 
-        <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg p-6">
-          <h3 className="text-xl font-bold text-white mb-3">
+        <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-lg p-4 sm:p-5 md:p-6">
+          <h3 className="text-lg sm:text-xl font-bold text-white mb-2 sm:mb-3">
             📅 Application Timeline
           </h3>
-          <div className="space-y-3 text-sm">
+          <div className="space-y-2 sm:space-y-3 text-xs sm:text-sm">
             <div>
               <div className="font-semibold text-white">GSoC</div>
               <div className="text-white/70">March - April (Applications)</div>
