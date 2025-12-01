@@ -294,7 +294,7 @@ export default function CompareProgramsPage() {
                               height={48}
                               className="object-contain w-full h-full"
                               loading="lazy"
-                              unoptimized
+                              quality={85}
                               onError={(e) => {
                                 e.currentTarget.style.display = "none"
                               }}

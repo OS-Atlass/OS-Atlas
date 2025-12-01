@@ -25,7 +25,7 @@ const programs = [
         height={80}
         className="w-20 h-20 object-contain"
         loading="lazy"
-        unoptimized
+        quality={85}
       />
     ),
   },
@@ -48,7 +48,7 @@ const programs = [
         height={80}
         className="w-20 h-20 object-contain dark:brightness-0 dark:invert"
         loading="lazy"
-        unoptimized
+        quality={85}
       />
     ),
   },
@@ -71,7 +71,7 @@ const programs = [
         height={80}
         className="w-20 h-20 object-contain"
         loading="lazy"
-        unoptimized
+        quality={85}
       />
     ),
   },
@@ -94,7 +94,7 @@ const programs = [
         height={80}
         className="w-20 h-20 object-contain"
         loading="lazy"
-        unoptimized
+        quality={85}
       />
     ),
   },

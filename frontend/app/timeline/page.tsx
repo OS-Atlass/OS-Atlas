@@ -262,7 +262,7 @@ const GanttChart = memo(function GanttChart({
                                 height={32}
                                 className="object-contain w-full h-full"
                                 loading="lazy"
-                                unoptimized
+                                quality={85}
                                 onError={(e) => {
                                   // Hide on error
                                   e.currentTarget.style.display = "none"

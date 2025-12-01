@@ -52,7 +52,8 @@ export default function Navbar() {
                 height={40}
                 className="w-full h-full object-contain logo-purple-theme"
                 priority
-                unoptimized
+                fetchPriority="high"
+                quality={90}
               />
             </motion.div>
             <span className="text-lg sm:text-xl font-bold bg-gradient-to-r from-foreground via-[#B899D6] to-[#8A6FA0] dark:from-white dark:via-[#B899D6] dark:to-[#8A6FA0] bg-clip-text text-transparent group-hover:from-[#B899D6] group-hover:via-foreground group-hover:to-[#B899D6] dark:group-hover:from-[#B899D6] dark:group-hover:via-white dark:group-hover:to-[#B899D6] transition-all duration-300">

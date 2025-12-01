@@ -292,7 +292,8 @@ function CompareProgramsPageContent() {
                             width={48}
                             height={48}
                             className="object-contain w-full h-full"
-                            unoptimized
+                            quality={85}
+                            loading="lazy"
                             onError={(e) => {
                               e.currentTarget.style.display = "none"
                             }}

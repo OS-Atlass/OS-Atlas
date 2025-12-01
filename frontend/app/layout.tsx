@@ -10,11 +10,15 @@ import "@/lib/console-override" // Disable console logging in production
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  display: "swap", // Optimize font loading
+  preload: true,
 })
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  display: "swap", // Optimize font loading
+  preload: true,
 })
 
 export const metadata: Metadata = {
@@ -101,6 +105,23 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Preload critical resources for landing page */}
+        <link
+          rel="preload"
+          href="/logo.png"
+          as="image"
+          type="image/png"
+          fetchPriority="high"
+        />
+        {/* Preconnect to external image domains */}
+        <link rel="preconnect" href="https://upload.wikimedia.org" />
+        <link rel="preconnect" href="https://assets.softr-files.com" />
+        <link rel="preconnect" href="https://www.esoc.dev" />
+        <link rel="dns-prefetch" href="https://upload.wikimedia.org" />
+        <link rel="dns-prefetch" href="https://assets.softr-files.com" />
+        <link rel="dns-prefetch" href="https://www.esoc.dev" />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         suppressHydrationWarning
