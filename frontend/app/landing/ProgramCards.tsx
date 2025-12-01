@@ -24,7 +24,8 @@ const programs = [
         width={80}
         height={80}
         className="w-20 h-20 object-contain"
-        unoptimized
+        loading="lazy"
+        quality={85}
       />
     ),
   },
@@ -46,7 +47,8 @@ const programs = [
         width={80}
         height={80}
         className="w-20 h-20 object-contain dark:brightness-0 dark:invert"
-        unoptimized
+        loading="lazy"
+        quality={85}
       />
     ),
   },
@@ -68,7 +70,8 @@ const programs = [
         width={80}
         height={80}
         className="w-20 h-20 object-contain"
-        unoptimized
+        loading="lazy"
+        quality={85}
       />
     ),
   },
@@ -90,7 +93,8 @@ const programs = [
         width={80}
         height={80}
         className="w-20 h-20 object-contain"
-        unoptimized
+        loading="lazy"
+        quality={85}
       />
     ),
   },
@@ -103,23 +107,23 @@ export default function ProgramCards() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.8 }}
-        className="text-sm text-muted-foreground dark:text-white/70 mb-8 font-semibold uppercase tracking-wide text-center"
+        className="text-xs sm:text-sm text-muted-foreground dark:text-white/70 mb-6 sm:mb-8 font-semibold uppercase tracking-wide text-center px-4 sm:px-0"
       >
         Explore Organizations by Program
       </motion.p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 md:gap-6 max-w-6xl mx-auto px-4 sm:px-0">
         {programs.map((program, index) => (
           <motion.div
             key={program.name}
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.8 + index * 0.1 }}
-            whileHover={{ scale: 1.05, y: -5 }}
-            whileTap={{ scale: 0.95 }}
+            transition={{ duration: 0.5, delay: 0.3 + index * 0.05 }}
+            whileHover={{ scale: 1.03, y: -3 }}
+            whileTap={{ scale: 0.98 }}
           >
             <Link href={program.href} className="group relative block h-full">
               <div
-                className={`relative h-full p-8 bg-card dark:bg-transparent backdrop-blur-md border-2 ${program.borderColor} ${program.hoverBorderColor} rounded-2xl transition-all duration-300 hover:shadow-2xl ${program.shadowColor} overflow-hidden shadow-lg dark:shadow-none`}
+                className={`relative h-full p-5 sm:p-6 md:p-8 bg-card dark:bg-transparent backdrop-blur-md border-2 ${program.borderColor} ${program.hoverBorderColor} rounded-xl sm:rounded-2xl transition-all duration-300 hover:shadow-2xl ${program.shadowColor} overflow-hidden shadow-lg dark:shadow-none`}
               >
                 {/* Gradient overlay - more visible in light mode, full in dark mode */}
                 <div
@@ -131,7 +135,7 @@ export default function ProgramCards() {
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 dark:via-white/10 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 rounded-2xl" />
 
                   {/* Logo Container */}
-                  <div className="flex justify-center mb-6">
+                  <div className="flex justify-center mb-4 sm:mb-5 md:mb-6">
                     <div className="relative">
                       <div
                         className={`absolute inset-0 bg-gradient-to-br ${program.glowGradient} rounded-full blur-xl opacity-40 dark:opacity-50 group-hover:opacity-60 dark:group-hover:opacity-75 transition-opacity`}
@@ -144,25 +148,25 @@ export default function ProgramCards() {
 
                   {/* Program Name */}
                   <h3
-                    className={`text-2xl font-bold text-foreground dark:text-white mb-2 text-center ${program.hoverTextColor} transition-colors`}
+                    className={`text-xl sm:text-2xl font-bold text-foreground dark:text-white mb-1 sm:mb-2 text-center ${program.hoverTextColor} transition-colors`}
                   >
                     {program.name}
                   </h3>
 
                   {/* Full Name */}
-                  <p className="text-sm text-muted-foreground dark:text-white/70 text-center mb-4 group-hover:text-foreground/90 dark:group-hover:text-white/90 transition-colors">
+                  <p className="text-xs sm:text-sm text-muted-foreground dark:text-white/70 text-center mb-3 sm:mb-4 group-hover:text-foreground/90 dark:group-hover:text-white/90 transition-colors">
                     {program.fullName}
                   </p>
 
                   {/* Arrow Icon */}
                   <div className="flex justify-center">
                     <div
-                      className={`flex items-center gap-2 text-muted-foreground dark:text-white/60 ${program.hoverTextColor} transition-colors`}
+                      className={`flex items-center gap-1.5 sm:gap-2 text-muted-foreground dark:text-white/60 ${program.hoverTextColor} transition-colors`}
                     >
-                      <span className="text-sm font-medium">
+                      <span className="text-xs sm:text-sm font-medium">
                         Explore all organizations
                       </span>
-                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                      <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform" />
                     </div>
                   </div>
                 </div>

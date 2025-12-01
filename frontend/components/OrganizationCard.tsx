@@ -129,9 +129,9 @@ const OrganizationCard = memo(function OrganizationCard({
                 alt={`${organization.name || "Organization"} logo`}
                 fill
                 className="object-contain"
-                loading={priority ? "eager" : "eager"}
+                loading={priority ? "eager" : "lazy"}
                 priority={priority}
-                quality={90}
+                quality={75}
                 sizes="(max-width: 640px) 56px, 64px"
                 style={{
                   backgroundColor:
@@ -140,7 +140,7 @@ const OrganizationCard = memo(function OrganizationCard({
                 onError={(e) => {
                   e.currentTarget.style.display = "none"
                 }}
-                fetchPriority={priority ? "high" : "auto"}
+                fetchPriority={priority ? "high" : "low"}
               />
             </div>
           ) : (
@@ -282,11 +282,12 @@ const OrganizationCard = memo(function OrganizationCard({
                       width={12}
                       height={12}
                       className="w-3 h-3 object-contain"
+                      loading="lazy"
+                      unoptimized
                       onError={(e) => {
                         // Hide image if it fails to load
                         e.currentTarget.style.display = "none"
                       }}
-                      unoptimized
                     />
                   )}
                   <span>{limitCategoryWords(normalizedTech, 2)}</span>

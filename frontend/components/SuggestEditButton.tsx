@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { createPortal } from "react-dom"
+import Image from "next/image"
 import { useAuth } from "@/contexts/AuthContext"
 import { Edit, X } from "lucide-react"
 import { submitCommunitySuggestion } from "@/lib/api"
@@ -201,10 +202,13 @@ export default function SuggestEditButton({
                 <p className="text-sm text-white/70 mb-2">Logo Preview:</p>
                 <div className="flex items-center gap-3">
                   <div className="w-16 h-16 bg-white/5 border border-white/10 rounded-lg flex items-center justify-center overflow-hidden">
-                    <img
+                    <Image
                       src={logoPreview}
                       alt="Logo preview"
+                      width={64}
+                      height={64}
                       className="max-w-full max-h-full object-contain"
+                      unoptimized
                       onError={(e) => {
                         e.currentTarget.style.display = "none"
                         const nextEl = e.currentTarget

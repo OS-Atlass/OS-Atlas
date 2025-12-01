@@ -183,7 +183,7 @@ function PricingPageContent() {
   }
 
   const handleGetStarted = (
-    planType: "pro" | "premium" | "proTeam" | "premiumTeam"
+    _planType: "pro" | "premium" | "proTeam" | "premiumTeam"
   ) => {
     if (isAuthenticated) {
       toast.info("Payment feature integrated soon")

@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -48,9 +49,6 @@ import {
   ExternalLink,
   Filter,
   Search,
-  Calendar,
-  User,
-  FileText,
   Github,
   Trash2,
   Edit,
@@ -143,63 +141,66 @@ export function BugReportManager() {
     total: 0,
   })
 
-  const fetchBugReports = async (page = 1) => {
-    try {
-      setLoading(true)
-      const adminToken = getAdminToken()
+  const fetchBugReports = useCallback(
+    async (page = 1) => {
+      try {
+        setLoading(true)
+        const adminToken = getAdminToken()
 
-      if (!adminToken) {
-        console.error("No admin token found")
-        setLoading(false)
-        return
-      }
-
-      const params = new URLSearchParams({
-        page: page.toString(),
-        limit: "20",
-        ...(filters.status &&
-          filters.status !== "all" && { status: filters.status }),
-        ...(filters.priority &&
-          filters.priority !== "all" && { priority: filters.priority }),
-        ...(filters.category &&
-          filters.category !== "all" && { category: filters.category }),
-      })
-
-      const response = await fetch(
-        `${API_BASE_URL}/api/bug-reports/admin?${params}`,
-        {
-          headers: {
-            Authorization: `Bearer ${adminToken}`,
-          },
-          credentials: "include",
+        if (!adminToken) {
+          console.error("No admin token found")
+          setLoading(false)
+          return
         }
-      )
 
-      const result = await response.json()
+        const params = new URLSearchParams({
+          page: page.toString(),
+          limit: "20",
+          ...(filters.status &&
+            filters.status !== "all" && { status: filters.status }),
+          ...(filters.priority &&
+            filters.priority !== "all" && { priority: filters.priority }),
+          ...(filters.category &&
+            filters.category !== "all" && { category: filters.category }),
+        })
 
-      if (result.success) {
-        setBugReports(result.data?.bugReports || [])
-        setPagination(
-          result.data?.pagination || { current: 1, pages: 1, total: 0 }
+        const response = await fetch(
+          `${API_BASE_URL}/api/bug-reports/admin?${params}`,
+          {
+            headers: {
+              Authorization: `Bearer ${adminToken}`,
+            },
+            credentials: "include",
+          }
         )
-        console.log(
-          "Fetched bug reports:",
-          (result.data?.bugReports || []).length
-        )
-      } else {
-        console.error("Failed to fetch bug reports:", result.message)
-        setBugReports([])
-        toast.error(result.message || "Failed to fetch bug reports")
+
+        const result = await response.json()
+
+        if (result.success) {
+          setBugReports(result.data?.bugReports || [])
+          setPagination(
+            result.data?.pagination || { current: 1, pages: 1, total: 0 }
+          )
+          console.log(
+            "Fetched bug reports:",
+            (result.data?.bugReports || []).length
+          )
+        } else {
+          console.error("Failed to fetch bug reports:", result.message)
+          setBugReports([])
+          toast.error(result.message || "Failed to fetch bug reports")
+        }
+      } catch (error) {
+        console.error("Error fetching bug reports:", error)
+        toast.error("Failed to fetch bug reports")
+      } finally {
+        setLoading(false)
       }
-    } catch (error) {
-      console.error("Error fetching bug reports:", error)
-      toast.error("Failed to fetch bug reports")
-    } finally {
-      setLoading(false)
-    }
-  }
+    },
+    [filters]
+  )
 
-  const fetchStats = async () => {
+  const fetchStats = useCallback(async () => {
     try {
       const adminToken = getAdminToken()
 
@@ -226,12 +227,12 @@ export function BugReportManager() {
     } catch (error) {
       console.error("Error fetching stats:", error)
     }
-  }
+  }, [])
 
   useEffect(() => {
     fetchBugReports()
     fetchStats()
-  }, [filters])
+  }, [fetchBugReports, fetchStats])
 
   const handleAction = async (
     reportId: string,
@@ -642,10 +643,13 @@ export function BugReportManager() {
                       <TableCell>
                         <div className="flex items-center gap-2">
                           {report.userId?.avatar ? (
-                            <img
+                            <Image
                               src={report.userId.avatar}
                               alt={report.userId.username || "User"}
+                              width={24}
+                              height={24}
                               className="h-6 w-6 rounded-full"
+                              unoptimized
                             />
                           ) : (
                             <div className="h-6 w-6 rounded-full bg-gray-300 flex items-center justify-center">
@@ -780,13 +784,16 @@ export function BugReportManager() {
                                       <Label>Reporter</Label>
                                       <div className="flex items-center gap-2">
                                         {selectedReport.userId?.avatar ? (
-                                          <img
+                                          <Image
                                             src={selectedReport.userId.avatar}
                                             alt={
                                               selectedReport.userId.username ||
                                               "User"
                                             }
+                                            width={32}
+                                            height={32}
                                             className="h-8 w-8 rounded-full"
+                                            unoptimized
                                           />
                                         ) : (
                                           <div className="h-8 w-8 rounded-full bg-gray-300 flex items-center justify-center">

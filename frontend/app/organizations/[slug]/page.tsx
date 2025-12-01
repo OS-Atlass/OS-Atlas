@@ -792,6 +792,8 @@ export default function OrganizationDetailPage() {
                         alt={`${organization.name} logo`}
                         fill
                         className="object-contain"
+                        quality={85}
+                        priority
                         style={{
                           backgroundColor:
                             organization.image_background_color ||
@@ -1023,11 +1025,12 @@ export default function OrganizationDetailPage() {
                               width={16}
                               height={16}
                               className="w-4 h-4 object-contain"
+                              loading="lazy"
+                              unoptimized
                               onError={(e) => {
                                 // Hide image if it fails to load
                                 e.currentTarget.style.display = "none"
                               }}
-                              unoptimized
                             />
                           )}
                           <span>{normalizedTech}</span>
@@ -1138,6 +1141,8 @@ export default function OrganizationDetailPage() {
                                 alt={org.name}
                                 fill
                                 className="object-contain"
+                                quality={85}
+                                loading="lazy"
                                 style={{
                                   backgroundColor:
                                     org.image_background_color || "transparent",
