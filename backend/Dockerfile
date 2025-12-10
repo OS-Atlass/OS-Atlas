@@ -31,9 +31,9 @@ RUN npm prune --production && npm cache clean --force
 ENV PORT=8080
 EXPOSE 8080
 
-# Health check (using fetch for ES modules)
+# Health check (simplified for ES modules)
 HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
-  CMD node -e "import('http').then(m => m.default.get('http://localhost:' + (process.env.PORT || 8080) + '/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)}))"
+  CMD node --input-type=module -e "import('node:http').then(m => {const req = m.default.get('http://localhost:' + (process.env.PORT || 8080) + '/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)}); req.on('error', () => process.exit(1));})"
 
 # Start the application
 CMD ["node", "dist/server.js"]
