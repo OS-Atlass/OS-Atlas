@@ -206,9 +206,12 @@ export default function AnalyticsPage() {
               "Please connect your GitHub account to view your analytics. If you signed up with email, please link your GitHub account in settings."
           } else if (
             err.message.includes("Unauthorized") ||
-            err.message.includes("401")
+            err.message.includes("401") ||
+            err.message.includes("GitHub authentication failed") ||
+            err.message.includes("reconnect your GitHub")
           ) {
-            errorMessage = "Please log in to view your analytics."
+            errorMessage =
+              "Your GitHub authentication has expired. Please log out and log back in with GitHub to reconnect your account."
           } else if (
             err.message.includes("not found") ||
             err.message.includes("404")

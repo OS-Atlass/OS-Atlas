@@ -109,7 +109,7 @@ const mentorApplicationSchema = new Schema<IMentorApplication>(
 
 // Indexes
 mentorApplicationSchema.index({ email: 1 });
-mentorApplicationSchema.index({ userId: 1 });
+mentorApplicationSchema.index({ userId: 1 }, { sparse: true }); // Sparse index to match sparse field
 mentorApplicationSchema.index({ status: 1 });
 mentorApplicationSchema.index({ createdAt: -1 });
 

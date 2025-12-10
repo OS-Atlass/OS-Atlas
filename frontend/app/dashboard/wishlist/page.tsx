@@ -16,7 +16,7 @@ import OrganizationCard from "@/components/OrganizationCard"
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:4000"
+  "https://os-atlas-backend-689708011722.us-central1.run.app"
 
 interface WishlistItem {
   organization_id: Organization

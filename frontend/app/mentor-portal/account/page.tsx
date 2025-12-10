@@ -701,7 +701,7 @@ export default function MentorAccountPage() {
                         <div className="mt-2 text-sm text-muted-foreground">
                           Current resume:{" "}
                           <a
-                            href={`${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000"}${application.resumePath}`}
+                            href={`${process.env.NEXT_PUBLIC_API_BASE_URL || "https://os-atlas-backend-689708011722.us-central1.run.app"}${application.resumePath}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-primary hover:underline"
@@ -715,7 +715,7 @@ export default function MentorAccountPage() {
                     <div className="mt-2">
                       {application.resumePath ? (
                         <a
-                          href={`${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000"}${application.resumePath}`}
+                          href={`${process.env.NEXT_PUBLIC_API_BASE_URL || "https://os-atlas-backend-689708011722.us-central1.run.app"}${application.resumePath}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-primary hover:underline flex items-center gap-2"
