@@ -32,6 +32,10 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env
+.env.*
+.env.local
+.env.production
+.env.backup
 
 # vercel
 .vercel
@@ -39,3 +43,20 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Security: Service account keys and credentials
+**/service-account.json
+**/service-account*.json
+**/firebase-service-account.json
+**/google-service-account.json
+**/config/Firebase/**
+**/config/firebase/**
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Security: API keys and tokens (should be in .env)
+**/secrets.json
+**/credentials.json
+**/api-keys.json

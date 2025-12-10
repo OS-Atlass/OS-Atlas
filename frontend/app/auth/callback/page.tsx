@@ -16,7 +16,7 @@ import { backgroundPrefetchDashboardStats } from "@/lib/dashboardPrefetch"
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:4000"
+  "https://os-atlas-backend-689708011722.us-central1.run.app"
 
 function AuthCallbackContent() {
   const router = useRouter()
@@ -77,6 +77,38 @@ function AuthCallbackContent() {
           "query params:",
           Array.from(searchParams.entries())
         )
+
+        // Check for errors in query parameters first (Supabase may return errors here)
+        const queryError = searchParams.get("error")
+        const errorCode = searchParams.get("error_code")
+        const errorDescription = searchParams.get("error_description")
+
+        if (queryError) {
+          console.error("OAuth error in query parameters:", {
+            error: queryError,
+            errorCode,
+            errorDescription,
+          })
+          
+          // Provide a user-friendly error message
+          let errorMessage = "An error occurred during authentication."
+          if (errorDescription) {
+            // Decode the error description
+            const decodedDescription = decodeURIComponent(errorDescription)
+            if (decodedDescription.includes("Unable to exchange external code")) {
+              errorMessage = "The authentication code has expired or already been used. Please try logging in again."
+            } else {
+              errorMessage = decodedDescription
+            }
+          } else if (queryError === "server_error") {
+            errorMessage = "A server error occurred during authentication. Please try again."
+          }
+          
+          router.push(
+            `/login?error=${encodeURIComponent(queryError)}&message=${encodeURIComponent(errorMessage)}`
+          )
+          return
+        }
 
         // Handle Supabase OAuth callback - check URL hash first
         const hashParams = new URLSearchParams(

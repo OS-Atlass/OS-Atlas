@@ -2,7 +2,7 @@
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:4000"
+  "https://os-atlas-backend-689708011722.us-central1.run.app"
 
 const WISHLIST_CACHE_KEY = "wishlist_cache"
 const WISHLIST_CACHE_DURATION = 15 * 60 * 1000 // 15 minutes
