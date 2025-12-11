@@ -82,7 +82,7 @@ export default function AccountSettingsPage() {
     try {
       console.log("🔄 Fetching GitHub profile data...")
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/user/github-profile`,
+        `${process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "https://os-atlas-backend-689708011722.us-central1.run.app"}/user/github-profile`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -121,7 +121,7 @@ export default function AccountSettingsPage() {
       console.log("✅ Token found, making API request...")
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/user/account-settings`,
+        `${process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "https://os-atlas-backend-689708011722.us-central1.run.app"}/user/account-settings`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -183,7 +183,7 @@ export default function AccountSettingsPage() {
         : formData
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}${endpoint}`,
+        `${process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "https://os-atlas-backend-689708011722.us-central1.run.app"}${endpoint}`,
         {
           method: "PUT",
           headers: {

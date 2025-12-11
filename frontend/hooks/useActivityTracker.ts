@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react"
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000"
+  process.env.NEXT_PUBLIC_API_BASE_URL || "https://os-atlas-backend-689708011722.us-central1.run.app"
 
 export function useActivityTracker() {
   const lastActivityRef = useRef<number>(0)

@@ -84,7 +84,7 @@ export default function MentorRegisterPage() {
       }
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000"}/api/mentor/register`,
+        `${process.env.NEXT_PUBLIC_API_BASE_URL || "https://os-atlas-backend-689708011722.us-central1.run.app"}/api/mentor/register`,
         {
           method: "POST",
           body: formDataToSend,
