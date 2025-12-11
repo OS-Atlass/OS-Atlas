@@ -32,7 +32,7 @@ export function SubscribeDialog({
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/api/leads`,
+        `${process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/api/leads`,
         {
           method: "POST",
           headers: {
