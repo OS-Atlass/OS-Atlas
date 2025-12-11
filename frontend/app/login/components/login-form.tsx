@@ -4,12 +4,22 @@ import * as React from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import Image from "next/image"
 import { motion } from "framer-motion"
-import { Eye, EyeOff, Loader2, Lock, Mail, ArrowRight, AlertCircle } from "lucide-react"
+import {
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+  ArrowRight,
+  AlertCircle,
+} from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import Link from "next/link"
+import Squares from "@/components/Squares"
+import TextType from "@/components/TextType"
 
 export function LoginForm() {
   const router = useRouter()
@@ -83,7 +93,8 @@ export function LoginForm() {
       toast.success("Logged in successfully")
       router.push(redirectPath)
     } catch (err) {
-      const message = err instanceof Error ? err.message : "An unexpected error occurred"
+      const message =
+        err instanceof Error ? err.message : "An unexpected error occurred"
       setError(message)
       toast.error(message)
     } finally {
@@ -92,74 +103,68 @@ export function LoginForm() {
   }
 
   return (
-    <div className="w-full lg:grid lg:min-h-[700px] lg:grid-cols-2 xl:min-h-[900px] rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-2xl bg-white dark:bg-zinc-950">
-      {/* Left Side - Monochrome Visual */}
-      <div className="hidden bg-zinc-900 lg:block relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-zinc-800/50 via-zinc-900 to-black" />
-        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-soft-light" />
+    <div className="w-full flex flex-col lg:grid lg:min-h-[700px] lg:grid-cols-2 xl:min-h-[900px] rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-2xl bg-white dark:bg-zinc-950">
+      {/* Left Side - New Design */}
+      <div className="relative overflow-hidden bg-black flex flex-col items-center justify-center min-h-[300px] lg:min-h-auto">
+        {/* Background Effects */}
+        <div className="absolute inset-0 w-full h-full bg-[#060606]">
+          <Squares
+            direction="diagonal"
+            speed={0.5}
+            squareSize={40}
+            borderColor="#333"
+            hoverFillColor="#222"
+          />
+        </div>
 
-        {/* Animated Orbs */}
-        <motion.div
-          animate={{
-            scale: [1, 1.2, 1],
-            opacity: [0.3, 0.5, 0.3],
-          }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          className="absolute top-1/4 left-1/4 h-96 w-96 rounded-full bg-white/5 blur-3xl"
-        />
-        <motion.div
-          animate={{
-            scale: [1, 1.5, 1],
-            opacity: [0.2, 0.4, 0.2],
-          }}
-          transition={{
-            duration: 10,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 1,
-          }}
-          className="absolute bottom-1/4 right-1/4 h-64 w-64 rounded-full bg-zinc-500/10 blur-3xl"
-        />
+        <div className="relative z-10 flex flex-col items-center justify-center p-8 lg:p-12 text-center">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5 }}
+            className="mb-6 lg:mb-8"
+          >
+            <Image
+              src="/Logo_Light.png"
+              alt="OS Atlas Logo"
+              width={280}
+              height={280}
+              className="w-48 lg:w-64 h-auto object-contain drop-shadow-[0_0_15px_rgba(255,255,255,0.1)]"
+            />
+          </motion.div>
 
-        <div className="relative z-10 flex h-full flex-col items-center justify-center p-10 text-foreground">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-center"
+            transition={{ delay: 0.3, duration: 0.5 }}
           >
-            <div className="mb-8 flex justify-center">
-              <Image
-                src="/logo.png"
-                alt="OS Atlas Logo"
-                width={180}
-                height={180}
-                className="h-auto w-auto max-h-48 object-contain drop-shadow-2xl"
+            <h1 className="text-2xl lg:text-4xl font-bold tracking-tight text-white mb-3 lg:mb-4">
+              <TextType
+                text="Navigate the Ecosystem"
+                typingSpeed={100}
+                cursorCharacter="|"
+                loop={false}
               />
-            </div>
-            <h1 className="mb-4 text-4xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white to-zinc-400">
-              Welcome Back
             </h1>
-            <p className="max-w-md text-lg text-zinc-400">
-              Continue tracking the open source universe. Your insights await.
+            <p className="text-zinc-400 text-sm lg:text-lg max-w-md mx-auto leading-relaxed">
+              Access your personalized dashboard and continue your journey
+              through the open source universe.
             </p>
           </motion.div>
         </div>
       </div>
 
       {/* Right Side - Login Form */}
-      <div className="flex items-center justify-center py-12 bg-white dark:bg-zinc-950">
+      <div className="flex items-center justify-center py-8 lg:py-12 px-4 sm:px-6 lg:px-8 bg-white dark:bg-zinc-950">
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           className="mx-auto grid w-full max-w-[450px] gap-6"
         >
           <div className="grid gap-2 text-center">
-            <h1 className="text-3xl font-bold text-zinc-950 dark:text-white">Login</h1>
+            <h1 className="text-3xl font-bold text-zinc-950 dark:text-white">
+              Login
+            </h1>
             <p className="text-balance text-zinc-500">
               Enter your email below to login to your account
             </p>
@@ -187,7 +192,10 @@ export function LoginForm() {
 
             <div className="grid gap-2">
               <div className="flex items-center">
-                <Label htmlFor="password" className="text-zinc-950 dark:text-white">
+                <Label
+                  htmlFor="password"
+                  className="text-zinc-950 dark:text-white"
+                >
                   Password
                 </Label>
               </div>

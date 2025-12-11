@@ -28,6 +28,8 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp"
 import { Checkbox } from "@/components/ui/checkbox"
+import Squares from "@/components/Squares"
+import TextType from "@/components/TextType"
 
 export function SignupForm() {
   const router = useRouter()
@@ -66,7 +68,10 @@ export function SignupForm() {
       { label: "At least one uppercase letter", valid: /[A-Z]/.test(p) },
       { label: "At least one lowercase letter", valid: /[a-z]/.test(p) },
       { label: "At least one number", valid: /[0-9]/.test(p) },
-      { label: "At least one special character", valid: /[^A-Za-z0-9]/.test(p) },
+      {
+        label: "At least one special character",
+        valid: /[^A-Za-z0-9]/.test(p),
+      },
     ]
   }, [formData.password])
 
@@ -180,7 +185,8 @@ export function SignupForm() {
       setError(null)
       toast.success("Verification code sent to your email")
     } catch (err) {
-      const message = err instanceof Error ? err.message : "An unexpected error occurred"
+      const message =
+        err instanceof Error ? err.message : "An unexpected error occurred"
       setError(message)
       toast.error(message)
     } finally {
@@ -219,7 +225,8 @@ export function SignupForm() {
       // Redirect
       router.push("/dashboard")
     } catch (err) {
-      const message = err instanceof Error ? err.message : "An unexpected error occurred"
+      const message =
+        err instanceof Error ? err.message : "An unexpected error occurred"
       setError(message)
       toast.error(message)
     } finally {
@@ -240,68 +247,59 @@ export function SignupForm() {
   }
 
   return (
-    <div className="w-full lg:grid lg:min-h-[700px] lg:grid-cols-2 xl:min-h-[900px] rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-2xl bg-white dark:bg-zinc-950">
-      {/* Left Side - Monochrome Visual */}
-      <div className="hidden bg-zinc-900 lg:block relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-zinc-800/50 via-zinc-900 to-black" />
-        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-soft-light" />
+    <div className="w-full flex flex-col lg:grid lg:min-h-[700px] lg:grid-cols-2 xl:min-h-[900px] rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-2xl bg-white dark:bg-zinc-950">
+      {/* Left Side - New Design */}
+      <div className="relative overflow-hidden bg-black flex flex-col items-center justify-center min-h-[300px] lg:min-h-auto">
+        {/* Background Effects */}
+        <div className="absolute inset-0 w-full h-full bg-[#060606]">
+          <Squares
+            direction="diagonal"
+            speed={0.5}
+            squareSize={40}
+            borderColor="#333"
+            hoverFillColor="#222"
+          />
+        </div>
 
-        {/* Animated Orbs */}
-        <motion.div
-          animate={{
-            scale: [1, 1.3, 1],
-            opacity: [0.3, 0.6, 0.3],
-          }}
-          transition={{
-            duration: 12,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          className="absolute top-1/3 right-1/4 h-80 w-80 rounded-full bg-white/5 blur-3xl"
-        />
-        <motion.div
-          animate={{
-            scale: [1, 1.4, 1],
-            opacity: [0.2, 0.5, 0.2],
-          }}
-          transition={{
-            duration: 15,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 2,
-          }}
-          className="absolute bottom-1/4 left-1/4 h-72 w-72 rounded-full bg-zinc-500/10 blur-3xl"
-        />
+        <div className="relative z-10 flex flex-col items-center justify-center p-8 lg:p-12 text-center">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5 }}
+            className="mb-6 lg:mb-8"
+          >
+            <Image
+              src="/Logo_Light.png"
+              alt="OS Atlas Logo"
+              width={280}
+              height={280}
+              className="w-48 lg:w-64 h-auto object-contain drop-shadow-[0_0_15px_rgba(255,255,255,0.1)]"
+            />
+          </motion.div>
 
-        <div className="relative z-10 flex h-full flex-col items-center justify-center p-10 text-foreground">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-center"
+            transition={{ delay: 0.3, duration: 0.5 }}
           >
-            <div className="mb-8 flex justify-center">
-              <Image
-                src="/logo.png"
-                alt="OS Atlas Logo"
-                width={240}
-                height={240}
-                className="h-56 w-56 object-contain drop-shadow-2xl"
+            <h1 className="text-2xl lg:text-4xl font-bold tracking-tight text-white mb-3 lg:mb-4">
+              <TextType
+                text="Chart Your Course"
+                typingSpeed={100}
+                cursorCharacter="|"
+                loop={false}
               />
-            </div>
-            <h1 className="mb-4 text-4xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white to-zinc-400">
-              Join the Atlas
             </h1>
-            <p className="max-w-md text-lg text-zinc-400">
-              Start tracking the open source ecosystem. Discover projects,
-              analyze trends, and contribute.
+            <p className="text-zinc-400 text-sm lg:text-lg max-w-md mx-auto leading-relaxed">
+              Join a community of developers and explorers. Map the open source
+              world and discover your next contribution.
             </p>
           </motion.div>
         </div>
       </div>
 
       {/* Right Side - Signup Form */}
-      <div className="flex items-center justify-center py-12 bg-white dark:bg-zinc-950">
+      <div className="flex items-center justify-center py-8 lg:py-12 px-4 sm:px-6 lg:px-8 bg-white dark:bg-zinc-950">
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
@@ -329,7 +327,10 @@ export function SignupForm() {
                   className="grid gap-4"
                 >
                   <div className="grid gap-2">
-                    <Label htmlFor="username" className="text-zinc-950 dark:text-white">
+                    <Label
+                      htmlFor="username"
+                      className="text-zinc-950 dark:text-white"
+                    >
                       Username
                     </Label>
                     <div className="relative group">
@@ -354,7 +355,10 @@ export function SignupForm() {
                   </div>
 
                   <div className="grid gap-2">
-                    <Label htmlFor="email" className="text-zinc-950 dark:text-white">
+                    <Label
+                      htmlFor="email"
+                      className="text-zinc-950 dark:text-white"
+                    >
                       Email
                     </Label>
                     <div className="relative group">
@@ -376,7 +380,10 @@ export function SignupForm() {
                   </div>
 
                   <div className="grid gap-2">
-                    <Label htmlFor="password" className="text-zinc-950 dark:text-white">
+                    <Label
+                      htmlFor="password"
+                      className="text-zinc-950 dark:text-white"
+                    >
                       Password
                     </Label>
                     <div className="relative group">
@@ -527,7 +534,10 @@ export function SignupForm() {
                   className="grid gap-4"
                 >
                   <div className="grid gap-2">
-                    <Label htmlFor="otp" className="text-zinc-950 dark:text-white">
+                    <Label
+                      htmlFor="otp"
+                      className="text-zinc-950 dark:text-white"
+                    >
                       Verification Code
                     </Label>
                     <div className="flex justify-center py-2">
@@ -537,12 +547,30 @@ export function SignupForm() {
                         onChange={(value) => setOtp(value)}
                       >
                         <InputOTPGroup className="gap-2">
-                          <InputOTPSlot index={0} className="h-12 w-12 text-lg rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900" />
-                          <InputOTPSlot index={1} className="h-12 w-12 text-lg rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900" />
-                          <InputOTPSlot index={2} className="h-12 w-12 text-lg rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900" />
-                          <InputOTPSlot index={3} className="h-12 w-12 text-lg rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900" />
-                          <InputOTPSlot index={4} className="h-12 w-12 text-lg rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900" />
-                          <InputOTPSlot index={5} className="h-12 w-12 text-lg rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900" />
+                          <InputOTPSlot
+                            index={0}
+                            className="h-12 w-12 text-lg rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900"
+                          />
+                          <InputOTPSlot
+                            index={1}
+                            className="h-12 w-12 text-lg rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900"
+                          />
+                          <InputOTPSlot
+                            index={2}
+                            className="h-12 w-12 text-lg rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900"
+                          />
+                          <InputOTPSlot
+                            index={3}
+                            className="h-12 w-12 text-lg rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900"
+                          />
+                          <InputOTPSlot
+                            index={4}
+                            className="h-12 w-12 text-lg rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900"
+                          />
+                          <InputOTPSlot
+                            index={5}
+                            className="h-12 w-12 text-lg rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900"
+                          />
                         </InputOTPGroup>
                       </InputOTP>
                     </div>

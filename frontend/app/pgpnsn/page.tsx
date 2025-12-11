@@ -97,10 +97,13 @@ export default function AdminDashboard() {
             console.error("Error fetching mentor applications:", error)
             return { applications: [] }
           }),
-          fetch(`https://os-atlas-backend-689708011722.us-central1.run.app/api/bug-reports/admin?status=pending`, {
-            headers: { Authorization: `Bearer ${adminToken}` },
-            credentials: "include",
-          })
+          fetch(
+            `https://os-atlas-backend-689708011722.us-central1.run.app/api/bug-reports/admin?status=pending`,
+            {
+              headers: { Authorization: `Bearer ${adminToken}` },
+              credentials: "include",
+            }
+          )
             .then((res) => res.json())
             .catch((error) => {
               console.error("Error fetching bug reports:", error)

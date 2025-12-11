@@ -13,7 +13,7 @@ import Link from "next/link"
 
 export default function MentorRegisterSuccessPage() {
   return (
-    <div className="min-h-screen w-full bg-zinc-50 dark:bg-zinc-950 flex items-center justify-center p-6">
+    <div className="min-h-screen w-full bg-zinc-50 dark:bg-zinc-950 flex items-center justify-center p-4 md:p-6">
       <Card className="w-full max-w-2xl bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 shadow-2xl">
         <CardHeader>
           <div className="flex items-center gap-3">
@@ -35,7 +35,9 @@ export default function MentorRegisterSuccessPage() {
           </p>
 
           <div className="bg-zinc-100 dark:bg-zinc-900 p-4 rounded-lg">
-            <h4 className="font-semibold mb-2 text-zinc-900 dark:text-zinc-100">What happens next?</h4>
+            <h4 className="font-semibold mb-2 text-zinc-900 dark:text-zinc-100">
+              What happens next?
+            </h4>
             <ul className="list-disc list-inside space-y-1 text-sm text-zinc-600 dark:text-zinc-400">
               <li>Our admin team will review your application</li>
               <li>

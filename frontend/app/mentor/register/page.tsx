@@ -14,7 +14,24 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "sonner"
-import { ArrowLeft, Upload, FileText } from "lucide-react"
+import {
+  ArrowLeft,
+  Upload,
+  FileText,
+  Mail,
+  User,
+  Building2,
+  GraduationCap,
+  Calendar,
+  BookOpen,
+  Briefcase,
+  Github,
+  Linkedin,
+  Clock,
+  Layers,
+  HelpCircle,
+  Info,
+} from "lucide-react"
 import Link from "next/link"
 
 export default function MentorRegisterPage() {
@@ -113,7 +130,7 @@ export default function MentorRegisterPage() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-zinc-50 dark:bg-zinc-950 flex items-center justify-center p-6">
+    <div className="min-h-screen w-full bg-zinc-50 dark:bg-zinc-950 flex items-center justify-center p-4 md:p-6">
       <div className="w-full max-w-4xl space-y-6">
         <Link
           href="/signup"
@@ -123,121 +140,184 @@ export default function MentorRegisterPage() {
           Back to Sign Up
         </Link>
 
-        <Card className="bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 shadow-2xl">
-          <CardHeader>
-            <CardTitle className="text-3xl text-zinc-950 dark:text-white">Become a Mentor</CardTitle>
+        <Card className="bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden">
+          <CardHeader className="space-y-1">
+            <CardTitle className="text-2xl md:text-3xl text-zinc-950 dark:text-white">
+              Become a Mentor
+            </CardTitle>
             <CardDescription className="text-zinc-500">
               Fill out this comprehensive form to apply as a mentor. Your
               application will be reviewed by our admin team.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-8">
               {/* Personal Information */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold border-b border-zinc-200 dark:border-zinc-800 pb-2 text-zinc-950 dark:text-white">
+                <h3 className="text-lg font-semibold border-b border-zinc-200 dark:border-zinc-800 pb-2 text-zinc-950 dark:text-white flex items-center gap-2">
+                  <User className="h-5 w-5 text-zinc-500" />
                   Personal Information
                 </h3>
 
-                <div>
-                  <Label htmlFor="email" className="text-zinc-950 dark:text-white">Email Address *</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) =>
-                      setFormData({ ...formData, email: e.target.value })
-                    }
-                    required
-                    placeholder="your.email@example.com"
-                    className="bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
-                  />
-                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label
+                      htmlFor="email"
+                      className="text-zinc-950 dark:text-white"
+                    >
+                      Email Address *
+                    </Label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 pointer-events-none" />
+                      <Input
+                        id="email"
+                        type="email"
+                        value={formData.email}
+                        onChange={(e) =>
+                          setFormData({ ...formData, email: e.target.value })
+                        }
+                        required
+                        placeholder="your.email@example.com"
+                        className="pl-10 bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
+                      />
+                    </div>
+                  </div>
 
-                <div>
-                  <Label htmlFor="fullName" className="text-zinc-950 dark:text-white">Full Name *</Label>
-                  <Input
-                    id="fullName"
-                    value={formData.fullName}
-                    onChange={(e) =>
-                      setFormData({ ...formData, fullName: e.target.value })
-                    }
-                    required
-                    placeholder="John Doe"
-                    className="bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
-                  />
+                  <div className="space-y-2">
+                    <Label
+                      htmlFor="fullName"
+                      className="text-zinc-950 dark:text-white"
+                    >
+                      Full Name *
+                    </Label>
+                    <div className="relative">
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 pointer-events-none" />
+                      <Input
+                        id="fullName"
+                        value={formData.fullName}
+                        onChange={(e) =>
+                          setFormData({ ...formData, fullName: e.target.value })
+                        }
+                        required
+                        placeholder="John Doe"
+                        className="pl-10 bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
 
               {/* Education Details */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold border-b border-zinc-200 dark:border-zinc-800 pb-2 text-zinc-950 dark:text-white">
+                <h3 className="text-lg font-semibold border-b border-zinc-200 dark:border-zinc-800 pb-2 text-zinc-950 dark:text-white flex items-center gap-2">
+                  <GraduationCap className="h-5 w-5 text-zinc-500" />
                   Education Details
                 </h3>
 
-                <div>
-                  <Label htmlFor="collegeName" className="text-zinc-950 dark:text-white">College/University Name</Label>
-                  <Input
-                    id="collegeName"
-                    value={formData.collegeName}
-                    onChange={(e) =>
-                      setFormData({ ...formData, collegeName: e.target.value })
-                    }
-                    placeholder="MIT, Stanford University, etc."
-                    className="bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
-                  />
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="collegeName"
+                    className="text-zinc-950 dark:text-white"
+                  >
+                    College/University Name
+                  </Label>
+                  <div className="relative">
+                    <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 pointer-events-none" />
+                    <Input
+                      id="collegeName"
+                      value={formData.collegeName}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          collegeName: e.target.value,
+                        })
+                      }
+                      placeholder="MIT, Stanford University, etc."
+                      className="pl-10 bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
+                    />
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div>
-                    <Label htmlFor="degree" className="text-zinc-950 dark:text-white">Degree</Label>
-                    <Input
-                      id="degree"
-                      value={formData.degree}
-                      onChange={(e) =>
-                        setFormData({ ...formData, degree: e.target.value })
-                      }
-                      placeholder="B.Tech, M.S., Ph.D., etc."
-                      className="bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
-                    />
+                  <div className="space-y-2">
+                    <Label
+                      htmlFor="degree"
+                      className="text-zinc-950 dark:text-white"
+                    >
+                      Degree
+                    </Label>
+                    <div className="relative">
+                      <GraduationCap className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 pointer-events-none" />
+                      <Input
+                        id="degree"
+                        value={formData.degree}
+                        onChange={(e) =>
+                          setFormData({ ...formData, degree: e.target.value })
+                        }
+                        placeholder="B.Tech, M.S."
+                        className="pl-10 bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
+                      />
+                    </div>
                   </div>
 
-                  <div>
-                    <Label htmlFor="year" className="text-zinc-950 dark:text-white">Year</Label>
-                    <Input
-                      id="year"
-                      value={formData.year}
-                      onChange={(e) =>
-                        setFormData({ ...formData, year: e.target.value })
-                      }
-                      placeholder="2024, 3rd Year, etc."
-                      className="bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
-                    />
+                  <div className="space-y-2">
+                    <Label
+                      htmlFor="year"
+                      className="text-zinc-950 dark:text-white"
+                    >
+                      Year
+                    </Label>
+                    <div className="relative">
+                      <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 pointer-events-none" />
+                      <Input
+                        id="year"
+                        value={formData.year}
+                        onChange={(e) =>
+                          setFormData({ ...formData, year: e.target.value })
+                        }
+                        placeholder="2024"
+                        className="pl-10 bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
+                      />
+                    </div>
                   </div>
 
-                  <div>
-                    <Label htmlFor="major" className="text-zinc-950 dark:text-white">Major</Label>
-                    <Input
-                      id="major"
-                      value={formData.major}
-                      onChange={(e) =>
-                        setFormData({ ...formData, major: e.target.value })
-                      }
-                      placeholder="Computer Science, etc."
-                      className="bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
-                    />
+                  <div className="space-y-2">
+                    <Label
+                      htmlFor="major"
+                      className="text-zinc-950 dark:text-white"
+                    >
+                      Major
+                    </Label>
+                    <div className="relative">
+                      <BookOpen className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 pointer-events-none" />
+                      <Input
+                        id="major"
+                        value={formData.major}
+                        onChange={(e) =>
+                          setFormData({ ...formData, major: e.target.value })
+                        }
+                        placeholder="Computer Science"
+                        className="pl-10 bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
 
               {/* Experience & Links */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold border-b border-zinc-200 dark:border-zinc-800 pb-2 text-zinc-950 dark:text-white">
+                <h3 className="text-lg font-semibold border-b border-zinc-200 dark:border-zinc-800 pb-2 text-zinc-950 dark:text-white flex items-center gap-2">
+                  <Briefcase className="h-5 w-5 text-zinc-500" />
                   Experience & Links
                 </h3>
 
-                <div>
-                  <Label htmlFor="experience" className="text-zinc-950 dark:text-white">Experience *</Label>
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="experience"
+                    className="text-zinc-950 dark:text-white"
+                  >
+                    Experience *
+                  </Label>
                   <Textarea
                     id="experience"
                     value={formData.experience}
@@ -251,8 +331,11 @@ export default function MentorRegisterPage() {
                   />
                 </div>
 
-                <div>
-                  <Label htmlFor="openSourceContributions" className="text-zinc-950 dark:text-white">
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="openSourceContributions"
+                    className="text-zinc-950 dark:text-white"
+                  >
                     Open Source Contributions
                   </Label>
                   <Textarea
@@ -271,44 +354,69 @@ export default function MentorRegisterPage() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="githubUrl" className="text-zinc-950 dark:text-white">GitHub Profile URL</Label>
-                    <Input
-                      id="githubUrl"
-                      type="url"
-                      value={formData.githubUrl}
-                      onChange={(e) =>
-                        setFormData({ ...formData, githubUrl: e.target.value })
-                      }
-                      placeholder="https://github.com/username"
-                      className="bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
-                    />
+                  <div className="space-y-2">
+                    <Label
+                      htmlFor="githubUrl"
+                      className="text-zinc-950 dark:text-white"
+                    >
+                      GitHub Profile URL
+                    </Label>
+                    <div className="relative">
+                      <Github className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 pointer-events-none" />
+                      <Input
+                        id="githubUrl"
+                        type="url"
+                        value={formData.githubUrl}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            githubUrl: e.target.value,
+                          })
+                        }
+                        placeholder="https://github.com/username"
+                        className="pl-10 bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
+                      />
+                    </div>
                   </div>
 
-                  <div>
-                    <Label htmlFor="linkedinUrl" className="text-zinc-950 dark:text-white">LinkedIn Profile URL</Label>
-                    <Input
-                      id="linkedinUrl"
-                      type="url"
-                      value={formData.linkedinUrl}
-                      onChange={(e) =>
-                        setFormData({ ...formData, linkedinUrl: e.target.value })
-                      }
-                      placeholder="https://linkedin.com/in/username"
-                      className="bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
-                    />
+                  <div className="space-y-2">
+                    <Label
+                      htmlFor="linkedinUrl"
+                      className="text-zinc-950 dark:text-white"
+                    >
+                      LinkedIn Profile URL
+                    </Label>
+                    <div className="relative">
+                      <Linkedin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 pointer-events-none" />
+                      <Input
+                        id="linkedinUrl"
+                        type="url"
+                        value={formData.linkedinUrl}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            linkedinUrl: e.target.value,
+                          })
+                        }
+                        placeholder="https://linkedin.com/in/username"
+                        className="pl-10 bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
+                      />
+                    </div>
                   </div>
                 </div>
 
-                <div>
-                  <Label htmlFor="resume" className="text-zinc-950 dark:text-white">
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="resume"
+                    className="text-zinc-950 dark:text-white"
+                  >
                     Resume (PDF, DOC, DOCX - Max 5MB)
                   </Label>
                   <div className="mt-2">
-                    <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-zinc-200 dark:border-zinc-800 rounded-lg cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors">
+                    <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-zinc-200 dark:border-zinc-800 rounded-lg cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors group">
                       <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                        <Upload className="w-8 h-8 mb-2 text-zinc-400" />
-                        <p className="mb-2 text-sm text-zinc-500">
+                        <Upload className="w-8 h-8 mb-2 text-zinc-400 group-hover:text-zinc-600 dark:group-hover:text-zinc-300 transition-colors" />
+                        <p className="mb-2 text-sm text-zinc-500 group-hover:text-zinc-600 dark:group-hover:text-zinc-300 transition-colors">
                           <span className="font-semibold">Click to upload</span>{" "}
                           or drag and drop
                         </p>
@@ -336,12 +444,18 @@ export default function MentorRegisterPage() {
 
               {/* Additional Information */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold border-b border-zinc-200 dark:border-zinc-800 pb-2 text-zinc-950 dark:text-white">
+                <h3 className="text-lg font-semibold border-b border-zinc-200 dark:border-zinc-800 pb-2 text-zinc-950 dark:text-white flex items-center gap-2">
+                  <Info className="h-5 w-5 text-zinc-500" />
                   Additional Information
                 </h3>
 
-                <div>
-                  <Label htmlFor="bio" className="text-zinc-950 dark:text-white">Bio</Label>
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="bio"
+                    className="text-zinc-950 dark:text-white"
+                  >
+                    Bio
+                  </Label>
                   <Textarea
                     id="bio"
                     value={formData.bio}
@@ -354,23 +468,34 @@ export default function MentorRegisterPage() {
                   />
                 </div>
 
-                <div>
-                  <Label htmlFor="expertise" className="text-zinc-950 dark:text-white">
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="expertise"
+                    className="text-zinc-950 dark:text-white"
+                  >
                     Areas of Expertise (comma-separated)
                   </Label>
-                  <Input
-                    id="expertise"
-                    value={formData.expertise}
-                    onChange={(e) =>
-                      setFormData({ ...formData, expertise: e.target.value })
-                    }
-                    placeholder="React, Node.js, Python, Machine Learning, etc."
-                    className="bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
-                  />
+                  <div className="relative">
+                    <Layers className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 pointer-events-none" />
+                    <Input
+                      id="expertise"
+                      value={formData.expertise}
+                      onChange={(e) =>
+                        setFormData({ ...formData, expertise: e.target.value })
+                      }
+                      placeholder="React, Node.js, Python, Machine Learning, etc."
+                      className="pl-10 bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
+                    />
+                  </div>
                 </div>
 
-                <div>
-                  <Label htmlFor="whyMentor" className="text-zinc-950 dark:text-white">Why do you want to mentor?</Label>
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="whyMentor"
+                    className="text-zinc-950 dark:text-white"
+                  >
+                    Why do you want to mentor?
+                  </Label>
                   <Textarea
                     id="whyMentor"
                     value={formData.whyMentor}
@@ -383,29 +508,45 @@ export default function MentorRegisterPage() {
                   />
                 </div>
 
-                <div>
-                  <Label htmlFor="weeklyAvailability" className="text-zinc-950 dark:text-white">Weekly Availability</Label>
-                  <Input
-                    id="weeklyAvailability"
-                    value={formData.weeklyAvailability}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        weeklyAvailability: e.target.value,
-                      })
-                    }
-                    placeholder="e.g., Weekends, 2-3 hours per week"
-                    className="bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
-                  />
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="weeklyAvailability"
+                    className="text-zinc-950 dark:text-white"
+                  >
+                    Weekly Availability
+                  </Label>
+                  <div className="relative">
+                    <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 pointer-events-none" />
+                    <Input
+                      id="weeklyAvailability"
+                      value={formData.weeklyAvailability}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          weeklyAvailability: e.target.value,
+                        })
+                      }
+                      placeholder="e.g., Weekends, 2-3 hours per week"
+                      className="pl-10 bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
+                    />
+                  </div>
                 </div>
 
-                <div>
-                  <Label htmlFor="additionalInfo" className="text-zinc-950 dark:text-white">Additional Information</Label>
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="additionalInfo"
+                    className="text-zinc-950 dark:text-white"
+                  >
+                    Additional Information
+                  </Label>
                   <Textarea
                     id="additionalInfo"
                     value={formData.additionalInfo}
                     onChange={(e) =>
-                      setFormData({ ...formData, additionalInfo: e.target.value })
+                      setFormData({
+                        ...formData,
+                        additionalInfo: e.target.value,
+                      })
                     }
                     rows={3}
                     placeholder="Any other information that would help us evaluate your application..."
@@ -415,7 +556,11 @@ export default function MentorRegisterPage() {
               </div>
 
               <div className="flex gap-4 pt-4">
-                <Button type="submit" disabled={submitting} className="flex-1 bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-lg shadow-zinc-500/20 transition-all hover:scale-[1.02]">
+                <Button
+                  type="submit"
+                  disabled={submitting}
+                  className="flex-1 bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-lg shadow-zinc-500/20 transition-all hover:scale-[1.02]"
+                >
                   {submitting ? "Submitting..." : "Submit Application"}
                 </Button>
                 <Button
