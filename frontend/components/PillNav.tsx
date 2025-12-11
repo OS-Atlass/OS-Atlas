@@ -6,9 +6,10 @@ import { gsap } from "gsap"
 
 interface PillNavItem {
     label: string
-    href: string
+    href?: string
     ariaLabel?: string
     onClick?: () => void
+    className?: string
 }
 
 interface PillNavProps {
@@ -24,6 +25,11 @@ interface PillNavProps {
     pillTextColor?: string
     onMobileMenuClick?: () => void
     initialLoadAnimation?: boolean
+    navHeight?: string
+    itemPadding?: string
+    isInline?: boolean
+    borderRadius?: string
+    disableMobile?: boolean
 }
 
 const PillNav = ({
@@ -39,6 +45,11 @@ const PillNav = ({
     pillTextColor,
     onMobileMenuClick,
     initialLoadAnimation = true,
+    navHeight = "42px",
+    itemPadding = "18px",
+    isInline = false,
+    borderRadius = "9999px",
+    disableMobile = false,
 }: PillNavProps) => {
     const resolvedPillTextColor = pillTextColor ?? baseColor
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
@@ -243,23 +254,24 @@ const PillNav = ({
         ["--pill-bg"]: pillColor,
         ["--hover-text"]: hoveredPillTextColor,
         ["--pill-text"]: resolvedPillTextColor,
-        ["--nav-h"]: "42px",
+        ["--nav-h"]: navHeight,
         ["--logo"]: "36px",
-        ["--pill-pad-x"]: "18px",
+        ["--pill-pad-x"]: itemPadding,
         ["--pill-gap"]: "3px",
+        ["--pill-radius"]: borderRadius,
     } as React.CSSProperties
 
     return (
-        <div className="absolute top-[1em] z-[1000] w-full left-0 md:w-auto md:left-auto md:right-4">
+        <div className={isInline ? "relative z-[1000] w-auto flex justify-center" : "absolute top-[1em] z-[1000] w-full left-0 md:w-auto md:left-auto md:right-4"}>
             <nav
-                className={`w-full md:w-max flex items-center justify-between md:justify-start box-border px-4 md:px-0 ${className}`}
+                className={`w-full md:w-max flex items-center ${isInline ? "justify-center" : "justify-between md:justify-start"} box-border px-4 md:px-0 ${className}`}
                 aria-label="Primary"
                 style={cssVars}
             >
                 {logo && (
-                    isRouterLink(items?.[0]?.href) ? (
+                    isRouterLink(items?.[0]?.href || "") ? (
                         <Link
-                            href={items[0].href}
+                            href={items[0].href || "#"}
                             aria-label="Home"
                             onMouseEnter={handleLogoEnter}
                             role="menuitem"
@@ -297,10 +309,11 @@ const PillNav = ({
 
                 <div
                     ref={navItemsRef}
-                    className="relative items-center rounded-full hidden md:flex ml-2"
+                    className={`relative items-center ${disableMobile ? 'flex' : 'hidden md:flex'} ml-2`}
                     style={{
                         height: "var(--nav-h)",
                         background: "var(--base, #000)",
+                        borderRadius: "var(--pill-radius)",
                     }}
                 >
                     <ul
@@ -309,13 +322,14 @@ const PillNav = ({
                         style={{ gap: "var(--pill-gap)" }}
                     >
                         {items.map((item, i) => {
-                            const isActive = activeHref === item.href
+                            const isActive = activeHref !== undefined && activeHref === item.href
 
                             const pillStyle = {
                                 background: "var(--pill-bg, #fff)",
                                 color: "var(--pill-text, var(--base, #000))",
                                 paddingLeft: "var(--pill-pad-x)",
                                 paddingRight: "var(--pill-pad-x)",
+                                borderRadius: "var(--pill-radius)",
                             }
 
                             const PillContent = (
@@ -360,7 +374,7 @@ const PillNav = ({
                             )
 
                             const basePillClasses =
-                                "relative overflow-hidden inline-flex items-center justify-center h-full no-underline rounded-full box-border font-semibold text-[16px] leading-[0] uppercase tracking-[0.2px] whitespace-nowrap cursor-pointer px-0"
+                                "relative overflow-hidden inline-flex items-center justify-center h-full no-underline box-border font-semibold text-[16px] leading-[0] uppercase tracking-[0.2px] whitespace-nowrap cursor-pointer px-0"
 
                             if (item.onClick) {
                                 return (
@@ -368,7 +382,7 @@ const PillNav = ({
                                         <button
                                             role="menuitem"
                                             onClick={item.onClick}
-                                            className={basePillClasses}
+                                            className={`${basePillClasses} ${item.className || ""}`}
                                             style={pillStyle}
                                             aria-label={item.ariaLabel || item.label}
                                             onMouseEnter={() => handleEnter(i)}
@@ -381,12 +395,12 @@ const PillNav = ({
                             }
 
                             return (
-                                <li key={item.href} role="none" className="flex h-full">
-                                    {isRouterLink(item.href) ? (
+                                <li key={item.href || i} role="none" className="flex h-full">
+                                    {isRouterLink(item.href || "") ? (
                                         <Link
                                             role="menuitem"
-                                            href={item.href}
-                                            className={basePillClasses}
+                                            href={item.href || "#"}
+                                            className={`${basePillClasses} ${item.className || ""}`}
                                             style={pillStyle}
                                             aria-label={item.ariaLabel || item.label}
                                             onMouseEnter={() => handleEnter(i)}
@@ -397,8 +411,8 @@ const PillNav = ({
                                     ) : (
                                         <a
                                             role="menuitem"
-                                            href={item.href}
-                                            className={basePillClasses}
+                                            href={item.href || "#"}
+                                            className={`${basePillClasses} ${item.className || ""}`}
                                             style={pillStyle}
                                             aria-label={item.ariaLabel || item.label}
                                             onMouseEnter={() => handleEnter(i)}
@@ -418,7 +432,7 @@ const PillNav = ({
                     onClick={toggleMobileMenu}
                     aria-label="Toggle menu"
                     aria-expanded={isMobileMenuOpen}
-                    className="md:hidden rounded-full border-0 flex flex-col items-center justify-center gap-1 cursor-pointer p-0 relative"
+                    className={`${disableMobile ? 'hidden' : 'md:hidden'} rounded-full border-0 flex flex-col items-center justify-center gap-1 cursor-pointer p-0 relative`}
                     style={{
                         width: "var(--nav-h)",
                         height: "var(--nav-h)",
@@ -482,10 +496,10 @@ const PillNav = ({
                         }
 
                         return (
-                            <li key={item.href}>
-                                {isRouterLink(item.href) ? (
+                            <li key={item.href || i}>
+                                {isRouterLink(item.href || "") ? (
                                     <Link
-                                        href={item.href}
+                                        href={item.href || "#"}
                                         className={linkClasses}
                                         style={defaultStyle}
                                         onMouseEnter={hoverIn}
@@ -496,7 +510,7 @@ const PillNav = ({
                                     </Link>
                                 ) : (
                                     <a
-                                        href={item.href}
+                                        href={item.href || "#"}
                                         className={linkClasses}
                                         style={defaultStyle}
                                         onMouseEnter={hoverIn}
