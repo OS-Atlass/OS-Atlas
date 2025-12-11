@@ -32,6 +32,7 @@ const activitySchema = new mongoose.Schema({
       "pr_merged",
       "pr_commented",
       "notification_created",
+      "email_verified",
     ],
   },
   details: {

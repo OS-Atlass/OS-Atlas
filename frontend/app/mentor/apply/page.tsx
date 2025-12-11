@@ -104,19 +104,19 @@ export default function MentorApplyPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-lg">Loading...</div>
+      <div className="flex items-center justify-center min-h-screen bg-zinc-50 dark:bg-zinc-950">
+        <div className="text-lg text-zinc-500">Loading...</div>
       </div>
     )
   }
 
   if (application) {
     return (
-      <div className="container mx-auto p-6 max-w-2xl">
-        <Card>
+      <div className="min-h-screen w-full bg-zinc-50 dark:bg-zinc-950 flex items-center justify-center p-6">
+        <Card className="w-full max-w-2xl bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 shadow-2xl">
           <CardHeader>
-            <CardTitle>Mentor Application Status</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-zinc-950 dark:text-white">Mentor Application Status</CardTitle>
+            <CardDescription className="text-zinc-500">
               Your application has been submitted
             </CardDescription>
           </CardHeader>
@@ -127,7 +127,7 @@ export default function MentorApplyPage() {
                   <CheckCircle className="h-6 w-6 text-green-600" />
                   <div>
                     <div className="font-semibold text-green-600">Approved</div>
-                    <div className="text-sm text-muted-foreground">
+                    <div className="text-sm text-zinc-500">
                       Congratulations! You are now a mentor.
                     </div>
                   </div>
@@ -140,7 +140,7 @@ export default function MentorApplyPage() {
                     <div className="font-semibold text-yellow-600">
                       Pending Review
                     </div>
-                    <div className="text-sm text-muted-foreground">
+                    <div className="text-sm text-zinc-500">
                       Your application is under review. We&apos;ll notify you
                       once it&apos;s processed.
                     </div>
@@ -152,7 +152,7 @@ export default function MentorApplyPage() {
                   <XCircle className="h-6 w-6 text-red-600" />
                   <div>
                     <div className="font-semibold text-red-600">Rejected</div>
-                    <div className="text-sm text-muted-foreground">
+                    <div className="text-sm text-zinc-500">
                       {application.reviewNotes ||
                         "Your application was not approved at this time."}
                     </div>
@@ -160,16 +160,16 @@ export default function MentorApplyPage() {
                 </>
               )}
             </div>
-            <div className="pt-4 border-t">
-              <div className="space-y-2">
+            <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800">
+              <div className="space-y-2 text-zinc-700 dark:text-zinc-300">
                 <div>
-                  <strong>Full Name:</strong> {application.fullName}
+                  <strong className="text-zinc-900 dark:text-zinc-100">Full Name:</strong> {application.fullName}
                 </div>
                 <div>
-                  <strong>Bio:</strong> {application.bio}
+                  <strong className="text-zinc-900 dark:text-zinc-100">Bio:</strong> {application.bio}
                 </div>
                 <div>
-                  <strong>Expertise:</strong>{" "}
+                  <strong className="text-zinc-900 dark:text-zinc-100">Expertise:</strong>{" "}
                   {application.expertise?.join(", ") || "Not provided"}
                 </div>
               </div>
@@ -181,11 +181,11 @@ export default function MentorApplyPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 max-w-2xl">
-      <Card>
+    <div className="min-h-screen w-full bg-zinc-50 dark:bg-zinc-950 flex items-center justify-center p-6">
+      <Card className="w-full max-w-2xl bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 shadow-2xl">
         <CardHeader>
-          <CardTitle>Become a Mentor</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-zinc-950 dark:text-white">Become a Mentor</CardTitle>
+          <CardDescription className="text-zinc-500">
             Apply to become a mentor and help students in their open source
             journey
           </CardDescription>
@@ -193,7 +193,7 @@ export default function MentorApplyPage() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <Label htmlFor="fullName">Full Name *</Label>
+              <Label htmlFor="fullName" className="text-zinc-950 dark:text-white">Full Name *</Label>
               <Input
                 id="fullName"
                 value={formData.fullName}
@@ -201,11 +201,12 @@ export default function MentorApplyPage() {
                   setFormData({ ...formData, fullName: e.target.value })
                 }
                 required
+                className="bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
               />
             </div>
 
             <div>
-              <Label htmlFor="bio">Bio *</Label>
+              <Label htmlFor="bio" className="text-zinc-950 dark:text-white">Bio *</Label>
               <Textarea
                 id="bio"
                 value={formData.bio}
@@ -214,11 +215,12 @@ export default function MentorApplyPage() {
                 }
                 required
                 rows={3}
+                className="bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
               />
             </div>
 
             <div>
-              <Label htmlFor="expertise">Expertise (comma-separated) *</Label>
+              <Label htmlFor="expertise" className="text-zinc-950 dark:text-white">Expertise (comma-separated) *</Label>
               <Input
                 id="expertise"
                 value={formData.expertise}
@@ -227,11 +229,12 @@ export default function MentorApplyPage() {
                 }
                 placeholder="e.g., React, Node.js, Python"
                 required
+                className="bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
               />
             </div>
 
             <div>
-              <Label htmlFor="experience">Experience *</Label>
+              <Label htmlFor="experience" className="text-zinc-950 dark:text-white">Experience *</Label>
               <Textarea
                 id="experience"
                 value={formData.experience}
@@ -240,11 +243,12 @@ export default function MentorApplyPage() {
                 }
                 required
                 rows={3}
+                className="bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
               />
             </div>
 
             <div>
-              <Label htmlFor="githubUrl">GitHub URL</Label>
+              <Label htmlFor="githubUrl" className="text-zinc-950 dark:text-white">GitHub URL</Label>
               <Input
                 id="githubUrl"
                 type="url"
@@ -253,11 +257,12 @@ export default function MentorApplyPage() {
                   setFormData({ ...formData, githubUrl: e.target.value })
                 }
                 placeholder="https://github.com/username"
+                className="bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
               />
             </div>
 
             <div>
-              <Label htmlFor="linkedinUrl">LinkedIn URL</Label>
+              <Label htmlFor="linkedinUrl" className="text-zinc-950 dark:text-white">LinkedIn URL</Label>
               <Input
                 id="linkedinUrl"
                 type="url"
@@ -266,11 +271,12 @@ export default function MentorApplyPage() {
                   setFormData({ ...formData, linkedinUrl: e.target.value })
                 }
                 placeholder="https://linkedin.com/in/username"
+                className="bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
               />
             </div>
 
             <div>
-              <Label htmlFor="whyMentor">Why do you want to mentor? *</Label>
+              <Label htmlFor="whyMentor" className="text-zinc-950 dark:text-white">Why do you want to mentor? *</Label>
               <Textarea
                 id="whyMentor"
                 value={formData.whyMentor}
@@ -279,11 +285,12 @@ export default function MentorApplyPage() {
                 }
                 required
                 rows={3}
+                className="bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
               />
             </div>
 
             <div>
-              <Label htmlFor="weeklyAvailability">Weekly Availability *</Label>
+              <Label htmlFor="weeklyAvailability" className="text-zinc-950 dark:text-white">Weekly Availability *</Label>
               <Input
                 id="weeklyAvailability"
                 value={formData.weeklyAvailability}
@@ -295,10 +302,11 @@ export default function MentorApplyPage() {
                 }
                 placeholder="e.g., Weekends, 2-3 hours per week"
                 required
+                className="bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
               />
             </div>
 
-            <Button type="submit" disabled={submitting} className="w-full">
+            <Button type="submit" disabled={submitting} className="w-full bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-lg shadow-zinc-500/20 transition-all hover:scale-[1.02]">
               {submitting ? "Submitting..." : "Submit Application"}
             </Button>
           </form>

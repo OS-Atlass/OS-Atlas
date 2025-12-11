@@ -4,7 +4,8 @@ import * as React from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import Image from "next/image"
 import { motion } from "framer-motion"
-import { Eye, EyeOff, Loader2, Lock, Mail, ArrowRight } from "lucide-react"
+import { Eye, EyeOff, Loader2, Lock, Mail, ArrowRight, AlertCircle } from "lucide-react"
+import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -79,24 +80,23 @@ export function LoginForm() {
       }
 
       // Use router.push - AuthContext will detect user in localStorage and verify via cookies
+      toast.success("Logged in successfully")
       router.push(redirectPath)
     } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message)
-      } else {
-        setError("An unexpected error occurred")
-      }
+      const message = err instanceof Error ? err.message : "An unexpected error occurred"
+      setError(message)
+      toast.error(message)
     } finally {
       setIsLoading(false)
     }
   }
 
   return (
-    <div className="w-full lg:grid lg:min-h-[600px] lg:grid-cols-2 xl:min-h-[800px] rounded-xl overflow-hidden border border-border shadow-2xl bg-card">
-      {/* Left Side - Cosmic Visual */}
-      <div className="hidden bg-gradient-to-br from-purple-900/20 to-indigo-900/20 lg:block relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-500/20 via-card to-card" />
-        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-10 mix-blend-soft-light" />
+    <div className="w-full lg:grid lg:min-h-[700px] lg:grid-cols-2 xl:min-h-[900px] rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-2xl bg-white dark:bg-zinc-950">
+      {/* Left Side - Monochrome Visual */}
+      <div className="hidden bg-zinc-900 lg:block relative overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-zinc-800/50 via-zinc-900 to-black" />
+        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-soft-light" />
 
         {/* Animated Orbs */}
         <motion.div
@@ -109,7 +109,7 @@ export function LoginForm() {
             repeat: Infinity,
             ease: "easeInOut",
           }}
-          className="absolute top-1/4 left-1/4 h-96 w-96 rounded-full bg-purple-500/20 blur-3xl"
+          className="absolute top-1/4 left-1/4 h-96 w-96 rounded-full bg-white/5 blur-3xl"
         />
         <motion.div
           animate={{
@@ -122,7 +122,7 @@ export function LoginForm() {
             ease: "easeInOut",
             delay: 1,
           }}
-          className="absolute bottom-1/4 right-1/4 h-64 w-64 rounded-full bg-indigo-500/20 blur-3xl"
+          className="absolute bottom-1/4 right-1/4 h-64 w-64 rounded-full bg-zinc-500/10 blur-3xl"
         />
 
         <div className="relative z-10 flex h-full flex-col items-center justify-center p-10 text-foreground">
@@ -136,15 +136,15 @@ export function LoginForm() {
               <Image
                 src="/logo.png"
                 alt="OS Atlas Logo"
-                width={240}
-                height={240}
-                className="h-56 w-56 object-contain drop-shadow-2xl"
+                width={180}
+                height={180}
+                className="h-auto w-auto max-h-48 object-contain drop-shadow-2xl"
               />
             </div>
-            <h1 className="mb-4 text-4xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-foreground to-muted-foreground">
+            <h1 className="mb-4 text-4xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-white to-zinc-400">
               Welcome Back
             </h1>
-            <p className="max-w-md text-lg text-primary">
+            <p className="max-w-md text-lg text-zinc-400">
               Continue tracking the open source universe. Your insights await.
             </p>
           </motion.div>
@@ -152,26 +152,26 @@ export function LoginForm() {
       </div>
 
       {/* Right Side - Login Form */}
-      <div className="flex items-center justify-center py-12 bg-card">
+      <div className="flex items-center justify-center py-12 bg-white dark:bg-zinc-950">
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
-          className="mx-auto grid w-[350px] gap-6"
+          className="mx-auto grid w-full max-w-[450px] gap-6"
         >
           <div className="grid gap-2 text-center">
-            <h1 className="text-3xl font-bold text-foreground">Login</h1>
-            <p className="text-balance text-muted-foreground">
+            <h1 className="text-3xl font-bold text-zinc-950 dark:text-white">Login</h1>
+            <p className="text-balance text-zinc-500">
               Enter your email below to login to your account
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="grid gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="email" className="text-foreground">
+              <Label htmlFor="email" className="text-zinc-950 dark:text-white">
                 Email
               </Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 pointer-events-none" />
                 <Input
                   id="email"
                   name="email"
@@ -179,19 +179,20 @@ export function LoginForm() {
                   required
                   value={formData.email}
                   onChange={handleChange}
-                  className="pl-10 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20"
+                  placeholder="john@example.com"
+                  className="pl-10 bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
                 />
               </div>
             </div>
 
             <div className="grid gap-2">
               <div className="flex items-center">
-                <Label htmlFor="password" className="text-foreground">
+                <Label htmlFor="password" className="text-zinc-950 dark:text-white">
                   Password
                 </Label>
               </div>
               <div className="relative">
-                <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 pointer-events-none" />
                 <Input
                   id="password"
                   name="password"
@@ -199,19 +200,14 @@ export function LoginForm() {
                   required
                   value={formData.password}
                   onChange={handleChange}
-                  className="pl-10 pr-10 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20"
+                  placeholder="••••••••"
+                  className="pl-10 pr-10 bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
                 />
-                <Link
-                  href="/forgot-password"
-                  className="mt-2 block text-sm text-primary hover:text-primary/80"
-                >
-                  Forgot your password?
-                </Link>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-muted-foreground hover:text-foreground"
+                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? (
@@ -221,21 +217,28 @@ export function LoginForm() {
                   )}
                 </Button>
               </div>
+              <Link
+                href="/forgot-password"
+                className="mt-2 block text-sm text-zinc-900 dark:text-zinc-100 hover:text-zinc-700 dark:hover:text-zinc-300"
+              >
+                Forgot your password?
+              </Link>
             </div>
 
             {error && (
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md"
+                className="p-3 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 rounded-md flex items-center gap-2"
               >
-                {error}
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{error}</span>
               </motion.div>
             )}
 
             <Button
               type="submit"
-              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:scale-[1.02]"
+              className="w-full bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-lg shadow-zinc-500/20 transition-all hover:scale-[1.02]"
               disabled={isLoading}
             >
               {isLoading ? (
@@ -249,10 +252,10 @@ export function LoginForm() {
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-border" />
+                <span className="w-full border-t border-zinc-200 dark:border-zinc-800" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-card px-2 text-muted-foreground">
+                <span className="bg-white dark:bg-zinc-950 px-2 text-zinc-500">
                   Or continue with
                 </span>
               </div>
@@ -261,7 +264,7 @@ export function LoginForm() {
             <div className="grid grid-cols-2 gap-4">
               <Button
                 variant="outline"
-                className="bg-card border-border text-foreground hover:bg-muted hover:text-foreground"
+                className="bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                 onClick={async () => {
                   try {
                     // Store redirect URL before OAuth
@@ -301,7 +304,7 @@ export function LoginForm() {
               </Button>
               <Button
                 variant="outline"
-                className="bg-card border-border text-foreground hover:bg-muted hover:text-foreground"
+                className="bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                 onClick={async () => {
                   try {
                     // Store redirect URL before OAuth
@@ -352,13 +355,13 @@ export function LoginForm() {
               </Button>
             </div>
 
-            <p className="text-xs text-center text-muted-foreground">
+            <p className="text-xs text-center text-zinc-500">
               Use the same email address from your mentor application.
             </p>
 
             <Button
               variant="outline"
-              className="w-full bg-card border-primary/20 text-foreground hover:bg-primary/10 hover:border-primary/40 hover:text-foreground"
+              className="w-full bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 hover:text-zinc-900 dark:hover:text-zinc-100"
               onClick={async () => {
                 try {
                   // Store flag to indicate this is a mentor login attempt
@@ -399,11 +402,11 @@ export function LoginForm() {
             </Button>
           </form>
 
-          <div className="mt-4 text-center text-sm text-muted-foreground">
+          <div className="mt-4 text-center text-sm text-zinc-500">
             Don&apos;t have an account?{" "}
             <Link
               href="/signup"
-              className="underline hover:text-primary transition-colors"
+              className="underline hover:text-zinc-900 dark:hover:text-white transition-colors"
             >
               Sign up
             </Link>
