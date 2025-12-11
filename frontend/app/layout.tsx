@@ -98,14 +98,6 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Preload critical resources for landing page */}
-        <link
-          rel="preload"
-          href="/Logo_Light.png"
-          as="image"
-          type="image/png"
-          fetchPriority="high"
-        />
         {/* Preconnect to external image domains */}
         <link rel="preconnect" href="https://upload.wikimedia.org" />
         <link rel="preconnect" href="https://assets.softr-files.com" />

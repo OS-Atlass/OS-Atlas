@@ -183,13 +183,14 @@ function PricingPageContent() {
   }
 
   const handleGetStarted = (
-    _planType: "pro" | "premium" | "proTeam" | "premiumTeam"
+    planType: "pro" | "premium" | "proTeam" | "premiumTeam"
   ) => {
     if (isAuthenticated) {
-      toast.info("Payment feature integrated soon")
+      toast.info(`Payment for ${planType} will be available soon`)
     } else {
       // Store redirect with fromLogin parameter
       localStorage.setItem("auth_redirect", "/pricing?fromLogin=true")
+      localStorage.setItem("selected_plan", planType)
       router.push("/login")
     }
   }
