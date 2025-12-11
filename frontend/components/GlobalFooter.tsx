@@ -15,11 +15,11 @@ export default function GlobalFooter() {
             <div className="flex items-center space-x-2 mb-4">
               <div className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg border border-[#8A6FA0]/50 overflow-hidden">
                 <Image
-                  src="/logo.png"
+                  src="/Logo_Light.png"
                   alt="OS Atlas Logo"
                   width={40}
                   height={40}
-                  className="w-full h-full object-contain logo-purple-theme"
+                  className="w-full h-full object-contain"
                   unoptimized
                 />
               </div>

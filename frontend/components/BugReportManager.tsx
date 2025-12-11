@@ -197,7 +197,7 @@ export function BugReportManager() {
         setLoading(false)
       }
     },
-    [filters]
+    [API_BASE_URL, filters]
   )
 
   const fetchStats = useCallback(async () => {
@@ -227,7 +227,7 @@ export function BugReportManager() {
     } catch (error) {
       console.error("Error fetching stats:", error)
     }
-  }, [])
+  }, [API_BASE_URL])
 
   useEffect(() => {
     fetchBugReports()

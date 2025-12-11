@@ -102,11 +102,11 @@ export default function Header() {
         >
           <div className="flex items-center justify-center w-10 h-10 rounded-lg relative overflow-hidden">
             <Image
-              src="/logo.png"
+              src="/Logo_Light.png"
               alt="OS Atlas Logo"
               width={40}
               height={40}
-              className="w-full h-full object-contain logo-purple-theme"
+              className="w-full h-full object-contain"
               priority
               unoptimized
             />

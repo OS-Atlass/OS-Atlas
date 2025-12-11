@@ -1,7 +1,7 @@
 services:
   - type: web
     name: os-atlas-backend
-    env: node
+    runtime: node
     region: oregon
     plan: starter
     rootDir: backend
@@ -9,7 +9,7 @@ services:
     startCommand: npm start
     # Starter tier optimizations
     healthCheckPath: /health
-    autoDeploy: false  # Manual deploys for better control
+    autoDeploy: false # Manual deploys for better control
     envVars:
       - key: NODE_ENV
         value: production
@@ -53,7 +53,7 @@ services:
         sync: false
       # Starter tier optimizations
       - key: NODE_OPTIONS
-        value: "--max-old-space-size=512"  # Limit memory for starter tier
+        value: "--max-old-space-size=512" # Limit memory for starter tier
       - key: WEB_CONCURRENCY
-        value: "1"  # Single process for starter tier
+        value: "1" # Single process for starter tier
 

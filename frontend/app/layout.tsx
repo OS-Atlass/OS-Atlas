@@ -42,17 +42,9 @@ export const metadata: Metadata = {
   authors: [{ name: "OS Atlas" }],
   creator: "OS Atlas",
   icons: {
-    icon: [
-      { url: "/favicon-512x512.png", sizes: "512x512", type: "image/png" },
-      { url: "/favicon-192x192.png", sizes: "192x192", type: "image/png" },
-      { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
-      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-    ],
-    shortcut: "/favicon-96x96.png",
-    apple: [
-      { url: "/favicon-192x192.png", sizes: "180x180", type: "image/png" },
-    ],
+    icon: "/Logo_Light.png",
+    shortcut: "/Logo_Light.png",
+    apple: "/Logo_Light.png",
   },
   manifest: "/site.webmanifest",
   openGraph: {
@@ -65,7 +57,7 @@ export const metadata: Metadata = {
     siteName: "OS Atlas",
     images: [
       {
-        url: "/logo.png",
+        url: "/Logo_Light.png",
         width: 512,
         height: 512,
         alt: "OS Atlas Logo",
@@ -77,7 +69,7 @@ export const metadata: Metadata = {
     title: "OS Atlas — Open Source Atlas | Explore GSoC, LFX, SoB, ESoC & More",
     description:
       "OS Atlas (Open Source Atlas) — Your comprehensive guide to open-source mentorship programs. Discover organizations, track deadlines, and prepare smarter.",
-    images: ["/logo.png"],
+    images: ["/Logo_Light.png"],
   },
   robots: {
     index: true,
@@ -106,14 +98,6 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Preload critical resources for landing page */}
-        <link
-          rel="preload"
-          href="/logo.png"
-          as="image"
-          type="image/png"
-          fetchPriority="high"
-        />
         {/* Preconnect to external image domains */}
         <link rel="preconnect" href="https://upload.wikimedia.org" />
         <link rel="preconnect" href="https://assets.softr-files.com" />
