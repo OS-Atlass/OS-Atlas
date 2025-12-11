@@ -17,7 +17,7 @@ import { logger } from "./logger"
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "https://os-atlas-backend-689708011722.us-central1.run.app"
+  "http://localhost:4000"
 
 // Token verification cache (60 second TTL)
 let tokenVerificationCache: {

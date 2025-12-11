@@ -72,12 +72,8 @@ web_modules/
 
 # dotenv environment variables file
 .env
-.env.*
 .env.test
 .env.production
-.env.local
-.env.backup
-.env_examples
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
@@ -123,25 +119,3 @@ dist
 .pnp.*
 
 # End of https://mrkandreev.name/snippets/gitignore-generator/#Node
-
-# Security: Service account keys and credentials
-**/service-account.json
-**/service-account*.json
-**/firebase-service-account.json
-**/google-service-account.json
-**/config/Firebase/**
-**/config/firebase/**
-*.pem
-*.key
-*.p12
-*.pfx
-
-# Security: API keys and tokens (should be in .env)
-**/secrets.json
-**/credentials.json
-**/api-keys.json
-
-# Security: Backup files that might contain secrets
-*.backup
-*.bak
-*_backup.*

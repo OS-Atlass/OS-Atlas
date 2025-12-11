@@ -153,7 +153,7 @@ export default function AdminMentorsPage() {
   const getResumeUrl = (resumePath?: string) => {
     if (!resumePath) return null
     const baseUrl =
-      process.env.NEXT_PUBLIC_API_BASE_URL || "https://os-atlas-backend-689708011722.us-central1.run.app"
+      process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000"
     return `${baseUrl}${resumePath}`
   }
 

@@ -241,16 +241,19 @@ router.get("/prs", authMiddleware, async (req: AuthRequest, res: Response) => {
     // Use user's GitHub access token if available (decrypt it)
     const userAccessToken = user.decryptGitHubToken();
 
-    // Allow requests even without token - we'll use unauthenticated requests
-    // This allows users to see their public PRs/issues even if they haven't connected GitHub
+    if (!userAccessToken && !user.githubId) {
+      return res.status(400).json({
+        error: "GitHub account not connected",
+        message:
+          "Please connect your GitHub account to view your PRs. You can do this by logging in with GitHub.",
+      });
+    }
 
     // Check for force refresh query parameter
     const forceRefresh = req.query.refresh === "true" || req.query.refresh === "1";
 
     // First, verify the username exists on GitHub (or get it from authenticated user endpoint)
     let verifiedUsername = githubUsername;
-    let tokenIsValid = false;
-    
     if (userAccessToken) {
       // If we have access token, use /user endpoint to get authenticated user info
       try {
@@ -262,24 +265,12 @@ router.get("/prs", authMiddleware, async (req: AuthRequest, res: Response) => {
         );
         if (userInfo && userInfo.login) {
           verifiedUsername = userInfo.login;
-          tokenIsValid = true;
         }
-      } catch (error: any) {
-        // If token is invalid (401), clear it and fall back to unauthenticated
-        if (error.message?.includes("authentication failed") || error.message?.includes("401")) {
-          console.warn("GitHub token is invalid, clearing it and falling back to unauthenticated requests");
-          // Clear invalid token
-          user.githubAccessToken = "";
-          await user.save();
-          tokenIsValid = false;
-        } else {
-          console.warn("Could not fetch authenticated user info, using stored username");
-        }
+      } catch (error) {
+        console.warn("Could not fetch authenticated user info, using stored username");
       }
-    }
-    
-    // If token is invalid or not available, verify username exists
-    if (!tokenIsValid) {
+    } else {
+      // Verify username exists
       const userCheckUrl = `${GITHUB_API_BASE}/users/${githubUsername}`;
       const userCheck = await githubRequest(userCheckUrl);
       if (!userCheck) {
@@ -295,24 +286,12 @@ router.get("/prs", authMiddleware, async (req: AuthRequest, res: Response) => {
     const prsUrl = `${GITHUB_API_BASE}/search/issues?q=author:${verifiedUsername}+type:pr&sort=updated&order=desc&per_page=100`;
     let prsData;
 
-    if (tokenIsValid && userAccessToken) {
+    if (userAccessToken) {
       // Use authenticated token for better results and rate limits
-      try {
-        console.log(`Fetching PRs for authenticated user: ${verifiedUsername}`);
-        prsData = await githubRequest(prsUrl, userAccessToken || undefined, false, forceRefresh);
-      } catch (error: any) {
-        // If token fails, clear it and retry without authentication
-        if (error.message?.includes("authentication failed") || error.message?.includes("401")) {
-          console.warn("GitHub token failed during PR fetch, falling back to unauthenticated");
-          user.githubAccessToken = "";
-          await user.save();
-          prsData = await githubRequest(prsUrl, undefined, false, forceRefresh);
-        } else {
-          throw error;
-        }
-      }
+      console.log(`Fetching PRs for authenticated user: ${verifiedUsername}`);
+      prsData = await githubRequest(prsUrl, userAccessToken || undefined, false, forceRefresh);
     } else {
-      // Use unauthenticated request (will use server token if available for rate limits)
+      // Reduced logging to prevent spam
       prsData = await githubRequest(prsUrl, undefined, false, forceRefresh);
     }
 
@@ -428,12 +407,16 @@ router.get("/issues/opened", authMiddleware, async (req: AuthRequest, res: Respo
     // Use user's GitHub access token if available (decrypt it)
     const userAccessToken = user.decryptGitHubToken();
 
-    // Allow requests even without token - we'll use unauthenticated requests
-    // This allows users to see their public issues even if they haven't connected GitHub
+    if (!userAccessToken && !user.githubId) {
+      return res.status(400).json({
+        error: "GitHub account not connected",
+        message:
+          "Please connect your GitHub account to view your issues. You can do this by logging in with GitHub.",
+      });
+    }
 
     // Get verified username if we have access token
     let verifiedUsername = githubUsername;
-    let tokenIsValid = false;
     // Check for force refresh query parameter
     const forceRefresh = req.query.refresh === "true" || req.query.refresh === "1";
 
@@ -447,48 +430,21 @@ router.get("/issues/opened", authMiddleware, async (req: AuthRequest, res: Respo
         );
         if (userInfo && userInfo.login) {
           verifiedUsername = userInfo.login;
-          tokenIsValid = true;
         }
-      } catch (error: any) {
-        // If token is invalid (401), clear it and fall back to unauthenticated
-        if (error.message?.includes("authentication failed") || error.message?.includes("401")) {
-          console.warn("GitHub token is invalid, clearing it and falling back to unauthenticated requests");
-          user.githubAccessToken = "";
-          await user.save();
-          tokenIsValid = false;
-        } else {
-          console.warn("Could not fetch authenticated user info, using stored username");
-        }
+      } catch (error) {
+        console.warn("Could not fetch authenticated user info, using stored username");
       }
     }
 
     // Fetch all issues opened by the user
     const issuesUrl = `${GITHUB_API_BASE}/search/issues?q=author:${verifiedUsername}+type:issue&sort=updated&order=desc&per_page=100`;
-    let issuesData;
-    
-    if (tokenIsValid && userAccessToken) {
-      try {
-        issuesData = await githubRequest(
-          issuesUrl,
-          userAccessToken || undefined,
-          false,
-          forceRefresh
-        );
-      } catch (error: any) {
-        // If token fails, clear it and retry without authentication
-        if (error.message?.includes("authentication failed") || error.message?.includes("401")) {
-          console.warn("GitHub token failed during issues fetch, falling back to unauthenticated");
-          user.githubAccessToken = "";
-          await user.save();
-          issuesData = await githubRequest(issuesUrl, undefined, false, forceRefresh);
-        } else {
-          throw error;
-        }
-      }
-    } else {
-      // Use unauthenticated request
-      issuesData = await githubRequest(issuesUrl, undefined, false, forceRefresh);
-    }
+    // Reduced logging to prevent spam
+    const issuesData = await githubRequest(
+      issuesUrl,
+      userAccessToken || undefined,
+      false,
+      forceRefresh
+    );
 
     if (!issuesData || !issuesData.items) {
       return res.json({ issues: [], total: 0 });
@@ -586,13 +542,16 @@ router.get("/issues/assigned", authMiddleware, async (req: AuthRequest, res: Res
     // Check for force refresh query parameter
     const forceRefresh = req.query.refresh === "true" || req.query.refresh === "1";
 
-    // Allow requests even without token - we'll use unauthenticated requests
-    // This allows users to see their public assigned issues even if they haven't connected GitHub
+    if (!userAccessToken && !user.githubId) {
+      return res.status(400).json({
+        error: "GitHub account not connected",
+        message:
+          "Please connect your GitHub account to view your assigned issues. You can do this by logging in with GitHub.",
+      });
+    }
 
     // Get verified username if we have access token
     let verifiedUsername = githubUsername;
-    let tokenIsValid = false;
-    
     if (userAccessToken) {
       try {
         const userInfo = await githubRequest(
@@ -603,48 +562,21 @@ router.get("/issues/assigned", authMiddleware, async (req: AuthRequest, res: Res
         );
         if (userInfo && userInfo.login) {
           verifiedUsername = userInfo.login;
-          tokenIsValid = true;
         }
-      } catch (error: any) {
-        // If token is invalid (401), clear it and fall back to unauthenticated
-        if (error.message?.includes("authentication failed") || error.message?.includes("401")) {
-          console.warn("GitHub token is invalid, clearing it and falling back to unauthenticated requests");
-          user.githubAccessToken = "";
-          await user.save();
-          tokenIsValid = false;
-        } else {
-          console.warn("Could not fetch authenticated user info, using stored username");
-        }
+      } catch (error) {
+        console.warn("Could not fetch authenticated user info, using stored username");
       }
     }
 
     // Fetch all issues assigned to the user
     const issuesUrl = `${GITHUB_API_BASE}/search/issues?q=assignee:${verifiedUsername}+type:issue&sort=updated&order=desc&per_page=100`;
-    let issuesData;
-    
-    if (tokenIsValid && userAccessToken) {
-      try {
-        issuesData = await githubRequest(
-          issuesUrl,
-          userAccessToken || undefined,
-          false,
-          forceRefresh
-        );
-      } catch (error: any) {
-        // If token fails, clear it and retry without authentication
-        if (error.message?.includes("authentication failed") || error.message?.includes("401")) {
-          console.warn("GitHub token failed during assigned issues fetch, falling back to unauthenticated");
-          user.githubAccessToken = "";
-          await user.save();
-          issuesData = await githubRequest(issuesUrl, undefined, false, forceRefresh);
-        } else {
-          throw error;
-        }
-      }
-    } else {
-      // Use unauthenticated request
-      issuesData = await githubRequest(issuesUrl, undefined, false, forceRefresh);
-    }
+    // Reduced logging to prevent spam
+    const issuesData = await githubRequest(
+      issuesUrl,
+      userAccessToken || undefined,
+      false,
+      forceRefresh
+    );
 
     if (!issuesData || !issuesData.items) {
       return res.json({ issues: [], total: 0 });

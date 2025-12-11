@@ -7,7 +7,7 @@ const DASHBOARD_STATS_CACHE_DURATION = 5 * 60 * 1000 // 5 minutes
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "https://os-atlas-backend-689708011722.us-central1.run.app"
+  "http://localhost:4000"
 
 interface DashboardStats {
   wishlistCount: number

@@ -3,7 +3,7 @@
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "https://os-atlas-backend-689708011722.us-central1.run.app"
+  "http://localhost:4000"
 
 /**
  * Custom error class for authentication/authorization errors

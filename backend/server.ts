@@ -176,17 +176,11 @@ app.use("/api/credit-cards", creditCardRoutes);
 app.use("/api/bug-reports", bugReportRoutes);
 app.use("/api/leads", leadRoutes);
 
-const PORT = Number(process.env.PORT) || 4000;
+const PORT = process.env.PORT || 4000;
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`🚀 Server is running on port ${PORT}`);
-  console.log(`   Environment: ${process.env.NODE_ENV || "development"}`);
-  if (process.env.NODE_ENV !== "production") {
-    console.log(`   Local URL: http://localhost:${PORT}`);
-  }
+app.listen(PORT, () => {
+  console.log(`🚀 Server is running on http://localhost:${PORT}`);
 
-  // Start keep-alive service only in non-production (Cloud Run handles this)
-  if (process.env.NODE_ENV !== "production") {
-    keepAliveService.start();
-  }
+  // Start keep-alive service for free tier deployments
+  keepAliveService.start();
 });
