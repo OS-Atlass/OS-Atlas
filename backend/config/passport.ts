@@ -9,7 +9,7 @@ if (!process.env.GITHUB_CLIENT_ID || !process.env.GITHUB_CLIENT_SECRET) {
   console.warn("   Please set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET in your .env file");
 }
 
-const GITHUB_CALLBACK_URL = `${process.env.BACKEND_URL || "http://localhost:4000"}/api/auth/github/callback`;
+const GITHUB_CALLBACK_URL = `${process.env.BACKEND_URL || "https://os-atlas-backend-689708011722.us-central1.run.app"}/api/auth/github/callback`;
 console.log(`🔗 GitHub OAuth Callback URL: ${GITHUB_CALLBACK_URL}`);
 console.log(`   Make sure this URL is registered in your GitHub OAuth app settings!`);
 
@@ -78,7 +78,7 @@ if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
   console.warn("   Please set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in your .env file");
 }
 
-const GOOGLE_CALLBACK_URL = `${process.env.BACKEND_URL || "http://localhost:4000"}/api/auth/google/callback`;
+const GOOGLE_CALLBACK_URL = `${process.env.BACKEND_URL || "https://os-atlas-backend-689708011722.us-central1.run.app"}/api/auth/google/callback`;
 console.log(`🔗 Google OAuth Callback URL: ${GOOGLE_CALLBACK_URL}`);
 console.log(`   Make sure this URL is registered in your Google OAuth app settings!`);
 

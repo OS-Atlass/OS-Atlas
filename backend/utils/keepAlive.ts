@@ -2,7 +2,7 @@
 // Optimized specifically for Render's starter tier limitations
 
 const KEEP_ALIVE_INTERVAL = 14 * 60 * 1000; // 14 minutes (before 15-minute timeout)
-const BACKEND_URL = process.env.BACKEND_URL || "https://os-atlas-main-xnp6.onrender.com";
+const BACKEND_URL = process.env.BACKEND_URL || "https://os-atlas-backend-689708011722.us-central1.run.app";
 
 export class KeepAliveService {
   private intervalId: NodeJS.Timeout | null = null;

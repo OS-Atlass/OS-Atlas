@@ -14,7 +14,7 @@
  * 0,14,28,42,56 * * * * /usr/bin/node /path/to/external-keepalive.js
  */
 
-const BACKEND_URL = 'https://os-atlas-main-xnp6.onrender.com';
+const BACKEND_URL = 'https://os-atlas-backend-689708011722.us-central1.run.app';
 const PING_INTERVAL = 14 * 60 * 1000; // 14 minutes
 const MAX_RETRIES = 3;
 

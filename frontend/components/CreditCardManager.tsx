@@ -70,7 +70,7 @@ export function CreditCardManager() {
     try {
       console.log("🔄 Fetching credit cards...")
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/api/credit-cards`,
+        `${process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "https://os-atlas-backend-689708011722.us-central1.run.app"}/api/credit-cards`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -125,7 +125,7 @@ export function CreditCardManager() {
     setSaving(true)
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/api/credit-cards`,
+        `${process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "https://os-atlas-backend-689708011722.us-central1.run.app"}/api/credit-cards`,
         {
           method: "POST",
           headers: {
@@ -162,7 +162,7 @@ export function CreditCardManager() {
     setSaving(true)
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/api/credit-cards/${editingCard._id}`,
+        `${process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "https://os-atlas-backend-689708011722.us-central1.run.app"}/api/credit-cards/${editingCard._id}`,
         {
           method: "PUT",
           headers: {
@@ -199,7 +199,7 @@ export function CreditCardManager() {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/api/credit-cards/${cardId}`,
+        `${process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "https://os-atlas-backend-689708011722.us-central1.run.app"}/api/credit-cards/${cardId}`,
         {
           method: "DELETE",
           headers: {
@@ -228,7 +228,7 @@ export function CreditCardManager() {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/api/credit-cards/${cardId}/set-default`,
+        `${process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "https://os-atlas-backend-689708011722.us-central1.run.app"}/api/credit-cards/${cardId}/set-default`,
         {
           method: "PUT",
           headers: {

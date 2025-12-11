@@ -657,7 +657,7 @@ router.get(
           return res.redirect(
             `${FRONTEND_URL}/login?error=invalid_redirect_uri&message=${encodeURIComponent(
               "The redirect URI is not registered in your GitHub OAuth app. Please add: " +
-                `${process.env.BACKEND_URL || "http://localhost:4000"}/api/auth/github/callback`
+                `${process.env.BACKEND_URL || "https://os-atlas-backend-689708011722.us-central1.run.app"}/api/auth/github/callback`
             )}`
           );
         }
