@@ -78,7 +78,7 @@ export default function FeaturesSection() {
         {features.map((feature, index) => (
           <SpotlightCard
             key={index}
-            className="bg-white/5 border-white/10 h-full"
+            className="bg-white/5 border-white/10 backdrop-blur-sm h-full"
             spotlightColor="rgba(255, 255, 255, 0.2)"
           >
             <div className="flex flex-col items-start h-full">
