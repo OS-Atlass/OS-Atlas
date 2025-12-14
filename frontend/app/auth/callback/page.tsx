@@ -122,6 +122,7 @@ function AuthCallbackContent() {
               provider_refresh_token: hashProviderRefreshToken,
               access_token: hashAccessToken,
               refresh_token: hashRefreshToken
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
             } as any
           }
         }
