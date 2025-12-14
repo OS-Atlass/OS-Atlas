@@ -261,6 +261,9 @@ async function syncSupabaseUserToMongoDB(
       // Update GitHub access token if provided
       if (providerToken && provider === "github") {
         user.githubAccessToken = providerToken;
+        if (providerRefreshToken) {
+          user.githubRefreshToken = providerRefreshToken;
+        }
       }
 
       // Check if there's an approved mentor application for this email
@@ -352,6 +355,9 @@ async function syncSupabaseUserToMongoDB(
           existingGithubUser.isEmailVerified = supabaseUser.email_confirmed_at ? true : false;
           if (providerToken && provider === "github") {
             existingGithubUser.githubAccessToken = providerToken;
+            if (providerRefreshToken) {
+              existingGithubUser.githubRefreshToken = providerRefreshToken;
+            }
           }
           await existingGithubUser.save();
           return existingGithubUser;
@@ -396,6 +402,7 @@ async function syncSupabaseUserToMongoDB(
           isMentor: !!mentorApp,
           mentorApplicationId: mentorApp?._id,
           githubAccessToken: provider === "github" ? providerToken : undefined,
+          githubRefreshToken: provider === "github" ? providerRefreshToken : undefined,
         });
 
         // Link the application to the user if it exists
@@ -430,6 +437,9 @@ async function syncSupabaseUserToMongoDB(
             user.isEmailVerified = supabaseUser.email_confirmed_at ? true : false;
             if (providerToken && provider === "github") {
               user.githubAccessToken = providerToken;
+              if (providerRefreshToken) {
+                user.githubRefreshToken = providerRefreshToken;
+              }
             }
             await user.save();
           } else {
