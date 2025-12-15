@@ -120,7 +120,7 @@ export default function HeroSection({ setIsSubscribeOpen }: HeroSectionProps) {
         >
           <button
             onClick={() => setIsSubscribeOpen(true)}
-            className="group relative px-8 py-4 bg-white/5 backdrop-blur-md border border-white/10 rounded-full text-white tracking-[0.2em] font-medium transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:scale-105 hover:shadow-[0_0_20px_rgba(255,255,255,0.1)] active:scale-95"
+            className="group relative px-8 py-4 bg-white/10 backdrop-blur-sm border border-white/10 rounded-full text-white tracking-[0.2em] font-medium transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:scale-105 hover:shadow-[0_0_20px_rgba(255,255,255,0.1)] active:scale-95"
           >
             <span className="relative z-10">SUBSCRIBE</span>
             <div className="absolute inset-0 rounded-full bg-gradient-to-r from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />

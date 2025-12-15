@@ -127,7 +127,11 @@ setInterval(
 );
 
 // Helper function to sync Supabase user with MongoDB
-async function syncSupabaseUserToMongoDB(supabaseUser: any) {
+async function syncSupabaseUserToMongoDB(
+  supabaseUser: any,
+  providerToken?: string,
+  providerRefreshToken?: string
+) {
   try {
     // Get user metadata
     const email = supabaseUser.email || "";
@@ -254,6 +258,14 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
       }
       user.isEmailVerified = supabaseUser.email_confirmed_at ? true : false;
 
+      // Update GitHub access token if provided
+      if (providerToken && provider === "github") {
+        user.githubAccessToken = providerToken;
+        if (providerRefreshToken) {
+          user.githubRefreshToken = providerRefreshToken;
+        }
+      }
+
       // Check if there's an approved mentor application for this email
       // If user is logging in via OAuth and has an approved application, link them
       if (!user.isMentor) {
@@ -341,6 +353,12 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
             existingGithubUser.provider = provider;
           }
           existingGithubUser.isEmailVerified = supabaseUser.email_confirmed_at ? true : false;
+          if (providerToken && provider === "github") {
+            existingGithubUser.githubAccessToken = providerToken;
+            if (providerRefreshToken) {
+              existingGithubUser.githubRefreshToken = providerRefreshToken;
+            }
+          }
           await existingGithubUser.save();
           return existingGithubUser;
         }
@@ -383,6 +401,8 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
           // If there's an approved mentor application, link it
           isMentor: !!mentorApp,
           mentorApplicationId: mentorApp?._id,
+          githubAccessToken: provider === "github" ? providerToken : undefined,
+          githubRefreshToken: provider === "github" ? providerRefreshToken : undefined,
         });
 
         // Link the application to the user if it exists
@@ -415,6 +435,12 @@ async function syncSupabaseUserToMongoDB(supabaseUser: any) {
               user.provider = provider;
             }
             user.isEmailVerified = supabaseUser.email_confirmed_at ? true : false;
+            if (providerToken && provider === "github") {
+              user.githubAccessToken = providerToken;
+              if (providerRefreshToken) {
+                user.githubRefreshToken = providerRefreshToken;
+              }
+            }
             await user.save();
           } else {
             throw createError;
@@ -731,9 +757,9 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
       refreshToken,
       supabaseSession: authData.session
         ? {
-            access_token: authData.session.access_token,
-            refresh_token: authData.session.refresh_token,
-          }
+          access_token: authData.session.access_token,
+          refresh_token: authData.session.refresh_token,
+        }
         : undefined,
     });
   } catch (error: any) {
@@ -751,9 +777,9 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
 // Verify Supabase session and return user
 router.post("/verify-session", verifyLimiter, async (req: Request, res: Response) => {
   try {
-    const { access_token, isLogin } = req.body; // isLogin indicates if this is a login attempt (true) or signup (false)
+    const { access_token, isLogin, provider_token, provider_refresh_token } = req.body; // isLogin indicates if this is a login attempt (true) or signup (false)
 
-    logger.debug("verify-session called", { isLogin, type: typeof isLogin });
+    logger.debug("verify-session called", { isLogin, type: typeof isLogin, hasProviderToken: !!provider_token });
 
     if (!access_token) {
       return res.status(400).json({
@@ -879,7 +905,11 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
         }
       }
 
-      user = await syncSupabaseUserToMongoDB(supabaseUser);
+      user = await syncSupabaseUserToMongoDB(
+        supabaseUser,
+        provider_token,
+        provider_refresh_token
+      );
     } catch (syncError: any) {
       console.error("Error syncing user to MongoDB:", syncError);
       return res.status(500).json({
