@@ -38,6 +38,7 @@ export function SignupForm() {
   const [showPassword, setShowPassword] = React.useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
+  const [isPasswordFocused, setIsPasswordFocused] = React.useState(false)
   const [otpSent, setOtpSent] = React.useState(false)
   const [otp, setOtp] = React.useState("")
   const [formData, setFormData] = React.useState({
@@ -395,6 +396,8 @@ export function SignupForm() {
                         required
                         value={formData.password}
                         onChange={handleChange}
+                        onFocus={() => setIsPasswordFocused(true)}
+                        onBlur={() => setIsPasswordFocused(false)}
                         placeholder="••••••••"
                         className="pl-10 pr-20 bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
                       />
@@ -415,29 +418,38 @@ export function SignupForm() {
                         )}
                       </Button>
                     </div>
-                    <div className="space-y-1.5 mt-2">
-                      {passwordCriteria.map((item, index) => (
-                        <div
-                          key={index}
-                          className="flex items-center gap-2 text-xs"
+                    <AnimatePresence>
+                      {(isPasswordFocused || formData.password.length > 0) && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          className="space-y-1.5 mt-2 overflow-hidden"
                         >
-                          {item.valid ? (
-                            <Check className="h-3 w-3 text-green-500 shrink-0" />
-                          ) : (
-                            <div className="h-3 w-3 rounded-full border border-zinc-400 dark:border-zinc-600 shrink-0" />
-                          )}
-                          <span
-                            className={
-                              item.valid
-                                ? "text-zinc-700 dark:text-zinc-300 transition-colors"
-                                : "text-zinc-500 transition-colors"
-                            }
-                          >
-                            {item.label}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
+                          {passwordCriteria.map((item, index) => (
+                            <div
+                              key={index}
+                              className="flex items-center gap-2 text-xs"
+                            >
+                              {item.valid ? (
+                                <Check className="h-3 w-3 text-green-500 shrink-0" />
+                              ) : (
+                                <div className="h-3 w-3 rounded-full border border-zinc-400 dark:border-zinc-600 shrink-0" />
+                              )}
+                              <span
+                                className={
+                                  item.valid
+                                    ? "text-zinc-700 dark:text-zinc-300 transition-colors"
+                                    : "text-zinc-500 transition-colors"
+                                }
+                              >
+                                {item.label}
+                              </span>
+                            </div>
+                          ))}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
 
                     {/* Password Strength Indicator */}
                     {formData.password && (

@@ -139,7 +139,7 @@ const TextType = ({
 
           setCurrentTextIndex((prev) => (prev + 1) % textArray.length)
           setCurrentCharIndex(0)
-          timeout = setTimeout(() => {}, pauseDuration)
+          timeout = setTimeout(() => { }, pauseDuration)
         } else {
           timeout = setTimeout(() => {
             setDisplayedText((prev) => prev.slice(0, -1))
@@ -191,6 +191,7 @@ const TextType = ({
     hideCursorWhileTyping &&
     (currentCharIndex < textArray[currentTextIndex].length || isDeleting)
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const Tag = Component as any
 
   return (
