@@ -135,6 +135,11 @@
   --sidebar-accent-foreground: #271e37;
   --sidebar-border: #e5e1e9;
   --sidebar-ring: #533f67;
+
+  /* Gradient Text Colors */
+  --gradient-start: #271e37;
+  --gradient-middle: #8a6fa0;
+  --gradient-end: #271e37;
 }
 
 .dark {
@@ -180,6 +185,11 @@
   --neon-pink: #ff26b9;
   --neon-blue: #26efff;
   --neon-green: #26ff8c;
+
+  /* Gradient Text Colors */
+  --gradient-start: #ffffff;
+  --gradient-middle: #a1a1aa;
+  --gradient-end: #ffffff;
 }
 
 @layer base {
