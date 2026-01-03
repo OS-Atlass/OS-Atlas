@@ -27,7 +27,6 @@ import {
   XCircle,
   User,
   Layers,
-  Briefcase,
   Github,
   Linkedin,
 } from "lucide-react"

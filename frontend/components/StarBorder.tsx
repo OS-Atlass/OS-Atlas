@@ -1,32 +1,37 @@
-import React from 'react';
+import React from "react"
 
-type StarBorderProps<T extends React.ElementType> = React.ComponentPropsWithoutRef<T> & {
-  as?: T;
-  innerClassName?: string;
-  color?: string;
-  speed?: React.CSSProperties['animationDuration'];
-  thickness?: number;
-};
+type StarBorderProps<T extends React.ElementType> =
+  React.ComponentPropsWithoutRef<T> & {
+    as?: T
+    innerClassName?: string
+    color?: string
+    speed?: React.CSSProperties["animationDuration"]
+    thickness?: number
+  }
 
-const StarBorder = <T extends React.ElementType = 'button'>({
+const StarBorder = <T extends React.ElementType = "button">({
   as,
-  className = '',
-  innerClassName = '',
-  color = 'white',
-  speed = '6s',
+  className = "",
+  innerClassName = "",
+  color = "white",
+  speed = "6s",
   thickness = 1,
   children,
   ...rest
 }: StarBorderProps<T>) => {
-  const Component = as || 'button';
+  const Component = (as || "button") as unknown as React.ComponentType<{
+    className?: string
+    style?: React.CSSProperties
+    children?: React.ReactNode
+  }>
 
   return (
     <Component
       className={`relative inline-block overflow-hidden rounded-[20px] ${className}`}
-      {...(rest as any)}
+      {...rest}
       style={{
         padding: `${thickness}px`,
-        ...(rest as any).style
+        ...(rest.style as React.CSSProperties),
       }}
     >
       <div
@@ -34,7 +39,7 @@ const StarBorder = <T extends React.ElementType = 'button'>({
         style={{
           background: `radial-gradient(circle, ${color}, transparent 50%)`,
           animationDuration: speed,
-          filter: 'blur(8px)',
+          filter: "blur(8px)",
         }}
       ></div>
       <div
@@ -42,17 +47,19 @@ const StarBorder = <T extends React.ElementType = 'button'>({
         style={{
           background: `radial-gradient(circle, ${color}, transparent 50%)`,
           animationDuration: speed,
-          filter: 'blur(8px)',
+          filter: "blur(8px)",
         }}
       ></div>
-      <div className={`relative z-1 flex items-center justify-center rounded-[20px] ${innerClassName}`}>
+      <div
+        className={`relative z-1 flex items-center justify-center rounded-[20px] ${innerClassName}`}
+      >
         {children}
       </div>
     </Component>
-  );
-};
+  )
+}
 
-export default StarBorder;
+export default StarBorder
 
 // tailwind.config.js
 // module.exports = {

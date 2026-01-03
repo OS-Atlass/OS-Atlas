@@ -7,8 +7,6 @@ import { ActivityTracker } from "@/components/ActivityTracker"
 import { Toaster } from "@/components/ui/sonner"
 import "@/lib/console-override" // Disable console logging in production
 
-
-
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],

@@ -29,7 +29,6 @@ import {
   Linkedin,
   Clock,
   Layers,
-  HelpCircle,
   Info,
 } from "lucide-react"
 import Link from "next/link"

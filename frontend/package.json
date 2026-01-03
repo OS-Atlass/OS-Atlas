@@ -32,6 +32,7 @@
     "@react-three/fiber": "^9.4.2",
     "@supabase/supabase-js": "^2.81.1",
     "@tabler/icons-react": "^3.35.0",
+    "@tailwindcss/typography": "^0.5.19",
     "@tanstack/react-table": "^8.21.3",
     "animejs": "^3.2.2",
     "class-variance-authority": "^0.7.1",
