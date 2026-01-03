@@ -11,6 +11,7 @@ import {
   GitCompare,
   Heart,
 } from "lucide-react"
+import SpotlightCard from "./SpotlightCard"
 
 export default function FeaturesSection() {
   const features = [
@@ -75,7 +76,7 @@ export default function FeaturesSection() {
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         {features.map((feature, index) => (
-          <div
+          <SpotlightCard
             key={index}
             className="bg-white/5 border-white/10 backdrop-blur-sm h-full"
             spotlightColor="rgba(255, 255, 255, 0.2)"
@@ -91,7 +92,7 @@ export default function FeaturesSection() {
                 {feature.description}
               </p>
             </div>
-          </div>
+          </SpotlightCard>
         ))}
       </div>
     </div>
