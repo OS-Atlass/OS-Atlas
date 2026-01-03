@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react"
 import anime from "animejs"
 import NextImage from "next/image"
-import PillNav from "@/components/PillNav"
+
 
 interface HeroSectionProps {
   setIsSubscribeOpen: (isOpen: boolean) => void
@@ -66,7 +66,7 @@ export default function HeroSection({ setIsSubscribeOpen }: HeroSectionProps) {
   return (
     <section className="relative w-full h-screen flex flex-col items-center justify-center z-10 snap-start shrink-0">
       {/* Black Hole Visual */}
-      <div className="relative mb-4 flex items-center justify-center mt-24">
+      <div className="relative mb-4 flex items-center justify-center mt-15">
         {/* The Glow/Eclipse effect (Back Light) */}
         <div
           ref={glowRef}
@@ -113,29 +113,18 @@ export default function HeroSection({ setIsSubscribeOpen }: HeroSectionProps) {
           OS ATLAS
         </p>
 
-        {/* Subscribe Button (PillNav) */}
+        {/* Subscribe Button */}
         <div
           className="mt-8 opacity-0 animate-fade-in-up"
           style={{ animationDelay: "1s", animationFillMode: "forwards" }}
         >
-          <PillNav
-            items={[
-              {
-                label: "SUBSCRIBE",
-                onClick: () => setIsSubscribeOpen(true),
-                className: "text-black font-medium tracking-[0.2em]",
-              },
-            ]}
-            baseColor="#000000"
-            pillColor="#ffffff"
-            hoveredPillTextColor="#ffffff"
-            pillTextColor="#000000"
-            navHeight="56px"
-            itemPadding="40px"
-            isInline={true}
-            borderRadius="12px"
-            disableMobile={true}
-          />
+          <button
+            onClick={() => setIsSubscribeOpen(true)}
+            className="group relative px-8 py-4 bg-white/10 backdrop-blur-sm border border-white/10 rounded-full text-white tracking-[0.2em] font-medium transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:scale-105 hover:shadow-[0_0_20px_rgba(255,255,255,0.1)] active:scale-95"
+          >
+            <span className="relative z-10">SUBSCRIBE</span>
+            <div className="absolute inset-0 rounded-full bg-gradient-to-r from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+          </button>
         </div>
       </div>
     </section>

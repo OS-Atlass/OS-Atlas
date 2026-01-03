@@ -77,7 +77,8 @@ export default function FeaturesSection() {
         {features.map((feature, index) => (
           <div
             key={index}
-            className="group relative bg-white/5 border border-white/10 rounded-3xl p-8 h-full transition-all duration-300 hover:bg-white/10 hover:border-white/20"
+            className="bg-white/5 border-white/10 backdrop-blur-sm h-full"
+            spotlightColor="rgba(255, 255, 255, 0.2)"
           >
             <div className="flex flex-col items-start h-full">
               <div className="mb-4 p-3 rounded-lg bg-white/5 border border-white/10 group-hover:bg-white/10 group-hover:border-white/20 transition-colors">

@@ -6,6 +6,7 @@ export interface IUser extends Document {
   supabaseId?: string; // Supabase user ID for syncing
   githubId?: string;
   githubAccessToken?: string; // GitHub OAuth access token (encrypted in DB)
+  githubRefreshToken?: string; // GitHub OAuth refresh token (encrypted in DB)
   googleId?: string;
   username: string;
   fullName?: string; // Full name from OAuth provider
@@ -32,6 +33,7 @@ export interface IUser extends Document {
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
   decryptGitHubToken(): string | null; // Decrypt GitHub access token
+  decryptGitHubRefreshToken(): string | null; // Decrypt GitHub refresh token
 }
 
 const userSchema = new Schema<IUser>(
@@ -47,6 +49,10 @@ const userSchema = new Schema<IUser>(
       unique: true,
     },
     githubAccessToken: {
+      type: String,
+      select: false, // Don't return in queries by default for security
+    },
+    githubRefreshToken: {
       type: String,
       select: false, // Don't return in queries by default for security
     },
@@ -298,6 +304,42 @@ userSchema.pre("save", async function (next) {
   next();
 });
 
+// Encrypt GitHub refresh token before saving
+userSchema.pre("save", async function (next) {
+  // Only encrypt if githubRefreshToken is modified
+  if (!this.isModified("githubRefreshToken")) return next();
+
+  // Skip if token is null/undefined/empty
+  if (!this.githubRefreshToken || this.githubRefreshToken.trim() === "") {
+    return next();
+  }
+
+  let plaintext: string;
+
+  if (this.githubRefreshToken.includes(":") && this.githubRefreshToken.split(":").length === 3) {
+    const decrypted = decryptToken(this.githubRefreshToken);
+    if (decrypted) {
+      plaintext = decrypted;
+    } else {
+      console.warn(
+        `Failed to decrypt GitHub refresh token for user ${this._id}, treating as plaintext`
+      );
+      plaintext = this.githubRefreshToken;
+    }
+  } else {
+    plaintext = this.githubRefreshToken;
+  }
+
+  try {
+    this.githubRefreshToken = encryptToken(plaintext);
+  } catch (error) {
+    console.error("Error encrypting GitHub refresh token:", error);
+    return next(error as Error);
+  }
+
+  next();
+});
+
 // Method to compare password
 userSchema.methods.comparePassword = async function (candidatePassword: string): Promise<boolean> {
   if (!this.password) return false;
@@ -323,7 +365,27 @@ userSchema.methods.decryptGitHubToken = function (): string | null {
     return decrypted;
   } catch (error) {
     console.error(`Error decrypting GitHub token for user ${this._id}:`, error);
-    // Fail-safe: return null to indicate decryption failure
+    return null;
+  }
+};
+
+// Method to decrypt GitHub refresh token
+userSchema.methods.decryptGitHubRefreshToken = function (): string | null {
+  if (!this.githubRefreshToken || this.githubRefreshToken.trim() === "") {
+    return null;
+  }
+
+  try {
+    const decrypted = decryptToken(this.githubRefreshToken);
+    if (!decrypted) {
+      console.warn(
+        `Failed to decrypt GitHub refresh token for user ${this._id}, returning as-is`
+      );
+      return this.githubRefreshToken;
+    }
+    return decrypted;
+  } catch (error) {
+    console.error(`Error decrypting GitHub refresh token for user ${this._id}:`, error);
     return null;
   }
 };
