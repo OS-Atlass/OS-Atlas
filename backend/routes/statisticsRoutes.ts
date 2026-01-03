@@ -404,4 +404,54 @@ router.get("/users/count", async (req: Request, res: Response) => {
   }
 });
 
+// GET summary statistics for landing page
+router.get("/summary", async (req: Request, res: Response) => {
+  try {
+    const cacheKey = "stats_summary";
+    const cached = getCached<{
+      organizationsCount: number;
+      programsCount: number;
+      contributorsCount: number;
+    }>(cacheKey);
+
+    if (cached) {
+      return res.json(cached);
+    }
+
+    // 1. Get organizations count
+    const organizationsCount = await Organization.countDocuments();
+
+    // 2. Get contributors count (reusing the logic from /users/count)
+    let contributorsCount = 0;
+    if (supabaseAdmin) {
+      try {
+        // Simple count for summary (might be slightly inaccurate but fast)
+        const { data, error } = await supabaseAdmin.auth.admin.listUsers({
+          page: 1,
+          perPage: 1,
+        });
+        if (error) throw error;
+        // Supabase listUsers returns count in data object if supported
+        contributorsCount =
+          (data as any).total ?? (data as any).count ?? (await User.countDocuments());
+      } catch (err) {
+        contributorsCount = await User.countDocuments();
+      }
+    } else {
+      contributorsCount = await User.countDocuments();
+    }
+
+    const result = {
+      organizationsCount,
+      contributorsCount,
+    };
+
+    setCache(cacheKey, result);
+    res.json(result);
+  } catch (error: unknown) {
+    console.error("Error fetching summary stats:", error);
+    res.status(500).json({ error: "Failed to fetch summary stats" });
+  }
+});
+
 export default router;

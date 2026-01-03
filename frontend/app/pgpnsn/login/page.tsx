@@ -15,7 +15,8 @@ import { Label } from "@/components/ui/label"
 import { Eye, EyeOff, AlertCircle, Shield } from "lucide-react"
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "https://os-atlas-backend-689708011722.us-central1.run.app"
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  "https://os-atlas-backend-689708011722.us-central1.run.app"
 
 export default function AdminLoginPage() {
   const router = useRouter()

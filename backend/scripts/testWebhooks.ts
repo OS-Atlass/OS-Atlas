@@ -4,7 +4,8 @@ import fetch from "node-fetch";
 // Load environment variables
 dotenv.config();
 
-const API_BASE_URL = process.env.API_BASE_URL || "https://os-atlas-backend-689708011722.us-central1.run.app";
+const API_BASE_URL =
+  process.env.API_BASE_URL || "https://os-atlas-backend-689708011722.us-central1.run.app";
 
 // Sample GitHub webhook payloads for testing
 const samplePRMergedPayload = {

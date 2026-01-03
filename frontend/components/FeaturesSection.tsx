@@ -1,6 +1,5 @@
 "use client"
 
-import SpotlightCard from "@/components/SpotlightCard"
 import {
   Search,
   Users,
@@ -12,6 +11,7 @@ import {
   GitCompare,
   Heart,
 } from "lucide-react"
+import SpotlightCard from "./SpotlightCard"
 
 export default function FeaturesSection() {
   const features = [
@@ -82,7 +82,7 @@ export default function FeaturesSection() {
             spotlightColor="rgba(255, 255, 255, 0.2)"
           >
             <div className="flex flex-col items-start h-full">
-              <div className="mb-4 p-3 rounded-lg bg-white/5 border border-white/10">
+              <div className="mb-4 p-3 rounded-lg bg-white/5 border border-white/10 group-hover:bg-white/10 group-hover:border-white/20 transition-colors">
                 <feature.icon className="w-6 h-6 text-white" />
               </div>
               <h3 className="text-xl font-light text-white mb-3 tracking-wider">

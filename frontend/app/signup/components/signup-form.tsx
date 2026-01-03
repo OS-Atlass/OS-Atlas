@@ -12,13 +12,23 @@ import {
   Mail,
   User,
   ArrowRight,
-  CheckCircle2,
+  Check,
+  AlertCircle,
 } from "lucide-react"
+import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import Link from "next/link"
 import { cn } from "@/lib/utils"
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp"
+import { Checkbox } from "@/components/ui/checkbox"
+import Squares from "@/components/Squares"
+import TextType from "@/components/TextType"
 
 export function SignupForm() {
   const router = useRouter()
@@ -27,6 +37,7 @@ export function SignupForm() {
   const [showPassword, setShowPassword] = React.useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
+  const [isPasswordFocused, setIsPasswordFocused] = React.useState(false)
   const [otpSent, setOtpSent] = React.useState(false)
   const [otp, setOtp] = React.useState("")
   const [formData, setFormData] = React.useState({
@@ -36,19 +47,38 @@ export function SignupForm() {
     confirmPassword: "",
     wantToBeMentor: false,
   })
+  const [termsAccepted, setTermsAccepted] = React.useState(false)
+  const [timeLeft, setTimeLeft] = React.useState(60)
 
-  // Calculate password strength
-  const strength = React.useMemo(() => {
+  React.useEffect(() => {
+    let timer: NodeJS.Timeout
+    if (otpSent && timeLeft > 0) {
+      timer = setInterval(() => {
+        setTimeLeft((prev) => prev - 1)
+      }, 1000)
+    }
+    return () => clearInterval(timer)
+  }, [otpSent, timeLeft])
+
+  // Calculate password criteria and strength
+  const passwordCriteria = React.useMemo(() => {
     const p = formData.password
-    if (!p) return 0
-    let s = 0
-    if (p.length >= 8) s += 20
-    if (/[A-Z]/.test(p)) s += 20
-    if (/[a-z]/.test(p)) s += 20
-    if (/[0-9]/.test(p)) s += 20
-    if (/[^A-Za-z0-9]/.test(p)) s += 20
-    return s
+    return [
+      { label: "At least 8 characters", valid: p.length >= 8 },
+      { label: "At least one uppercase letter", valid: /[A-Z]/.test(p) },
+      { label: "At least one lowercase letter", valid: /[a-z]/.test(p) },
+      { label: "At least one number", valid: /[0-9]/.test(p) },
+      {
+        label: "At least one special character",
+        valid: /[^A-Za-z0-9]/.test(p),
+      },
+    ]
   }, [formData.password])
+
+  const strength = React.useMemo(() => {
+    if (!formData.password) return 0
+    return passwordCriteria.filter((c) => c.valid).length * 20
+  }, [formData.password, passwordCriteria])
 
   const getStrengthColor = (s: number) => {
     if (s <= 20) return "bg-red-500"
@@ -67,6 +97,13 @@ export function SignupForm() {
     return "Very Strong"
   }
 
+  const isUsernameValid = formData.username.length >= 3
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)
+  const isPasswordValid = strength === 100
+  const isConfirmPasswordValid =
+    formData.confirmPassword.length > 0 &&
+    formData.confirmPassword === formData.password
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
     setFormData((prev) => ({ ...prev, [name]: value }))
@@ -74,8 +111,50 @@ export function SignupForm() {
   }
 
   const handleSignup = async () => {
+    // Email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(formData.email)) {
+      setError("Please enter a valid email address")
+      setIsLoading(false)
+      return
+    }
+
+    // Password validation
+    const p = formData.password
+    if (p.length < 8) {
+      setError("Password must be at least 8 characters long")
+      setIsLoading(false)
+      return
+    }
+    if (!/[A-Z]/.test(p)) {
+      setError("Password must contain at least one uppercase letter")
+      setIsLoading(false)
+      return
+    }
+    if (!/[a-z]/.test(p)) {
+      setError("Password must contain at least one lowercase letter")
+      setIsLoading(false)
+      return
+    }
+    if (!/[0-9]/.test(p)) {
+      setError("Password must contain at least one number")
+      setIsLoading(false)
+      return
+    }
+    if (!/[^A-Za-z0-9]/.test(p)) {
+      setError("Password must contain at least one special character")
+      setIsLoading(false)
+      return
+    }
+
     if (formData.password !== formData.confirmPassword) {
       setError("Passwords do not match")
+      setIsLoading(false)
+      return
+    }
+
+    if (!termsAccepted) {
+      setError("You must accept the Terms and Conditions and Privacy Policy")
       setIsLoading(false)
       return
     }
@@ -104,12 +183,12 @@ export function SignupForm() {
 
       setOtpSent(true)
       setError(null)
+      toast.success("Verification code sent to your email")
     } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message)
-      } else {
-        setError("An unexpected error occurred")
-      }
+      const message =
+        err instanceof Error ? err.message : "An unexpected error occurred"
+      setError(message)
+      toast.error(message)
     } finally {
       setIsLoading(false)
     }
@@ -142,14 +221,14 @@ export function SignupForm() {
       // Only store minimal non-sensitive flag
       localStorage.setItem("isAuthenticated", "true")
 
+      toast.success("Email verified successfully!")
       // Redirect
       router.push("/dashboard")
     } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message)
-      } else {
-        setError("An unexpected error occurred")
-      }
+      const message =
+        err instanceof Error ? err.message : "An unexpected error occurred"
+      setError(message)
+      toast.error(message)
     } finally {
       setIsLoading(false)
     }
@@ -168,78 +247,69 @@ export function SignupForm() {
   }
 
   return (
-    <div className="w-full lg:grid lg:min-h-[600px] lg:grid-cols-2 xl:min-h-[800px] rounded-xl overflow-hidden border border-border shadow-2xl bg-card">
-      {/* Left Side - Cosmic Visual */}
-      <div className="hidden bg-gradient-to-br from-purple-900/20 to-indigo-900/20 lg:block relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-purple-500/20 via-card to-card" />
-        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-10 mix-blend-soft-light" />
+    <div className="w-full flex flex-col lg:grid lg:min-h-[700px] lg:grid-cols-2 xl:min-h-[900px] rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-2xl bg-white dark:bg-zinc-950">
+      {/* Left Side - New Design */}
+      <div className="relative overflow-hidden bg-black flex flex-col items-center justify-center min-h-[300px] lg:min-h-auto">
+        {/* Background Effects */}
+        <div className="absolute inset-0 w-full h-full bg-[#060606]">
+          <Squares
+            direction="diagonal"
+            speed={0.5}
+            squareSize={40}
+            borderColor="#333"
+            hoverFillColor="#222"
+          />
+        </div>
 
-        {/* Animated Orbs */}
-        <motion.div
-          animate={{
-            scale: [1, 1.3, 1],
-            opacity: [0.3, 0.6, 0.3],
-          }}
-          transition={{
-            duration: 12,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          className="absolute top-1/3 right-1/4 h-80 w-80 rounded-full bg-purple-500/20 blur-3xl"
-        />
-        <motion.div
-          animate={{
-            scale: [1, 1.4, 1],
-            opacity: [0.2, 0.5, 0.2],
-          }}
-          transition={{
-            duration: 15,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 2,
-          }}
-          className="absolute bottom-1/4 left-1/4 h-72 w-72 rounded-full bg-indigo-500/20 blur-3xl"
-        />
+        <div className="relative z-10 flex flex-col items-center justify-center p-8 lg:p-12 text-center">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5 }}
+            className="mb-6 lg:mb-8"
+          >
+            <Image
+              src="/Logo_Light.png"
+              alt="OS Atlas Logo"
+              width={280}
+              height={280}
+              className="w-48 lg:w-64 h-auto object-contain drop-shadow-[0_0_15px_rgba(255,255,255,0.1)]"
+            />
+          </motion.div>
 
-        <div className="relative z-10 flex h-full flex-col items-center justify-center p-10 text-foreground">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-center"
+            transition={{ delay: 0.3, duration: 0.5 }}
           >
-            <div className="mb-8 flex justify-center">
-              <Image
-                src="/logo.png"
-                alt="OS Atlas Logo"
-                width={240}
-                height={240}
-                className="h-56 w-56 object-contain drop-shadow-2xl"
+            <h1 className="text-2xl lg:text-4xl font-bold tracking-tight text-white mb-3 lg:mb-4">
+              <TextType
+                text="Chart Your Course"
+                typingSpeed={100}
+                cursorCharacter="|"
+                loop={false}
               />
-            </div>
-            <h1 className="mb-4 text-4xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-foreground to-muted-foreground">
-              Join the Atlas
             </h1>
-            <p className="max-w-md text-lg text-primary">
-              Start tracking the open source ecosystem. Discover projects,
-              analyze trends, and contribute.
+            <p className="text-zinc-400 text-sm lg:text-lg max-w-md mx-auto leading-relaxed">
+              Join a community of developers and explorers. Map the open source
+              world and discover your next contribution.
             </p>
           </motion.div>
         </div>
       </div>
 
       {/* Right Side - Signup Form */}
-      <div className="flex items-center justify-center py-12 bg-card">
+      <div className="flex items-center justify-center py-8 lg:py-12 px-4 sm:px-6 lg:px-8 bg-white dark:bg-zinc-950">
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
-          className="mx-auto grid w-[350px] gap-6"
+          className="mx-auto grid w-full max-w-[450px] gap-6"
         >
           <div className="grid gap-2 text-center">
-            <h1 className="text-3xl font-bold text-foreground">
+            <h1 className="text-3xl font-bold text-zinc-950 dark:text-white">
               {otpSent ? "Verify Email" : "Sign Up"}
             </h1>
-            <p className="text-balance text-muted-foreground">
+            <p className="text-balance text-zinc-500">
               {otpSent
                 ? `We've sent a verification code to ${formData.email}`
                 : "Enter your information to create an account"}
@@ -257,11 +327,14 @@ export function SignupForm() {
                   className="grid gap-4"
                 >
                   <div className="grid gap-2">
-                    <Label htmlFor="username" className="text-foreground">
+                    <Label
+                      htmlFor="username"
+                      className="text-zinc-950 dark:text-white"
+                    >
                       Username
                     </Label>
-                    <div className="relative">
-                      <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                    <div className="relative group">
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 group-focus-within:text-zinc-900 dark:group-focus-within:text-white transition-colors pointer-events-none" />
                       <Input
                         id="username"
                         name="username"
@@ -269,17 +342,27 @@ export function SignupForm() {
                         required
                         value={formData.username}
                         onChange={handleChange}
-                        className="pl-10 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20"
+                        placeholder="johndoe"
+                        className="pl-10 pr-10 bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
                       />
+                      {isUsernameValid && (
+                        <Check className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-green-500 pointer-events-none" />
+                      )}
                     </div>
+                    <p className="text-xs text-zinc-500">
+                      Must be at least 3 characters long.
+                    </p>
                   </div>
 
                   <div className="grid gap-2">
-                    <Label htmlFor="email" className="text-foreground">
+                    <Label
+                      htmlFor="email"
+                      className="text-zinc-950 dark:text-white"
+                    >
                       Email
                     </Label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                    <div className="relative group">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 group-focus-within:text-zinc-900 dark:group-focus-within:text-white transition-colors pointer-events-none" />
                       <Input
                         id="email"
                         name="email"
@@ -287,17 +370,24 @@ export function SignupForm() {
                         required
                         value={formData.email}
                         onChange={handleChange}
-                        className="pl-10 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20"
+                        placeholder="john@example.com"
+                        className="pl-10 pr-10 bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
                       />
+                      {isEmailValid && (
+                        <Check className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-green-500 pointer-events-none" />
+                      )}
                     </div>
                   </div>
 
                   <div className="grid gap-2">
-                    <Label htmlFor="password" className="text-foreground">
+                    <Label
+                      htmlFor="password"
+                      className="text-zinc-950 dark:text-white"
+                    >
                       Password
                     </Label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                    <div className="relative group">
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 group-focus-within:text-zinc-900 dark:group-focus-within:text-white transition-colors pointer-events-none" />
                       <Input
                         id="password"
                         name="password"
@@ -305,13 +395,19 @@ export function SignupForm() {
                         required
                         value={formData.password}
                         onChange={handleChange}
-                        className="pl-10 pr-10 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20"
+                        onFocus={() => setIsPasswordFocused(true)}
+                        onBlur={() => setIsPasswordFocused(false)}
+                        placeholder="••••••••"
+                        className="pl-10 pr-20 bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
                       />
+                      {isPasswordValid && (
+                        <Check className="absolute right-12 top-1/2 -translate-y-1/2 h-4 w-4 text-green-500 pointer-events-none" />
+                      )}
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-muted-foreground hover:text-foreground"
+                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
                         onClick={() => setShowPassword(!showPassword)}
                       >
                         {showPassword ? (
@@ -321,12 +417,44 @@ export function SignupForm() {
                         )}
                       </Button>
                     </div>
+                    <AnimatePresence>
+                      {(isPasswordFocused || formData.password.length > 0) && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          className="space-y-1.5 mt-2 overflow-hidden"
+                        >
+                          {passwordCriteria.map((item, index) => (
+                            <div
+                              key={index}
+                              className="flex items-center gap-2 text-xs"
+                            >
+                              {item.valid ? (
+                                <Check className="h-3 w-3 text-green-500 shrink-0" />
+                              ) : (
+                                <div className="h-3 w-3 rounded-full border border-zinc-400 dark:border-zinc-600 shrink-0" />
+                              )}
+                              <span
+                                className={
+                                  item.valid
+                                    ? "text-zinc-700 dark:text-zinc-300 transition-colors"
+                                    : "text-zinc-500 transition-colors"
+                                }
+                              >
+                                {item.label}
+                              </span>
+                            </div>
+                          ))}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
 
                     {/* Password Strength Indicator */}
                     {formData.password && (
                       <div className="space-y-2">
                         <div className="flex justify-between text-xs">
-                          <span className="text-muted-foreground">
+                          <span className="text-zinc-500">
                             Password strength
                           </span>
                           <span
@@ -338,7 +466,7 @@ export function SignupForm() {
                             {getStrengthLabel(strength)}
                           </span>
                         </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
                           <motion.div
                             className={cn("h-full", getStrengthColor(strength))}
                             initial={{ width: 0 }}
@@ -353,12 +481,12 @@ export function SignupForm() {
                   <div className="grid gap-2">
                     <Label
                       htmlFor="confirmPassword"
-                      className="text-foreground"
+                      className="text-zinc-950 dark:text-white"
                     >
                       Confirm Password
                     </Label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                    <div className="relative group">
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500 group-focus-within:text-zinc-900 dark:group-focus-within:text-white transition-colors pointer-events-none" />
                       <Input
                         id="confirmPassword"
                         name="confirmPassword"
@@ -366,13 +494,17 @@ export function SignupForm() {
                         required
                         value={formData.confirmPassword}
                         onChange={handleChange}
-                        className="pl-10 pr-10 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20"
+                        placeholder="••••••••"
+                        className="pl-10 pr-20 bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-4 focus-visible:ring-white/10 transition-all outline-none"
                       />
+                      {isConfirmPasswordValid && (
+                        <Check className="absolute right-12 top-1/2 -translate-y-1/2 h-4 w-4 text-green-500 pointer-events-none" />
+                      )}
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-muted-foreground hover:text-foreground"
+                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
                         onClick={() =>
                           setShowConfirmPassword(!showConfirmPassword)
                         }
@@ -383,6 +515,24 @@ export function SignupForm() {
                           <Eye className="h-4 w-4" />
                         )}
                       </Button>
+                    </div>
+                    <div className="space-y-1.5 mt-2">
+                      <div className="flex items-center gap-2 text-xs">
+                        {isConfirmPasswordValid ? (
+                          <Check className="h-3 w-3 text-green-500 shrink-0" />
+                        ) : (
+                          <div className="h-3 w-3 rounded-full border border-zinc-400 dark:border-zinc-600 shrink-0" />
+                        )}
+                        <span
+                          className={
+                            isConfirmPasswordValid
+                              ? "text-zinc-700 dark:text-zinc-300 transition-colors"
+                              : "text-zinc-500 transition-colors"
+                          }
+                        >
+                          Passwords match
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </motion.div>
@@ -395,42 +545,68 @@ export function SignupForm() {
                   className="grid gap-4"
                 >
                   <div className="grid gap-2">
-                    <Label htmlFor="otp" className="text-foreground">
+                    <Label
+                      htmlFor="otp"
+                      className="text-zinc-950 dark:text-white"
+                    >
                       Verification Code
                     </Label>
-                    <div className="relative">
-                      <CheckCircle2 className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                      <Input
-                        id="otp"
-                        name="otp"
-                        type="text"
-                        required
-                        value={otp}
-                        onChange={(e) => setOtp(e.target.value)}
+                    <div className="flex justify-center py-2">
+                      <InputOTP
                         maxLength={6}
-                        className="pl-10 bg-muted border-border text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20 tracking-widest text-lg"
-                      />
+                        value={otp}
+                        onChange={(value) => setOtp(value)}
+                      >
+                        <InputOTPGroup className="gap-2">
+                          <InputOTPSlot
+                            index={0}
+                            className="h-12 w-12 text-lg rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900"
+                          />
+                          <InputOTPSlot
+                            index={1}
+                            className="h-12 w-12 text-lg rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900"
+                          />
+                          <InputOTPSlot
+                            index={2}
+                            className="h-12 w-12 text-lg rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900"
+                          />
+                          <InputOTPSlot
+                            index={3}
+                            className="h-12 w-12 text-lg rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900"
+                          />
+                          <InputOTPSlot
+                            index={4}
+                            className="h-12 w-12 text-lg rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900"
+                          />
+                          <InputOTPSlot
+                            index={5}
+                            className="h-12 w-12 text-lg rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900"
+                          />
+                        </InputOTPGroup>
+                      </InputOTP>
                     </div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-zinc-500">
                       Check your email for the verification code.
                     </p>
                   </div>
 
-                  <div className="flex gap-2">
+                  <div className="flex justify-between items-center">
                     <Button
                       type="button"
                       variant="link"
-                      className="text-primary hover:text-primary/80 p-0 h-auto justify-start"
-                      onClick={() => setOtpSent(false)}
+                      className="text-zinc-900 dark:text-zinc-100 hover:text-zinc-700 dark:hover:text-zinc-300 p-0 h-auto justify-start"
+                      onClick={() => {
+                        setOtpSent(false)
+                        setTimeLeft(60)
+                      }}
                     >
                       Change email
                     </Button>
-                    <span className="text-muted-foreground">•</span>
                     <Button
                       type="button"
                       variant="link"
-                      className="text-primary hover:text-primary/80 p-0 h-auto justify-start"
-                      disabled={isLoading}
+                      className="text-zinc-900 dark:text-zinc-100 hover:text-zinc-700 dark:hover:text-zinc-300 p-0 h-auto justify-end disabled:opacity-50 disabled:cursor-not-allowed"
+                      disabled={isLoading || timeLeft > 0}
                       onClick={async () => {
                         setIsLoading(true)
                         setError(null)
@@ -451,7 +627,8 @@ export function SignupForm() {
                               data.error || "Failed to resend code"
                             )
                           }
-                          // Show success message (you could add a success state)
+                          // Reset timer on success
+                          setTimeLeft(60)
                           setError(null)
                         } catch (err) {
                           if (err instanceof Error) {
@@ -462,7 +639,11 @@ export function SignupForm() {
                         }
                       }}
                     >
-                      {isLoading ? "Sending..." : "Resend code"}
+                      {isLoading
+                        ? "Sending..."
+                        : timeLeft > 0
+                          ? `Resend code (${timeLeft}s)`
+                          : "Resend code"}
                     </Button>
                   </div>
                 </motion.div>
@@ -473,37 +654,53 @@ export function SignupForm() {
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md"
+                className="p-3 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 rounded-md flex items-center gap-2"
               >
-                {error}
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{error}</span>
               </motion.div>
             )}
 
             {!otpSent && (
-              <p className="text-xs text-center text-muted-foreground leading-relaxed">
-                By signing up, you consent to communication from OS Atlas.{" "}
-                <Link
-                  href="/terms-and-conditions"
-                  className="text-primary hover:underline"
-                  target="_blank"
-                >
-                  T&C
-                </Link>{" "}
-                and{" "}
-                <Link
-                  href="/privacy-policy"
-                  className="text-primary hover:underline"
-                  target="_blank"
-                >
-                  Privacy Policy
-                </Link>{" "}
-                apply.
-              </p>
+              <div className="flex items-start space-x-2">
+                <Checkbox
+                  id="terms"
+                  checked={termsAccepted}
+                  onCheckedChange={(checked) =>
+                    setTermsAccepted(checked as boolean)
+                  }
+                  className="data-[state=checked]:bg-white data-[state=checked]:text-black dark:data-[state=checked]:bg-white dark:data-[state=checked]:text-black border-zinc-200 dark:border-zinc-800"
+                />
+                <div className="grid gap-1.5 leading-none">
+                  <label
+                    htmlFor="terms"
+                    className="text-xs text-zinc-500 leading-relaxed cursor-pointer"
+                  >
+                    By signing up, you consent to communication from OS Atlas.{" "}
+                    <Link
+                      href="/terms-and-conditions"
+                      className="text-zinc-900 dark:text-zinc-100 hover:underline"
+                      target="_blank"
+                    >
+                      T&C
+                    </Link>{" "}
+                    and{" "}
+                    <Link
+                      href="/privacy-policy"
+                      className="text-zinc-900 dark:text-zinc-100 hover:underline"
+                      target="_blank"
+                    >
+                      Privacy Policy
+                    </Link>{" "}
+                    apply.
+                  </label>
+                </div>
+              </div>
             )}
 
             <Button
               type="submit"
-              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:scale-[1.02]"
+              className="w-full bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-lg shadow-zinc-500/20 transition-all hover:scale-[1.02]"
               disabled={isLoading}
             >
               {isLoading ? (
@@ -520,10 +717,10 @@ export function SignupForm() {
               <>
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t border-border" />
+                    <span className="w-full border-t border-zinc-200 dark:border-zinc-800" />
                   </div>
                   <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-card px-2 text-muted-foreground">
+                    <span className="bg-white dark:bg-zinc-950 px-2 text-zinc-500">
                       Or continue with
                     </span>
                   </div>
@@ -532,7 +729,7 @@ export function SignupForm() {
                 <div className="grid grid-cols-2 gap-4">
                   <Button
                     variant="outline"
-                    className="bg-card border-border text-foreground hover:bg-muted hover:text-foreground"
+                    className="bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                     onClick={async () => {
                       try {
                         // Store redirect URL before OAuth
@@ -570,7 +767,7 @@ export function SignupForm() {
                   </Button>
                   <Button
                     variant="outline"
-                    className="bg-card border-border text-foreground hover:bg-muted hover:text-foreground"
+                    className="bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                     onClick={async () => {
                       try {
                         // Store redirect URL before OAuth
@@ -619,7 +816,7 @@ export function SignupForm() {
                   </Button>
                 </div>
 
-                <p className="text-xs text-center text-muted-foreground">
+                <p className="text-xs text-center text-zinc-500">
                   Want to mentor students? Click below to fill out a
                   comprehensive mentor application form.
                 </p>
@@ -628,7 +825,7 @@ export function SignupForm() {
                   <Button
                     type="button"
                     variant="outline"
-                    className="w-full bg-card border-primary/20 text-foreground hover:bg-primary/10 hover:border-primary/40 hover:text-foreground"
+                    className="w-full bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 hover:text-zinc-900 dark:hover:text-zinc-100"
                   >
                     Become a Mentor
                   </Button>
@@ -637,11 +834,11 @@ export function SignupForm() {
             )}
           </form>
 
-          <div className="mt-4 text-center text-sm text-muted-foreground">
+          <div className="mt-4 text-center text-sm text-zinc-500">
             Already have an account?{" "}
             <Link
               href="/login"
-              className="underline hover:text-primary transition-colors"
+              className="underline hover:text-zinc-900 dark:hover:text-white transition-colors"
             >
               Login
             </Link>

@@ -1,0 +1,54 @@
+[
+  {
+    "id": 1,
+    "slug": "getting-started-with-open-source",
+    "heading": "The Ultimate Guide",
+    "title": "Getting Started with Open Source Mentorship",
+    "subHeading": "Your first steps towards becoming a full-time contributor in the global FOSS community.",
+    "description": "Learn how to kickstart your journey in the world of open source through mentorship programs like GSoC and Outreachy. We cover everything from choosing a project to making your first commit.",
+    "img": "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80",
+    "date": "December 28, 2025",
+    "author": "OS Atlas Team",
+    "categories": ["Guide", "Technology"],
+    "content": "<h2>Embarking on Your Open Source Journey</h2><p>Open source is more than just code; it's a community-driven philosophy of collaboration and transparency. For many, the first step into this world is through structured mentorship programs.</p><h3>Why Mentorship?</h3><p>Mentorship programs provide a guided path through the often-intimidating landscape of open source. They offer:</p><ul><li>Structured learning environments</li><li>Direct access to experienced maintainers</li><li>A chance to work on real-world problems</li><li>Financial stipends (in some cases)</li></ul><h3>Popular Programs</h3><p>Programs like <b>Google Summer of Code (GSoC)</b> and <b>Outreachy</b> have paved the way for thousands of developers. GSoC focuses on university students, while Outreachy aims to support people from underrepresented groups in tech.</p><p>OS Atlas is here to help you navigate these opportunities and find the perfect match for your skills and interests.</p>"
+  },
+  {
+    "id": 2,
+    "slug": "top-mentorship-programs-2026",
+    "heading": "Exploration",
+    "title": "Top Open Source Mentorship Programs in 2026",
+    "subHeading": "Discover the most rewarding opportunities for developers and designers this year.",
+    "description": "A comprehensive list of the most impactful open source programs you should keep an eye on this year. From GSoC to LFX, find out which program is right for you.",
+    "img": "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80",
+    "date": "December 30, 2025",
+    "author": "Jane Doe",
+    "categories": ["Programs", "Guide"],
+    "content": "<h2>The Best Programs in 2026</h2><p>As we move into 2026, the open source mentorship ecosystem continues to evolve. Here are the top programs you should be following:</p><h3>1. Google Summer of Code</h3><p>Still the gold standard, GSoC continues to grow with more organizations and projects than ever before.</p><h3>2. LFX Mentorship</h3><p>The Linux Foundation's program is a powerhouse for cloud-native and networking technologies.</p><h3>3. Major League Hacking (MLH) Fellowship</h3><p>A 12-week internship alternative where you contribute to projects used by millions.</p><h3>4. Outreachy</h3><p>A vital program that provides internships to people subject to systemic bias and impacted by underrepresentation in tech.</p><p>Stay tuned to OS Atlas as we provide deep dives into each of these programs throughout the year.</p>"
+  },
+  {
+    "id": 3,
+    "slug": "the-future-of-foss",
+    "heading": "Trend Analysis",
+    "title": "The Future of Free and Open Source Software",
+    "subHeading": "How AI, Blockchain, and Decentralization are redefining software liberty.",
+    "description": "Exploring how AI and decentralization are shaping the future of collaborative software development and what it means for maintainers worldwide.",
+    "img": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80",
+    "date": "December 31, 2025",
+    "author": "John Smith",
+    "categories": ["Technology", "Programs"],
+    "content": "<h2>Where is FOSS Heading?</h2><p>The landscape of Free and Open Source Software (FOSS) is undergoing a radical shift, driven by two major forces: Artificial Intelligence and Decentralization.</p><h3>AI in Open Source</h3><p>Generative AI is not just changing how we write code, but how we maintain it. Automated PR reviews, intelligent code suggestions, and AI-driven documentation are becoming the norm.</p><h3>Decentralized Development</h3><p>New protocols are emerging that challenge the centralized nature of platforms like GitHub, aiming to give more power back to the individual contributor and project maintainer.</p><p>The future of FOSS is inclusive, intelligent, and more collaborative than ever. At OS Atlas, we're tracking these changes to keep you informed.</p>"
+  },
+  {
+    "id": 4,
+    "slug": "contributing-to-os-atlas",
+    "heading": "Join Us",
+    "title": "How to Contribute to OS Atlas",
+    "subHeading": "Be part of the mission to catalog the world's open source mentorship ecosystem.",
+    "description": "We are open source! Learn how you can contribute to the OS Atlas project, from code to documentation, and help the community grow.",
+    "img": "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=80",
+    "date": "January 1, 2026",
+    "author": "Tech Lead",
+    "categories": ["Community", "Guide"],
+    "content": "<h2>Join the OS Atlas Community</h2><p>OS Atlas is a community-driven project, and we would love for you to get involved! Whether you're a developer, designer, or writer, there's a place for you here.</p><h3>Ways to Contribute</h3><ul><li><b>Code:</b> Help us build new features or fix bugs on our GitHub repository.</li><li><b>Content:</b> Write blog posts or documentation to help others understand mentorship programs.</li><li><b>Design:</b> Improve our UI/UX and make OS Atlas more accessible.</li><li><b>Feedback:</b> Use the platform and tell us what you think!</li></ul><p>We believe in the power of open source to change lives. Join us on our mission to catalog every mentorship program in the world.</p>"
+  }
+]

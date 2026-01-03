@@ -1,24 +1,26 @@
-"use client"
+import React, { useRef, useState } from "react"
 
-import { useRef, useState } from "react"
-
-interface SpotlightCardProps {
-  children: React.ReactNode
-  className?: string
-  spotlightColor?: string
+interface Position {
+  x: number
+  y: number
 }
 
-const SpotlightCard = ({
+interface SpotlightCardProps extends React.PropsWithChildren {
+  className?: string
+  spotlightColor?: `rgba(${number}, ${number}, ${number}, ${number})`
+}
+
+const SpotlightCard: React.FC<SpotlightCardProps> = ({
   children,
   className = "",
   spotlightColor = "rgba(255, 255, 255, 0.25)",
-}: SpotlightCardProps) => {
+}) => {
   const divRef = useRef<HTMLDivElement>(null)
-  const [isFocused, setIsFocused] = useState(false)
-  const [position, setPosition] = useState({ x: 0, y: 0 })
-  const [opacity, setOpacity] = useState(0)
+  const [isFocused, setIsFocused] = useState<boolean>(false)
+  const [position, setPosition] = useState<Position>({ x: 0, y: 0 })
+  const [opacity, setOpacity] = useState<number>(0)
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleMouseMove: React.MouseEventHandler<HTMLDivElement> = (e) => {
     if (!divRef.current || isFocused) return
 
     const rect = divRef.current.getBoundingClientRect()

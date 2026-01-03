@@ -357,7 +357,9 @@ router.get("/prs", authMiddleware, async (req: AuthRequest, res: Response) => {
       } catch (error: any) {
         // If token is invalid (401), clear it and fall back to unauthenticated
         if (error.message?.includes("authentication failed") || error.message?.includes("401")) {
-          console.warn("GitHub token is invalid, clearing it and falling back to unauthenticated requests");
+          console.warn(
+            "GitHub token is invalid, clearing it and falling back to unauthenticated requests"
+          );
           // Clear invalid token
           user.githubAccessToken = "";
           await user.save();
@@ -542,7 +544,9 @@ router.get("/issues/opened", authMiddleware, async (req: AuthRequest, res: Respo
       } catch (error: any) {
         // If token is invalid (401), clear it and fall back to unauthenticated
         if (error.message?.includes("authentication failed") || error.message?.includes("401")) {
-          console.warn("GitHub token is invalid, clearing it and falling back to unauthenticated requests");
+          console.warn(
+            "GitHub token is invalid, clearing it and falling back to unauthenticated requests"
+          );
           user.githubAccessToken = "";
           await user.save();
           tokenIsValid = false;
@@ -698,7 +702,9 @@ router.get("/issues/assigned", authMiddleware, async (req: AuthRequest, res: Res
       } catch (error: any) {
         // If token is invalid (401), clear it and fall back to unauthenticated
         if (error.message?.includes("authentication failed") || error.message?.includes("401")) {
-          console.warn("GitHub token is invalid, clearing it and falling back to unauthenticated requests");
+          console.warn(
+            "GitHub token is invalid, clearing it and falling back to unauthenticated requests"
+          );
           user.githubAccessToken = "";
           await user.save();
           tokenIsValid = false;
@@ -723,7 +729,9 @@ router.get("/issues/assigned", authMiddleware, async (req: AuthRequest, res: Res
       } catch (error: any) {
         // If token fails, clear it and retry without authentication
         if (error.message?.includes("authentication failed") || error.message?.includes("401")) {
-          console.warn("GitHub token failed during assigned issues fetch, falling back to unauthenticated");
+          console.warn(
+            "GitHub token failed during assigned issues fetch, falling back to unauthenticated"
+          );
           user.githubAccessToken = "";
           await user.save();
           issuesData = await githubRequest(issuesUrl, undefined, false, forceRefresh);

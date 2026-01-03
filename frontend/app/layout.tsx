@@ -107,7 +107,7 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://www.esoc.dev" />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}
         suppressHydrationWarning
       >
         <ThemeProvider

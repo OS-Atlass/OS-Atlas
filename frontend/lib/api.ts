@@ -475,6 +475,11 @@ export interface StatisticsResponse {
   }>
 }
 
+export interface SummaryStatisticsResponse {
+  organizationsCount: number
+  contributorsCount: number
+}
+
 export async function fetchStatistics(params?: {
   program?: string
   year?: number
@@ -517,6 +522,31 @@ export async function fetchStatistics(params?: {
     throw new Error(
       "Failed to fetch statistics: Network error or invalid response"
     )
+  }
+}
+
+export async function fetchSummaryStatistics(): Promise<SummaryStatisticsResponse> {
+  const url = `${API_BASE_URL}/api/statistics/summary`
+  console.log("Fetching summary stats from:", url)
+
+  try {
+    const response = await fetch(url)
+    console.log("Summary stats response status:", response.status)
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch summary statistics")
+    }
+
+    const data = await response.json()
+    console.log("Summary stats data:", data)
+    return data
+  } catch (error) {
+    console.warn("Failed to fetch summary statistics:", error)
+    // Return fallback data if API fails
+    return {
+      organizationsCount: 500,
+      contributorsCount: 5000,
+    }
   }
 }
 
