@@ -302,45 +302,46 @@ function PricingPageContent() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5 }}
-              className="group"
+              className="h-full"
             >
-              <div className="h-full relative bg-zinc-950/40 backdrop-blur-xl border border-white/5 rounded-2xl flex flex-col p-8 transition-all duration-500 group-hover:border-white/10 group-hover:bg-zinc-900/40">
+              <div className="h-full relative flex flex-col p-6 rounded-3xl border border-zinc-800 bg-black/40 backdrop-blur-xl hover:border-cyan-500/30 transition-all duration-300 hover:shadow-[0_0_30px_rgba(6,182,212,0.1)] group">
                 <div className="mb-6">
-                  <h3 className="text-2xl font-black text-white tracking-tight mb-1">
-                    Free
-                  </h3>
-                  <p className="text-xs text-gray-500 font-bold">
+                  <h3 className="text-xl font-bold text-white mb-2">Free</h3>
+                  <p className="text-sm text-zinc-400 font-medium">
                     The core experience
                   </p>
                 </div>
 
-                <div className="mb-8">
+                <div className="mb-6">
                   <div className="flex items-baseline gap-1">
-                    <span className="text-4xl font-black text-white">₹0</span>
-                    <span className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">
+                    <span className="text-4xl font-bold text-white tracking-tight">
+                      ₹0
+                    </span>
+                    <span className="text-xs text-zinc-500 font-bold uppercase tracking-wider">
                       /forever
                     </span>
                   </div>
                 </div>
 
-                <ul className="space-y-4 mb-8 flex-1">
+                <div className="h-px bg-zinc-800 w-full mb-6" />
+
+                <ul className="flex-1 space-y-4 mb-8">
                   {plans[0].features.map((feature, index) => (
                     <li
                       key={index}
-                      className="flex items-center gap-3 text-gray-500 group-hover:text-gray-400 transition-colors"
+                      className="flex items-start gap-3 text-sm text-zinc-400 group-hover:text-zinc-300 transition-colors"
                     >
-                      <Check className="w-4 h-4 text-cyan-500/50" />
-                      <span className="text-xs font-medium">{feature}</span>
+                      <Check className="w-5 h-5 text-cyan-500 shrink-0" />
+                      <span className="leading-snug">{feature}</span>
                     </li>
                   ))}
                 </ul>
 
                 <Button
-                  variant="outline"
-                  className="w-full h-12 bg-white/[0.02] border-white/10 text-gray-400 hover:text-white hover:bg-white/10 hover:border-white/20 hover:scale-[1.02] transition-all duration-300 rounded-xl font-bold text-sm uppercase tracking-tight"
+                  className="w-full h-12 rounded-xl bg-zinc-900 border border-zinc-800 text-white hover:bg-zinc-800 hover:border-cyan-500/50 hover:text-cyan-400 transition-all duration-300 font-bold"
                   onClick={() => router.push("/login")}
                 >
-                  Join the community
+                  Start Free
                 </Button>
               </div>
             </motion.div>
@@ -351,265 +352,225 @@ function PricingPageContent() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="group"
+              className="h-full"
             >
-              <div className="h-full relative bg-zinc-950/40 backdrop-blur-xl border border-white/5 rounded-2xl flex flex-col p-8 transition-all duration-500 group-hover:border-cyan-500/30 group-hover:bg-zinc-900/40 group-hover:shadow-[0_0_30px_rgba(34,211,238,0.05)]">
-                <div className="mb-6 flex justify-between items-start">
-                  <div>
-                    <h3 className="text-2xl font-black text-white tracking-tight mb-1">
-                      Pro
-                    </h3>
-                    <p className="text-xs text-cyan-400 font-bold">
-                      Artisan elite
-                    </p>
-                  </div>
-                  <div className="px-3 py-1 bg-gradient-to-r from-cyan-400 to-blue-500 text-black text-[10px] font-black rounded-full shadow-lg">
-                    Most popular
-                  </div>
+              <div className="h-full relative flex flex-col p-6 rounded-3xl border border-cyan-500/30 bg-zinc-900/60 backdrop-blur-xl hover:border-cyan-400 transition-all duration-300 hover:shadow-[0_0_40px_rgba(6,182,212,0.15)] group relative">
+                <div className="absolute -top-3 left-0 right-0 flex justify-center">
+                  <span className="bg-cyan-500 text-black text-[10px] uppercase font-black px-3 py-1 rounded-full tracking-widest shadow-lg shadow-cyan-500/20">
+                    Most Popular
+                  </span>
                 </div>
 
-                <div className="mb-8">
-                  <div className="flex items-baseline gap-2 mb-1">
-                    <span className="text-gray-600 text-[10px] font-bold line-through">
-                      ₹{getOriginalPrice(plans[1].price)}
-                    </span>
-                    <span className="text-4xl font-black text-white">
-                      ₹{plans[1].price}
-                    </span>
-                  </div>
-                  <p className="text-[9px] text-gray-500 font-bold uppercase tracking-widest">
-                    per {billingPeriod.replace("halfYearly", "6 months")}
+                <div className="mb-6 mt-2">
+                  <h3 className="text-xl font-bold text-white mb-2">Pro</h3>
+                  <p className="text-sm text-cyan-400 font-medium">
+                    Artisan elite
                   </p>
                 </div>
 
-                <ul className="space-y-4 mb-8 flex-1">
+                <div className="mb-6">
+                  <div className="flex flex-col">
+                    <span className="text-xs text-zinc-500 line-through mb-1 font-bold">
+                      ₹{getOriginalPrice(plans[1].price)}
+                    </span>
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-4xl font-bold text-white tracking-tight">
+                        ₹{plans[1].price}
+                      </span>
+                      <span className="text-xs text-zinc-500 font-bold uppercase tracking-wider">
+                        /{billingPeriod.replace("halfYearly", "6mo")}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="h-px bg-cyan-900/30 w-full mb-6" />
+
+                <ul className="flex-1 space-y-4 mb-8">
                   {plans[1].features.map((feature, index) => (
                     <li
                       key={index}
-                      className="flex items-center gap-3 text-gray-400 group-hover:text-gray-200 transition-colors"
+                      className="flex items-start gap-3 text-sm text-zinc-300 group-hover:text-white transition-colors"
                     >
-                      <Check className="w-4 h-4 text-cyan-400" />
-                      <span className="text-xs font-medium">{feature}</span>
+                      <Check className="w-5 h-5 text-cyan-400 shrink-0" />
+                      <span className="leading-snug">{feature}</span>
                     </li>
                   ))}
                 </ul>
 
                 <Button
-                  className="w-full h-12 bg-cyan-500 text-black hover:bg-white hover:shadow-[0_0_30px_rgba(34,211,238,0.5)] transition-all duration-700 rounded-xl font-black text-xs uppercase tracking-widest group/pro overflow-hidden relative"
+                  className="w-full h-12 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold transition-all duration-300 hover:shadow-[0_0_20px_rgba(6,182,212,0.4)]"
                   onClick={() => handleGetStarted("pro")}
                 >
-                  <motion.div
-                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full"
-                    whileHover={{ x: ["-100%", "200%"] }}
-                    transition={{ duration: 0.8, ease: "easeInOut" }}
-                  />
-                  <span className="relative">Begin Pro Journey</span>
+                  Start Pro Trial
                 </Button>
               </div>
             </motion.div>
 
             {/* Premium Tier */}
             <motion.div
-              initial={{ opacity: 0, y: 40 }}
+              initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="group relative"
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="h-full"
             >
-              <div className="absolute -inset-px bg-gradient-to-r from-cyan-500 to-purple-500 rounded-2xl blur-sm opacity-20 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
-              <div className="h-full relative bg-zinc-900 backdrop-blur-xl border border-white/10 rounded-2xl flex flex-col p-8 transition-all duration-500 group-hover:bg-black overflow-hidden">
-                {/* Decorative Glow */}
-                <div className="absolute -top-10 -right-10 w-32 h-32 bg-cyan-500/20 blur-[60px] rounded-full group-hover:bg-cyan-500/40 transition-all" />
-
-                <div className="mb-6 flex justify-between items-start relative z-10">
-                  <div>
-                    <h3 className="text-3xl font-black text-white tracking-tight mb-1">
-                      Premium
-                    </h3>
-                    <p className="text-xs text-cyan-400 font-bold">
-                      Sovereign authority
-                    </p>
+              <div className="h-full relative flex flex-col p-6 rounded-3xl border border-zinc-800 bg-black/40 backdrop-blur-xl hover:border-cyan-500/30 transition-all duration-300 hover:shadow-[0_0_30px_rgba(6,182,212,0.1)] group">
+                <div className="mb-6">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h3 className="text-xl font-bold text-white mb-2">
+                        Premium
+                      </h3>
+                      <p className="text-sm text-cyan-600 font-medium">
+                        Sovereign authority
+                      </p>
+                    </div>
+                    <BadgeCheck className="w-6 h-6 text-cyan-600/50" />
                   </div>
-                  <BadgeCheck className="w-6 h-6 text-cyan-400 drop-shadow-[0_0_10px_rgba(34,211,238,0.8)]" />
                 </div>
 
-                <div className="mb-8 relative z-10">
-                  <div className="flex items-baseline gap-2 mb-1">
-                    <span className="text-gray-600 text-[10px] font-bold line-through">
+                <div className="mb-6">
+                  <div className="flex flex-col">
+                    <span className="text-xs text-zinc-500 line-through mb-1 font-bold">
                       ₹{getOriginalPrice(plans[2].price)}
                     </span>
-                    <span className="text-4xl font-black text-white group-hover:text-cyan-400 transition-colors">
-                      ₹{plans[2].price}
-                    </span>
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-4xl font-bold text-white tracking-tight">
+                        ₹{plans[2].price}
+                      </span>
+                      <span className="text-xs text-zinc-500 font-bold uppercase tracking-wider">
+                        /{billingPeriod.replace("halfYearly", "6mo")}
+                      </span>
+                    </div>
                   </div>
-                  <p className="text-[9px] text-gray-500 font-bold uppercase tracking-widest">
-                    per {billingPeriod.replace("halfYearly", "6 months")}
-                  </p>
                 </div>
 
-                <ul className="space-y-4 mb-8 flex-1 relative z-10">
+                <div className="h-px bg-zinc-800 w-full mb-6" />
+
+                <ul className="flex-1 space-y-4 mb-8">
                   {plans[2].features.map((feature, index) => (
                     <li
                       key={index}
-                      className="flex items-center gap-3 text-gray-300 group-hover:text-white transition-colors"
+                      className="flex items-start gap-3 text-sm text-zinc-400 group-hover:text-zinc-300 transition-colors"
                     >
-                      <Check className="w-4 h-4 text-cyan-400" />
-                      <span className="text-xs font-semibold">{feature}</span>
+                      <Check className="w-5 h-5 text-cyan-600 shrink-0" />
+                      <span className="leading-snug">{feature}</span>
                     </li>
                   ))}
                 </ul>
 
                 <Button
-                  className="w-full h-14 bg-white text-black hover:bg-cyan-400 hover:shadow-[0_0_40px_rgba(255,255,255,0.4)] transition-all duration-500 rounded-xl font-black text-xs uppercase tracking-[0.2em] relative z-10 overflow-hidden group/premium"
+                  className="w-full h-12 rounded-xl bg-zinc-900 border border-zinc-800 text-white hover:bg-zinc-800 hover:border-cyan-500 hover:text-cyan-400 font-bold transition-all duration-300 hover:shadow-[0_0_20px_rgba(6,182,212,0.1)]"
                   onClick={() => handleGetStarted("premium")}
                 >
-                  <motion.div
-                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/60 to-transparent -translate-x-full"
-                    animate={{ x: ["-100%", "250%"] }}
-                    transition={{
-                      duration: 3,
-                      repeat: Infinity,
-                      ease: "linear",
-                    }}
-                  />
-                  <span className="relative">Claim Full Authority</span>
+                  Get Premium
                 </Button>
               </div>
             </motion.div>
 
             {/* Team Tier */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="lg:col-span-1"
+              transition={{ duration: 0.5, delay: 0.3 }}
+              className="h-full"
             >
-              <div className="h-full relative bg-zinc-950/40 backdrop-blur-xl border border-white/5 rounded-2xl flex flex-col p-8 transition-all duration-500 hover:border-cyan-500/30 group">
+              <div className="h-full relative flex flex-col p-6 rounded-3xl border border-zinc-800 bg-black/40 backdrop-blur-xl hover:border-cyan-500/30 transition-all duration-300 hover:shadow-[0_0_30px_rgba(6,182,212,0.1)] group">
                 <div className="mb-6 flex justify-between items-start">
                   <div>
-                    <h3 className="text-2xl font-black text-white tracking-tight mb-1">
-                      Team
-                    </h3>
-                    <p className="text-xs text-gray-500 font-bold">
-                      Open source scale operations
+                    <h3 className="text-xl font-bold text-white mb-2">Team</h3>
+                    <p className="text-sm text-zinc-400 font-medium">
+                      Scale operations
                     </p>
                   </div>
-                  <div className="p-2 bg-cyan-500/10 rounded-lg group-hover:bg-cyan-500/20 transition-colors">
-                    <Users className="w-5 h-5 text-cyan-400" />
-                  </div>
+                  <Users className="w-5 h-5 text-cyan-500/50" />
                 </div>
 
-                {/* Contributor Infrastructure Visualization */}
-                <div className="mb-8 p-6 bg-white/[0.02] border border-white/5 rounded-2xl relative group/infra">
-                  <div className="flex flex-col gap-1 mb-6">
-                    <span className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.2em]">
-                      Contributor infrastructure
+                <div className="mb-6 p-4 rounded-2xl bg-zinc-900/50 border border-zinc-800/50">
+                  <div className="flex justify-between items-end mb-4">
+                    <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">
+                      Seats
                     </span>
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-4xl font-black text-white">
-                        {teamSize}
-                      </span>
-                      <span className="text-xs font-bold text-cyan-400 uppercase tracking-widest">
-                        Seats active
-                      </span>
-                    </div>
+                    <span className="text-2xl font-bold text-white">
+                      {teamSize}
+                    </span>
                   </div>
 
-                  {/* Enhanced Visual Grid of Seats */}
-                  <div className="grid grid-cols-10 gap-x-2 gap-y-3 mb-8">
-                    {Array.from({ length: 50 }).map((_, i) => (
+                  {/* Visual Grid of Seats */}
+                  <div className="grid grid-cols-5 gap-2 mb-6 px-4">
+                    {Array.from({ length: 25 }).map((_, i) => (
                       <motion.div
                         key={i}
                         initial={false}
                         animate={{
-                          opacity: i < teamSize ? 1 : 0.1,
-                          scale: i < teamSize ? 1.1 : 0.8,
-                          color: i < teamSize ? "#22d3ee" : "#3f3f46",
+                          opacity: i < teamSize ? 1 : 0.2,
+                          scale: i < teamSize ? 1 : 0.8,
+                          color: i < teamSize ? "#06b6d4" : "#52525b", // cyan-500 : zinc-600
                         }}
                         className="flex items-center justify-center"
                       >
                         <User
                           className={cn(
-                            "w-4 h-4 transition-all duration-500",
+                            "w-6 h-6 transition-all duration-300",
                             i < teamSize &&
-                              "drop-shadow-[0_0_8px_rgba(34,211,238,0.8)]"
+                              "drop-shadow-[0_0_6px_rgba(6,182,212,0.5)]"
                           )}
                         />
                       </motion.div>
                     ))}
                   </div>
 
-                  <div className="pt-4 border-t border-white/5">
-                    <input
-                      type="range"
-                      min="1"
-                      max="50"
-                      step="1"
-                      value={teamSize}
-                      onChange={(e) => setTeamSize(parseInt(e.target.value))}
-                      className="w-full h-2 bg-zinc-800 rounded-full appearance-none cursor-pointer accent-cyan-400 group-hover/infra:accent-cyan-300 transition-all"
-                    />
-                    <div className="flex justify-between mt-3 px-1 text-[10px] font-black text-gray-500 uppercase tracking-widest">
-                      <span className="flex items-center gap-2">
-                        <div className="w-1.5 h-1.5 rounded-full bg-zinc-700" />
-                        1 Seat
-                      </span>
-                      <span className="flex items-center gap-2">
-                        50 Seats
-                        <div className="w-1.5 h-1.5 rounded-full bg-cyan-500 shadow-[0_0_5px_rgba(34,211,238,1)]" />
-                      </span>
-                    </div>
-                  </div>
+                  <input
+                    type="range"
+                    min="5"
+                    max="25"
+                    step="1"
+                    value={teamSize}
+                    onChange={(e) => setTeamSize(parseInt(e.target.value))}
+                    className="w-full h-1.5 bg-zinc-800 rounded-full appearance-none cursor-pointer accent-cyan-500"
+                  />
                 </div>
 
-                <div className="space-y-4 mb-8">
+                <div className="flex-1 space-y-3 mb-8">
                   <div
-                    className="p-4 rounded-xl bg-white/[0.03] border border-white/5 hover:bg-white/[0.05] transition-all cursor-pointer group/item"
                     onClick={() => handleGetStarted("proTeam")}
+                    className="group/item cursor-pointer p-4 rounded-xl border border-zinc-800 hover:border-cyan-500/50 hover:bg-zinc-900/80 transition-all"
                   >
                     <div className="flex justify-between items-center mb-1">
-                      <span className="text-xs font-bold text-gray-300 group-hover/item:text-white transition-colors">
+                      <span className="text-xs font-bold text-zinc-300 group-hover/item:text-white">
                         Pro Team
                       </span>
-                      <span className="text-lg font-black text-white">
+                      <span className="text-lg font-bold text-white">
                         ₹{proTeamPrice}
                       </span>
                     </div>
-                    <p className="text-[9px] text-gray-500">
-                      Essential collaboration tools
-                    </p>
+                    <p className="text-[10px] text-zinc-500">Essential tools</p>
                   </div>
 
                   <div
-                    className="p-4 rounded-xl bg-cyan-500/5 border border-cyan-500/10 hover:bg-cyan-500/10 transition-all cursor-pointer group/item"
                     onClick={() => handleGetStarted("premiumTeam")}
+                    className="group/item cursor-pointer p-4 rounded-xl border border-zinc-800 hover:border-cyan-500/50 hover:bg-zinc-900/80 transition-all"
                   >
                     <div className="flex justify-between items-center mb-1">
-                      <span className="text-xs font-bold text-cyan-400 group-hover/item:text-cyan-300 transition-colors">
+                      <span className="text-xs font-bold text-zinc-300 group-hover/item:text-white">
                         Premium Team
                       </span>
-                      <span className="text-lg font-black text-white">
+                      <span className="text-lg font-bold text-white">
                         ₹{premiumTeamPrice}
                       </span>
                     </div>
-                    <p className="text-[9px] text-gray-500 font-medium">
-                      Institutional-grade security
-                    </p>
+                    <p className="text-[10px] text-zinc-500">Full security</p>
                   </div>
                 </div>
 
-                <div className="mt-auto">
-                  <Button
-                    className="w-full h-12 bg-transparent border border-cyan-500/50 text-cyan-400 hover:bg-cyan-500 hover:text-black hover:shadow-[0_0_20px_rgba(34,211,238,0.3)] transition-all duration-500 rounded-xl font-black text-xs uppercase tracking-widest"
-                    onClick={() => handleGetStarted("premiumTeam")}
-                  >
-                    Initialize Cluster
-                  </Button>
-                  <p className="text-center mt-3 text-[9px] text-gray-600 font-medium italic">
-                    * Scaling requirements? Contact protocol support
-                  </p>
-                </div>
+                <Button
+                  className="w-full h-12 rounded-xl bg-transparent border border-cyan-500/50 text-cyan-400 hover:bg-cyan-500 hover:text-black transition-all duration-300 font-bold"
+                  onClick={() => handleGetStarted("premiumTeam")}
+                >
+                  Contact Sales
+                </Button>
               </div>
             </motion.div>
           </div>

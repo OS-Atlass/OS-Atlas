@@ -14,6 +14,15 @@ import {
   IconCode,
   IconUsers,
 } from "@tabler/icons-react"
+import LogoLoop from "@/components/LogoLoop"
+import { FaGithub, FaSlack, FaGitlab, FaDiscord } from "react-icons/fa"
+import {
+  SiJira,
+  SiNotion,
+  SiGooglemeet,
+  SiZulip,
+  SiJitsi,
+} from "react-icons/si"
 import { useEffect, useState } from "react"
 import { fetchSummaryStatistics } from "@/lib/api"
 
@@ -203,9 +212,64 @@ export const HeroSection = () => {
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.8 }}
-          className="relative"
+          className="relative mb-20"
         >
           <DashboardPreview />
+        </motion.div>
+
+        {/* Tools Integration - Logo Loop */}
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          variants={itemVariants}
+          className="mb-20 max-w-6xl mx-auto"
+        >
+          <p className="text-center text-sm font-semibold text-gray-500 uppercase tracking-widest mb-8">
+            Seamlessly Integrates With Your Ecosystem
+          </p>
+          <div className="w-full relative">
+            <div className="absolute left-0 top-0 bottom-0 w-20 bg-gradient-to-r from-black via-black/80 to-transparent z-10" />
+            <div className="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-black via-black/80 to-transparent z-10" />
+            <LogoLoop
+              logos={[
+                { node: <FaGithub className="text-white" />, title: "Github" },
+                {
+                  node: <FaSlack style={{ color: "#E01E5A" }} />,
+                  title: "Slack",
+                },
+                {
+                  node: <SiJitsi style={{ color: "#47D6FF" }} />,
+                  title: "Jitsi",
+                },
+                {
+                  node: <SiGooglemeet style={{ color: "#00897B" }} />,
+                  title: "Google Meet",
+                },
+                {
+                  node: <SiZulip style={{ color: "#6492F0" }} />,
+                  title: "Zulip",
+                },
+                {
+                  node: <SiJira style={{ color: "#2684FF" }} />,
+                  title: "Jira",
+                },
+                {
+                  node: <FaGitlab style={{ color: "#FC6D26" }} />,
+                  title: "GitLab",
+                },
+                {
+                  node: <FaDiscord style={{ color: "#5865F2" }} />,
+                  title: "Discord",
+                },
+                { node: <SiNotion className="text-white" />, title: "Notion" },
+              ]}
+              speed={100}
+              logoHeight={60}
+              gap={80}
+              pauseOnHover={true}
+            />
+          </div>
         </motion.div>
       </div>
 
