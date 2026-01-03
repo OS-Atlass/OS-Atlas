@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react"
 import anime from "animejs"
 import NextImage from "next/image"
 
-
 interface HeroSectionProps {
   setIsSubscribeOpen: (isOpen: boolean) => void
 }

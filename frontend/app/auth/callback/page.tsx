@@ -113,7 +113,9 @@ function AuthCallbackContent() {
         if (!session && hashAccessToken) {
           const hashProviderToken = hashParams.get("provider_token")
           const hashRefreshToken = hashParams.get("refresh_token")
-          const hashProviderRefreshToken = hashParams.get("provider_refresh_token")
+          const hashProviderRefreshToken = hashParams.get(
+            "provider_refresh_token"
+          )
 
           if (hashProviderToken) {
             // Create a partial session object with what we found
@@ -121,7 +123,7 @@ function AuthCallbackContent() {
               provider_token: hashProviderToken,
               provider_refresh_token: hashProviderRefreshToken,
               access_token: hashAccessToken,
-              refresh_token: hashRefreshToken
+              refresh_token: hashRefreshToken,
               // eslint-disable-next-line @typescript-eslint/no-explicit-any
             } as any
           }
