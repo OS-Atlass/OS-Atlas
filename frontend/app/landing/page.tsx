@@ -1,25 +1,25 @@
 import { Navbar } from "./components/Navbar"
 import { Footer } from "./components/Footer"
+import { HeroSection } from "./components/HeroSection"
+import { Newsletter } from "./components/Newsletter"
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-black">
-      <Navbar />
+    <div className="min-h-screen bg-black relative overflow-hidden selection:bg-cyan-500/30">
+      {/* Background Elements */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-cyan-500/10 blur-[120px] rounded-full opacity-50" />
+        <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-purple-500/5 blur-[100px] rounded-full opacity-30" />
+      </div>
 
-      {/* Hero Section - Add your content here */}
-      <main className="pt-32 md:pt-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center py-20">
-            <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent mb-6">
-              Welcome to OS Atlas
-            </h1>
-            <p className="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto">
-              Your comprehensive guide to open-source mentorship programs
-            </p>
-          </div>
-        </div>
-      </main>
-      <Footer />
+      {/* Content */}
+      <div className="relative z-10">
+        <Navbar />
+        <HeroSection />
+        <Newsletter />
+        <Footer />
+      </div>
     </div>
   )
 }
