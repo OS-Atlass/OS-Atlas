@@ -211,7 +211,10 @@ export default function BlogPostDetail() {
                     </span>
                     <div className="flex items-center gap-2 text-[11px] font-black text-cyan-400 uppercase tracking-tight leading-none group cursor-default">
                       <div className="w-1.5 h-1.5 rounded-full bg-cyan-500 animate-pulse shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
-                      5 MIN READ
+                      {post.content
+                        ? Math.ceil(post.content.split(/\s+/).length / 200)
+                        : 5}{" "}
+                      MIN READ
                     </div>
                   </div>
                 </div>
