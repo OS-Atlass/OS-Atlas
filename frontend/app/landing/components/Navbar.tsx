@@ -8,7 +8,7 @@ import { ThemeSwitcher } from "@/components/theme-switcher"
 import { Menu, X } from "lucide-react"
 import StarBorder from "@/components/StarBorder"
 
-export function Navbar() {
+export function Navbar({ hideSpacer = false }: { hideSpacer?: boolean }) {
     const [isMenuOpen, setIsMenuOpen] = React.useState(false)
     const [isScrolled, setIsScrolled] = React.useState(false)
 
@@ -22,16 +22,13 @@ export function Navbar() {
     }, [])
 
     const navLinks = [
-        { href: "/organizations", label: "Organizations" },
-        { href: "/pricing", label: "Pricing" },
-        { href: "/programs", label: "Blog" },
+        { href: "/landing/organizations", label: "Organizations" },
+        { href: "/landing/pricing", label: "Pricing" },
+        { href: "/landing/blog", label: "Blog" },
     ]
 
     return (
         <>
-            {/* Spacer to prevent content from going under fixed navbar */}
-            <div className="h-20" />
-
             <nav
                 className={`fixed top-4 left-4 right-4 z-50 transition-all duration-500 ease-out ${isScrolled
                     ? "top-3"
@@ -51,7 +48,7 @@ export function Navbar() {
                                 href="/"
                                 className="flex items-center gap-2 group transition-all duration-200 hover:opacity-80 z-10"
                             >
-                                <div className="relative w-12 h-12">
+                                <div className="relative w-14 h-14">
                                     <Image
                                         src="/Logo_Light.png"
                                         alt="OS Atlas Logo"
@@ -60,7 +57,7 @@ export function Navbar() {
                                         priority
                                     />
                                 </div>
-                                <span className="text-2xl font-bold text-white">
+                                <span className="text-lg font-black tracking-tighter text-white uppercase group-hover:text-cyan-400 transition-colors">
                                     OS Atlas
                                 </span>
                             </Link>

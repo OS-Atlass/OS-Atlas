@@ -1,10 +1,10 @@
 "use client"
 
 import { motion } from "framer-motion"
-import Navbar from "@/app/landing/Navbar"
-import Footer from "@/app/landing/Footer"
-import GalaxyWrapper from "@/app/landing/GalaxyWrapper"
-import StarryNight from "@/app/landing/StarryNight"
+import { Navbar } from "@/app/landing/components/Navbar"
+import { Footer } from "@/app/landing/components/Footer"
+// import GalaxyWrapper from "@/app/landing/GalaxyWrapper"
+// import StarryNight from "@/app/landing/StarryNight"
 import ActiveProgramsBanner from "@/components/ActiveProgramsBanner"
 
 export default function PublicLayout({
@@ -14,15 +14,15 @@ export default function PublicLayout({
 }) {
   return (
     <div className="relative min-h-screen overflow-hidden">
-      {/* Starry Night Background */}
-      <div className="fixed inset-0 -z-30">
+      {/* Starry Night Background - Temporarily disabled */}
+      {/* <div className="fixed inset-0 -z-30">
         <StarryNight />
-      </div>
+      </div> */}
 
-      {/* Full Page Galaxy Background */}
-      <div className="fixed inset-0 -z-20">
+      {/* Full Page Galaxy Background - Temporarily disabled */}
+      {/* <div className="fixed inset-0 -z-20">
         <GalaxyWrapper />
-      </div>
+      </div> */}
 
       {/* Unified Background with Gradient - Brand Purple Theme */}
       <div className="fixed inset-0 bg-gradient-to-b from-background via-background to-background dark:from-[#0F0B18] dark:via-[#1A1528] dark:to-[#271E37] -z-10" />
@@ -117,9 +117,7 @@ export default function PublicLayout({
       {/* Content */}
       <div className="relative z-0 flex flex-col min-h-screen">
         <Navbar />
-        <div className="pt-16">
-          <ActiveProgramsBanner />
-        </div>
+        <ActiveProgramsBanner />
         <main className="flex-1">{children}</main>
         <Footer />
       </div>
