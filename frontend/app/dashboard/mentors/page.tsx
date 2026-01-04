@@ -126,16 +126,16 @@ export default function MentorsPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="container mx-auto p-6 space-y-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold mb-2">Find a Mentor</h1>
-          <p className="text-muted-foreground">
+          <h1 className="text-4xl font-bold text-white mb-3 tracking-tight">Find a Mentor</h1>
+          <p className="text-lg text-zinc-400">
             Browse available mentors and book a mentoring session
           </p>
         </div>
         <Link href="/dashboard/sessions">
-          <Button variant="outline">
+          <Button variant="outline" className="bg-zinc-900/60 border-zinc-800 text-white hover:bg-zinc-800 hover:text-white">
             <BookOpen className="h-4 w-4 mr-2" />
             My Sessions
           </Button>
@@ -144,55 +144,52 @@ export default function MentorsPage() {
 
       {/* Search Bar */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-zinc-500" />
         <Input
           placeholder="Search mentors by name or email..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-10"
+          className="pl-10 bg-zinc-900/60 border-zinc-800 text-white placeholder:text-zinc-500 focus:border-purple-500/30 h-12 text-base"
         />
       </div>
 
       {filteredMentors.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground mb-2">
-              {searchQuery
-                ? "No mentors found matching your search"
-                : "No mentors with available slots at the moment"}
+        <div className="bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-2xl p-12 text-center">
+          <p className="text-zinc-400 text-lg mb-2">
+            {searchQuery
+              ? "No mentors found matching your search"
+              : "No mentors with available slots at the moment"}
+          </p>
+          {!searchQuery && (
+            <p className="text-sm text-zinc-500">
+              Check back later or encourage mentors to create available slots!
             </p>
-            {!searchQuery && (
-              <p className="text-sm text-muted-foreground">
-                Check back later or encourage mentors to create available slots!
-              </p>
-            )}
-          </CardContent>
-        </Card>
+          )}
+        </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filteredMentors.map(([mentorId, { mentor, slots: mentorSlots }]) => (
-            <Card key={mentorId} className="hover:shadow-lg transition-shadow">
-              <CardHeader>
-                <div className="flex items-center gap-3">
-                  <Avatar>
-                    <AvatarImage src={mentor?.avatar} alt={mentor?.username} />
-                    <AvatarFallback>
-                      {mentor?.username?.charAt(0).toUpperCase() || "M"}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1">
-                    <CardTitle className="text-lg">
-                      {mentor?.username || "Mentor"}
-                    </CardTitle>
-                    <CardDescription className="text-xs">
-                      {mentor?.email}
-                    </CardDescription>
-                  </div>
+            <div key={mentorId} className="bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-2xl p-6 hover:border-purple-500/30 transition-all duration-300 hover:shadow-[0_0_30px_rgba(168,85,247,0.1)] group">
+              <div className="flex items-center gap-4 mb-6">
+                <Avatar className="h-12 w-12 border-2 border-zinc-800">
+                  <AvatarImage src={mentor?.avatar} alt={mentor?.username} />
+                  <AvatarFallback className="bg-zinc-800 text-zinc-400">
+                    {mentor?.username?.charAt(0).toUpperCase() || "M"}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-lg font-bold text-white truncate">
+                    {mentor?.username || "Mentor"}
+                  </h3>
+                  <p className="text-sm text-zinc-400 truncate">
+                    {mentor?.email}
+                  </p>
                 </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
+              </div>
+
+              <div className="space-y-4">
                 <div>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+                  <div className="flex items-center gap-2 text-sm text-purple-400 font-medium mb-3">
                     <Calendar className="h-4 w-4" />
                     <span>
                       {mentorSlots.length} Available Slot
@@ -205,13 +202,13 @@ export default function MentorsPage() {
                   {mentorSlots.slice(0, 3).map((slot) => (
                     <div
                       key={slot._id}
-                      className="flex items-center justify-between p-3 border rounded-lg hover:bg-accent transition-colors"
+                      className="flex items-center justify-between p-3 border border-zinc-800 rounded-xl bg-zinc-900/40 hover:bg-zinc-800/60 transition-colors group/slot"
                     >
                       <div className="flex-1">
-                        <div className="font-medium text-sm">
+                        <div className="font-medium text-sm text-zinc-200">
                           {new Date(slot.startTime).toLocaleDateString()}
                         </div>
-                        <div className="text-xs text-muted-foreground flex items-center gap-1">
+                        <div className="text-xs text-zinc-500 flex items-center gap-1 mt-0.5">
                           <Clock className="h-3 w-3" />
                           {new Date(slot.startTime).toLocaleTimeString([], {
                             hour: "2-digit",
@@ -226,6 +223,7 @@ export default function MentorsPage() {
                       </div>
                       <Button
                         size="sm"
+                        className="bg-zinc-800 text-white hover:bg-purple-600 hover:text-white border border-zinc-700 hover:border-purple-500 transition-all"
                         onClick={() => {
                           setSelectedSlot(slot)
                           setBookingDialogOpen(true)
@@ -236,31 +234,31 @@ export default function MentorsPage() {
                     </div>
                   ))}
                   {mentorSlots.length > 3 && (
-                    <p className="text-xs text-muted-foreground text-center">
+                    <p className="text-xs text-zinc-500 text-center pt-1">
                       +{mentorSlots.length - 3} more slot
                       {mentorSlots.length - 3 !== 1 ? "s" : ""}
                     </p>
                   )}
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           ))}
         </div>
       )}
 
       {/* Booking Dialog */}
       <Dialog open={bookingDialogOpen} onOpenChange={setBookingDialogOpen}>
-        <DialogContent>
+        <DialogContent className="bg-zinc-950 border-zinc-800 text-white sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Book This Slot</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-xl font-bold">Book This Slot</DialogTitle>
+            <DialogDescription className="text-zinc-400">
               Confirm your booking for this mentoring session
             </DialogDescription>
           </DialogHeader>
           {selectedSlot && (
             <div className="space-y-4">
-              <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
-                <Avatar>
+              <div className="flex items-center gap-3 p-4 bg-zinc-900/60 border border-zinc-800 rounded-xl">
+                <Avatar className="border border-zinc-700">
                   <AvatarImage
                     src={
                       typeof selectedSlot.mentorId === "object"
@@ -268,21 +266,21 @@ export default function MentorsPage() {
                         : undefined
                     }
                   />
-                  <AvatarFallback>
+                  <AvatarFallback className="bg-zinc-800 text-zinc-400">
                     {typeof selectedSlot.mentorId === "object"
                       ? selectedSlot.mentorId.username
-                          ?.charAt(0)
-                          .toUpperCase() || "M"
+                        ?.charAt(0)
+                        .toUpperCase() || "M"
                       : "M"}
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <div className="font-medium">
+                  <div className="font-bold text-white">
                     {typeof selectedSlot.mentorId === "object"
                       ? selectedSlot.mentorId.username
                       : "Mentor"}
                   </div>
-                  <div className="text-sm text-muted-foreground">
+                  <div className="text-sm text-zinc-400">
                     {typeof selectedSlot.mentorId === "object"
                       ? selectedSlot.mentorId.email
                       : ""}
@@ -292,27 +290,27 @@ export default function MentorsPage() {
 
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-sm">
+                  <Calendar className="h-4 w-4 text-purple-400" />
+                  <span className="text-sm text-zinc-300">
                     {new Date(selectedSlot.startTime).toLocaleString()}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-sm">
+                  <Clock className="h-4 w-4 text-purple-400" />
+                  <span className="text-sm text-zinc-300">
                     Duration:{" "}
                     {Math.round(
                       (new Date(selectedSlot.endTime).getTime() -
                         new Date(selectedSlot.startTime).getTime()) /
-                        60000
+                      60000
                     )}{" "}
                     minutes
                   </span>
                 </div>
               </div>
 
-              <div className="p-3 bg-blue-50 dark:bg-blue-950 rounded-lg">
-                <p className="text-sm text-blue-900 dark:text-blue-100">
+              <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+                <p className="text-sm text-blue-300">
                   <strong>Note:</strong> After booking, the mentor will review
                   your request. You&apos;ll receive a notification once they
                   accept or reject it.
@@ -324,10 +322,11 @@ export default function MentorsPage() {
             <Button
               variant="outline"
               onClick={() => setBookingDialogOpen(false)}
+              className="border-zinc-700 text-zinc-300 hover:bg-zinc-800 hover:text-white"
             >
               Cancel
             </Button>
-            <Button onClick={handleBookSlot} disabled={bookingProcessing}>
+            <Button onClick={handleBookSlot} disabled={bookingProcessing} className="bg-purple-600 hover:bg-purple-700 text-white">
               {bookingProcessing ? "Booking..." : "Confirm Booking"}
             </Button>
           </DialogFooter>

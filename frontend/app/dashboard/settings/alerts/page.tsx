@@ -104,9 +104,9 @@ export default function EmailAlertsPage() {
     try {
       const alertData: {
         alertType:
-          | "program_announcement"
-          | "new_mentorship"
-          | "application_reminder"
+        | "program_announcement"
+        | "new_mentorship"
+        | "application_reminder"
         program?: "GSoC" | "LFX" | "SoB" | "ESoC"
         technology?: string
         year?: number
@@ -175,14 +175,14 @@ export default function EmailAlertsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="inline-flex flex-col items-center gap-4">
             <div className="relative">
-              <div className="w-12 h-12 border-2 border-white/10 rounded-full"></div>
-              <div className="absolute top-0 left-0 w-12 h-12 border-2 border-white/40 border-t-transparent rounded-full animate-spin"></div>
+              <div className="w-12 h-12 border-2 border-zinc-800 rounded-full"></div>
+              <div className="absolute top-0 left-0 w-12 h-12 border-2 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
             </div>
-            <p className="text-white/60 font-medium">Loading alerts...</p>
+            <p className="text-zinc-400 font-medium">Loading alerts...</p>
           </div>
         </div>
       </div>
@@ -192,20 +192,21 @@ export default function EmailAlertsPage() {
   return (
     <>
       {/* Header */}
-      <div className="bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] min-h-screen">
+      {/* Header */}
+      <div className="min-h-screen">
         <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex items-center justify-between mb-8">
             <div>
               <h1 className="text-3xl font-bold text-white mb-2">
                 Email Alerts
               </h1>
-              <p className="text-white/60">
+              <p className="text-zinc-400">
                 Get notified about program announcements and opportunities
               </p>
             </div>
             <button
               onClick={() => setShowForm(!showForm)}
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] text-white rounded-lg transition-all shadow-md hover:shadow-lg"
+              className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-all shadow-md hover:shadow-lg"
             >
               <Plus className="w-4 h-4" />
               New Alert
@@ -213,8 +214,8 @@ export default function EmailAlertsPage() {
           </div>
 
           {error && (
-            <div className="bg-red-500/20 border border-red-500/30 rounded-lg p-4 mb-6">
-              <p className="text-red-300">{error}</p>
+            <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-4 mb-6">
+              <p className="text-red-400">{error}</p>
               <button
                 onClick={() => setError(null)}
                 className="mt-2 text-red-400 hover:text-red-300 underline"
@@ -226,13 +227,13 @@ export default function EmailAlertsPage() {
 
           {/* Create Alert Form */}
           {showForm && (
-            <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-6 mb-8">
-              <h2 className="text-xl font-semibold text-white mb-4">
+            <div className="bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-2xl p-6 mb-8">
+              <h2 className="text-xl font-bold text-white mb-4">
                 Create New Alert
               </h2>
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-white/70 text-sm font-medium mb-2">
+                  <label className="block text-zinc-300 text-sm font-medium mb-2">
                     Alert Type
                   </label>
                   <select
@@ -246,7 +247,7 @@ export default function EmailAlertsPage() {
                           | "application_reminder",
                       })
                     }
-                    className="w-full px-3 py-2 bg-[#1A1528] border border-[#8A6FA0]/30 rounded-lg text-white focus:outline-none focus:border-[#8A6FA0]/50"
+                    className="w-full px-3 py-2 bg-zinc-900/60 border border-zinc-800 rounded-lg text-white focus:outline-none focus:border-purple-500/30"
                   >
                     <option value="program_announcement">
                       Program Announcement
@@ -260,37 +261,37 @@ export default function EmailAlertsPage() {
 
                 {(formData.alertType === "program_announcement" ||
                   formData.alertType === "application_reminder") && (
-                  <div>
-                    <label className="block text-white/70 text-sm font-medium mb-2">
-                      Program
-                    </label>
-                    <select
-                      value={formData.program}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          program: e.target.value as
-                            | "GSoC"
-                            | "LFX"
-                            | "SoB"
-                            | "ESoC"
-                            | "",
-                        })
-                      }
-                      className="w-full px-3 py-2 bg-[#1A1528] border border-[#8A6FA0]/30 rounded-lg text-white focus:outline-none focus:border-[#8A6FA0]/50"
-                    >
-                      <option value="">Select Program</option>
-                      <option value="GSoC">Google Summer of Code</option>
-                      <option value="LFX">LFX Mentorship</option>
-                      <option value="SoB">Season of Bugs</option>
-                      <option value="ESoC">ESOC</option>
-                    </select>
-                  </div>
-                )}
+                    <div>
+                      <label className="block text-zinc-300 text-sm font-medium mb-2">
+                        Program
+                      </label>
+                      <select
+                        value={formData.program}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            program: e.target.value as
+                              | "GSoC"
+                              | "LFX"
+                              | "SoB"
+                              | "ESoC"
+                              | "",
+                          })
+                        }
+                        className="w-full px-3 py-2 bg-zinc-900/60 border border-zinc-800 rounded-lg text-white focus:outline-none focus:border-purple-500/30"
+                      >
+                        <option value="">Select Program</option>
+                        <option value="GSoC">Google Summer of Code</option>
+                        <option value="LFX">LFX Mentorship</option>
+                        <option value="SoB">Season of Bugs</option>
+                        <option value="ESoC">ESOC</option>
+                      </select>
+                    </div>
+                  )}
 
                 {formData.alertType === "program_announcement" && (
                   <div>
-                    <label className="block text-white/70 text-sm font-medium mb-2">
+                    <label className="block text-zinc-300 text-sm font-medium mb-2">
                       Year
                     </label>
                     <input
@@ -304,14 +305,14 @@ export default function EmailAlertsPage() {
                       }
                       min={new Date().getFullYear()}
                       max={new Date().getFullYear() + 5}
-                      className="w-full px-3 py-2 bg-[#1A1528] border border-[#8A6FA0]/30 rounded-lg text-white focus:outline-none focus:border-[#8A6FA0]/50"
+                      className="w-full px-3 py-2 bg-zinc-900/60 border border-zinc-800 rounded-lg text-white focus:outline-none focus:border-purple-500/30"
                     />
                   </div>
                 )}
 
                 {formData.alertType === "new_mentorship" && (
                   <div>
-                    <label className="block text-white/70 text-sm font-medium mb-2">
+                    <label className="block text-zinc-300 text-sm font-medium mb-2">
                       Technology
                     </label>
                     <input
@@ -321,14 +322,14 @@ export default function EmailAlertsPage() {
                         setFormData({ ...formData, technology: e.target.value })
                       }
                       placeholder="e.g., React, Python, Machine Learning"
-                      className="w-full px-3 py-2 bg-[#1A1528] border border-[#8A6FA0]/30 rounded-lg text-white focus:outline-none focus:border-[#8A6FA0]/50"
+                      className="w-full px-3 py-2 bg-zinc-900/60 border border-zinc-800 rounded-lg text-white focus:outline-none focus:border-purple-500/30"
                     />
                   </div>
                 )}
 
                 {formData.alertType === "application_reminder" && (
                   <div>
-                    <label className="block text-white/70 text-sm font-medium mb-2">
+                    <label className="block text-zinc-300 text-sm font-medium mb-2">
                       Remind me (days before deadline)
                     </label>
                     <input
@@ -342,7 +343,7 @@ export default function EmailAlertsPage() {
                       }
                       min={1}
                       max={30}
-                      className="w-full px-3 py-2 bg-[#1A1528] border border-[#8A6FA0]/30 rounded-lg text-white focus:outline-none focus:border-[#8A6FA0]/50"
+                      className="w-full px-3 py-2 bg-zinc-900/60 border border-zinc-800 rounded-lg text-white focus:outline-none focus:border-purple-500/30"
                     />
                   </div>
                 )}
@@ -350,14 +351,14 @@ export default function EmailAlertsPage() {
                 <div className="flex gap-3 pt-4">
                   <button
                     type="submit"
-                    className="px-6 py-2 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] text-white rounded-lg transition-all shadow-md hover:shadow-lg"
+                    className="px-6 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-all shadow-md hover:shadow-lg"
                   >
                     Create Alert
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowForm(false)}
-                    className="px-6 py-2 bg-[#1A1528] border border-[#8A6FA0]/30 text-white/70 hover:text-white hover:border-[#8A6FA0]/50 rounded-lg transition-all"
+                    className="px-6 py-2 bg-zinc-800 border border-zinc-700 text-zinc-300 hover:text-white hover:bg-zinc-700 rounded-lg transition-all"
                   >
                     Cancel
                   </button>
@@ -369,39 +370,39 @@ export default function EmailAlertsPage() {
           {/* Alerts List */}
           <>
             {alerts.length === 0 ? (
-              <div className="text-center py-12">
-                <Bell className="w-16 h-16 text-white/30 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold text-white/70 mb-2">
+              <div className="text-center py-12 bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-2xl">
+                <Bell className="w-16 h-16 text-zinc-600 mx-auto mb-4" />
+                <h3 className="text-xl font-bold text-white mb-2">
                   No alerts configured
                 </h3>
-                <p className="text-white/50 mb-6">
+                <p className="text-zinc-400 mb-6">
                   Create your first alert to get notified about opportunities
                 </p>
                 <button
                   onClick={() => setShowForm(true)}
-                  className="px-6 py-3 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] text-white rounded-lg transition-all shadow-md hover:shadow-lg"
+                  className="px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-all shadow-md hover:shadow-lg"
                 >
                   Create Alert
                 </button>
               </div>
             ) : (
               <div className="space-y-4">
-                <h2 className="text-xl font-semibold text-white mb-4">
+                <h2 className="text-xl font-bold text-white mb-4">
                   Your Alerts ({alerts.length})
                 </h2>
                 {alerts.map((alert) => (
                   <div
                     key={alert._id}
-                    className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-6"
+                    className="bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-2xl p-6 hover:border-purple-500/30 transition-all"
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-3">
-                          <div className="p-2 bg-blue-500/20 rounded-lg">
-                            <Mail className="w-5 h-5 text-blue-400" />
+                          <div className="p-2 bg-purple-500/10 rounded-lg border border-purple-500/20">
+                            <Mail className="w-5 h-5 text-purple-400" />
                           </div>
                           <div>
-                            <h3 className="text-white font-semibold">
+                            <h3 className="text-white font-bold">
                               {alert.alertType === "program_announcement" &&
                                 "Program Announcement"}
                               {alert.alertType === "new_mentorship" &&
@@ -409,7 +410,7 @@ export default function EmailAlertsPage() {
                               {alert.alertType === "application_reminder" &&
                                 "Application Reminder"}
                             </h3>
-                            <p className="text-white/60 text-sm">
+                            <p className="text-zinc-400 text-sm">
                               {alert.alertType === "program_announcement" &&
                                 `${alert.program} ${alert.year}`}
                               {alert.alertType === "new_mentorship" &&
@@ -419,13 +420,13 @@ export default function EmailAlertsPage() {
                             </p>
                           </div>
                         </div>
-                        <div className="text-sm text-white/70 mt-1">
+                        <div className="text-sm text-zinc-500 mt-1">
                           {alert.email || user?.email || "N/A"}
                         </div>
                       </div>
                       <button
                         onClick={() => handleDelete(alert._id)}
-                        className="text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+                        className="text-red-400 hover:text-red-300 p-2 hover:bg-red-500/10 rounded-lg transition-all"
                       >
                         <X className="w-5 h-5" />
                       </button>

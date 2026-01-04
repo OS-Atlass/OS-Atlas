@@ -21,6 +21,8 @@ export class AuthError extends Error {
   }
 }
 
+export type ProgramName = "GSoC" | "LFX" | "SoB" | "ESoC"
+
 export interface Organization {
   _id: string
   name: string
@@ -289,7 +291,7 @@ export async function fetchOrganizations(params: {
       if (errorMessage === "Failed to fetch") {
         throw new Error(
           "Network error: Unable to connect to backend server. Please check if the server is running at " +
-            API_BASE_URL
+          API_BASE_URL
         )
       }
       throw error instanceof Error ? error : new Error(String(error))
@@ -608,9 +610,9 @@ export async function createEmailAlert(
   token: string,
   alert: {
     alertType:
-      | "program_announcement"
-      | "new_mentorship"
-      | "application_reminder"
+    | "program_announcement"
+    | "new_mentorship"
+    | "application_reminder"
     program?: "GSoC" | "LFX" | "SoB" | "ESoC"
     technology?: string
     year?: number
@@ -765,8 +767,8 @@ export async function submitShowcaseProject(
 
     throw new Error(
       errorData.error ||
-        errorData.message ||
-        "Failed to submit showcase project"
+      errorData.message ||
+      "Failed to submit showcase project"
     )
   }
 
@@ -778,12 +780,12 @@ export interface CommunitySuggestion {
   organization: string
   organizationName: string
   suggestionType:
-    | "add_technology"
-    | "add_mentor_link"
-    | "add_community_chat"
-    | "update_description"
-    | "add_logo"
-    | "add_other"
+  | "add_technology"
+  | "add_mentor_link"
+  | "add_community_chat"
+  | "update_description"
+  | "add_logo"
+  | "add_other"
   field?: string
   currentValue?: string
   suggestedValue: string
@@ -818,12 +820,12 @@ export async function submitCommunitySuggestion(
     organization: string
     organizationName: string
     suggestionType:
-      | "add_technology"
-      | "add_mentor_link"
-      | "add_community_chat"
-      | "update_description"
-      | "add_logo"
-      | "add_other"
+    | "add_technology"
+    | "add_mentor_link"
+    | "add_community_chat"
+    | "update_description"
+    | "add_logo"
+    | "add_other"
     field?: string
     currentValue?: string
     suggestedValue: string
@@ -1733,8 +1735,8 @@ export const fetchUserActivities = async (
       }
       throw new Error(
         error.message ||
-          error.error ||
-          `Failed to fetch user activities (${response.status})`
+        error.error ||
+        `Failed to fetch user activities (${response.status})`
       )
     }
 
@@ -1758,8 +1760,8 @@ export const fetchUserActivities = async (
 export interface Slot {
   _id: string
   mentorId:
-    | string
-    | { _id: string; username: string; email: string; avatar?: string }
+  | string
+  | { _id: string; username: string; email: string; avatar?: string }
   startTime: string
   endTime: string
   isBooked: boolean
@@ -1771,11 +1773,11 @@ export interface Slot {
 export interface Session {
   _id: string
   mentorId:
-    | string
-    | { _id: string; username: string; email: string; avatar?: string }
+  | string
+  | { _id: string; username: string; email: string; avatar?: string }
   menteeId:
-    | string
-    | { _id: string; username: string; email: string; avatar?: string }
+  | string
+  | { _id: string; username: string; email: string; avatar?: string }
   slotId: string | { startTime: string; endTime: string }
   startTime: string
   endTime: string
@@ -1927,10 +1929,10 @@ export async function createSlot(
     const errorObj = new Error(
       error.error || error.message || "Failed to create slot"
     )
-    // Attach response data for better error handling
-    ;(errorObj as Error & { response?: { data: unknown } }).response = {
-      data: error,
-    }
+      // Attach response data for better error handling
+      ; (errorObj as Error & { response?: { data: unknown } }).response = {
+        data: error,
+      }
     throw errorObj
   }
 

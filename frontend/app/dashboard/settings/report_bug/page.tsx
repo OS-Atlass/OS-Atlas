@@ -202,15 +202,15 @@ export default function ReportBugPage() {
   const getPriorityColor = (priority: string) => {
     switch (priority) {
       case "low":
-        return "bg-green-100 text-green-800"
+        return "bg-green-500/10 text-green-400 border-green-500/20"
       case "medium":
-        return "bg-yellow-100 text-yellow-800"
+        return "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"
       case "high":
-        return "bg-orange-100 text-orange-800"
+        return "bg-orange-500/10 text-orange-400 border-orange-500/20"
       case "critical":
-        return "bg-red-100 text-red-800"
+        return "bg-red-500/10 text-red-400 border-red-500/20"
       default:
-        return "bg-gray-100 text-gray-800"
+        return "bg-zinc-800 text-zinc-300 border-zinc-700"
     }
   }
 
@@ -232,13 +232,13 @@ export default function ReportBugPage() {
   if (!user) {
     return (
       <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-        <Card className="backdrop-blur-xl bg-white/5 border-white/10">
-          <CardContent className="pt-6">
-            <p className="text-center text-white/60">
+        <div className="bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-2xl p-6">
+          <div className="pt-6">
+            <p className="text-center text-zinc-400">
               Please log in to report a bug.
             </p>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
     )
   }
@@ -246,26 +246,26 @@ export default function ReportBugPage() {
   return (
     <div className="flex flex-1 flex-col gap-6 p-6 pt-4">
       <div className="flex items-center gap-3">
-        <Bug className="h-6 w-6 text-red-500" />
+        <Bug className="h-6 w-6 text-red-400" />
         <h1 className="text-2xl font-bold text-white">Report a Bug</h1>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-3">
         {/* Main Form */}
         <div className="lg:col-span-2">
-          <Card className="backdrop-blur-xl bg-white/5 border-white/10">
-            <CardHeader>
-              <CardTitle className="text-white">Bug Report Details</CardTitle>
-              <CardDescription className="text-white/60">
+          <div className="bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-2xl p-6">
+            <div className="mb-6">
+              <h2 className="text-xl font-bold text-white">Bug Report Details</h2>
+              <p className="text-zinc-400 text-sm mt-1">
                 Help us improve OS Atlas by reporting bugs you encounter. Your
                 report will be reviewed by our team.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="p-8">
+              </p>
+            </div>
+            <div className="p-2">
               <form onSubmit={handleSubmit} className="space-y-8">
                 {/* Title */}
                 <div className="space-y-3">
-                  <Label htmlFor="title" className="text-white">
+                  <Label htmlFor="title" className="text-zinc-300">
                     Bug Title *
                   </Label>
                   <Input
@@ -275,8 +275,9 @@ export default function ReportBugPage() {
                     onChange={(e) => handleInputChange("title", e.target.value)}
                     maxLength={200}
                     required
+                    className="bg-zinc-900/60 border-zinc-800 text-white placeholder:text-zinc-500 focus:border-purple-500/30"
                   />
-                  <p className="text-sm text-white/40">
+                  <p className="text-sm text-zinc-500">
                     {formData.title.length}/200 characters
                   </p>
                 </div>
@@ -284,7 +285,7 @@ export default function ReportBugPage() {
                 {/* Category and Priority */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-3">
-                    <Label htmlFor="category" className="text-white">
+                    <Label htmlFor="category" className="text-zinc-300">
                       Category *
                     </Label>
                     <Select
@@ -293,10 +294,10 @@ export default function ReportBugPage() {
                         handleInputChange("category", value)
                       }
                     >
-                      <SelectTrigger>
+                      <SelectTrigger className="bg-zinc-900/60 border-zinc-800 text-white focus:border-purple-500/30">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="bg-zinc-900 border-zinc-800 text-white">
                         <SelectItem value="ui">UI/Design</SelectItem>
                         <SelectItem value="functionality">
                           Functionality
@@ -309,7 +310,7 @@ export default function ReportBugPage() {
                   </div>
 
                   <div className="space-y-3">
-                    <Label htmlFor="priority" className="text-white">
+                    <Label htmlFor="priority" className="text-zinc-300">
                       Priority
                     </Label>
                     <Select
@@ -318,10 +319,10 @@ export default function ReportBugPage() {
                         handleInputChange("priority", value)
                       }
                     >
-                      <SelectTrigger>
+                      <SelectTrigger className="bg-zinc-900/60 border-zinc-800 text-white focus:border-purple-500/30">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="bg-zinc-900 border-zinc-800 text-white">
                         <SelectItem value="low">Low</SelectItem>
                         <SelectItem value="medium">Medium</SelectItem>
                         <SelectItem value="high">High</SelectItem>
@@ -333,7 +334,7 @@ export default function ReportBugPage() {
 
                 {/* Description */}
                 <div className="space-y-2">
-                  <Label htmlFor="description" className="text-white">
+                  <Label htmlFor="description" className="text-zinc-300">
                     Description *
                   </Label>
                   <Textarea
@@ -346,15 +347,16 @@ export default function ReportBugPage() {
                     maxLength={2000}
                     rows={4}
                     required
+                    className="bg-zinc-900/60 border-zinc-800 text-white placeholder:text-zinc-500 focus:border-purple-500/30"
                   />
-                  <p className="text-sm text-white/40">
+                  <p className="text-sm text-zinc-500">
                     {formData.description.length}/2000 characters
                   </p>
                 </div>
 
                 {/* Steps to Reproduce */}
                 <div className="space-y-2">
-                  <Label htmlFor="stepsToReproduce" className="text-white">
+                  <Label htmlFor="stepsToReproduce" className="text-zinc-300">
                     Steps to Reproduce
                   </Label>
                   <Textarea
@@ -366,8 +368,9 @@ export default function ReportBugPage() {
                     }
                     maxLength={1000}
                     rows={3}
+                    className="bg-zinc-900/60 border-zinc-800 text-white placeholder:text-zinc-500 focus:border-purple-500/30"
                   />
-                  <p className="text-sm text-white/40">
+                  <p className="text-sm text-zinc-500">
                     {formData.stepsToReproduce.length}/1000 characters
                   </p>
                 </div>
@@ -375,7 +378,7 @@ export default function ReportBugPage() {
                 {/* Expected vs Actual Behavior */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-3">
-                    <Label htmlFor="expectedBehavior" className="text-white">
+                    <Label htmlFor="expectedBehavior" className="text-zinc-300">
                       Expected Behavior
                     </Label>
                     <Textarea
@@ -387,14 +390,15 @@ export default function ReportBugPage() {
                       }
                       maxLength={500}
                       rows={3}
+                      className="bg-zinc-900/60 border-zinc-800 text-white placeholder:text-zinc-500 focus:border-purple-500/30"
                     />
-                    <p className="text-sm text-white/40">
+                    <p className="text-sm text-zinc-500">
                       {formData.expectedBehavior.length}/500 characters
                     </p>
                   </div>
 
                   <div className="space-y-3">
-                    <Label htmlFor="actualBehavior" className="text-white">
+                    <Label htmlFor="actualBehavior" className="text-zinc-300">
                       Actual Behavior
                     </Label>
                     <Textarea
@@ -406,8 +410,9 @@ export default function ReportBugPage() {
                       }
                       maxLength={500}
                       rows={3}
+                      className="bg-zinc-900/60 border-zinc-800 text-white placeholder:text-zinc-500 focus:border-purple-500/30"
                     />
-                    <p className="text-sm text-white/40">
+                    <p className="text-sm text-zinc-500">
                       {formData.actualBehavior.length}/500 characters
                     </p>
                   </div>
@@ -416,7 +421,7 @@ export default function ReportBugPage() {
                 {/* System Information */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-3">
-                    <Label htmlFor="browserInfo" className="text-white">
+                    <Label htmlFor="browserInfo" className="text-zinc-300">
                       Browser Information
                     </Label>
                     <Input
@@ -426,11 +431,12 @@ export default function ReportBugPage() {
                         handleInputChange("browserInfo", e.target.value)
                       }
                       maxLength={200}
+                      className="bg-zinc-900/60 border-zinc-800 text-white placeholder:text-zinc-500 focus:border-purple-500/30"
                     />
                   </div>
 
                   <div className="space-y-3">
-                    <Label htmlFor="osInfo" className="text-white">
+                    <Label htmlFor="osInfo" className="text-zinc-300">
                       Operating System
                     </Label>
                     <Input
@@ -440,24 +446,25 @@ export default function ReportBugPage() {
                         handleInputChange("osInfo", e.target.value)
                       }
                       maxLength={200}
+                      className="bg-zinc-900/60 border-zinc-800 text-white placeholder:text-zinc-500 focus:border-purple-500/30"
                     />
                   </div>
                 </div>
 
                 {/* File Attachments */}
                 <div className="space-y-2">
-                  <Label htmlFor="attachments" className="text-white">
+                  <Label htmlFor="attachments" className="text-zinc-300">
                     Attachments (Optional)
                   </Label>
-                  <div className="border-2 border-dashed border-white/20 rounded-lg p-6">
+                  <div className="border-2 border-dashed border-zinc-800 rounded-lg p-6 hover:border-purple-500/30 transition-colors">
                     <div className="text-center">
-                      <Upload className="mx-auto h-12 w-12 text-white/30" />
+                      <Upload className="mx-auto h-12 w-12 text-zinc-600" />
                       <div className="mt-4">
                         <Label htmlFor="file-upload" className="cursor-pointer">
-                          <span className="mt-2 block text-sm font-medium text-white/70">
+                          <span className="mt-2 block text-sm font-medium text-zinc-400 hover:text-white transition-colors">
                             Drop files here or click to upload
                           </span>
-                          <span className="mt-1 block text-xs text-white/50">
+                          <span className="mt-1 block text-xs text-zinc-500">
                             Images and text files up to 10MB (max 5 files)
                           </span>
                         </Label>
@@ -476,16 +483,16 @@ export default function ReportBugPage() {
                   {/* Show selected files */}
                   {attachments.length > 0 && (
                     <div className="space-y-3">
-                      <p className="text-sm font-medium text-white">
+                      <p className="text-sm font-medium text-zinc-300">
                         Selected Files:
                       </p>
                       <div className="space-y-1">
                         {attachments.map((file, index) => (
                           <div
                             key={index}
-                            className="flex items-center justify-between p-2 bg-white/10 rounded"
+                            className="flex items-center justify-between p-2 bg-zinc-800/50 rounded"
                           >
-                            <span className="text-sm truncate text-white/80">
+                            <span className="text-sm truncate text-zinc-300">
                               {file.name}
                             </span>
                             <Button
@@ -493,6 +500,7 @@ export default function ReportBugPage() {
                               variant="ghost"
                               size="sm"
                               onClick={() => removeAttachment(index)}
+                              className="text-zinc-400 hover:text-white hover:bg-zinc-700"
                             >
                               <X className="h-4 w-4" />
                             </Button>
@@ -503,33 +511,33 @@ export default function ReportBugPage() {
                   )}
                 </div>
 
-                <Separator />
+                <Separator className="bg-zinc-800" />
 
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full"
+                  className="w-full bg-purple-600 hover:bg-purple-700 text-white"
                 >
                   {isSubmitting ? "Submitting..." : "Submit Bug Report"}
                 </Button>
               </form>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
 
         {/* Sidebar */}
         <div className="space-y-8">
           {/* Current Selection Preview */}
-          <Card className="backdrop-blur-xl bg-white/5 border-white/10">
-            <CardHeader>
-              <CardTitle className="text-lg text-white">
+          <div className="bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-2xl p-6">
+            <div className="mb-4">
+              <h3 className="text-lg font-bold text-white">
                 Report Preview
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
+              </h3>
+            </div>
+            <div className="space-y-4">
               <div className="flex items-center gap-2">
-                {getCategoryIcon(formData.category)}
-                <Badge variant="outline">{formData.category}</Badge>
+                <div className="text-zinc-400">{getCategoryIcon(formData.category)}</div>
+                <Badge variant="outline" className="border-zinc-700 text-zinc-300">{formData.category}</Badge>
               </div>
 
               <div>
@@ -541,49 +549,49 @@ export default function ReportBugPage() {
               {formData.title && (
                 <div>
                   <p className="text-sm font-medium text-white">Title:</p>
-                  <p className="text-sm text-white/60">{formData.title}</p>
+                  <p className="text-sm text-zinc-400">{formData.title}</p>
                 </div>
               )}
 
-              <div className="text-xs text-white/40">
+              <div className="text-xs text-zinc-500">
                 <p>Browser: {formData.browserInfo || "Not detected"}</p>
                 <p>OS: {formData.osInfo || "Not detected"}</p>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
           {/* Guidelines */}
-          <Card className="backdrop-blur-xl bg-white/5 border-white/10">
-            <CardHeader>
-              <CardTitle className="text-lg text-white">
+          <div className="bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-2xl p-6">
+            <div className="mb-4">
+              <h3 className="text-lg font-bold text-white">
                 Reporting Guidelines
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm">
+              </h3>
+            </div>
+            <div className="space-y-3 text-sm">
               <div className="flex items-start gap-2">
-                <CheckCircle className="h-4 w-4 text-green-500 mt-0.5 flex-shrink-0" />
-                <p className="text-white/70">
+                <CheckCircle className="h-4 w-4 text-green-400 mt-0.5 flex-shrink-0" />
+                <p className="text-zinc-400">
                   Be specific and detailed in your description
                 </p>
               </div>
               <div className="flex items-start gap-2">
-                <CheckCircle className="h-4 w-4 text-green-500 mt-0.5 flex-shrink-0" />
-                <p className="text-white/70">
+                <CheckCircle className="h-4 w-4 text-green-400 mt-0.5 flex-shrink-0" />
+                <p className="text-zinc-400">
                   Include steps to reproduce the issue
                 </p>
               </div>
               <div className="flex items-start gap-2">
-                <CheckCircle className="h-4 w-4 text-green-500 mt-0.5 flex-shrink-0" />
-                <p className="text-white/70">Attach screenshots if helpful</p>
+                <CheckCircle className="h-4 w-4 text-green-400 mt-0.5 flex-shrink-0" />
+                <p className="text-zinc-400">Attach screenshots if helpful</p>
               </div>
               <div className="flex items-start gap-2">
-                <CheckCircle className="h-4 w-4 text-green-500 mt-0.5 flex-shrink-0" />
-                <p className="text-white/70">
+                <CheckCircle className="h-4 w-4 text-green-400 mt-0.5 flex-shrink-0" />
+                <p className="text-zinc-400">
                   Check if the issue persists in different browsers
                 </p>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
       </div>
     </div>

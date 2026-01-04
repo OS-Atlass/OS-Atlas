@@ -23,13 +23,13 @@ export default function MobileFilterDrawer(props: MobileFilterDrawerProps) {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <button className="w-full px-4 py-3 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl font-medium text-white hover:bg-[#271E37]/60 transition-colors shadow-lg flex items-center justify-center gap-2">
+        <button className="w-full px-4 py-3 bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-xl font-bold text-white hover:bg-zinc-800/80 transition-colors shadow-lg flex items-center justify-center gap-2 hover:border-purple-500/30">
           <Filter className="w-5 h-5" />
           <span>Filters</span>
           {activeFilterCount > 0 && (
             <Badge
               variant="secondary"
-              className="bg-[#8A6FA0]/30 text-[#B899D6] border-[#8A6FA0]/50 ml-1"
+              className="bg-purple-500/10 text-purple-400 border-purple-500/20 ml-1"
             >
               {activeFilterCount}
             </Badge>
@@ -38,16 +38,16 @@ export default function MobileFilterDrawer(props: MobileFilterDrawerProps) {
       </SheetTrigger>
       <SheetContent
         side="left"
-        className="w-full sm:max-w-md bg-[#1a1325] border-[#8A6FA0]/30 p-0 overflow-hidden"
+        className="w-full sm:max-w-md bg-zinc-950 border-zinc-800 p-0 overflow-hidden"
       >
-        <SheetHeader className="p-6 pb-4 border-b border-[#8A6FA0]/20">
+        <SheetHeader className="p-6 pb-4 border-b border-zinc-800">
           <SheetTitle className="text-white text-xl font-bold flex items-center gap-2">
-            <Filter className="w-5 h-5 text-[#B899D6]" />
+            <Filter className="w-5 h-5 text-purple-400" />
             Filters
             {activeFilterCount > 0 && (
               <Badge
                 variant="secondary"
-                className="bg-[#8A6FA0]/30 text-[#B899D6] border-[#8A6FA0]/50 ml-2"
+                className="bg-purple-500/10 text-purple-400 border-purple-500/20 ml-2"
               >
                 {activeFilterCount}
               </Badge>

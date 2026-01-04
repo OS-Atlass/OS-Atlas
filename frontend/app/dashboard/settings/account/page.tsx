@@ -255,11 +255,11 @@ export default function AccountSettingsPage() {
     return (
       <div className="container mx-auto p-6 space-y-6">
         <div className="animate-pulse space-y-6">
-          <div className="h-8 bg-muted rounded w-1/4"></div>
-          <div className="h-32 bg-muted rounded"></div>
-          <div className="h-48 bg-muted rounded"></div>
+          <div className="h-8 bg-zinc-800 rounded w-1/4"></div>
+          <div className="h-32 bg-zinc-800 rounded"></div>
+          <div className="h-48 bg-zinc-800 rounded"></div>
         </div>
-        <p className="text-center text-muted-foreground">
+        <p className="text-center text-zinc-400">
           Loading account settings...
         </p>
       </div>
@@ -270,11 +270,11 @@ export default function AccountSettingsPage() {
     return (
       <div className="container mx-auto p-6">
         <div className="text-center py-12">
-          <p className="text-muted-foreground">Failed to load account data</p>
-          <p className="text-sm text-muted-foreground mt-2">
+          <p className="text-zinc-400">Failed to load account data</p>
+          <p className="text-sm text-zinc-500 mt-2">
             Please make sure you&apos;re logged in and try again.
           </p>
-          <Button onClick={fetchAccountData} className="mt-4">
+          <Button onClick={fetchAccountData} className="mt-4 bg-zinc-800 hover:bg-zinc-700 text-white">
             Retry
           </Button>
         </div>
@@ -286,24 +286,24 @@ export default function AccountSettingsPage() {
     <div className="container mx-auto p-6 space-y-6 max-w-4xl">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold mb-2">Account Settings</h1>
-        <p className="text-muted-foreground">
+        <h1 className="text-3xl font-bold mb-2 text-white">Account Settings</h1>
+        <p className="text-zinc-400">
           Manage your account information and preferences
         </p>
       </div>
 
       {/* Profile Information */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <User className="h-5 w-5" />
+      <div className="bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-2xl p-6">
+        <div className="mb-6">
+          <h2 className="text-xl font-bold flex items-center gap-2 text-white">
+            <User className="h-5 w-5 text-purple-400" />
             Profile Information
-          </CardTitle>
-          <CardDescription>
+          </h2>
+          <p className="text-zinc-400 text-sm mt-1">
             Update your personal information and profile picture
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
+          </p>
+        </div>
+        <div className="space-y-6">
           {/* Avatar Section */}
           <div className="flex items-center gap-4">
             <Avatar className="h-20 w-20">
@@ -313,7 +313,7 @@ export default function AccountSettingsPage() {
               </AvatarFallback>
             </Avatar>
             <div className="space-y-2">
-              <Label htmlFor="avatar">Profile Picture URL</Label>
+              <Label htmlFor="avatar" className="text-zinc-300">Profile Picture URL</Label>
               <Input
                 id="avatar"
                 value={formData.avatar}
@@ -321,19 +321,19 @@ export default function AccountSettingsPage() {
                   setFormData((prev) => ({ ...prev, avatar: e.target.value }))
                 }
                 placeholder="https://example.com/avatar.jpg"
-                className="w-full max-w-md"
+                className="w-full max-w-md bg-zinc-900/60 border-zinc-800 text-white placeholder:text-zinc-500 focus:border-purple-500/30"
               />
             </div>
           </div>
 
-          <Separator />
+          <Separator className="bg-zinc-800" />
 
           {/* Form Fields */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Full Name - Show for all users, editable for OAuth users */}
             {(accountData.provider !== "local" || accountData.fullName) && (
               <div className="space-y-2">
-                <Label htmlFor="fullName">Full Name</Label>
+                <Label htmlFor="fullName" className="text-zinc-300">Full Name</Label>
                 <Input
                   id="fullName"
                   value={formData.fullName}
@@ -345,9 +345,10 @@ export default function AccountSettingsPage() {
                   }
                   placeholder="Enter full name"
                   disabled={loadingGithub}
+                  className="bg-zinc-900/60 border-zinc-800 text-white placeholder:text-zinc-500 focus:border-purple-500/30"
                 />
                 {loadingGithub && (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-zinc-500">
                     Loading from GitHub...
                   </p>
                 )}
@@ -355,10 +356,10 @@ export default function AccountSettingsPage() {
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="username">
+              <Label htmlFor="username" className="text-zinc-300">
                 Username
                 {accountData.provider !== "local" && (
-                  <span className="text-xs text-muted-foreground ml-1">
+                  <span className="text-xs text-zinc-500 ml-1">
                     (from {getProviderName(accountData.provider)})
                   </span>
                 )}
@@ -371,10 +372,10 @@ export default function AccountSettingsPage() {
                 }
                 placeholder="Enter username"
                 disabled={accountData.provider !== "local"}
-                className={accountData.provider !== "local" ? "bg-muted" : ""}
+                className={accountData.provider !== "local" ? "bg-zinc-800/50 border-zinc-700 text-zinc-400" : "bg-zinc-900/60 border-zinc-800 text-white placeholder:text-zinc-500 focus:border-purple-500/30"}
               />
               {accountData.provider !== "local" && (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-zinc-500">
                   Username is managed by {getProviderName(accountData.provider)}{" "}
                   and cannot be changed
                 </p>
@@ -382,10 +383,10 @@ export default function AccountSettingsPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="email">
+              <Label htmlFor="email" className="text-zinc-300">
                 Email
                 {accountData.provider !== "local" && (
-                  <span className="text-xs text-muted-foreground ml-1">
+                  <span className="text-xs text-zinc-500 ml-1">
                     (from {getProviderName(accountData.provider)})
                   </span>
                 )}
@@ -399,10 +400,10 @@ export default function AccountSettingsPage() {
                 }
                 placeholder="Enter email"
                 disabled={accountData.provider !== "local"}
-                className={accountData.provider !== "local" ? "bg-muted" : ""}
+                className={accountData.provider !== "local" ? "bg-zinc-800/50 border-zinc-700 text-zinc-400" : "bg-zinc-900/60 border-zinc-800 text-white placeholder:text-zinc-500 focus:border-purple-500/30"}
               />
               {accountData.provider !== "local" && (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-zinc-500">
                   Email is managed by {getProviderName(accountData.provider)}{" "}
                   and cannot be changed
                 </p>
@@ -411,7 +412,7 @@ export default function AccountSettingsPage() {
           </div>
 
           <div className="flex justify-end">
-            <Button onClick={handleSave} disabled={saving}>
+            <Button onClick={handleSave} disabled={saving} className="bg-purple-600 hover:bg-purple-700 text-white">
               {saving ? (
                 <>
                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"></div>
@@ -429,8 +430,8 @@ export default function AccountSettingsPage() {
           </div>
 
           {accountData.provider !== "local" && (
-            <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-950 rounded-lg">
-              <p className="text-sm text-blue-900 dark:text-blue-100">
+            <div className="mt-4 p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+              <p className="text-sm text-blue-300">
                 <strong>Note:</strong> As a{" "}
                 {getProviderName(accountData.provider)} user, you can only
                 update your profile picture and full name. Your username and
@@ -438,28 +439,28 @@ export default function AccountSettingsPage() {
               </p>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* GitHub Profile Information */}
       {accountData.provider === "github" && githubProfile && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Github className="h-5 w-5" />
+        <div className="bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-2xl p-6">
+          <div className="mb-6">
+            <h2 className="text-xl font-bold flex items-center gap-2 text-white">
+              <Github className="h-5 w-5 text-purple-400" />
               GitHub Profile Information
-            </CardTitle>
-            <CardDescription>
+            </h2>
+            <p className="text-zinc-400 text-sm mt-1">
               Additional information from your GitHub profile
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+            </p>
+          </div>
+          <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-4">
                 {githubProfile.bio && (
                   <div>
-                    <span className="text-sm font-medium">Bio</span>
-                    <p className="text-sm text-muted-foreground">
+                    <span className="text-sm font-medium text-zinc-300">Bio</span>
+                    <p className="text-sm text-zinc-400">
                       {githubProfile.bio}
                     </p>
                   </div>
@@ -467,8 +468,8 @@ export default function AccountSettingsPage() {
 
                 {githubProfile.location && (
                   <div>
-                    <span className="text-sm font-medium">Location</span>
-                    <p className="text-sm text-muted-foreground">
+                    <span className="text-sm font-medium text-zinc-300">Location</span>
+                    <p className="text-sm text-zinc-400">
                       {githubProfile.location}
                     </p>
                   </div>
@@ -476,8 +477,8 @@ export default function AccountSettingsPage() {
 
                 {githubProfile.company && (
                   <div>
-                    <span className="text-sm font-medium">Company</span>
-                    <p className="text-sm text-muted-foreground">
+                    <span className="text-sm font-medium text-zinc-300">Company</span>
+                    <p className="text-sm text-zinc-400">
                       {githubProfile.company}
                     </p>
                   </div>
@@ -486,33 +487,33 @@ export default function AccountSettingsPage() {
 
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">
+                  <span className="text-sm font-medium text-zinc-300">
                     Public Repositories
                   </span>
-                  <span className="text-sm text-muted-foreground">
+                  <span className="text-sm text-zinc-400">
                     {githubProfile.publicRepos}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">Followers</span>
-                  <span className="text-sm text-muted-foreground">
+                  <span className="text-sm font-medium text-zinc-300">Followers</span>
+                  <span className="text-sm text-zinc-400">
                     {githubProfile.followers}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">Following</span>
-                  <span className="text-sm text-muted-foreground">
+                  <span className="text-sm font-medium text-zinc-300">Following</span>
+                  <span className="text-sm text-zinc-400">
                     {githubProfile.following}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">
+                  <span className="text-sm font-medium text-zinc-300">
                     GitHub Member Since
                   </span>
-                  <span className="text-sm text-muted-foreground">
+                  <span className="text-sm text-zinc-400">
                     {new Date(githubProfile.createdAt).toLocaleDateString()}
                   </span>
                 </div>
@@ -520,9 +521,9 @@ export default function AccountSettingsPage() {
             </div>
 
             {githubProfile.blog && (
-              <div className="pt-4 border-t">
-                <span className="text-sm font-medium">Website</span>
-                <p className="text-sm text-muted-foreground">
+              <div className="pt-4 border-t border-zinc-800">
+                <span className="text-sm font-medium text-zinc-300">Website</span>
+                <p className="text-sm text-zinc-400">
                   <a
                     href={
                       githubProfile.blog.startsWith("http")
@@ -531,72 +532,73 @@ export default function AccountSettingsPage() {
                     }
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-primary hover:underline"
+                    className="text-purple-400 hover:underline"
                   >
                     {githubProfile.blog}
                   </a>
                 </p>
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       )}
 
       {/* Password Change - Only for local users */}
       {accountData.provider === "local" && <PasswordChangeForm />}
 
       {/* Credit Card Management */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <CreditCard className="h-5 w-5" />
+      <div className="bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-2xl p-6">
+        <div className="mb-6">
+          <h2 className="text-xl font-bold flex items-center gap-2 text-white">
+            <CreditCard className="h-5 w-5 text-purple-400" />
             Payment Methods
-          </CardTitle>
-          <CardDescription>
+          </h2>
+          <p className="text-zinc-400 text-sm mt-1">
             Manage your saved credit cards for payments
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+          </p>
+        </div>
+        <div>
           <CreditCardManager />
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Account Information */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5" />
+      <div className="bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-2xl p-6">
+        <div className="mb-6">
+          <h2 className="text-xl font-bold flex items-center gap-2 text-white">
+            <Shield className="h-5 w-5 text-purple-400" />
             Account Information
-          </CardTitle>
-          <CardDescription>
+          </h2>
+          <p className="text-zinc-400 text-sm mt-1">
             View your account details and status
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+          </p>
+        </div>
+        <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Account Provider</span>
-                <Badge variant="secondary" className="flex items-center gap-1">
+                <span className="text-sm font-medium text-zinc-300">Account Provider</span>
+                <Badge variant="secondary" className="flex items-center gap-1 bg-zinc-800 text-zinc-300 border-zinc-700">
                   {getProviderIcon(accountData.provider)}
                   {getProviderName(accountData.provider)}
                 </Badge>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Email Verified</span>
+                <span className="text-sm font-medium text-zinc-300">Email Verified</span>
                 <Badge
                   variant={
                     accountData.isEmailVerified ? "default" : "destructive"
                   }
+                  className={accountData.isEmailVerified ? "bg-green-500/10 text-green-400 border-green-500/20" : "bg-red-500/10 text-red-400 border-red-500/20"}
                 >
                   {accountData.isEmailVerified ? "Verified" : "Not Verified"}
                 </Badge>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Mentor Status</span>
-                <Badge variant={accountData.isMentor ? "default" : "secondary"}>
+                <span className="text-sm font-medium text-zinc-300">Mentor Status</span>
+                <Badge variant={accountData.isMentor ? "default" : "secondary"} className={accountData.isMentor ? "bg-purple-500/10 text-purple-400 border-purple-500/20" : "bg-zinc-800 text-zinc-300 border-zinc-700"}>
                   {accountData.isMentor ? (
                     <>
                       <UserCheck className="h-3 w-3 mr-1" />
@@ -611,32 +613,32 @@ export default function AccountSettingsPage() {
 
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Member Since</span>
-                <span className="text-sm text-muted-foreground">
+                <span className="text-sm font-medium text-zinc-300">Member Since</span>
+                <span className="text-sm text-zinc-400">
                   {new Date(accountData.createdAt).toLocaleDateString()}
                 </span>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Last Updated</span>
-                <span className="text-sm text-muted-foreground">
+                <span className="text-sm font-medium text-zinc-300">Last Updated</span>
+                <span className="text-sm text-zinc-400">
                   {new Date(accountData.updatedAt).toLocaleDateString()}
                 </span>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium flex items-center gap-1">
+                <span className="text-sm font-medium flex items-center gap-1 text-zinc-300">
                   <Activity className="h-3 w-3" />
                   Total Active Time
                 </span>
-                <span className="text-sm text-muted-foreground">
+                <span className="text-sm text-zinc-400">
                   {accountData.totalActiveTimeFormatted}
                 </span>
               </div>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   )
 }

@@ -17,13 +17,16 @@ import {
   ChevronDown,
   Search,
   Filter,
+  Layers,
+  Zap,
+  Globe,
+  Award,
 } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-
-type ProgramName = "GSoC" | "LFX" | "SoB" | "ESoC"
+import { ProgramName } from "@/lib/api"
 
 export interface FilterSidebarProps {
   filterOptions: {
@@ -59,6 +62,7 @@ export interface FilterSidebarProps {
   onCommunicationChannelToggle: (channel: string) => void
   onMinScoreChange: (score: number | null) => void
   onClearAll: () => void
+  totalResults: number
 }
 
 interface FilterSectionProps<T extends string | number> {
@@ -95,7 +99,7 @@ const FilterSection = memo(function FilterSection<T extends string | number>({
     if (!deferredSearchValue.trim()) return items
     const searchLower = deferredSearchValue.toLowerCase()
     return items.filter((item) =>
-      item.toString().toLowerCase().includes(searchLower)
+      item?.toString().toLowerCase().includes(searchLower)
     )
   }, [items, deferredSearchValue])
 
@@ -145,79 +149,80 @@ const FilterSection = memo(function FilterSection<T extends string | number>({
   }, [filteredItems.length])
 
   return (
-    <div className="space-y-3">
+    <div className="border-b border-zinc-800/50 last:border-0 pb-4 last:pb-0">
       <button
         onClick={handleToggle}
-        className="w-full flex items-center justify-between p-3 rounded-lg bg-[#271E37]/30 hover:bg-[#271E37]/50 border border-[#8A6FA0]/20 hover:border-[#8A6FA0]/40 transition-colors group"
+        className="w-full flex items-center justify-between py-2 group"
       >
         <div className="flex items-center gap-3">
-          <div className="text-[#B899D6] group-hover:text-[#B899D6]">
+          <div className="text-zinc-500 group-hover:text-purple-400 transition-colors">
             {icon}
           </div>
-          <span className="font-semibold text-white text-sm">{title}</span>
+          <span className="font-medium text-zinc-300 group-hover:text-white transition-colors text-sm">
+            {title}
+          </span>
           {hasSelection && (
             <Badge
               variant="secondary"
-              className="bg-[#8A6FA0]/30 text-[#B899D6] border-[#8A6FA0]/50 text-xs"
+              className="bg-purple-500/10 text-purple-400 border-purple-500/20 text-[10px] px-1.5 h-5"
             >
               {selectedItems.length}
             </Badge>
           )}
         </div>
         <ChevronDown
-          className={`w-4 h-4 text-white/60 transition-transform duration-200 ${
-            isExpanded ? "rotate-180" : ""
-          }`}
+          className={`w-4 h-4 text-zinc-600 group-hover:text-zinc-400 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""
+            }`}
         />
       </button>
 
       {isExpanded && (
-        <div className="space-y-3 pl-2">
+        <div className="mt-3 space-y-3 animate-in slide-in-from-top-2 duration-200">
           {showSearch && (
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-500" />
               <Input
                 type="text"
                 value={searchValue}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search..."
-                className="pl-9 h-9 bg-[#271E37]/40 border-[#8A6FA0]/30 text-white placeholder:text-white/50 focus:border-[#8A6FA0]/50"
+                className="pl-9 h-8 text-xs bg-zinc-900/50 border-zinc-800 text-white placeholder:text-zinc-600 focus:border-purple-500/30 focus:ring-1 focus:ring-purple-500/20 rounded-lg"
               />
             </div>
           )}
 
-          <div className="space-y-1.5 max-h-64 overflow-y-auto pr-2 scrollbar-hide">
+          <div className="space-y-1 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
             {filteredItems.length === 0 ? (
-              <p className="text-sm text-white/50 italic py-2">
+              <p className="text-xs text-zinc-600 italic py-2 text-center">
                 {emptyMessage}
               </p>
-            ) : filteredItems.length > 200 ? (
+            ) : (
               <>
                 {visibleItems.map((item) => {
                   const isSelected = selectedItems.includes(item)
                   return (
                     <label
                       key={item}
-                      className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer ${
-                        isSelected
-                          ? "bg-[#8A6FA0]/20 border border-[#8A6FA0]/40"
-                          : "hover:bg-[#271E37]/40 border border-transparent"
-                      }`}
+                      className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-all duration-200 ${isSelected
+                        ? "bg-purple-500/10 border border-purple-500/20"
+                        : "hover:bg-zinc-800/50 border border-transparent"
+                        }`}
                     >
                       <Checkbox
                         checked={isSelected}
                         onCheckedChange={() => onToggle(item)}
-                        className="border-[#8A6FA0]/50 data-[state=checked]:bg-[#8A6FA0] data-[state=checked]:border-[#8A6FA0] flex-shrink-0"
+                        className="border-zinc-700 data-[state=checked]:bg-purple-500 data-[state=checked]:border-purple-500 w-4 h-4 rounded"
                       />
                       <span
-                        className="text-sm text-white/90 flex-1 truncate"
+                        className={`text-xs flex-1 truncate ${isSelected ? "text-purple-100" : "text-zinc-400"
+                          }`}
                         title={
                           renderItem
                             ? String(renderItem(item) ?? item)
-                            : item.toString()
+                            : String(item ?? "")
                         }
                       >
-                        {renderItem ? renderItem(item) : item.toString()}
+                        {renderItem ? renderItem(item) : String(item ?? "")}
                       </span>
                     </label>
                   )
@@ -225,42 +230,12 @@ const FilterSection = memo(function FilterSection<T extends string | number>({
                 {hasMore && (
                   <button
                     onClick={loadMore}
-                    className="w-full text-xs text-white/60 hover:text-white/80 py-2 text-center"
+                    className="w-full text-xs text-zinc-500 hover:text-zinc-300 py-2 text-center transition-colors"
                   >
                     Load more ({filteredItems.length - visibleCount} remaining)
                   </button>
                 )}
               </>
-            ) : (
-              filteredItems.map((item) => {
-                const isSelected = selectedItems.includes(item)
-                return (
-                  <label
-                    key={item}
-                    className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer ${
-                      isSelected
-                        ? "bg-[#8A6FA0]/20 border border-[#8A6FA0]/40"
-                        : "hover:bg-[#271E37]/40 border border-transparent"
-                    }`}
-                  >
-                    <Checkbox
-                      checked={isSelected}
-                      onCheckedChange={() => onToggle(item)}
-                      className="border-[#8A6FA0]/50 data-[state=checked]:bg-[#8A6FA0] data-[state=checked]:border-[#8A6FA0] flex-shrink-0"
-                    />
-                    <span
-                      className="text-sm text-white/90 flex-1 truncate"
-                      title={
-                        renderItem
-                          ? String(renderItem(item) ?? item)
-                          : item.toString()
-                      }
-                    >
-                      {renderItem ? renderItem(item) : item.toString()}
-                    </span>
-                  </label>
-                )
-              })
             )}
           </div>
         </div>
@@ -278,34 +253,24 @@ export default function FilterSidebar({
   selectedCategories,
   selectedTechnologies,
   selectedTopics,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  selectedContributionTypes: _selectedContributionTypes,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  selectedDifficulties: _selectedDifficulties,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  selectedEligibility: _selectedEligibility,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  selectedCommunicationChannels: _selectedCommunicationChannels,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  minScore: _minScore,
+  selectedContributionTypes,
+  selectedDifficulties,
+  selectedEligibility,
+  selectedCommunicationChannels,
+  minScore,
   isProgramFromURL = false,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  onProgramToggle: _onProgramToggle,
+  onProgramToggle,
   onYearToggle,
   onCategoryToggle,
   onTechnologyToggle,
   onTopicToggle,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  onContributionTypeToggle: _onContributionTypeToggle,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  onDifficultyToggle: _onDifficultyToggle,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  onEligibilityToggle: _onEligibilityToggle,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  onCommunicationChannelToggle: _onCommunicationChannelToggle,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  onMinScoreChange: _onMinScoreChange,
+  onContributionTypeToggle,
+  onDifficultyToggle,
+  onEligibilityToggle,
+  onCommunicationChannelToggle,
+  onMinScoreChange,
   onClearAll,
+  totalResults,
 }: FilterSidebarProps) {
   const [yearSearch, setYearSearch] = useState("")
   const [categorySearch, setCategorySearch] = useState("")
@@ -317,7 +282,12 @@ export default function FilterSidebar({
     selectedYears.length > 0 ||
     selectedCategories.length > 0 ||
     selectedTechnologies.length > 0 ||
-    selectedTopics.length > 0
+    selectedTopics.length > 0 ||
+    selectedContributionTypes.length > 0 ||
+    selectedDifficulties.length > 0 ||
+    selectedEligibility.length > 0 ||
+    selectedCommunicationChannels.length > 0 ||
+    minScore !== null
 
   const activeFilterCount = useMemo(() => {
     let count = 0
@@ -326,6 +296,11 @@ export default function FilterSidebar({
     if (selectedCategories.length > 0) count++
     if (selectedTechnologies.length > 0) count++
     if (selectedTopics.length > 0) count++
+    if (selectedContributionTypes.length > 0) count++
+    if (selectedDifficulties.length > 0) count++
+    if (selectedEligibility.length > 0) count++
+    if (selectedCommunicationChannels.length > 0) count++
+    if (minScore !== null) count++
     return count
   }, [
     isProgramFromURL,
@@ -334,27 +309,39 @@ export default function FilterSidebar({
     selectedCategories,
     selectedTechnologies,
     selectedTopics,
+    selectedContributionTypes,
+    selectedDifficulties,
+    selectedEligibility,
+    selectedCommunicationChannels,
+    minScore,
   ])
 
   return (
-    <div className="bg-[#271E37]/40 backdrop-blur-md rounded-2xl border border-[#8A6FA0]/30 p-6 shadow-lg flex flex-col w-full">
+    <div className="bg-zinc-900/60 backdrop-blur-xl rounded-2xl border border-zinc-800 p-5 flex flex-col w-full h-full sticky top-4">
       {/* Header */}
       <div className="mb-6 flex-shrink-0">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <Filter className="w-5 h-5 text-[#B899D6]" />
-            <h2 className="text-xl font-bold text-white">Filters</h2>
+            <Filter className="w-4 h-4 text-purple-400" />
+            <h2 className="text-lg font-bold text-white">Filters</h2>
           </div>
           {activeFilterCount > 0 && (
             <Badge
               variant="secondary"
-              className="bg-[#8A6FA0]/30 text-[#B899D6] border-[#8A6FA0]/50"
+              className="bg-purple-500/10 text-purple-400 border-purple-500/20 text-xs px-2"
             >
-              {activeFilterCount}
+              {activeFilterCount} active
             </Badge>
           )}
         </div>
-        <p className="text-sm text-white/70">Refine your search</p>
+        <div className="flex items-center justify-between">
+          <p className="text-xs text-zinc-500">
+            Refine your search results
+          </p>
+          <span className="text-xs text-zinc-400">
+            <span className="text-white font-medium">{totalResults}</span> results
+          </span>
+        </div>
       </div>
 
       {/* Clear all button */}
@@ -362,16 +349,29 @@ export default function FilterSidebar({
         <Button
           onClick={onClearAll}
           variant="outline"
-          className="w-full mb-6 bg-[#533F67]/30 hover:bg-[#533F67]/50 border-[#8A6FA0]/30 text-white hover:text-white flex-shrink-0"
+          size="sm"
+          className="w-full mb-6 bg-zinc-800/30 hover:bg-zinc-800/80 border-zinc-700/50 text-zinc-400 hover:text-white flex-shrink-0 text-xs h-8"
         >
-          <X className="w-4 h-4" />
+          <X className="w-3.5 h-3.5 mr-2" />
           Clear all filters
         </Button>
       )}
 
       {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto pr-2 -mr-2 space-y-4 scrollbar-hide">
-        {/* Years */}
+      <div className="flex-1 overflow-y-auto pr-2 -mr-2 space-y-4 custom-scrollbar">
+        {!isProgramFromURL && (
+          <FilterSection
+            title="Programs"
+            icon={<Layers className="w-4 h-4" />}
+            items={filterOptions.programs as ProgramName[]}
+            selectedItems={selectedPrograms}
+            onToggle={onProgramToggle}
+            searchValue=""
+            onSearchChange={() => { }}
+            emptyMessage="No programs available"
+          />
+        )}
+
         <FilterSection
           title="Years"
           icon={<Calendar className="w-4 h-4" />}
@@ -383,7 +383,6 @@ export default function FilterSidebar({
           emptyMessage="No years available"
         />
 
-        {/* Categories */}
         <FilterSection
           title="Categories"
           icon={<Tag className="w-4 h-4" />}
@@ -395,7 +394,6 @@ export default function FilterSidebar({
           emptyMessage="No categories available"
         />
 
-        {/* Technologies */}
         <FilterSection
           title="Technologies"
           icon={<Code className="w-4 h-4" />}
@@ -407,7 +405,6 @@ export default function FilterSidebar({
           emptyMessage="No technologies available"
         />
 
-        {/* Topics */}
         <FilterSection
           title="Topics"
           icon={<BookOpen className="w-4 h-4" />}
@@ -418,6 +415,81 @@ export default function FilterSidebar({
           onSearchChange={setTopicSearch}
           emptyMessage="No topics available"
         />
+
+        {filterOptions.contribution_types && (
+          <FilterSection
+            title="Contribution Types"
+            icon={<Zap className="w-4 h-4" />}
+            items={filterOptions.contribution_types}
+            selectedItems={selectedContributionTypes}
+            onToggle={onContributionTypeToggle}
+            searchValue=""
+            onSearchChange={() => { }}
+            emptyMessage="No types available"
+          />
+        )}
+
+        {filterOptions.difficulties && (
+          <FilterSection
+            title="Difficulty"
+            icon={<Layers className="w-4 h-4" />}
+            items={filterOptions.difficulties}
+            selectedItems={selectedDifficulties}
+            onToggle={onDifficultyToggle}
+            searchValue=""
+            onSearchChange={() => { }}
+            emptyMessage="No difficulties available"
+          />
+        )}
+
+        {filterOptions.eligibility && (
+          <FilterSection
+            title="Eligibility"
+            icon={<Globe className="w-4 h-4" />}
+            items={filterOptions.eligibility}
+            selectedItems={selectedEligibility}
+            onToggle={onEligibilityToggle}
+            searchValue=""
+            onSearchChange={() => { }}
+            emptyMessage="No eligibility options available"
+          />
+        )}
+
+        {filterOptions.communication_channels && (
+          <FilterSection
+            title="Communication"
+            icon={<Layers className="w-4 h-4" />}
+            items={filterOptions.communication_channels}
+            selectedItems={selectedCommunicationChannels}
+            onToggle={onCommunicationChannelToggle}
+            searchValue=""
+            onSearchChange={() => { }}
+            emptyMessage="No channels available"
+          />
+        )}
+
+        <div className="border-b border-zinc-800/50 pb-4">
+          <div className="flex items-center gap-3 py-2">
+            <div className="text-zinc-500">
+              <Award className="w-4 h-4" />
+            </div>
+            <span className="font-medium text-zinc-300 text-sm">Min Score</span>
+          </div>
+          <div className="px-2 pt-2">
+            <Input
+              type="number"
+              min="0"
+              max="100"
+              placeholder="Min Score (0-100)"
+              value={minScore ?? ""}
+              onChange={(e) => {
+                const val = e.target.value ? parseInt(e.target.value) : null
+                onMinScoreChange(val)
+              }}
+              className="h-8 text-xs bg-zinc-900/50 border-zinc-800 text-white placeholder:text-zinc-600 focus:border-purple-500/30 focus:ring-1 focus:ring-purple-500/20 rounded-lg"
+            />
+          </div>
+        </div>
       </div>
     </div>
   )

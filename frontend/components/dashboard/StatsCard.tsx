@@ -27,7 +27,7 @@ export function StatsCard({
   const isPositive = change >= 0
 
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 p-6 group hover:border-white/10 transition-all duration-300">
+    <div className="relative overflow-hidden rounded-3xl bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 p-6 group hover:border-cyan-500/30 transition-all duration-300">
       {/* Background Glow */}
       <div
         className="absolute -right-10 -top-10 h-32 w-32 rounded-full blur-[60px] opacity-20 transition-all duration-500 group-hover:opacity-30"
@@ -43,7 +43,7 @@ export function StatsCard({
                   <Icon className="w-4 h-4" style={{ color }} />
                 </div>
               )}
-              <h3 className="text-sm font-medium text-white/60 uppercase tracking-wider">
+              <h3 className="text-sm font-medium text-zinc-400 uppercase tracking-wider">
                 {title}
               </h3>
             </div>
@@ -60,11 +60,10 @@ export function StatsCard({
                 {value}
               </span>
               <div
-                className={`flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${
-                  isPositive
-                    ? "bg-emerald-500/10 text-emerald-400"
-                    : "bg-rose-500/10 text-rose-400"
-                }`}
+                className={`flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${isPositive
+                  ? "bg-emerald-500/10 text-emerald-400"
+                  : "bg-rose-500/10 text-rose-400"
+                  }`}
               >
                 {isPositive ? (
                   <ArrowUpRight className="h-3 w-3" />
@@ -75,7 +74,7 @@ export function StatsCard({
               </div>
             </div>
           )}
-          <p className="text-xs text-white/40 mt-2">Compared to yesterday</p>
+          <p className="text-xs text-zinc-500 mt-2">Compared to yesterday</p>
         </div>
 
         <div className="h-16 mt-4 -mx-2">

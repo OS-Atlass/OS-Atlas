@@ -42,38 +42,38 @@ const getColorClasses = (color: string) => {
   switch (color) {
     case "blue":
       return {
-        bg: "bg-blue-100 dark:bg-blue-900/30",
-        text: "text-blue-800 dark:text-blue-200",
-        border: "border-blue-300 dark:border-blue-700",
-        solid: "bg-blue-600",
+        bg: "bg-blue-500/10",
+        text: "text-blue-400",
+        border: "border-blue-500/20",
+        solid: "bg-blue-600 shadow-lg shadow-blue-600/20",
       }
     case "purple":
       return {
-        bg: "bg-purple-100 dark:bg-purple-900/30",
-        text: "text-purple-800 dark:text-purple-200",
-        border: "border-purple-300 dark:border-purple-700",
-        solid: "bg-purple-600",
+        bg: "bg-purple-500/10",
+        text: "text-purple-400",
+        border: "border-purple-500/20",
+        solid: "bg-purple-600 shadow-lg shadow-purple-600/20",
       }
     case "orange":
       return {
-        bg: "bg-orange-100 dark:bg-orange-900/30",
-        text: "text-orange-800 dark:text-orange-200",
-        border: "border-orange-300 dark:border-orange-700",
-        solid: "bg-orange-600",
+        bg: "bg-orange-500/10",
+        text: "text-orange-400",
+        border: "border-orange-500/20",
+        solid: "bg-orange-600 shadow-lg shadow-orange-600/20",
       }
     case "green":
       return {
-        bg: "bg-green-100 dark:bg-green-900/30",
-        text: "text-green-800 dark:text-green-200",
-        border: "border-green-300 dark:border-green-700",
-        solid: "bg-green-600",
+        bg: "bg-green-500/10",
+        text: "text-green-400",
+        border: "border-green-500/20",
+        solid: "bg-green-600 shadow-lg shadow-green-600/20",
       }
     default:
       return {
-        bg: "bg-gray-100 dark:bg-gray-900/30",
-        text: "text-gray-800 dark:text-gray-200",
-        border: "border-gray-300 dark:border-gray-700",
-        solid: "bg-gray-600",
+        bg: "bg-zinc-800/50",
+        text: "text-zinc-400",
+        border: "border-zinc-700/50",
+        solid: "bg-zinc-700",
       }
   }
 }
@@ -83,23 +83,28 @@ export default function ProgramsPage() {
     <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-4xl font-bold text-foreground mb-3">
+        <h1 className="text-4xl font-bold text-white mb-3 tracking-tight">
           Open Source Programs
         </h1>
-        <p className="text-lg text-muted-foreground">
+        <p className="text-lg text-zinc-400">
           Explore and compare mentorship programs that help you contribute to
           open source
         </p>
       </div>
 
       {/* Compare Programs CTA */}
-      <div className="mb-8 bg-gradient-to-r from-orange-500 to-orange-600 dark:from-orange-600 dark:to-orange-700 text-white rounded-lg p-6 shadow-lg">
-        <div className="flex items-center justify-between flex-wrap gap-4">
-          <div className="flex items-center gap-3">
-            <GitCompare className="w-8 h-8" />
+      <div className="mb-8 bg-gradient-to-r from-purple-600 to-cyan-600 text-white rounded-2xl p-8 shadow-2xl relative overflow-hidden group">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
+        <div className="absolute bottom-0 left-0 w-64 h-64 bg-black/10 rounded-full blur-3xl -ml-16 -mb-16 pointer-events-none"></div>
+
+        <div className="flex items-center justify-between flex-wrap gap-6 relative z-10">
+          <div className="flex items-center gap-5">
+            <div className="p-4 bg-white/20 rounded-xl backdrop-blur-sm border border-white/20 shadow-inner">
+              <GitCompare className="w-8 h-8 text-white" />
+            </div>
             <div>
-              <h2 className="text-2xl font-bold mb-1">Compare All Programs</h2>
-              <p className="text-orange-100">
+              <h2 className="text-2xl font-bold mb-2 tracking-tight">Compare All Programs</h2>
+              <p className="text-white/90 text-lg font-medium">
                 See side-by-side comparison of eligibility, stipends, focus
                 areas, and more
               </p>
@@ -107,7 +112,7 @@ export default function ProgramsPage() {
           </div>
           <Link
             href="/dashboard/programs/compare"
-            className="px-6 py-3 bg-white text-orange-600 rounded-lg font-semibold hover:bg-orange-50 transition-colors flex items-center gap-2 shadow-md"
+            className="px-8 py-4 bg-white text-purple-600 rounded-xl font-bold hover:bg-zinc-100 transition-all shadow-lg hover:shadow-xl hover:scale-105 flex items-center gap-2"
           >
             Compare Programs
             <ArrowRight className="w-5 h-5" />
@@ -122,21 +127,21 @@ export default function ProgramsPage() {
           return (
             <div
               key={program.name}
-              className={`bg-card border-2 ${colors.border} rounded-lg p-6 hover:shadow-lg transition-shadow`}
+              className={`bg-zinc-900/60 backdrop-blur-xl border ${colors.border} rounded-2xl p-6 hover:shadow-[0_0_30px_rgba(0,0,0,0.3)] transition-all duration-300 group hover:-translate-y-1`}
             >
               <div className="flex items-start justify-between mb-4">
                 <div>
                   <div
-                    className={`inline-block px-4 py-2 rounded-full font-bold text-lg mb-2 ${colors.bg} ${colors.text} ${colors.border} border-2`}
+                    className={`inline-block px-4 py-1.5 rounded-lg font-bold text-lg mb-3 ${colors.bg} ${colors.text} ${colors.border} border shadow-sm`}
                   >
                     {program.name}
                   </div>
-                  <h3 className="text-xl font-bold text-foreground">
+                  <h3 className="text-2xl font-bold text-white tracking-tight group-hover:text-white/90 transition-colors">
                     {program.fullName}
                   </h3>
                 </div>
               </div>
-              <p className="text-muted-foreground mb-4">
+              <p className="text-zinc-400 mb-6 leading-relaxed font-medium">
                 {program.description}
               </p>
               <div className="flex items-center gap-3">
@@ -144,14 +149,14 @@ export default function ProgramsPage() {
                   href={program.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`px-4 py-2 rounded-lg text-sm font-semibold text-white ${colors.solid} hover:opacity-90 transition-opacity flex items-center gap-2`}
+                  className={`px-5 py-2.5 rounded-xl text-sm font-bold text-white ${colors.solid} hover:opacity-90 transition-all flex items-center gap-2 shadow-md hover:shadow-lg`}
                 >
                   Visit Official Site
                   <ExternalLink className="w-4 h-4" />
                 </a>
                 <Link
                   href={`/dashboard/organizations?program=${program.name}`}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-foreground border border-border hover:bg-muted transition-colors"
+                  className="px-5 py-2.5 rounded-xl text-sm font-bold text-zinc-300 border border-zinc-700 hover:bg-zinc-800 hover:text-white transition-all hover:border-zinc-600"
                 >
                   View Organizations
                 </Link>
@@ -165,38 +170,42 @@ export default function ProgramsPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Link
           href="/dashboard/timeline"
-          className="bg-card border border-border rounded-lg p-6 hover:shadow-md transition-shadow group"
+          className="bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-2xl p-8 hover:border-purple-500/30 transition-all duration-300 group hover:shadow-[0_0_30px_rgba(168,85,247,0.1)]"
         >
-          <div className="flex items-center gap-3 mb-2">
-            <Calendar className="w-6 h-6 text-primary" />
-            <h3 className="text-xl font-bold text-foreground group-hover:text-primary transition-colors">
+          <div className="flex items-center gap-4 mb-4">
+            <div className="p-3 bg-purple-500/10 rounded-xl border border-purple-500/20 group-hover:bg-purple-500/20 transition-colors">
+              <Calendar className="w-6 h-6 text-purple-400" />
+            </div>
+            <h3 className="text-xl font-bold text-white group-hover:text-purple-400 transition-colors">
               Program Timeline
             </h3>
           </div>
-          <p className="text-muted-foreground">
+          <p className="text-zinc-400 font-medium mb-6">
             View application periods, proposal deadlines, and coding phases for
             all programs
           </p>
-          <div className="mt-4 text-primary font-medium flex items-center gap-2">
+          <div className="text-purple-400 font-bold flex items-center gap-2 group-hover:translate-x-1 transition-transform">
             View Timeline <ArrowRight className="w-4 h-4" />
           </div>
         </Link>
 
         <Link
           href="/dashboard/organizations"
-          className="bg-card border border-border rounded-lg p-6 hover:shadow-md transition-shadow group"
+          className="bg-zinc-900/60 backdrop-blur-xl border border-zinc-800 rounded-2xl p-8 hover:border-cyan-500/30 transition-all duration-300 group hover:shadow-[0_0_30px_rgba(6,182,212,0.1)]"
         >
-          <div className="flex items-center gap-3 mb-2">
-            <ExternalLink className="w-6 h-6 text-primary" />
-            <h3 className="text-xl font-bold text-foreground group-hover:text-primary transition-colors">
+          <div className="flex items-center gap-4 mb-4">
+            <div className="p-3 bg-cyan-500/10 rounded-xl border border-cyan-500/20 group-hover:bg-cyan-500/20 transition-colors">
+              <ExternalLink className="w-6 h-6 text-cyan-400" />
+            </div>
+            <h3 className="text-xl font-bold text-white group-hover:text-cyan-400 transition-colors">
               Browse Organizations
             </h3>
           </div>
-          <p className="text-muted-foreground">
+          <p className="text-zinc-400 font-medium mb-6">
             Explore all participating organizations across GSoC, LFX, SoB, and
             ESoC
           </p>
-          <div className="mt-4 text-primary font-medium flex items-center gap-2">
+          <div className="text-cyan-400 font-bold flex items-center gap-2 group-hover:translate-x-1 transition-transform">
             Browse Now <ArrowRight className="w-4 h-4" />
           </div>
         </Link>
