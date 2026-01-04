@@ -68,151 +68,155 @@ export const HeroSection = () => {
   return (
     <section className="relative pt-[120px] pb-20 lg:pt-[100px] lg:pb-32 overflow-hidden">
       <div className="container mx-auto px-6 relative z-10">
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="max-w-5xl mx-auto text-center mb-16 lg:mb-24"
-        >
-          {/* Headline */}
-          <motion.h1
-            variants={itemVariants}
-            className="text-5xl lg:text-[80px] font-black tracking-tight text-white mb-8 leading-[1.1] sm:leading-[0.9] flex flex-col sm:flex-row flex-wrap justify-center items-center sm:gap-x-2"
+        {/* Full Screen Intro Section */}
+        <div className="min-h-[calc(100vh-120px)] flex flex-col justify-center ">
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            className="max-w-5xl mx-auto text-center"
           >
-            <span className="flex items-center gap-x-2">
-              Build
-              <RotatingText
-                texts={["Better.", "Learn.", "Faster."]}
-                mainClassName="overflow-visible inline-flex"
-                style={{ perspective: "1000px" }}
-                splitLevelClassName="overflow-visible"
-                elementLevelClassName="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-white to-purple-400 py-1"
-                staggerDuration={0}
-                splitBy="words"
-                rotationInterval={3000}
-                initial={{ opacity: 0, x: -20, filter: "blur(10px)" }}
-                animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, x: 20, filter: "blur(10px)" }}
-                transition={{ type: "spring", damping: 20, stiffness: 150 }}
+            {/* Headline */}
+            <motion.h1
+              variants={itemVariants}
+              className="text-5xl lg:text-[80px] font-black tracking-tight text-white mb-8 leading-[1.1] sm:leading-[0.9] flex flex-col sm:flex-row flex-wrap justify-center items-center sm:gap-x-2"
+            >
+              <span className="flex items-center gap-x-2">
+                Build
+                <RotatingText
+                  texts={["Better.", "Learn.", "Faster."]}
+                  mainClassName="overflow-visible inline-flex"
+                  style={{ perspective: "1000px" }}
+                  splitLevelClassName="overflow-visible"
+                  elementLevelClassName="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-white to-purple-400 py-1"
+                  staggerDuration={0}
+                  splitBy="words"
+                  rotationInterval={3000}
+                  initial={{ opacity: 0, x: -20, filter: "blur(10px)" }}
+                  animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, x: 20, filter: "blur(10px)" }}
+                  transition={{ type: "spring", damping: 20, stiffness: 150 }}
+                />
+              </span>
+              <span className="sm:ml-2">Contribute Smarter.</span>
+            </motion.h1>
+
+            {/* Subheadline */}
+            <div className="text-gray-400 text-lg lg:text-xl max-w-2xl mx-auto mb-6 font-medium leading-relaxed min-h-[3.5rem] lg:min-h-[3rem]">
+              <TextType
+                text="Your all-in-one platform for open-source discovery, mentorship, analytics, and community."
+                typingSpeed={30}
+                loop={false}
+                showCursor={true}
+                cursorCharacter="_"
+                cursorClassName="text-cyan-500"
+                initialDelay={1500}
               />
-            </span>
-            <span className="sm:ml-2">Contribute Smarter.</span>
-          </motion.h1>
+            </div>
 
-          {/* Subheadline */}
-          <div className="text-gray-400 text-lg lg:text-xl max-w-2xl mx-auto mb-6 font-medium leading-relaxed min-h-[3.5rem] lg:min-h-[3rem]">
-            <TextType
-              text="Your all-in-one platform for open-source discovery, mentorship, analytics, and community."
-              typingSpeed={30}
-              loop={false}
-              showCursor={true}
-              cursorCharacter="_"
-              cursorClassName="text-cyan-500"
-              initialDelay={1500}
-            />
-          </div>
+            {/* CTA Buttons */}
+            <motion.div
+              variants={itemVariants}
+              className="flex flex-col sm:flex-row items-center justify-center gap-4 py-4"
+            >
+              <Link href="/login">
+                <button className="group relative w-full sm:w-auto overflow-hidden rounded-[20px] bg-gradient-to-br from-cyan-500 via-purple-500 to-cyan-500 p-[1px] transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_-5px_rgba(6,182,212,0.6)] active:scale-95">
+                  <span className="absolute inset-[1px] rounded-[19px] bg-black/95 transition-colors duration-300 group-hover:bg-black/80" />
+                  <span className="relative flex items-center gap-2 px-8 py-4 text-white font-bold text-lg">
+                    <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
+                    Get Started Free
+                    <IconArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  </span>
+                </button>
+              </Link>
 
-          {/* CTA Buttons */}
-          <motion.div
-            variants={itemVariants}
-            className="flex flex-col sm:flex-row items-center justify-center gap-4 py-4"
-          >
-            <Link href="/login">
-              <button className="group relative w-full sm:w-auto overflow-hidden rounded-[20px] bg-gradient-to-br from-cyan-500 via-purple-500 to-cyan-500 p-[1px] transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_-5px_rgba(6,182,212,0.6)] active:scale-95">
-                <span className="absolute inset-[1px] rounded-[19px] bg-black/95 transition-colors duration-300 group-hover:bg-black/80" />
-                <span className="relative flex items-center gap-2 px-8 py-4 text-white font-bold text-lg">
-                  <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
-                  Get Started Free
-                  <IconArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                </span>
-              </button>
-            </Link>
+              <Link href="/landing/organizations">
+                <button className="group relative px-8 py-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-[20px] transition-all duration-300">
+                  <span className="flex items-center gap-2 text-white font-bold text-lg">
+                    <IconSparkles className="w-5 h-5 text-purple-400" />
+                    Explore Organizations
+                  </span>
+                </button>
+              </Link>
+            </motion.div>
 
-            <Link href="/landing/organizations">
-              <button className="group relative px-8 py-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-[20px] transition-all duration-300">
-                <span className="flex items-center gap-2 text-white font-bold text-lg">
-                  <IconSparkles className="w-5 h-5 text-purple-400" />
-                  Explore Organizations
-                </span>
-              </button>
-            </Link>
+            {/* Statistics Cards */}
+            <motion.div
+              variants={itemVariants}
+              className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto mt-16"
+            >
+              {[
+                {
+                  icon: IconBuildingSkyscraper,
+                  count: stats.organizationsCount,
+                  suffix: stats.organizationsCount >= 1000 ? "+" : "",
+                  label: "Organizations",
+                  color: "text-cyan-400",
+                  border: "group-hover:border-cyan-500/50",
+                },
+                {
+                  icon: IconCode,
+                  count: 4,
+                  suffix: "",
+                  label: "Open Programs",
+                  color: "text-purple-400",
+                  border: "group-hover:border-purple-500/50",
+                },
+                {
+                  icon: IconUsers,
+                  count: stats.contributorsCount,
+                  suffix: stats.contributorsCount >= 1000 ? "+" : "",
+                  label: "Contributors",
+                  color: "text-green-400",
+                  border: "group-hover:border-green-500/50",
+                },
+              ].map((stat, index) => (
+                <div
+                  key={index}
+                  className={`group relative flex flex-col items-center justify-center p-6 rounded-[24px] border border-white/10 bg-black/40 backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 hover:bg-black/50 hover:border-white/20 ${stat.border}`}
+                >
+                  <div className="relative mb-4">
+                    <div
+                      className={`absolute inset-0 blur-xl opacity-20 ${stat.color.replace("text-", "bg-")}`}
+                    />
+                    <stat.icon
+                      className={`w-8 h-8 ${stat.color} relative z-10 transition-transform duration-500 group-hover:scale-110`}
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-center mb-1">
+                    <span className="text-3xl lg:text-4xl font-black text-white tracking-tighter">
+                      <CountUp to={stat.count} duration={3} />
+                    </span>
+                    <span
+                      className={`text-2xl lg:text-3xl font-black ${stat.color} ml-0.5`}
+                    >
+                      {stat.suffix}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col items-center">
+                    <span
+                      className={`text-[10px] font-bold uppercase tracking-widest ${stat.color} brightness-125`}
+                    >
+                      {stat.label}
+                    </span>
+                  </div>
+
+                  <div className="absolute top-4 right-4 w-2 h-2 rounded-full bg-white/10 group-hover:bg-green-500 group-hover:shadow-[0_0_12px_rgba(34,197,94,0.8)] transition-all duration-300" />
+                </div>
+              ))}
+            </motion.div>
           </motion.div>
-
-          {/* Statistics Cards */}
-          <motion.div
-            variants={itemVariants}
-            className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto mt-16 mb-20"
-          >
-            {[
-              {
-                icon: IconBuildingSkyscraper,
-                count: stats.organizationsCount,
-                suffix: stats.organizationsCount >= 1000 ? "+" : "",
-                label: "Organizations",
-                color: "text-cyan-400",
-                border: "group-hover:border-cyan-500/50",
-              },
-              {
-                icon: IconCode,
-                count: 4,
-                suffix: "",
-                label: "Open Programs",
-                color: "text-purple-400",
-                border: "group-hover:border-purple-500/50",
-              },
-              {
-                icon: IconUsers,
-                count: stats.contributorsCount,
-                suffix: stats.contributorsCount >= 1000 ? "+" : "",
-                label: "Contributors",
-                color: "text-green-400",
-                border: "group-hover:border-green-500/50",
-              },
-            ].map((stat, index) => (
-              <div
-                key={index}
-                className={`group relative flex flex-col items-center justify-center p-6 rounded-[24px] border border-white/10 bg-black/40 backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 hover:bg-black/50 hover:border-white/20 ${stat.border}`}
-              >
-                <div className="relative mb-4">
-                  <div
-                    className={`absolute inset-0 blur-xl opacity-20 ${stat.color.replace("text-", "bg-")}`}
-                  />
-                  <stat.icon
-                    className={`w-8 h-8 ${stat.color} relative z-10 transition-transform duration-500 group-hover:scale-110`}
-                  />
-                </div>
-
-                <div className="flex items-center justify-center mb-1">
-                  <span className="text-3xl lg:text-4xl font-black text-white tracking-tighter">
-                    <CountUp to={stat.count} duration={3} />
-                  </span>
-                  <span
-                    className={`text-2xl lg:text-3xl font-black ${stat.color} ml-0.5`}
-                  >
-                    {stat.suffix}
-                  </span>
-                </div>
-
-                <div className="flex flex-col items-center">
-                  <span
-                    className={`text-[10px] font-bold uppercase tracking-widest ${stat.color} brightness-125`}
-                  >
-                    {stat.label}
-                  </span>
-                </div>
-
-                <div className="absolute top-4 right-4 w-2 h-2 rounded-full bg-white/10 group-hover:bg-green-500 group-hover:shadow-[0_0_12px_rgba(34,197,94,0.8)] transition-all duration-300" />
-              </div>
-            ))}
-          </motion.div>
-        </motion.div>
+        </div>
 
         {/* Dashboard Visualization */}
         <motion.div
           initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.8 }}
-          className="relative mb-20"
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 1 }}
+          className="relative mb-32 pt-10"
         >
           <DashboardPreview />
         </motion.div>
