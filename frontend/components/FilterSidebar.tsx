@@ -148,26 +148,25 @@ const FilterSection = memo(function FilterSection<T extends string | number>({
     <div className="space-y-3">
       <button
         onClick={handleToggle}
-        className="w-full flex items-center justify-between p-3 rounded-lg bg-[#271E37]/30 hover:bg-[#271E37]/50 border border-[#8A6FA0]/20 hover:border-[#8A6FA0]/40 transition-colors group"
+        className="w-full flex items-center justify-between p-3 rounded-lg bg-black/40 hover:bg-cyan-500/10 border border-cyan-500/20 hover:border-cyan-500/40 transition-colors group"
       >
         <div className="flex items-center gap-3">
-          <div className="text-[#B899D6] group-hover:text-[#B899D6]">
+          <div className="text-cyan-500 group-hover:text-cyan-400 transition-colors">
             {icon}
           </div>
           <span className="font-semibold text-white text-sm">{title}</span>
           {hasSelection && (
             <Badge
               variant="secondary"
-              className="bg-[#8A6FA0]/30 text-[#B899D6] border-[#8A6FA0]/50 text-xs"
+              className="bg-cyan-500/20 text-cyan-400 border-cyan-500/30 text-xs"
             >
               {selectedItems.length}
             </Badge>
           )}
         </div>
         <ChevronDown
-          className={`w-4 h-4 text-white/60 transition-transform duration-200 ${
-            isExpanded ? "rotate-180" : ""
-          }`}
+          className={`w-4 h-4 text-white/60 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""
+            }`}
         />
       </button>
 
@@ -181,7 +180,7 @@ const FilterSection = memo(function FilterSection<T extends string | number>({
                 value={searchValue}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search..."
-                className="pl-9 h-9 bg-[#271E37]/40 border-[#8A6FA0]/30 text-white placeholder:text-white/50 focus:border-[#8A6FA0]/50"
+                className="pl-9 h-9 bg-black/60 border-cyan-500/20 text-white placeholder:text-white/40 focus:border-cyan-500/50 focus:ring-cyan-500/20"
               />
             </div>
           )}
@@ -198,16 +197,15 @@ const FilterSection = memo(function FilterSection<T extends string | number>({
                   return (
                     <label
                       key={item}
-                      className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer ${
-                        isSelected
-                          ? "bg-[#8A6FA0]/20 border border-[#8A6FA0]/40"
-                          : "hover:bg-[#271E37]/40 border border-transparent"
-                      }`}
+                      className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-colors ${isSelected
+                        ? "bg-cyan-500/20 border border-cyan-500/30"
+                        : "hover:bg-white/5 border border-transparent"
+                        }`}
                     >
                       <Checkbox
                         checked={isSelected}
                         onCheckedChange={() => onToggle(item)}
-                        className="border-[#8A6FA0]/50 data-[state=checked]:bg-[#8A6FA0] data-[state=checked]:border-[#8A6FA0] flex-shrink-0"
+                        className="border-cyan-500/50 data-[state=checked]:bg-cyan-600 data-[state=checked]:border-cyan-600 flex-shrink-0"
                       />
                       <span
                         className="text-sm text-white/90 flex-1 truncate"
@@ -237,16 +235,15 @@ const FilterSection = memo(function FilterSection<T extends string | number>({
                 return (
                   <label
                     key={item}
-                    className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer ${
-                      isSelected
-                        ? "bg-[#8A6FA0]/20 border border-[#8A6FA0]/40"
-                        : "hover:bg-[#271E37]/40 border border-transparent"
-                    }`}
+                    className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-colors ${isSelected
+                      ? "bg-cyan-500/20 border border-cyan-500/30"
+                      : "hover:bg-white/5 border border-transparent"
+                      }`}
                   >
                     <Checkbox
                       checked={isSelected}
                       onCheckedChange={() => onToggle(item)}
-                      className="border-[#8A6FA0]/50 data-[state=checked]:bg-[#8A6FA0] data-[state=checked]:border-[#8A6FA0] flex-shrink-0"
+                      className="border-cyan-500/50 data-[state=checked]:bg-cyan-600 data-[state=checked]:border-cyan-600 flex-shrink-0"
                     />
                     <span
                       className="text-sm text-white/90 flex-1 truncate"
@@ -337,18 +334,18 @@ export default function FilterSidebar({
   ])
 
   return (
-    <div className="bg-[#271E37]/40 backdrop-blur-md rounded-2xl border border-[#8A6FA0]/30 p-6 shadow-lg flex flex-col w-full">
+    <div className="bg-black/40 backdrop-blur-xl rounded-2xl border border-cyan-500/20 p-6 shadow-xl flex flex-col w-full">
       {/* Header */}
       <div className="mb-6 flex-shrink-0">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <Filter className="w-5 h-5 text-[#B899D6]" />
+            <Filter className="w-5 h-5 text-cyan-500" />
             <h2 className="text-xl font-bold text-white">Filters</h2>
           </div>
           {activeFilterCount > 0 && (
             <Badge
               variant="secondary"
-              className="bg-[#8A6FA0]/30 text-[#B899D6] border-[#8A6FA0]/50"
+              className="bg-cyan-500/20 text-cyan-400 border-cyan-500/30"
             >
               {activeFilterCount}
             </Badge>
@@ -362,7 +359,7 @@ export default function FilterSidebar({
         <Button
           onClick={onClearAll}
           variant="outline"
-          className="w-full mb-6 bg-[#533F67]/30 hover:bg-[#533F67]/50 border-[#8A6FA0]/30 text-white hover:text-white flex-shrink-0"
+          className="w-full mb-6 bg-cyan-950/30 hover:bg-cyan-900/50 border-cyan-500/30 text-cyan-200 hover:text-white flex-shrink-0 transition-colors"
         >
           <X className="w-4 h-4" />
           Clear all filters

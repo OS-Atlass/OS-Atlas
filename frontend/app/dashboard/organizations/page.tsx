@@ -303,17 +303,17 @@ const preFetchAllOrganizations = async (): Promise<void> => {
         organizations: response.organizations,
         filterOptions: response.filters
           ? {
-              programs: response.filters.programs || [],
-              years: response.filters.years || [],
-              categories: response.filters.categories || [],
-              technologies: response.filters.technologies || [],
-              topics: response.filters.topics || [],
-              contribution_types: response.filters.contribution_types || [],
-              difficulties: response.filters.difficulties || [],
-              eligibility: response.filters.eligibility || [],
-              communication_channels:
-                response.filters.communication_channels || [],
-            }
+            programs: response.filters.programs || [],
+            years: response.filters.years || [],
+            categories: response.filters.categories || [],
+            technologies: response.filters.technologies || [],
+            topics: response.filters.topics || [],
+            contribution_types: response.filters.contribution_types || [],
+            difficulties: response.filters.difficulties || [],
+            eligibility: response.filters.eligibility || [],
+            communication_channels:
+              response.filters.communication_channels || [],
+          }
           : undefined,
         timestamp: Date.now(),
       }
@@ -737,18 +737,18 @@ function OrganizationsPageContent() {
               totalResults: response.pagination.total,
               filterOptions: response.filters
                 ? {
-                    programs: response.filters.programs || [],
-                    years: response.filters.years || [],
-                    categories: response.filters.categories || [],
-                    technologies: response.filters.technologies || [],
-                    topics: response.filters.topics || [],
-                    contribution_types:
-                      response.filters.contribution_types || [],
-                    difficulties: response.filters.difficulties || [],
-                    eligibility: response.filters.eligibility || [],
-                    communication_channels:
-                      response.filters.communication_channels || [],
-                  }
+                  programs: response.filters.programs || [],
+                  years: response.filters.years || [],
+                  categories: response.filters.categories || [],
+                  technologies: response.filters.technologies || [],
+                  topics: response.filters.topics || [],
+                  contribution_types:
+                    response.filters.contribution_types || [],
+                  difficulties: response.filters.difficulties || [],
+                  eligibility: response.filters.eligibility || [],
+                  communication_channels:
+                    response.filters.communication_channels || [],
+                }
                 : undefined,
               timestamp: Date.now(),
             }
@@ -1105,18 +1105,18 @@ function OrganizationsPageContent() {
                 totalResults: response.pagination.total,
                 filterOptions: response.filters
                   ? {
-                      programs: response.filters.programs || [],
-                      years: response.filters.years || [],
-                      categories: response.filters.categories || [],
-                      technologies: response.filters.technologies || [],
-                      topics: response.filters.topics || [],
-                      contribution_types:
-                        response.filters.contribution_types || [],
-                      difficulties: response.filters.difficulties || [],
-                      eligibility: response.filters.eligibility || [],
-                      communication_channels:
-                        response.filters.communication_channels || [],
-                    }
+                    programs: response.filters.programs || [],
+                    years: response.filters.years || [],
+                    categories: response.filters.categories || [],
+                    technologies: response.filters.technologies || [],
+                    topics: response.filters.topics || [],
+                    contribution_types:
+                      response.filters.contribution_types || [],
+                    difficulties: response.filters.difficulties || [],
+                    eligibility: response.filters.eligibility || [],
+                    communication_channels:
+                      response.filters.communication_channels || [],
+                  }
                   : undefined,
                 timestamp: Date.now(),
               }
@@ -1256,17 +1256,17 @@ function OrganizationsPageContent() {
           totalResults: response.pagination.total,
           filterOptions: response.filters
             ? {
-                programs: response.filters.programs || [],
-                years: response.filters.years || [],
-                categories: response.filters.categories || [],
-                technologies: response.filters.technologies || [],
-                topics: response.filters.topics || [],
-                contribution_types: response.filters.contribution_types || [],
-                difficulties: response.filters.difficulties || [],
-                eligibility: response.filters.eligibility || [],
-                communication_channels:
-                  response.filters.communication_channels || [],
-              }
+              programs: response.filters.programs || [],
+              years: response.filters.years || [],
+              categories: response.filters.categories || [],
+              technologies: response.filters.technologies || [],
+              topics: response.filters.topics || [],
+              contribution_types: response.filters.contribution_types || [],
+              difficulties: response.filters.difficulties || [],
+              eligibility: response.filters.eligibility || [],
+              communication_channels:
+                response.filters.communication_channels || [],
+            }
             : undefined,
           timestamp: Date.now(),
         }
@@ -1501,18 +1501,18 @@ function OrganizationsPageContent() {
                   totalResults: response.pagination.total,
                   filterOptions: response.filters
                     ? {
-                        programs: response.filters.programs || [],
-                        years: response.filters.years || [],
-                        categories: response.filters.categories || [],
-                        technologies: response.filters.technologies || [],
-                        topics: response.filters.topics || [],
-                        contribution_types:
-                          response.filters.contribution_types || [],
-                        difficulties: response.filters.difficulties || [],
-                        eligibility: response.filters.eligibility || [],
-                        communication_channels:
-                          response.filters.communication_channels || [],
-                      }
+                      programs: response.filters.programs || [],
+                      years: response.filters.years || [],
+                      categories: response.filters.categories || [],
+                      technologies: response.filters.technologies || [],
+                      topics: response.filters.topics || [],
+                      contribution_types:
+                        response.filters.contribution_types || [],
+                      difficulties: response.filters.difficulties || [],
+                      eligibility: response.filters.eligibility || [],
+                      communication_channels:
+                        response.filters.communication_channels || [],
+                    }
                     : undefined,
                   timestamp: Date.now(),
                 }
@@ -1750,23 +1750,21 @@ function OrganizationsPageContent() {
             {selectedPrograms.length > 0 ? (
               <>
                 <h1
-                  className={`text-3xl font-bold mb-2 transition-opacity ${
-                    loading && !initialLoad ? "opacity-70" : ""
-                  }`}
+                  className={`text-3xl font-bold mb-2 transition-opacity ${loading && !initialLoad ? "opacity-70" : ""
+                    }`}
                 >
-                  <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-white via-cyan-500 to-white bg-clip-text text-transparent">
                     {selectedPrograms[0]} Organizations
                     {loading && !initialLoad && (
                       <span className="ml-3 inline-block">
-                        <div className="w-5 h-5 border-2 border-[#B899D6]/50 border-t-[#B899D6] rounded-full animate-spin"></div>
+                        <div className="w-5 h-5 border-2 border-cyan-500/50 border-t-cyan-500 rounded-full animate-spin"></div>
                       </span>
                     )}
                   </span>
                 </h1>
                 <p
-                  className={`text-white/70 text-base mb-6 transition-opacity ${
-                    loading && !initialLoad ? "opacity-60" : ""
-                  }`}
+                  className={`text-white/70 text-base mb-6 transition-opacity ${loading && !initialLoad ? "opacity-60" : ""
+                    }`}
                 >
                   Discover and explore organizations participating in{" "}
                   {selectedPrograms[0]}
@@ -1775,7 +1773,7 @@ function OrganizationsPageContent() {
             ) : (
               <>
                 <h1 className="text-3xl font-bold mb-2">
-                  <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-white via-cyan-500 to-white bg-clip-text text-transparent">
                     Explore Organizations
                   </span>
                 </h1>
@@ -1842,11 +1840,10 @@ function OrganizationsPageContent() {
                           handleProgramToggle(program)
                         }
                       }}
-                      className={`relative w-11 h-11 md:w-12 md:h-12 rounded-lg cursor-pointer transition-all duration-200 border-2 flex items-center justify-center bg-[#1A1528]/80 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-yellow-400/50 focus:ring-offset-2 focus:ring-offset-[#1A1528] ${
-                        isSelected
-                          ? "border-yellow-400 shadow-lg shadow-yellow-400/50 ring-2 ring-yellow-400/20"
-                          : "border-white/10 hover:border-yellow-400/30 hover:bg-[#1A1528]"
-                      }`}
+                      className={`relative w-11 h-11 md:w-12 md:h-12 rounded-lg cursor-pointer transition-all duration-200 border-2 flex items-center justify-center bg-black/40 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:ring-offset-2 focus:ring-offset-black ${isSelected
+                          ? "border-cyan-500 shadow-lg shadow-cyan-500/50 ring-2 ring-cyan-500/20"
+                          : "border-white/10 hover:border-cyan-500/30 hover:bg-white/5"
+                        }`}
                     >
                       <div className="w-7 h-7 md:w-8 md:h-8 relative flex items-center justify-center">
                         <Image
@@ -1854,11 +1851,10 @@ function OrganizationsPageContent() {
                           alt={program}
                           width={32}
                           height={32}
-                          className={`w-full h-full object-contain transition-opacity duration-200 ${
-                            isSelected
+                          className={`w-full h-full object-contain transition-opacity duration-200 ${isSelected
                               ? "opacity-100"
                               : "opacity-75 hover:opacity-100"
-                          } ${program === "LFX" ? "brightness-0 invert" : ""}`}
+                            } ${program === "LFX" ? "brightness-0 invert" : ""}`}
                         />
                       </div>
                     </button>
@@ -1874,19 +1870,17 @@ function OrganizationsPageContent() {
       <div className="sticky top-0 z-50 w-full">
         <div className="w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div
-            className={`transition-all duration-300 ${
-              isScrolled
+            className={`transition-all duration-300 ${isScrolled
                 ? "flex flex-col lg:flex-row gap-6 lg:gap-8 items-start"
                 : "flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4"
-            }`}
+              }`}
           >
             {/* Search Bar - Matches sidebar width when scrolled on large screens */}
             <div
-              className={`transition-all duration-300 ${
-                isScrolled
+              className={`transition-all duration-300 ${isScrolled
                   ? "w-full lg:w-72 xl:w-80 flex-shrink-0"
                   : "flex-1 w-full min-w-0"
-              }`}
+                }`}
             >
               <div className="relative">
                 <input
@@ -1900,7 +1894,7 @@ function OrganizationsPageContent() {
                       loadOrganizations()
                     }
                   }}
-                  className="w-full px-4 sm:px-5 py-2.5 sm:py-3 pl-10 sm:pl-12 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 text-white placeholder:text-white/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8A6FA0]/50 focus:border-[#8A6FA0]/50 transition-all shadow-lg text-sm sm:text-base"
+                  className="w-full px-4 sm:px-5 py-2.5 sm:py-3 pl-10 sm:pl-12 bg-black/40 backdrop-blur-md border border-cyan-500/20 text-white placeholder:text-white/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50 transition-all shadow-lg text-sm sm:text-base"
                 />
                 <svg
                   className="absolute left-3 sm:left-4 top-2.5 sm:top-3.5 w-4 h-4 sm:w-5 sm:h-5 text-white/70"
@@ -1925,7 +1919,7 @@ function OrganizationsPageContent() {
                 {selectedForCompare.size >= 2 && (
                   <button
                     onClick={handleCompare}
-                    className="relative px-3 sm:px-4 py-2.5 sm:py-3 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] text-white rounded-xl font-medium transition-all flex items-center justify-center shadow-lg hover:shadow-xl"
+                    className="relative px-3 sm:px-4 py-2.5 sm:py-3 bg-gradient-to-r from-cyan-900/50 to-cyan-500/50 hover:from-cyan-500/50 hover:to-cyan-900/50 text-white rounded-xl font-medium transition-all flex items-center justify-center shadow-lg hover:shadow-xl"
                     title={`Compare ${selectedForCompare.size} organizations`}
                   >
                     <GitCompare className="w-5 h-5 sm:w-6 sm:h-6 mr-2" />
@@ -1943,9 +1937,8 @@ function OrganizationsPageContent() {
                   </div>
                 ) : (
                   <div
-                    className={`px-4 sm:px-5 py-2.5 sm:py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white text-xs sm:text-sm font-semibold whitespace-nowrap shadow-lg transition-opacity flex-shrink-0 ${
-                      loading && !initialLoad ? "opacity-50" : ""
-                    }`}
+                    className={`px-4 sm:px-5 py-2.5 sm:py-3 bg-cyan-950/30 border border-cyan-500/30 rounded-xl text-white text-xs sm:text-sm font-semibold whitespace-nowrap shadow-lg transition-opacity flex-shrink-0 ${loading && !initialLoad ? "opacity-50" : ""
+                      }`}
                   >
                     {loading && !initialLoad ? (
                       <div className="flex items-center gap-2">
@@ -2025,7 +2018,7 @@ function OrganizationsPageContent() {
                 <div className="inline-flex flex-col items-center gap-4">
                   <div className="relative">
                     <div className="w-12 h-12 border-3 border-white/20 rounded-full"></div>
-                    <div className="absolute top-0 left-0 w-12 h-12 border-3 border-[#8A6FA0] border-t-transparent rounded-full animate-spin"></div>
+                    <div className="absolute top-0 left-0 w-12 h-12 border-3 border-cyan-500 border-t-transparent rounded-full animate-spin"></div>
                   </div>
                   <p className="text-white/70 font-medium">
                     Loading organizations...
@@ -2037,7 +2030,7 @@ function OrganizationsPageContent() {
                 <div className="inline-flex flex-col items-center gap-4">
                   <div className="relative">
                     <div className="w-12 h-12 border-3 border-white/20 rounded-full"></div>
-                    <div className="absolute top-0 left-0 w-12 h-12 border-3 border-[#8A6FA0] border-t-transparent rounded-full animate-spin"></div>
+                    <div className="absolute top-0 left-0 w-12 h-12 border-3 border-cyan-500 border-t-transparent rounded-full animate-spin"></div>
                   </div>
                   <p className="text-white/70 font-medium">
                     Loading{" "}
@@ -2069,7 +2062,7 @@ export default function OrganizationsPage() {
       fallback={
         <div className="min-h-screen bg-background flex items-center justify-center">
           <div className="text-center">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-cyan-500"></div>
             <p className="mt-4 text-muted-foreground">Loading...</p>
           </div>
         </div>

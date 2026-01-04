@@ -22,10 +22,10 @@ const OrganizationGrid = memo(function OrganizationGrid({
   if (organizations.length === 0) {
     return (
       <div className="text-center py-12">
-        <p className="text-gray-500 text-lg">
+        <p className="text-white/60 text-lg">
           No organizations found matching your filters.
         </p>
-        <p className="text-gray-400 text-sm mt-2">
+        <p className="text-white/40 text-sm mt-2">
           Try adjusting your search or filter criteria.
         </p>
       </div>
