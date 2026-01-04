@@ -251,14 +251,14 @@ function TimelinePageContent() {
   }, [searchParams])
 
   return (
-    <div className="min-h-screen bg-[#0A0416] p-4 md:p-6 lg:p-8 font-sans text-white selection:bg-[#b026ff]/30 overflow-x-hidden">
+    <div className="min-h-screen bg-black p-4 md:p-6 lg:p-8 font-sans text-white selection:bg-cyan-500/30 overflow-x-hidden">
       <div className="max-w-[1800px] mx-auto space-y-6 md:space-y-8">
         {/* Header Section */}
         <div className="relative mb-8 md:mb-12">
           <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 md:gap-6">
             <div className="flex-1">
               <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-3">
-                <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-white via-cyan-500 to-white bg-clip-text text-transparent">
                   Program Timeline
                 </span>
               </h1>
@@ -269,12 +269,12 @@ function TimelinePageContent() {
             </div>
 
             {/* View Switcher */}
-            <div className="flex items-center gap-1 bg-[#1A1528]/60 backdrop-blur-xl p-1 rounded-xl border border-[#b026ff]/20 shadow-lg shadow-[#b026ff]/10">
+            <div className="flex items-center gap-1 bg-black/40 backdrop-blur-xl p-1 rounded-xl border border-cyan-500/20 shadow-lg shadow-cyan-500/10">
               <button
                 onClick={() => setViewMode("gantt")}
                 className={`px-4 md:px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${viewMode === "gantt"
-                  ? "bg-[#8b5cf6] text-white border border-[#b026ff]/50 shadow-md shadow-[#8b5cf6]/20"
-                  : "text-white/50 hover:text-white/70 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
+                  ? "bg-cyan-600 text-white border border-cyan-500/50 shadow-md shadow-cyan-600/20"
+                  : "text-white/50 hover:text-white/70 hover:bg-white/5 hover:scale-105 active:scale-95"
                   }`}
               >
                 Timeline View
@@ -282,8 +282,8 @@ function TimelinePageContent() {
               <button
                 onClick={() => setViewMode("calendar")}
                 className={`px-4 md:px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${viewMode === "calendar"
-                  ? "bg-[#8b5cf6] text-white border border-[#b026ff]/50 shadow-md shadow-[#8b5cf6]/20"
-                  : "text-white/50 hover:text-white/70 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
+                  ? "bg-cyan-600 text-white border border-cyan-500/50 shadow-md shadow-cyan-600/20"
+                  : "text-white/50 hover:text-white/70 hover:bg-white/5 hover:scale-105 active:scale-95"
                   }`}
               >
                 Calendar View
@@ -293,10 +293,10 @@ function TimelinePageContent() {
         </div>
 
         {/* Program Filter */}
-        <div className="bg-[#1A1528]/40 backdrop-blur-sm rounded-xl border border-[#c084fc]/30 p-4 md:p-5 shadow-lg shadow-[#c084fc]/10">
+        <div className="bg-black/40 backdrop-blur-sm rounded-xl border border-cyan-500/30 p-4 md:p-5 shadow-lg shadow-cyan-500/10">
           <div className="flex flex-wrap items-center gap-4 md:gap-5">
             <div className="flex items-center gap-3">
-              <div className="w-0.5 h-7 bg-gradient-to-b from-[#c084fc] via-[#d8b4fe] to-[#c084fc] rounded-full shadow-[0_0_8px_rgba(192,132,252,0.5)]"></div>
+              <div className="w-0.5 h-7 bg-gradient-to-b from-cyan-500 via-cyan-300 to-cyan-500 rounded-full shadow-[0_0_8px_rgba(6,182,212,0.5)]"></div>
               <span className="text-white/80 text-sm md:text-base font-semibold tracking-wide">
                 Filter by Program:
               </span>
@@ -305,8 +305,8 @@ function TimelinePageContent() {
               <button
                 onClick={() => handleProgramFilter("all")}
                 className={`px-4 md:px-5 py-2 md:py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${selectedProgram === "all"
-                  ? "bg-[#8b5cf6] text-white shadow-lg shadow-[#8b5cf6]/30 border border-[#b026ff]/40 scale-105"
-                  : "bg-[#1A1528]/80 backdrop-blur-sm text-white/60 border border-white/20 hover:text-white hover:border-white/40 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
+                  ? "bg-cyan-600 text-white shadow-lg shadow-cyan-600/30 border border-cyan-500/40 scale-105"
+                  : "bg-black/40 backdrop-blur-sm text-white/60 border border-white/20 hover:text-white hover:border-white/40 hover:bg-white/5 hover:scale-105 active:scale-95"
                   }`}
               >
                 All Programs
@@ -316,8 +316,8 @@ function TimelinePageContent() {
                   key={program}
                   onClick={() => handleProgramFilter(program)}
                   className={`px-4 md:px-5 py-2 md:py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${selectedProgram === program
-                    ? "bg-[#8b5cf6] text-white shadow-lg shadow-[#8b5cf6]/30 border border-[#b026ff]/40 scale-105"
-                    : "bg-[#1A1528]/80 backdrop-blur-sm text-white/60 border border-white/20 hover:text-white hover:border-white/40 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
+                    ? "bg-cyan-600 text-white shadow-lg shadow-cyan-600/30 border border-cyan-500/40 scale-105"
+                    : "bg-black/40 backdrop-blur-sm text-white/60 border border-white/20 hover:text-white hover:border-white/40 hover:bg-white/5 hover:scale-105 active:scale-95"
                     }`}
                 >
                   {program}
@@ -336,7 +336,7 @@ function TimelinePageContent() {
 
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 md:py-32">
-            <div className="w-12 h-12 border-2 border-white/20 border-t-[#8b5cf6] rounded-full animate-spin mb-4 shadow-lg shadow-[#8b5cf6]/20" />
+            <div className="w-12 h-12 border-2 border-white/20 border-t-cyan-500 rounded-full animate-spin mb-4 shadow-lg shadow-cyan-500/20" />
             <p className="text-white/60 text-sm md:text-base font-medium">
               Loading timelines...
             </p>
@@ -355,7 +355,7 @@ export default function TimelinePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#0A0416] flex items-center justify-center">
+        <div className="min-h-screen bg-black flex items-center justify-center">
           <div className="w-12 h-12 border-2 border-white/20 border-t-white/40 rounded-full animate-spin" />
         </div>
       }

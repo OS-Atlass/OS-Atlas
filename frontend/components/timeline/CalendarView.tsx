@@ -37,10 +37,10 @@ const getProgramColor = (program: string) => {
       }
     default:
       return {
-        bg: "bg-[#b026ff]",
-        text: "text-[#b026ff]",
-        border: "border-[#b026ff]",
-        gradient: "from-[#b026ff] to-[#7c3aed]",
+        bg: "bg-cyan-500",
+        text: "text-cyan-500",
+        border: "border-cyan-500",
+        gradient: "from-cyan-500 to-cyan-600",
       }
   }
 }
@@ -151,9 +151,9 @@ export function CalendarView({ timelines }: CalendarViewProps) {
   const selectedDatePhases = selectedDate ? getPhasesForDate(selectedDate) : []
 
   return (
-    <div className="flex h-full bg-[#0A0416]/80 backdrop-blur-xl rounded-2xl overflow-hidden border border-[#b026ff]/20 shadow-xl">
+    <div className="flex h-full bg-black/40 backdrop-blur-xl rounded-2xl overflow-hidden border border-cyan-500/20 shadow-xl">
       {/* Sidebar */}
-      <div className="w-80 bg-[#1A1528]/60 backdrop-blur-xl border-r border-[#b026ff]/20 p-6 flex flex-col gap-8">
+      <div className="w-80 bg-black/40 backdrop-blur-xl border-r border-cyan-500/20 p-6 flex flex-col gap-8">
         {/* Sidebar Header */}
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold text-white">
@@ -162,7 +162,7 @@ export function CalendarView({ timelines }: CalendarViewProps) {
           </h2>
           <button
             onClick={() => setIsModalOpen(true)} // Placeholder for "Add Event"
-            className="w-8 h-8 rounded-full bg-gradient-to-r from-[#b026ff]/20 to-[#c084fc]/20 text-white flex items-center justify-center hover:from-[#b026ff]/30 hover:to-[#c084fc]/30 transition-colors border border-[#b026ff]/30"
+            className="w-8 h-8 rounded-full bg-gradient-to-r from-cyan-500/20 to-cyan-400/20 text-white flex items-center justify-center hover:from-cyan-500/30 hover:to-cyan-400/30 transition-colors border border-cyan-500/30"
           >
             <Plus className="w-5 h-5" />
           </button>
@@ -193,9 +193,9 @@ export function CalendarView({ timelines }: CalendarViewProps) {
                   key={idx}
                   className={`
                     aspect-square flex items-center justify-center text-xs rounded-full cursor-pointer transition-all
-                    ${!dayObj.day ? "opacity-0 pointer-events-none" : "hover:bg-[#b026ff]/20 text-white/80"}
-                    ${isTodayMini ? "bg-gradient-to-br from-[#b026ff] to-[#c084fc] text-white font-bold" : ""}
-                    ${isSelected && !isTodayMini ? "bg-[#b026ff]/20 text-white border border-[#c084fc]/30" : ""}
+                    ${!dayObj.day ? "opacity-0 pointer-events-none" : "hover:bg-cyan-500/20 text-white/80"}
+                    ${isTodayMini ? "bg-gradient-to-br from-cyan-500 to-cyan-400 text-white font-bold" : ""}
+                    ${isSelected && !isTodayMini ? "bg-cyan-500/20 text-white border border-cyan-400/30" : ""}
                   `}
                   onClick={() => dayObj.date && handleDateClick(dayObj.date)}
                 >
@@ -236,7 +236,7 @@ export function CalendarView({ timelines }: CalendarViewProps) {
                   <div key={idx} className="group">
                     <div className="flex items-center gap-2 mb-1">
                       <div
-                        className={`w-2 h-2 rounded-full ${program.program === "GSoC" ? "bg-[#FBBC04]" : program.program === "LFX" ? "bg-[#00A3E0]" : program.program === "SoB" ? "bg-[#FF9800]" : "bg-[#8B5CF6]"}`}
+                        className={`w-2 h-2 rounded-full ${program.program === "GSoC" ? "bg-[#FBBC04]" : program.program === "LFX" ? "bg-[#00A3E0]" : program.program === "SoB" ? "bg-[#FF9800]" : "bg-cyan-500"}`}
                       />
                       <span className="text-sm font-medium text-white">
                         {program.program}
@@ -263,9 +263,9 @@ export function CalendarView({ timelines }: CalendarViewProps) {
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col bg-[#0A0416]/60">
+      <div className="flex-1 flex flex-col bg-black/60">
         {/* Main Header */}
-        <div className="h-16 border-b border-[#b026ff]/20 flex items-center justify-between px-6 bg-[#1A1528]/40 backdrop-blur-sm">
+        <div className="h-16 border-b border-cyan-500/20 flex items-center justify-between px-6 bg-black/40 backdrop-blur-sm">
           <h2 className="text-lg font-bold text-white">
             {currentDate.toLocaleDateString("en-US", { month: "long" })}{" "}
             {currentDate.getFullYear()}
@@ -289,7 +289,7 @@ export function CalendarView({ timelines }: CalendarViewProps) {
         {/* Main Calendar Grid */}
         <div className="flex-1 flex flex-col overflow-hidden">
           {/* Days Header */}
-          <div className="grid grid-cols-7 border-b border-[#b026ff]/20 bg-[#1A1528]/60">
+          <div className="grid grid-cols-7 border-b border-cyan-500/20 bg-black/60">
             {["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"].map((day) => (
               <div
                 key={day}
@@ -323,10 +323,10 @@ export function CalendarView({ timelines }: CalendarViewProps) {
                     }
                   }}
                   className={`
-                    border-b border-r border-[#b026ff]/10 p-2 relative group transition-all duration-200 flex flex-col gap-1
-                    ${!dayObj.day ? "bg-[#0A0416]/40 pointer-events-none" : "cursor-pointer hover:bg-[#b026ff]/10"}
-                    ${dayObj.isWeekend ? "bg-[#1A1528]/10" : ""}
-                    ${isSelected ? "bg-[#b026ff]/20 border border-[#c084fc]/30" : ""}
+                    border-b border-r border-cyan-500/10 p-2 relative group transition-all duration-200 flex flex-col gap-1
+                    ${!dayObj.day ? "bg-black/40 pointer-events-none" : "cursor-pointer hover:bg-cyan-500/10"}
+                    ${dayObj.isWeekend ? "bg-white/5" : ""}
+                    ${isSelected ? "bg-cyan-500/20 border border-cyan-400/30" : ""}
                   `}
                 >
                   {dayObj.day && (
@@ -334,7 +334,7 @@ export function CalendarView({ timelines }: CalendarViewProps) {
                       <div
                         className={`
                         text-right text-sm font-medium mb-1
-                        ${isCurrentDay ? "text-[#b026ff] font-bold" : "text-white/40"}
+                        ${isCurrentDay ? "text-cyan-500 font-bold" : "text-white/40"}
                       `}
                       >
                         {dayObj.day}
@@ -346,14 +346,13 @@ export function CalendarView({ timelines }: CalendarViewProps) {
                             key={i}
                             className={`
                               px-1.5 py-0.5 rounded-[3px] text-[9px] font-semibold tracking-wide truncate
-                              ${
-                                item.program === "GSoC"
-                                  ? "bg-gradient-to-r from-[#b026ff] to-[#c084fc] text-white"
-                                  : item.program === "LFX"
-                                    ? "bg-gradient-to-r from-[#c084fc] to-[#b026ff] text-white"
-                                    : item.program === "SoB"
-                                      ? "bg-gradient-to-r from-[#8b5cf6] to-[#c084fc] text-white"
-                                      : "bg-gradient-to-r from-[#b026ff] to-[#d8b4fe] text-white"
+                              ${item.program === "GSoC"
+                                ? "bg-gradient-to-r from-[#b026ff] to-[#c084fc] text-white"
+                                : item.program === "LFX"
+                                  ? "bg-gradient-to-r from-[#c084fc] to-[#b026ff] text-white"
+                                  : item.program === "SoB"
+                                    ? "bg-gradient-to-r from-[#8b5cf6] to-[#c084fc] text-white"
+                                    : "bg-gradient-to-r from-cyan-500 to-cyan-400 text-white"
                               }
                             `}
                             title={`${item.program}: ${item.phase.name}`}
@@ -383,7 +382,7 @@ export function CalendarView({ timelines }: CalendarViewProps) {
             className="absolute inset-0"
             onClick={() => setIsModalOpen(false)}
           />
-          <div className="bg-[#1A1528] border border-[#b026ff]/30 rounded-2xl p-6 max-w-md w-full shadow-2xl relative z-10 animate-in fade-in zoom-in duration-200 backdrop-blur-xl">
+          <div className="bg-black border border-cyan-500/30 rounded-2xl p-6 max-w-md w-full shadow-2xl relative z-10 animate-in fade-in zoom-in duration-200 backdrop-blur-xl">
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h3 className="text-2xl font-bold text-white mb-1">
@@ -412,19 +411,19 @@ export function CalendarView({ timelines }: CalendarViewProps) {
                 selectedDatePhases.map((phase, idx) => (
                   <div
                     key={idx}
-                    className="bg-[#1A1528]/60 rounded-xl p-4 border border-[#b026ff]/20 hover:border-[#c084fc]/40 transition-colors group"
+                    className="bg-black/60 rounded-xl p-4 border border-cyan-500/20 hover:border-cyan-400/40 transition-colors group"
                   >
                     <div className="flex items-center justify-between mb-3">
                       <span
-                        className={`px-2 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-gradient-to-r from-[#b026ff] to-[#c084fc] text-white`}
+                        className={`px-2 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-gradient-to-r from-cyan-500 to-cyan-400 text-white`}
                       >
                         {phase.program}
                       </span>
-                      <span className="text-xs text-white/40 font-mono group-hover:text-[#c084fc] transition-colors">
+                      <span className="text-xs text-white/40 font-mono group-hover:text-cyan-400 transition-colors">
                         {phase.phase.start_date.split("T")[0]}
                       </span>
                     </div>
-                    <h4 className="text-white font-semibold mb-2 group-hover:text-[#c084fc] transition-colors">
+                    <h4 className="text-white font-semibold mb-2 group-hover:text-cyan-400 transition-colors">
                       {phase.phase.name}
                     </h4>
                     <p className="text-sm text-white/60 leading-relaxed">
@@ -436,7 +435,7 @@ export function CalendarView({ timelines }: CalendarViewProps) {
                         href={phase.timeline.application_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs text-[#b026ff] hover:text-[#b026ff]/80 mt-2 transition-colors"
+                        className="inline-flex items-center gap-1 text-xs text-cyan-500 hover:text-cyan-400 mt-2 transition-colors"
                       >
                         View Application <ExternalLink className="w-3 h-3" />
                       </a>
