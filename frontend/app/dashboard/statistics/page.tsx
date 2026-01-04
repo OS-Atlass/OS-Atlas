@@ -196,17 +196,16 @@ const CHART_COLORS = {
   lfx: "#00A3E0", // LFX Blue
   sob: "#F7931A", // Bitcoin Orange
   esoc: "#8B5CF6", // Purple
-  total: "#b026ff", // Neon Purple
+  total: "#00b9da", // Cyan
   gradient: {
-    start: "#b026ff",
-    end: "#7c3aed",
+    start: "#00b9da",
+    end: "#005f70",
   },
 }
 
 // Technology colors for multi-line chart
 const TECH_COLORS = [
-  "#b026ff",
-  "#26efff",
+  "#00b9da",
   "#22c55e",
   "#f59e0b",
   "#ef4444",
@@ -215,6 +214,7 @@ const TECH_COLORS = [
   "#6366f1",
   "#3b82f6",
   "#06b6d4",
+  "#14b8a6",
 ]
 
 export default function StatisticsPage() {
@@ -520,14 +520,14 @@ export default function StatisticsPage() {
   )
 
   return (
-    <div className="min-h-screen bg-[#0A0416] p-4 md:p-8 font-sans text-white selection:bg-[#b026ff]/30 overflow-x-hidden">
+    <div className="min-h-screen bg-black p-4 md:p-8 font-sans text-white selection:bg-cyan-500/30 overflow-x-hidden">
       <div className="max-w-[1600px] mx-auto space-y-8">
         {/* Header Section */}
         <div className="relative mb-8">
           <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
             <div>
               <h1 className="text-3xl font-bold mb-2">
-                <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-white via-cyan-500 to-white bg-clip-text text-transparent">
                   Statistics & Archive
                 </span>
               </h1>
@@ -538,26 +538,26 @@ export default function StatisticsPage() {
             </div>
 
             {/* Filters Control Bar */}
-            <div className="flex items-center gap-3 bg-[#1A1528]/80 backdrop-blur-xl p-1.5 rounded-2xl border border-white/10 shadow-xl">
+            <div className="flex items-center gap-3 bg-black/40 backdrop-blur-xl p-1.5 rounded-2xl border border-white/10 shadow-xl">
               <div className="relative group">
                 <select
                   value={selectedProgram}
                   onChange={(e) => setSelectedProgram(e.target.value)}
                   className="appearance-none bg-transparent text-white text-sm font-medium px-4 py-2.5 pr-8 rounded-xl outline-none cursor-pointer hover:bg-white/5 transition-colors"
                 >
-                  <option value="" className="bg-[#1A1528]">
+                  <option value="" className="bg-black">
                     All Programs
                   </option>
-                  <option value="GSoC" className="bg-[#1A1528]">
+                  <option value="GSoC" className="bg-black">
                     GSoC
                   </option>
-                  <option value="LFX" className="bg-[#1A1528]">
+                  <option value="LFX" className="bg-black">
                     LFX
                   </option>
-                  <option value="SoB" className="bg-[#1A1528]">
+                  <option value="SoB" className="bg-black">
                     SoB
                   </option>
-                  <option value="ESoC" className="bg-[#1A1528]">
+                  <option value="ESoC" className="bg-black">
                     ESoC
                   </option>
                 </select>
@@ -576,11 +576,11 @@ export default function StatisticsPage() {
                   }
                   className="appearance-none bg-transparent text-white text-sm font-medium px-4 py-2.5 pr-8 rounded-xl outline-none cursor-pointer hover:bg-white/5 transition-colors"
                 >
-                  <option value="" className="bg-[#1A1528]">
+                  <option value="" className="bg-black">
                     All Years
                   </option>
                   {[2025, 2024, 2023, 2022, 2021, 2020].map((year) => (
-                    <option key={year} value={year} className="bg-[#1A1528]">
+                    <option key={year} value={year} className="bg-black">
                       {year}
                     </option>
                   ))}
@@ -621,25 +621,25 @@ export default function StatisticsPage() {
 
         {loading && !stats ? (
           <div className="flex flex-col items-center justify-center py-20">
-            <div className="w-12 h-12 border-2 border-[#b026ff] border-t-transparent rounded-full animate-spin mb-4" />
+            <div className="w-12 h-12 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin mb-4" />
             <p className="text-white/60">Loading statistics...</p>
           </div>
         ) : stats ? (
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 animate-in fade-in slide-in-from-bottom-8 duration-700">
             {/* Total Participation Chart */}
             <div className="col-span-12 lg:col-span-8">
-              <div className="bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-3xl p-6 h-[450px] relative overflow-hidden group hover:border-white/10 transition-all">
+              <div className="bg-black/40 backdrop-blur-xl border border-white/5 rounded-3xl p-6 h-[450px] relative overflow-hidden group hover:border-white/10 transition-all">
                 <div className="flex items-center justify-between mb-6">
                   <div>
                     <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                      <TrendingUp className="w-5 h-5 text-[#b026ff]" />
+                      <TrendingUp className="w-5 h-5 text-cyan-500" />
                       Total Participation
                     </h2>
                     <p className="text-sm text-white/40">
                       Overall trend in open-source program availability
                     </p>
                   </div>
-                  <div className="flex items-center gap-2 bg-[#0A0416] p-1 rounded-lg border border-white/10">
+                  <div className="flex items-center gap-2 bg-black p-1 rounded-lg border border-white/10">
                     <button
                       onClick={() => setChartType("line")}
                       className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${chartType === "line" ? "bg-white/10 text-white" : "text-white/40 hover:text-white"}`}
@@ -693,7 +693,7 @@ export default function StatisticsPage() {
                         />
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: "#1A1528",
+                            backgroundColor: "#000000",
                             border: "1px solid rgba(255,255,255,0.1)",
                             borderRadius: "12px",
                             boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
@@ -763,7 +763,7 @@ export default function StatisticsPage() {
                         />
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: "#1A1528",
+                            backgroundColor: "#000000",
                             border: "1px solid rgba(255,255,255,0.1)",
                             borderRadius: "12px",
                             boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
@@ -787,11 +787,11 @@ export default function StatisticsPage() {
 
             {/* Program Breakdown Chart */}
             <div className="col-span-12 lg:col-span-4">
-              <div className="bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-3xl p-6 h-[450px] relative overflow-hidden group hover:border-white/10 transition-all">
+              <div className="bg-black/40 backdrop-blur-xl border border-white/5 rounded-3xl p-6 h-[450px] relative overflow-hidden group hover:border-white/10 transition-all">
                 <div className="flex items-center justify-between mb-6">
                   <div>
                     <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                      <BarChart3 className="w-5 h-5 text-[#26efff]" />
+                      <BarChart3 className="w-5 h-5 text-cyan-500" />
                       Program Breakdown
                     </h2>
                     <p className="text-sm text-white/40">Composition by year</p>
@@ -800,7 +800,7 @@ export default function StatisticsPage() {
                     onClick={() =>
                       downloadCSV(chartData, "program-breakdown.csv")
                     }
-                    className="p-2 rounded-lg bg-[#0A0416] border border-white/10 text-white/40 hover:text-white transition-colors"
+                    className="p-2 rounded-lg bg-black border border-white/10 text-white/40 hover:text-white transition-colors"
                   >
                     <Download className="w-3 h-3" />
                   </button>
@@ -835,7 +835,7 @@ export default function StatisticsPage() {
                       />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "#1A1528",
+                          backgroundColor: "#000000",
                           border: "1px solid rgba(255,255,255,0.1)",
                           borderRadius: "12px",
                           boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
@@ -881,11 +881,11 @@ export default function StatisticsPage() {
 
             {/* Technology Composition */}
             <div className="col-span-12 lg:col-span-6">
-              <div className="bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-3xl p-6 h-[500px] relative overflow-hidden group hover:border-white/10 transition-all">
+              <div className="bg-black/40 backdrop-blur-xl border border-white/5 rounded-3xl p-6 h-[500px] relative overflow-hidden group hover:border-white/10 transition-all">
                 <div className="flex items-center justify-between mb-6">
                   <div>
                     <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                      <PieChartIcon className="w-5 h-5 text-[#b026ff]" />
+                      <PieChartIcon className="w-5 h-5 text-cyan-500" />
                       Tech Composition
                       {selectedYear && (
                         <span className="text-white/40 text-sm font-normal ml-2">
@@ -897,7 +897,7 @@ export default function StatisticsPage() {
                       Proportion of technologies
                     </p>
                   </div>
-                  <div className="flex items-center gap-2 bg-[#0A0416] p-1 rounded-lg border border-white/10">
+                  <div className="flex items-center gap-2 bg-black p-1 rounded-lg border border-white/10">
                     <button
                       onClick={() => setTechChartType("pie")}
                       className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${techChartType === "pie" ? "bg-white/10 text-white" : "text-white/40 hover:text-white"}`}
@@ -947,7 +947,7 @@ export default function StatisticsPage() {
                         </Pie>
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: "#1A1528",
+                            backgroundColor: "#000000",
                             border: "1px solid rgba(255,255,255,0.1)",
                             borderRadius: "12px",
                             boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
@@ -984,11 +984,11 @@ export default function StatisticsPage() {
 
             {/* Popular Technologies List */}
             <div className="col-span-12 lg:col-span-6">
-              <div className="bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-3xl p-6 h-[500px] relative overflow-hidden group hover:border-white/10 transition-all flex flex-col">
+              <div className="bg-black/40 backdrop-blur-xl border border-white/5 rounded-3xl p-6 h-[500px] relative overflow-hidden group hover:border-white/10 transition-all flex flex-col">
                 <div className="flex items-center justify-between mb-6">
                   <div>
                     <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                      <Code className="w-5 h-5 text-[#26efff]" />
+                      <Code className="w-5 h-5 text-cyan-500" />
                       Popular Technologies
                     </h2>
                     <p className="text-sm text-white/40">Top ranked by usage</p>
@@ -1004,7 +1004,7 @@ export default function StatisticsPage() {
                         "popular-technologies.csv"
                       )
                     }
-                    className="p-2 rounded-lg bg-[#0A0416] border border-white/10 text-white/40 hover:text-white transition-colors"
+                    className="p-2 rounded-lg bg-black border border-white/10 text-white/40 hover:text-white transition-colors"
                   >
                     <Download className="w-3 h-3" />
                   </button>
@@ -1022,20 +1022,20 @@ export default function StatisticsPage() {
                           tech: item.technology,
                         })
                       }}
-                      className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 hover:border-[#b026ff]/30 transition-all cursor-pointer group/item"
+                      className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 hover:border-cyan-500/30 transition-all cursor-pointer group/item"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold text-white/60 group-hover/item:bg-[#b026ff] group-hover/item:text-white transition-colors">
+                        <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold text-white/60 group-hover/item:bg-cyan-500 group-hover/item:text-white transition-colors">
                           {idx + 1}
                         </div>
-                        <span className="font-medium text-white group-hover/item:text-[#b026ff] transition-colors">
+                        <span className="font-medium text-white group-hover/item:text-cyan-500 transition-colors">
                           {item.technology}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
                         <div className="h-1.5 w-16 bg-white/10 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-[#b026ff]"
+                            className="h-full bg-cyan-500"
                             style={{
                               width: `${(item.count / stats.popularTechnologies[0].count) * 100}%`,
                             }}
@@ -1054,11 +1054,11 @@ export default function StatisticsPage() {
             {/* Technology Growth Chart (Conditional) */}
             {selectedTechnology && stats.technologyGrowth && (
               <div className="col-span-12">
-                <div className="bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-3xl p-6 h-[400px] relative overflow-hidden group hover:border-white/10 transition-all">
+                <div className="bg-black/40 backdrop-blur-xl border border-white/5 rounded-3xl p-6 h-[400px] relative overflow-hidden group hover:border-white/10 transition-all">
                   <div className="flex items-center justify-between mb-6">
                     <div>
                       <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                        <TrendingUp className="w-5 h-5 text-[#b026ff]" />
+                        <TrendingUp className="w-5 h-5 text-cyan-500" />
                         Growth of &quot;{selectedTechnology}&quot;
                       </h2>
                       <p className="text-sm text-white/40">
@@ -1075,7 +1075,7 @@ export default function StatisticsPage() {
                           `growth-${selectedTechnology}.csv`
                         )
                       }
-                      className="p-2 rounded-lg bg-[#0A0416] border border-white/10 text-white/40 hover:text-white transition-colors"
+                      className="p-2 rounded-lg bg-black border border-white/10 text-white/40 hover:text-white transition-colors"
                     >
                       <Download className="w-3 h-3" />
                     </button>
@@ -1138,7 +1138,7 @@ export default function StatisticsPage() {
                           />
                           <Tooltip
                             contentStyle={{
-                              backgroundColor: "#1A1528",
+                              backgroundColor: "#000000",
                               border: "1px solid rgba(255,255,255,0.1)",
                               borderRadius: "12px",
                               boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
