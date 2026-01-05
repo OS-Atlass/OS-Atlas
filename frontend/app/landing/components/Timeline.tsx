@@ -423,13 +423,24 @@ export default function Timeline() {
   const [timelines, setTimelines] = useState<ProgramTimeline[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedYear, setSelectedYear] = useState<number>(2025)
+  const [selectedProgram, setSelectedProgram] = useState<string | null>(null)
 
   useEffect(() => {
     const loadTimelines = async () => {
       try {
         setLoading(true)
         const data = await fetchTimelines({ year: selectedYear })
-        setTimelines(data.timelines || [])
+        const fetchedTimelines = data.timelines || []
+        setTimelines(fetchedTimelines)
+
+        if (fetchedTimelines.length > 0) {
+          setSelectedProgram((prev) => {
+            const exists = fetchedTimelines.some((t) => t.program === prev)
+            return exists ? prev : fetchedTimelines[0].program
+          })
+        } else {
+          setSelectedProgram(null)
+        }
       } catch (err) {
         console.error("Error loading timelines:", err)
       } finally {
@@ -439,6 +450,10 @@ export default function Timeline() {
 
     loadTimelines()
   }, [selectedYear])
+
+  const displayedTimelines = timelines.filter(
+    (t) => t.program === selectedProgram
+  )
 
   return (
     <section className="py-24 relative">
@@ -475,6 +490,52 @@ export default function Timeline() {
           </div>
         </div>
 
+        {/* Program Selector */}
+        {!loading && timelines.length > 0 && (
+          <div className="flex justify-center mb-12">
+            <div className="inline-flex items-center p-2 gap-6 bg-zinc-900/80 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl">
+              {timelines.map((t) => {
+                const isSelected = selectedProgram === t.program
+                return (
+                  <button
+                    key={t.program}
+                    onClick={() => setSelectedProgram(t.program)}
+                    title={t.program}
+                    className={`
+                      relative flex items-center justify-center p-3 rounded-xl transition-all duration-300
+                      ${
+                        isSelected
+                          ? "bg-zinc-800 shadow-xl ring-1 ring-white/10 translate-y-[1px]"
+                          : "hover:bg-white/5"
+                      }
+                    `}
+                  >
+                    {getProgramLogo(t.program) && (
+                      <div
+                        className={`relative w-6 h-6 transition-all duration-300 ${
+                          isSelected
+                            ? "opacity-100 scale-110 rotate-0"
+                            : "opacity-40 grayscale scale-100"
+                        }`}
+                      >
+                        <Image
+                          src={getProgramLogo(t.program)}
+                          alt={`${t.program} logo`}
+                          width={24}
+                          height={24}
+                          className="object-contain w-full h-full"
+                        />
+                      </div>
+                    )}
+
+                    {/* Active Indicator Dot removed */}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
+
         {loading ? (
           <div className="h-96 flex flex-col items-center justify-center gap-4 border border-dashed border-zinc-800 rounded-3xl bg-zinc-900/20">
             <div className="w-10 h-10 border-4 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin" />
@@ -483,7 +544,7 @@ export default function Timeline() {
             </p>
           </div>
         ) : (
-          <GanttChart timelines={timelines} year={selectedYear} />
+          <GanttChart timelines={displayedTimelines} year={selectedYear} />
         )}
       </div>
     </section>
