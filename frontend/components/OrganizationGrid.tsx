@@ -2,6 +2,7 @@
 
 import { memo } from "react"
 import { Organization } from "@/lib/api"
+import OrganizationListItem from "./OrganizationListItem"
 import OrganizationCard from "./OrganizationCard"
 
 interface OrganizationGridProps {
@@ -10,6 +11,7 @@ interface OrganizationGridProps {
   selectedForCompare?: Set<string>
   sidebarCollapsed?: boolean
   showWishlist?: boolean
+  viewMode?: "grid" | "list"
 }
 
 const OrganizationGrid = memo(function OrganizationGrid({
@@ -18,6 +20,7 @@ const OrganizationGrid = memo(function OrganizationGrid({
   selectedForCompare,
   sidebarCollapsed = false,
   showWishlist = true,
+  viewMode = "grid",
 }: OrganizationGridProps) {
   if (organizations.length === 0) {
     return (
@@ -28,6 +31,22 @@ const OrganizationGrid = memo(function OrganizationGrid({
         <p className="text-white/40 text-sm mt-2">
           Try adjusting your search or filter criteria.
         </p>
+      </div>
+    )
+  }
+
+  if (viewMode === "list") {
+    return (
+      <div className="flex flex-col gap-3">
+        {organizations.map((org) => (
+          <OrganizationListItem
+            key={org._id}
+            organization={org}
+            onCompareToggle={onCompareToggle}
+            isSelected={selectedForCompare?.has(org.slug)}
+            showWishlist={showWishlist}
+          />
+        ))}
       </div>
     )
   }
@@ -44,7 +63,7 @@ const OrganizationGrid = memo(function OrganizationGrid({
           key={org._id}
           organization={org}
           onCompareToggle={onCompareToggle}
-          isSelected={selectedForCompare?.has(org._id)}
+          isSelected={selectedForCompare?.has(org.slug)}
           showWishlist={showWishlist}
           priority={index < 6} // Prioritize first 6 cards (above the fold)
         />

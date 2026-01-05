@@ -3,6 +3,7 @@
 import { useState, useEffect, Suspense, useRef } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { AlertCircle } from "lucide-react"
+import { SidebarTrigger } from "@/components/ui/sidebar"
 import { fetchTimelines, ProgramTimeline } from "@/lib/api"
 
 import { CalendarView } from "@/components/timeline/CalendarView"
@@ -256,16 +257,19 @@ function TimelinePageContent() {
         {/* Header Section */}
         <div className="relative mb-8 md:mb-12">
           <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 md:gap-6">
-            <div className="flex-1">
-              <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-3">
-                <span className="bg-gradient-to-r from-white via-cyan-500 to-white bg-clip-text text-transparent">
-                  Program Timeline
-                </span>
-              </h1>
-              <p className="text-white/70 text-sm md:text-base max-w-2xl leading-relaxed">
-                Track application periods, proposal deadlines, and coding phases
-                for all mentorship programs in one place.
-              </p>
+            <div className="flex-1 flex items-start gap-4">
+              <SidebarTrigger className="mt-1 text-zinc-400 hover:text-white transition-colors" />
+              <div>
+                <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-3">
+                  <span className="bg-gradient-to-r from-white via-cyan-500 to-white bg-clip-text text-transparent">
+                    Program Timeline
+                  </span>
+                </h1>
+                <p className="text-white/70 text-sm md:text-base max-w-2xl leading-relaxed">
+                  Track application periods, proposal deadlines, and coding phases
+                  for all mentorship programs in one place.
+                </p>
+              </div>
             </div>
 
             {/* View Switcher */}

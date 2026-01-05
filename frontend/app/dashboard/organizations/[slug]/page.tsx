@@ -4,7 +4,7 @@ import React, { useEffect, useState, useMemo } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, Github, ExternalLink, Users, Code2 } from "lucide-react"
 import {
   Bar,
   BarChart,
@@ -13,7 +13,10 @@ import {
   CartesianGrid,
   XAxis,
   YAxis,
+  ResponsiveContainer,
+  Tooltip,
 } from "recharts"
+import { motion } from "framer-motion"
 import {
   fetchOrganizationBySlug,
   Organization,
@@ -27,22 +30,14 @@ import {
 } from "@/lib/individualOrgPrefetch"
 import SuggestEditButton from "@/components/SuggestEditButton"
 import WishlistButton from "@/components/WishlistButton"
-import { normalizeCategoryName } from "@/lib/categoryUtils"
-import { normalizeTopicName } from "@/lib/topicUtils"
-import { normalizeTechnologyName } from "@/lib/technologyUtils"
-import { getTechnologyLogo } from "@/lib/technologyLogos"
-import {
-  ChartConfig,
-  ChartContainer,
-  ChartTooltip,
-} from "@/components/ui/chart"
+import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+import { useSidebar } from "@/components/ui/sidebar"
 
 // Helper function to extract GitHub URL
 function extractGitHubUrl(url: string): string | null {
   if (!url) return null
-  // Check if URL is already a GitHub URL
   if (url.includes("github.com")) {
-    // Normalize GitHub URL
     const match = url.match(/github\.com[/:]([^/]+)\/([^/]+)/)
     if (match) {
       return `https://github.com/${match[1]}/${match[2]}`
@@ -52,39 +47,47 @@ function extractGitHubUrl(url: string): string | null {
   return null
 }
 
-// Helper function to get program color
-function getProgramColor(program: string) {
-  switch (program) {
-    case "GSoC":
-      return "bg-blue-500/20 text-blue-300 border-blue-500/50"
-    case "LFX":
-      return "bg-purple-500/20 text-purple-300 border-purple-500/50"
-    case "SoB":
-      return "bg-orange-500/20 text-orange-300 border-orange-500/50"
-    case "ESoC":
-      return "bg-green-500/20 text-green-300 border-green-500/50"
-    default:
-      return "bg-[#8A6FA0]/20 text-white/70 border-[#8A6FA0]/30"
+// Organization Logo Component with Fallback
+function OrganizationLogo({
+  url,
+  name,
+  size = "sm"
+}: {
+  url?: string | null
+  name: string
+  size?: "sm" | "lg"
+}) {
+  const [error, setError] = useState(false)
+
+  if (url && !error) {
+    return (
+      <Image
+        src={url}
+        alt={name}
+        fill
+        className="object-contain p-1"
+        onError={() => setError(true)}
+        unoptimized
+      />
+    )
   }
+
+  return (
+    <span className={cn(
+      "font-black text-zinc-700",
+      size === "lg" ? "text-2xl" : "text-[10px]"
+    )}>
+      {name.substring(0, 2).toUpperCase()}
+    </span>
+  )
 }
 
 // Modern Advanced Chart Component
 function ProjectsChart({ organization }: { organization: Organization }) {
   const [chartType, setChartType] = React.useState<"bar" | "area">("bar")
 
-  // Collect all projects per year with program breakdown
   const chartData = useMemo(() => {
-    const yearDataMap: Record<
-      number,
-      {
-        year: number
-        total: number
-        GSoC?: number
-        LFX?: number
-        SoB?: number
-        ESoC?: number
-      }
-    > = {}
+    const yearDataMap: Record<number, { year: number; total: number }> = {}
 
     organization.participation.forEach((participation) => {
       if (participation.yearData) {
@@ -94,9 +97,6 @@ function ProjectsChart({ organization }: { organization: Organization }) {
             yearDataMap[yearNum] = { year: yearNum, total: 0 }
           }
           yearDataMap[yearNum].total += data.num_projects
-          yearDataMap[yearNum][
-            participation.program as "GSoC" | "LFX" | "SoB" | "ESoC"
-          ] = data.num_projects
         })
       }
     })
@@ -106,241 +106,165 @@ function ProjectsChart({ organization }: { organization: Organization }) {
       .map((item) => ({
         year: item.year.toString(),
         total: item.total,
-        ...(item.GSoC && { GSoC: item.GSoC }),
-        ...(item.LFX && { LFX: item.LFX }),
-        ...(item.SoB && { SoB: item.SoB }),
-        ...(item.ESoC && { ESoC: item.ESoC }),
       }))
   }, [organization])
 
-  const chartConfig = {
-    total: {
-      label: "Total Projects",
-      color: "#14b8a6", // teal-600
-    },
-    GSoC: {
-      label: "GSoC",
-      color: "#3b82f6", // blue-500
-    },
-    LFX: {
-      label: "LFX",
-      color: "#a855f7", // purple-500
-    },
-    SoB: {
-      label: "SoB",
-      color: "#f97316", // orange-500
-    },
-    ESoC: {
-      label: "ESoC",
-      color: "#22c55e", // green-500
-    },
-  } satisfies ChartConfig
-
   if (chartData.length === 0) {
     return (
-      <div className="text-center py-8 text-white/50">
+      <div className="text-center py-12 text-zinc-500">
         <p>No project data available yet.</p>
       </div>
     )
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">
-          Completed Projects Over Time
+    <div className="space-y-6 h-full flex flex-col">
+      <div className="flex items-center justify-between shrink-0">
+        <h3 className="text-lg font-bold text-white">
+          Completed Projects
         </h3>
-        <div className="flex gap-2">
+        <div className="flex bg-zinc-900/50 rounded-lg p-1 border border-zinc-800">
           <button
             onClick={() => setChartType("bar")}
-            className={`px-2 py-1 text-xs rounded transition-colors ${
+            className={cn(
+              "px-3 py-1.5 text-xs font-medium rounded-md transition-all",
               chartType === "bar"
-                ? "bg-teal-600 text-white"
-                : "bg-[#271E37]/60 text-white/70 hover:text-white hover:bg-[#8A6FA0]/20"
-            }`}
+                ? "bg-cyan-500 text-black shadow-lg shadow-cyan-500/20"
+                : "text-zinc-400 hover:text-white"
+            )}
           >
             Bar
           </button>
           <button
             onClick={() => setChartType("area")}
-            className={`px-2 py-1 text-xs rounded transition-colors ${
+            className={cn(
+              "px-3 py-1.5 text-xs font-medium rounded-md transition-all",
               chartType === "area"
-                ? "bg-teal-600 text-white"
-                : "bg-[#271E37]/60 text-white/70 hover:text-white hover:bg-[#8A6FA0]/20"
-            }`}
+                ? "bg-cyan-500 text-black shadow-lg shadow-cyan-500/20"
+                : "text-zinc-400 hover:text-white"
+            )}
           >
             Area
           </button>
         </div>
       </div>
-      <ChartContainer
-        config={chartConfig}
-        className="h-[280px] w-full [&_.recharts-bar-rectangle]:transition-all [&_.recharts-bar-rectangle]:duration-200 [&_.recharts-bar-rectangle:hover]:opacity-80 [&_.recharts-bar-rectangle:hover]:brightness-110"
-      >
-        {chartType === "bar" ? (
-          <BarChart data={chartData} barCategoryGap="20%">
-            <defs>
-              <linearGradient id="fillTotal" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#14b8a6" stopOpacity={1} />
-                <stop offset="95%" stopColor="#14b8a6" stopOpacity={0.3} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid
-              strokeDasharray="3 3"
-              stroke="rgba(138, 111, 160, 0.2)"
-              vertical={false}
-            />
-            <XAxis
-              dataKey="year"
-              tickLine={false}
-              axisLine={false}
-              tick={{ fill: "rgba(255, 255, 255, 0.7)", fontSize: 12 }}
-              tickMargin={8}
-            />
-            <YAxis
-              tickLine={false}
-              axisLine={false}
-              tick={{ fill: "rgba(255, 255, 255, 0.7)", fontSize: 12 }}
-              tickMargin={8}
-            />
-            <ChartTooltip
-              content={({ active, payload, label }) => {
-                if (!active || !payload?.length) return null
-                return (
-                  <div className="rounded-lg border border-[#8A6FA0]/30 bg-[#271E37]/95 backdrop-blur-md p-3 shadow-lg">
-                    <p className="text-sm font-semibold text-white mb-2">
-                      {label}
-                    </p>
-                    {payload.map((entry, index) => (
-                      <div
-                        key={index}
-                        className="flex items-center gap-2 text-xs"
-                        style={{ color: entry.color }}
-                      >
-                        <div
-                          className="w-2 h-2 rounded-full"
-                          style={{ backgroundColor: entry.color }}
-                        />
-                        <span className="text-white/70">
-                          {entry.name === "total"
-                            ? "Total"
-                            : entry.name === "GSoC"
-                              ? "GSoC"
-                              : entry.name === "LFX"
-                                ? "LFX"
-                                : entry.name === "SoB"
-                                  ? "SoB"
-                                  : "ESoC"}
-                          :
-                        </span>
-                        <span className="font-semibold text-white">
-                          {entry.value}
+
+      <div className="flex-1 w-full min-h-[250px]">
+        <ResponsiveContainer width="100%" height="100%">
+          {chartType === "bar" ? (
+            <BarChart data={chartData} barCategoryGap="20%">
+              <defs>
+                <linearGradient id="fillTotal" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#06b6d4" stopOpacity={1} />
+                  <stop offset="95%" stopColor="#06b6d4" stopOpacity={0.3} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="rgba(255, 255, 255, 0.05)"
+                vertical={false}
+              />
+              <XAxis
+                dataKey="year"
+                tickLine={false}
+                axisLine={false}
+                tick={{ fill: "#a1a1aa", fontSize: 11 }}
+                tickMargin={10}
+              />
+              <YAxis
+                tickLine={false}
+                axisLine={false}
+                tick={{ fill: "#a1a1aa", fontSize: 11 }}
+                tickMargin={10}
+              />
+              <Tooltip
+                cursor={{ fill: "rgba(6, 182, 212, 0.1)", radius: 8 }}
+                content={({ active, payload, label }) => {
+                  if (!active || !payload?.length) return null
+                  return (
+                    <div className="rounded-xl border border-zinc-800 bg-black/90 backdrop-blur-xl p-3 shadow-2xl">
+                      <p className="text-sm font-bold text-white mb-1">
+                        {label}
+                      </p>
+                      <div className="flex items-center gap-2 text-xs">
+                        <div className="w-2 h-2 rounded-full bg-cyan-500" />
+                        <span className="text-zinc-400">Projects:</span>
+                        <span className="font-bold text-cyan-400">
+                          {payload[0].value}
                         </span>
                       </div>
-                    ))}
-                  </div>
-                )
-              }}
-              cursor={{
-                fill: "rgba(20, 184, 166, 0.15)",
-                stroke: "#14b8a6",
-                strokeWidth: 2,
-                radius: 8,
-              }}
-            />
-            <Bar
-              dataKey="total"
-              fill="url(#fillTotal)"
-              radius={[8, 8, 0, 0]}
-              stroke="#14b8a6"
-              strokeWidth={2}
-              maxBarSize={50}
-              style={{
-                cursor: "pointer",
-              }}
-            />
-          </BarChart>
-        ) : (
-          <AreaChart data={chartData}>
-            <defs>
-              <linearGradient id="fillAreaTotal" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#14b8a6" stopOpacity={0.8} />
-                <stop offset="95%" stopColor="#14b8a6" stopOpacity={0.1} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid
-              strokeDasharray="3 3"
-              stroke="rgba(138, 111, 160, 0.2)"
-              vertical={false}
-            />
-            <XAxis
-              dataKey="year"
-              tickLine={false}
-              axisLine={false}
-              tick={{ fill: "rgba(255, 255, 255, 0.7)", fontSize: 12 }}
-              tickMargin={8}
-            />
-            <YAxis
-              tickLine={false}
-              axisLine={false}
-              tick={{ fill: "rgba(255, 255, 255, 0.7)", fontSize: 12 }}
-              tickMargin={8}
-            />
-            <ChartTooltip
-              content={({ active, payload, label }) => {
-                if (!active || !payload?.length) return null
-                return (
-                  <div className="rounded-lg border border-[#8A6FA0]/30 bg-[#271E37]/95 backdrop-blur-md p-3 shadow-lg">
-                    <p className="text-sm font-semibold text-white mb-2">
-                      {label}
-                    </p>
-                    {payload.map((entry, index) => (
-                      <div
-                        key={index}
-                        className="flex items-center gap-2 text-xs"
-                        style={{ color: entry.color }}
-                      >
-                        <div
-                          className="w-2 h-2 rounded-full"
-                          style={{ backgroundColor: entry.color }}
-                        />
-                        <span className="text-white/70">
-                          {entry.name === "total"
-                            ? "Total"
-                            : entry.name === "GSoC"
-                              ? "GSoC"
-                              : entry.name === "LFX"
-                                ? "LFX"
-                                : entry.name === "SoB"
-                                  ? "SoB"
-                                  : "ESoC"}
-                          :
-                        </span>
-                        <span className="font-semibold text-white">
-                          {entry.value}
+                    </div>
+                  )
+                }}
+              />
+              <Bar
+                dataKey="total"
+                fill="url(#fillTotal)"
+                radius={[6, 6, 0, 0]}
+                maxBarSize={40}
+              />
+            </BarChart>
+          ) : (
+            <AreaChart data={chartData}>
+              <defs>
+                <linearGradient id="fillAreaTotal" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.5} />
+                  <stop offset="95%" stopColor="#06b6d4" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="rgba(255, 255, 255, 0.05)"
+                vertical={false}
+              />
+              <XAxis
+                dataKey="year"
+                tickLine={false}
+                axisLine={false}
+                tick={{ fill: "#a1a1aa", fontSize: 11 }}
+                tickMargin={10}
+              />
+              <YAxis
+                tickLine={false}
+                axisLine={false}
+                tick={{ fill: "#a1a1aa", fontSize: 11 }}
+                tickMargin={10}
+              />
+              <Tooltip
+                content={({ active, payload, label }) => {
+                  if (!active || !payload?.length) return null
+                  return (
+                    <div className="rounded-xl border border-zinc-800 bg-black/90 backdrop-blur-xl p-3 shadow-2xl">
+                      <p className="text-sm font-bold text-white mb-1">
+                        {label}
+                      </p>
+                      <div className="flex items-center gap-2 text-xs">
+                        <div className="w-2 h-2 rounded-full bg-cyan-500" />
+                        <span className="text-zinc-400">Projects:</span>
+                        <span className="font-bold text-cyan-400">
+                          {payload[0].value}
                         </span>
                       </div>
-                    ))}
-                  </div>
-                )
-              }}
-              cursor={{ stroke: "rgba(138, 111, 160, 0.3)", strokeWidth: 1 }}
-            />
-            <Area
-              type="monotone"
-              dataKey="total"
-              stroke="#14b8a6"
-              strokeWidth={2}
-              fill="url(#fillAreaTotal)"
-            />
-          </AreaChart>
-        )}
-      </ChartContainer>
+                    </div>
+                  )
+                }}
+              />
+              <Area
+                type="monotone"
+                dataKey="total"
+                stroke="#06b6d4"
+                strokeWidth={3}
+                fill="url(#fillAreaTotal)"
+              />
+            </AreaChart>
+          )}
+        </ResponsiveContainer>
+      </div>
     </div>
   )
 }
 
-// Project Card Component with Program-Specific Details
+// Project Card Component
 function ProjectCard({
   project,
   program,
@@ -354,189 +278,96 @@ function ProjectCard({
     code_url?: string
     proposal_id?: string
     project_url?: string
-    // Program-specific fields (extended)
-    project_size?: string // GSoC: "175h" or "350h"
-    difficulty?: string // GSoC: "Beginner", "Intermediate", "Advanced"
-    track?: string // SoB: "Developer" or "Designer"
-    mentor_name?: string // SoB, LFX
-    sponsor?: string // ESoC
-    hub?: string // ESoC
-    skills?: string[] // LFX
+    project_size?: string
+    difficulty?: string
+    track?: string
+    mentor_name?: string
+    sponsor?: string
+    hub?: string
+    skills?: string[]
   }
   program: "GSoC" | "LFX" | "SoB" | "ESoC"
   organization: Organization
 }) {
   const programColors = {
-    GSoC: "bg-blue-500/20 text-blue-300 border-blue-500/50",
-    LFX: "bg-purple-500/20 text-purple-300 border-purple-500/50",
-    SoB: "bg-orange-500/20 text-orange-300 border-orange-500/50",
-    ESoC: "bg-green-500/20 text-green-300 border-green-500/50",
+    GSoC: "bg-blue-500/10 text-blue-400 border-blue-500/20",
+    LFX: "bg-purple-500/10 text-purple-400 border-purple-500/20",
+    SoB: "bg-orange-500/10 text-orange-400 border-orange-500/20",
+    ESoC: "bg-green-500/10 text-green-400 border-green-500/20",
   }
 
   return (
-    <div className="bg-[#271E37]/60 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-4 hover:shadow-lg hover:border-[#8A6FA0]/50 transition-all">
-      {/* Program Badge */}
-      <div className="flex items-center justify-between mb-2">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      className="group relative p-5 rounded-2xl border border-zinc-800 bg-black/40 backdrop-blur-xl hover:border-cyan-500/30 transition-all duration-300 hover:shadow-[0_0_30px_rgba(6,182,212,0.1)]"
+    >
+      <div className="flex items-start justify-between mb-3">
         <span
-          className={`px-2 py-1 text-xs font-semibold rounded-full ${programColors[program]}`}
+          className={`px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full border ${programColors[program]}`}
         >
           {program}
         </span>
+        <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+          {project.code_url && (
+            <a
+              href={project.code_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-700 transition-colors"
+            >
+              <Code2 className="w-3.5 h-3.5" />
+            </a>
+          )}
+          {project.project_url && (
+            <a
+              href={project.project_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-700 transition-colors"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          )}
+        </div>
       </div>
 
-      <h4 className="font-semibold text-white mb-2">{project.title}</h4>
+      <h4 className="text-base font-bold text-white mb-1.5 group-hover:text-cyan-400 transition-colors line-clamp-1">
+        {project.title}
+      </h4>
+
       {project.student_name && (
-        <p className="text-sm text-white/70 mb-2">By {project.student_name}</p>
+        <div className="flex items-center gap-2 mb-2.5 text-xs text-zinc-400">
+          <Users className="w-3.5 h-3.5" />
+          <span>{project.student_name}</span>
+        </div>
       )}
 
-      {/* Program-Specific Details */}
-      <div className="mb-3 space-y-2">
-        {/* GSoC Specific */}
-        {program === "GSoC" && (
-          <div className="flex flex-wrap gap-2">
-            {organization.project_scope?.sizes &&
-              organization.project_scope.sizes.length > 0 && (
-                <span className="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 rounded border border-blue-500/50">
-                  📏 {organization.project_scope.sizes.join(", ")}
-                </span>
-              )}
-            {organization.project_scope?.difficulty && (
-              <span className="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 rounded border border-blue-500/50">
-                ⚡ {organization.project_scope.difficulty}
-              </span>
-            )}
-            {project.project_size && (
-              <span className="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 rounded border border-blue-500/50">
-                ⏱️ {project.project_size}
-              </span>
-            )}
-            {project.difficulty && (
-              <span className="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 rounded border border-blue-500/50">
-                📊 {project.difficulty}
-              </span>
-            )}
-          </div>
-        )}
-
-        {/* SoB Specific */}
-        {program === "SoB" && (
-          <div className="flex flex-wrap gap-2">
-            {project.track && (
-              <span className="text-xs px-2 py-1 bg-orange-500/20 text-orange-300 rounded border border-orange-500/50">
-                🎯 Track: {project.track}
-              </span>
-            )}
-            {project.mentor_name && (
-              <span className="text-xs px-2 py-1 bg-orange-500/20 text-orange-300 rounded border border-orange-500/50">
-                👤 Mentor: {project.mentor_name}
-              </span>
-            )}
-            {organization.mentor_profile && (
-              <div className="text-xs text-white/60">
-                {organization.mentor_profile.timezone && (
-                  <span>🌍 {organization.mentor_profile.timezone}</span>
-                )}
-                {organization.mentor_profile.availability &&
-                  organization.mentor_profile.availability.length > 0 && (
-                    <span className="ml-2">
-                      ✅ {organization.mentor_profile.availability.join(", ")}
-                    </span>
-                  )}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* ESoC Specific */}
-        {program === "ESoC" && (
-          <div className="flex flex-wrap gap-2">
-            {project.sponsor && (
-              <span className="text-xs px-2 py-1 bg-green-500/20 text-green-300 rounded border border-green-500/50">
-                💰 Sponsor: {project.sponsor}
-              </span>
-            )}
-            {project.hub && (
-              <span className="text-xs px-2 py-1 bg-green-500/20 text-green-300 rounded border border-green-500/50">
-                🏢 Hub: {project.hub}
-              </span>
-            )}
-          </div>
-        )}
-
-        {/* LFX Specific */}
-        {program === "LFX" && (
-          <div className="space-y-1">
-            {project.skills && project.skills.length > 0 && (
-              <div className="flex flex-wrap gap-1">
-                <span className="text-xs font-medium text-white/70">
-                  Skills:
-                </span>
-                {project.skills.map((skill, idx) => (
-                  <span
-                    key={idx}
-                    className="text-xs px-2 py-1 bg-purple-500/20 text-purple-300 rounded border border-purple-500/50"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            )}
-            {project.mentor_name && (
-              <div className="text-xs text-white/60">
-                👤 Mentor: {project.mentor_name}
-              </div>
-            )}
-            {organization.mentor_profile && (
-              <div className="text-xs text-white/60">
-                {organization.mentor_profile.timezone && (
-                  <span>🌍 {organization.mentor_profile.timezone}</span>
-                )}
-                {organization.mentor_profile.languages &&
-                  organization.mentor_profile.languages.length > 0 && (
-                    <span className="ml-2">
-                      🗣️ {organization.mentor_profile.languages.join(", ")}
-                    </span>
-                  )}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
       {(project.short_description || project.description) && (
-        <p className="text-sm text-white/70 mb-3 line-clamp-3">
+        <p className="text-xs text-zinc-400 mb-3 line-clamp-2 leading-relaxed">
           {project.short_description || project.description}
         </p>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        {project.code_url && (
-          <a
-            href={project.code_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs px-3 py-1 bg-[#8A6FA0]/20 text-[#B899D6] rounded-full hover:bg-[#8A6FA0]/30 transition-colors border border-[#8A6FA0]/30"
-          >
-            View Code
-          </a>
-        )}
-        {project.project_url && (
-          <a
-            href={project.project_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs px-3 py-1 bg-teal-600/20 text-teal-300 rounded-full hover:bg-teal-600/30 transition-colors border border-teal-600/50"
-          >
-            Project Details
-          </a>
-        )}
-        {project.proposal_id && (
-          <span className="text-xs px-3 py-1 bg-[#271E37]/60 text-white/70 rounded-full border border-[#8A6FA0]/30">
-            Proposal #{project.proposal_id}
+      <div className="flex flex-wrap gap-1.5 mt-auto">
+        {project.difficulty && (
+          <span className="text-[10px] px-2 py-0.5 bg-zinc-900 text-zinc-400 rounded border border-zinc-800">
+            {project.difficulty}
           </span>
         )}
+        {project.project_size && (
+          <span className="text-[10px] px-2 py-0.5 bg-zinc-900 text-zinc-400 rounded border border-zinc-800">
+            {project.project_size}
+          </span>
+        )}
+        {project.skills?.slice(0, 3).map((skill, i) => (
+          <span key={i} className="text-[10px] px-2 py-0.5 bg-zinc-900 text-zinc-400 rounded border border-zinc-800">
+            {skill}
+          </span>
+        ))}
       </div>
-    </div>
+    </motion.div>
   )
 }
 
@@ -544,6 +375,8 @@ export default function OrganizationDetailPage() {
   const params = useParams()
   const router = useRouter()
   const slug = params.slug as string
+  const { state } = useSidebar()
+  const isSidebarOpen = state === "expanded"
 
   const [organization, setOrganization] = useState<Organization | null>(null)
   const [relatedOrgs, setRelatedOrgs] = useState<Organization[]>([])
@@ -551,39 +384,19 @@ export default function OrganizationDetailPage() {
   const [error, setError] = useState<string | null>(null)
   const [selectedYear, setSelectedYear] = useState<number | null>(null)
 
-  const handleBack = () => {
-    router.push("/dashboard/organizations")
-  }
-
   useEffect(() => {
     async function loadOrganization() {
       try {
-        // Load cache first
         loadIndividualOrgCache()
-
-        // Check if we have cached data
         const cached = getCachedIndividualOrg(slug)
         if (cached) {
-          console.log(`✅ Using cached data for organization: ${slug}`)
           setOrganization(cached.organization)
-          if (cached.relatedOrgs) {
-            setRelatedOrgs(cached.relatedOrgs)
-          }
-
-          // Set default selected year
+          if (cached.relatedOrgs) setRelatedOrgs(cached.relatedOrgs)
           if (cached.organization.participation.length > 0) {
-            const allYears = cached.organization.participation.flatMap(
-              (p) => p.years
-            )
-            if (allYears.length > 0) {
-              setSelectedYear(Math.max(...allYears))
-            }
+            const allYears = cached.organization.participation.flatMap(p => p.years)
+            if (allYears.length > 0) setSelectedYear(Math.max(...allYears))
           }
-
           setLoading(false)
-
-          // Still fetch fresh data in background if cache is getting old
-          // This ensures data stays fresh without blocking the UI
           backgroundPrefetchIndividualOrg(slug)
           return
         }
@@ -592,68 +405,35 @@ export default function OrganizationDetailPage() {
         const data = await fetchOrganizationBySlug(slug)
         setOrganization(data)
 
-        // Set default selected year to the most recent year
         if (data.participation.length > 0) {
-          const allYears = data.participation.flatMap((p) => p.years)
-          if (allYears.length > 0) {
-            setSelectedYear(Math.max(...allYears))
-          }
+          const allYears = data.participation.flatMap(p => p.years)
+          if (allYears.length > 0) setSelectedYear(Math.max(...allYears))
         }
 
-        // Load related organizations (same category or topics)
-        let relatedOrgs: Organization[] = []
         try {
           const relatedResponse = await fetchOrganizations({
             category: data.category,
             limit: 6,
           })
-          // Filter out current organization
-          relatedOrgs = relatedResponse.organizations
-            .filter((org) => org.slug !== data.slug)
-            .slice(0, 5)
-          setRelatedOrgs(relatedOrgs)
+          setRelatedOrgs(relatedResponse.organizations.filter(org => org.slug !== data.slug).slice(0, 5))
         } catch (err) {
-          // Ignore errors for related orgs
           console.error("Failed to load related organizations:", err)
         }
 
-        // Save to cache for future instant loading
         saveIndividualOrgCache(slug, data, relatedOrgs)
-        console.log(`✅ Organization data cached: ${slug}`)
       } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Failed to load organization"
-        )
+        setError(err instanceof Error ? err.message : "Failed to load organization")
       } finally {
         setLoading(false)
       }
     }
 
-    if (slug) {
-      loadOrganization()
-    }
+    if (slug) loadOrganization()
   }, [slug])
 
-  // Get all projects for selected year or all years
   const displayedProjects = useMemo(() => {
     if (!organization) return []
-
-    type ProjectItem = {
-      project: {
-        title: string
-        short_description?: string
-        description?: string
-        student_name?: string
-        code_url?: string
-        proposal_id?: string
-        project_url?: string
-      }
-      year: number
-      program: string
-    }
-
-    const projects: ProjectItem[] = []
-
+    const projects: any[] = []
     organization.participation.forEach((participation) => {
       if (participation.yearData) {
         Object.entries(participation.yearData).forEach(([year, data]) => {
@@ -670,64 +450,28 @@ export default function OrganizationDetailPage() {
         })
       }
     })
-
-    // Sort by year (newest first), then by project title
-    return projects.sort((a, b) => {
-      if (b.year !== a.year) return b.year - a.year
-      return a.project.title.localeCompare(b.project.title)
-    })
+    return projects.sort((a, b) => b.year - a.year)
   }, [organization, selectedYear])
 
-  // Get all years from all participations
   const allYears = useMemo(() => {
     if (!organization) return []
     const years = new Set<number>()
-    organization.participation.forEach((p) => {
-      p.years.forEach((y) => years.add(y))
-    })
+    organization.participation.forEach((p) => p.years.forEach((y) => years.add(y)))
     return Array.from(years).sort((a, b) => b - a)
   }, [organization])
 
-  // Get GitHub URL - prefer github_url field, fallback to extraction
   const githubUrl = useMemo(() => {
     if (!organization) return null
-
-    // First check if there's a dedicated github_url field
-    if (organization.github_url) {
-      return organization.github_url
-    }
-
-    // Fallback: extract from other URLs
-    const mainUrl = extractGitHubUrl(organization.url)
-    if (mainUrl) return mainUrl
-
-    // Check if any other field contains GitHub
-    const allUrls = [
-      organization.url,
-      organization.blog_url,
-      organization.ideas_url,
-      organization.guide_url,
-    ].filter(Boolean)
-
-    for (const url of allUrls) {
-      if (url && url.includes("github.com")) {
-        const extracted = extractGitHubUrl(url)
-        if (extracted) return extracted
-      }
-    }
-
-    return null
+    if (organization.github_url) return organization.github_url
+    return extractGitHubUrl(organization.url)
   }, [organization])
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <div className="relative">
-            <div className="w-12 h-12 border-3 border-white/20 rounded-full"></div>
-            <div className="absolute top-0 left-0 w-12 h-12 border-3 border-[#8A6FA0] border-t-transparent rounded-full animate-spin"></div>
-          </div>
-          <p className="mt-4 text-white/70">Loading organization...</p>
+      <div className="min-h-screen bg-black flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-12 h-12 border-2 border-zinc-800 border-t-cyan-500 rounded-full animate-spin" />
+          <p className="text-zinc-500 font-medium animate-pulse">Loading organization...</p>
         </div>
       </div>
     )
@@ -735,421 +479,240 @@ export default function OrganizationDetailPage() {
 
   if (error || !organization) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold mb-4">
-            <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-              Organization Not Found
-            </span>
-          </h1>
-          <p className="text-white/70 mb-6">
-            {error || "The organization you're looking for doesn't exist."}
-          </p>
-          <Link
-            href="/organizations"
-            className="px-3 py-1.5 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors text-sm font-medium shadow-lg"
-          >
+      <div className="min-h-screen bg-black flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <h1 className="text-4xl font-black text-white tracking-tight">Organization Not Found</h1>
+          <p className="text-zinc-500">The organization you're looking for doesn't exist.</p>
+          <Button onClick={() => router.push("/dashboard/organizations")} className="bg-cyan-500 text-black hover:bg-cyan-400">
             Back to Organizations
-          </Link>
+          </Button>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Back Button */}
-        <div className="mb-6">
-          <button
-            onClick={handleBack}
-            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white/70 hover:text-white bg-[#271E37]/40 hover:bg-[#271E37]/60 rounded-lg border border-[#8A6FA0]/30 hover:border-[#8A6FA0]/50 transition-all duration-200"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Organizations</span>
-          </button>
-        </div>
+    <div className="min-h-screen bg-black relative overflow-hidden selection:bg-cyan-500/30">
+      {/* Background Elements */}
+      <div className="absolute inset-0 z-0 pointer-events-none fixed">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-cyan-500/10 blur-[120px] rounded-full opacity-50" />
+        <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-purple-500/5 blur-[100px] rounded-full opacity-30" />
+      </div>
+
+      <div className="relative z-10 w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left Column - Organization Info */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Organization Header */}
-            <div className="bg-[#271E37]/40 backdrop-blur-md rounded-xl p-6 border border-[#8A6FA0]/30 shadow-lg">
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex items-start gap-4 flex-1">
-                  {organization.image_url ? (
-                    <div className="flex-shrink-0 w-20 h-20 relative rounded-lg overflow-hidden bg-[#271E37]/60">
-                      <Image
-                        src={organization.image_url}
-                        alt={`${organization.name} logo`}
-                        fill
-                        className="object-contain"
-                        style={{
-                          backgroundColor:
-                            organization.image_background_color ||
-                            "transparent",
-                        }}
-                        onError={(e) => {
-                          e.currentTarget.style.display = "none"
-                        }}
-                      />
-                    </div>
-                  ) : (
-                    <div className="flex-shrink-0 w-20 h-20 bg-gradient-to-br from-[#533F67]/30 to-[#8A6FA0]/30 rounded-lg flex items-center justify-center text-white text-xl font-semibold border border-[#8A6FA0]/30">
-                      {organization.name.substring(0, 2).toUpperCase()}
-                    </div>
+          {/* Block 1: Organization Info (Top Left) */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="lg:col-span-2 relative p-6 rounded-3xl border border-zinc-800 bg-black/40 backdrop-blur-xl overflow-hidden flex flex-col justify-between"
+          >
+            <div className="absolute top-0 right-0 p-6 flex gap-3">
+              <WishlistButton organizationId={organization._id} organizationName={organization.name} />
+              <SuggestEditButton organization={organization} />
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-6 items-start">
+              <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border border-zinc-800 p-3 flex items-center justify-center shrink-0 shadow-2xl">
+                <OrganizationLogo url={organization.image_url} name={organization.name} size="lg" />
+              </div>
+
+              <div className="flex-1 pt-1">
+                <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight mb-3 leading-tight">
+                  {organization.name}
+                </h1>
+                <p className="text-base text-zinc-400 leading-relaxed max-w-2xl mb-5">
+                  {organization.description}
+                </p>
+
+                <div className="flex flex-wrap gap-3">
+                  <a
+                    href={organization.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 text-black font-bold hover:bg-cyan-400 transition-all hover:shadow-[0_0_20px_rgba(6,182,212,0.4)] text-sm"
+                  >
+                    Visit Website
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                  {githubUrl && (
+                    <a
+                      href={githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-900 text-white font-bold border border-zinc-800 hover:bg-zinc-800 transition-all text-sm"
+                    >
+                      <Github className="w-4 h-4" />
+                      GitHub
+                    </a>
                   )}
-                  <div className="flex-1">
-                    <h2 className="text-2xl font-bold mb-2">
-                      <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-                        {organization.name}
-                      </span>
-                    </h2>
-                    <p className="text-white/70">{organization.description}</p>
-                  </div>
                 </div>
-                <div className="flex-shrink-0 flex items-center gap-2">
-                  <WishlistButton
-                    organizationId={organization._id}
-                    organizationName={organization.name}
-                    variant="icon"
-                    className="text-white/70 hover:text-[#8A6FA0]"
-                  />
-                  <SuggestEditButton organization={organization} />
-                </div>
-              </div>
-
-              {/* Category */}
-              {organization.category && (
-                <div className="mb-4">
-                  <span className="px-3 py-1 text-sm font-medium rounded-full bg-[#8A6FA0]/20 text-[#B899D6] border border-[#8A6FA0]/30">
-                    {normalizeCategoryName(organization.category)}
-                  </span>
-                </div>
-              )}
-
-              {/* Action Buttons */}
-              <div className="flex flex-wrap gap-3 mb-4">
-                <a
-                  href={organization.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-1.5 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors text-sm font-medium shadow-lg hover:shadow-xl"
-                >
-                  Visit Site
-                </a>
-                {githubUrl ? (
-                  <a
-                    href={githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-3 py-1.5 bg-[#271E37]/60 hover:bg-[#271E37]/80 text-white rounded-lg transition-colors text-sm font-medium flex items-center gap-2 border border-[#8A6FA0]/30 shadow-lg hover:shadow-xl"
-                  >
-                    <svg
-                      className="w-5 h-5"
-                      fill="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-                    </svg>
-                    GitHub
-                  </a>
-                ) : (
-                  <div
-                    className="px-3 py-1.5 bg-[#271E37]/40 text-white/50 rounded-lg text-sm font-medium flex items-center gap-2 border border-[#8A6FA0]/20 cursor-not-allowed"
-                    title="GitHub link not available"
-                  >
-                    <svg
-                      className="w-5 h-5"
-                      fill="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-                    </svg>
-                    GitHub (N/A)
-                  </div>
-                )}
-              </div>
-
-              {/* Social Links */}
-              <div className="flex flex-wrap gap-3">
-                {organization.twitter_url && (
-                  <a
-                    href={organization.twitter_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-white/70 hover:text-white transition-colors p-2 hover:bg-[#8A6FA0]/20 rounded-lg"
-                    title="Twitter"
-                  >
-                    <svg
-                      className="w-5 h-5"
-                      fill="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z" />
-                    </svg>
-                  </a>
-                )}
-                {organization.contact_email && (
-                  <a
-                    href={`mailto:${organization.contact_email}`}
-                    className="text-white/70 hover:text-white transition-colors p-2 hover:bg-[#8A6FA0]/20 rounded-lg"
-                    title="Email"
-                  >
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                      />
-                    </svg>
-                  </a>
-                )}
-                {organization.blog_url && (
-                  <a
-                    href={organization.blog_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-white/70 hover:text-white transition-colors p-2 hover:bg-[#8A6FA0]/20 rounded-lg"
-                    title="Blog"
-                  >
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                      />
-                    </svg>
-                  </a>
-                )}
-                {organization.ideas_url && (
-                  <a
-                    href={organization.ideas_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs px-3 py-1 bg-[#8A6FA0]/20 text-[#B899D6] rounded-full border border-[#8A6FA0]/30 hover:bg-[#8A6FA0]/30 transition-colors"
-                  >
-                    View Ideas List
-                  </a>
-                )}
-                {organization.guide_url && (
-                  <a
-                    href={organization.guide_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs px-3 py-1 bg-[#8A6FA0]/20 text-[#B899D6] rounded-full border border-[#8A6FA0]/30 hover:bg-[#8A6FA0]/30 transition-colors"
-                  >
-                    Contribution Guidelines
-                  </a>
-                )}
               </div>
             </div>
 
-            {/* Years Filter */}
-            {allYears.length > 0 && (
-              <div className="bg-[#271E37]/40 backdrop-blur-md rounded-xl p-4 border border-[#8A6FA0]/30 shadow-lg">
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    onClick={() => setSelectedYear(null)}
-                    className={`px-3 py-1 text-sm rounded-full border transition-colors ${
-                      selectedYear === null
-                        ? "bg-teal-600 text-white border-teal-600 shadow-lg"
-                        : "bg-[#271E37]/60 text-white/70 border-[#8A6FA0]/30 hover:bg-[#8A6FA0]/20 hover:text-white"
-                    }`}
-                  >
-                    All Years
-                  </button>
-                  {allYears.map((year) => (
-                    <button
-                      key={year}
-                      onClick={() => setSelectedYear(year)}
-                      className={`px-3 py-1 text-sm rounded-full border transition-colors ${
-                        selectedYear === year
-                          ? "bg-teal-600 text-white border-teal-600 shadow-lg"
-                          : "bg-[#271E37]/60 text-white/70 border-[#8A6FA0]/30 hover:bg-[#8A6FA0]/20 hover:text-white"
-                      }`}
-                    >
-                      {year}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Technologies */}
-            {organization.technologies &&
-              organization.technologies.length > 0 && (
-                <div className="bg-[#271E37]/40 backdrop-blur-md rounded-xl p-4 border border-[#8A6FA0]/30 shadow-lg">
-                  <h3 className="text-sm font-semibold text-white mb-3">
-                    Technologies
-                  </h3>
-                  <div className="flex flex-wrap gap-2">
-                    {organization.technologies.map((tech, index) => {
-                      const normalizedTech = normalizeTechnologyName(tech)
-                      if (!normalizedTech) return null
-                      const logoUrl = getTechnologyLogo(normalizedTech)
-                      return (
-                        <span
-                          key={index}
-                          className="px-3 py-1 text-xs font-medium rounded-full bg-[#8A6FA0]/20 text-[#B899D6] border border-[#8A6FA0]/30 flex items-center gap-1.5"
-                          title={tech}
-                        >
-                          {logoUrl && (
-                            <Image
-                              src={logoUrl}
-                              alt={normalizedTech}
-                              width={16}
-                              height={16}
-                              className="w-4 h-4 object-contain"
-                              onError={(e) => {
-                                // Hide image if it fails to load
-                                e.currentTarget.style.display = "none"
-                              }}
-                              unoptimized
-                            />
-                          )}
-                          <span>{normalizedTech}</span>
-                        </span>
-                      )
-                    })}
-                  </div>
-                </div>
-              )}
-
-            {/* Topics */}
-            {organization.topics && organization.topics.length > 0 && (
-              <div className="bg-[#271E37]/40 backdrop-blur-md rounded-xl p-4 border border-[#8A6FA0]/30 shadow-lg">
-                <h3 className="text-sm font-semibold text-white mb-3">
-                  Topics
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {organization.topics.map((topic, index) => {
-                    const normalizedTopic = normalizeTopicName(topic)
-                    if (!normalizedTopic) return null
-                    return (
-                      <span
-                        key={index}
-                        className="px-3 py-1 text-xs font-medium rounded-full bg-[#8A6FA0]/20 text-[#B899D6] border border-[#8A6FA0]/30"
-                        title={topic}
-                      >
-                        {normalizedTopic}
-                      </span>
-                    )
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Past Projects */}
-            <div className="bg-[#271E37]/40 backdrop-blur-md rounded-xl p-6 border border-[#8A6FA0]/30 shadow-lg">
-              <h3 className="text-xl font-semibold mb-4">
-                <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-                  Past Projects
+            {/* Tags */}
+            <div className="mt-6 flex flex-wrap gap-2">
+              <span className="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
+                {organization.category}
+              </span>
+              {organization.topics.map((topic, i) => (
+                <span key={i} className="px-2.5 py-1 rounded-lg bg-zinc-900/50 border border-zinc-800/50 text-[10px] font-medium text-zinc-500">
+                  {topic}
                 </span>
-              </h3>
-              {displayedProjects.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {displayedProjects.map((item, index) => (
-                    <ProjectCard
-                      key={index}
-                      project={item.project}
-                      program={item.program as "GSoC" | "LFX" | "SoB" | "ESoC"}
-                      organization={organization}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-8 text-white/50">
-                  <p>No projects available for the selected year.</p>
-                </div>
-              )}
+              ))}
             </div>
-          </div>
+          </motion.div>
 
-          {/* Right Column - Chart */}
-          <div className="lg:col-span-1">
-            <div className="bg-[#271E37]/40 backdrop-blur-md rounded-xl p-6 border border-[#8A6FA0]/30 shadow-lg sticky top-20">
-              <ProjectsChart organization={organization} />
+          {/* Block 2: Overview Stats (Top Right) */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.1 }}
+            className="lg:col-span-1 p-5 rounded-3xl border border-zinc-800 bg-black/40 backdrop-blur-xl space-y-5 flex flex-col"
+          >
+            <h3 className="text-lg font-bold text-white">Overview</h3>
 
-              {/* Participation Programs */}
-              <div className="mt-6 pt-6 border-t border-[#8A6FA0]/30">
-                <h3 className="text-sm font-semibold text-white mb-3">
-                  Programs
-                </h3>
-                <div className="space-y-2">
-                  {organization.participation.map((participation, index) => (
-                    <div key={index} className="flex items-center gap-2">
-                      <span
-                        className={`px-3 py-1 text-xs font-medium rounded-full border ${getProgramColor(
-                          participation.program
-                        )}`}
-                      >
-                        {participation.program}
-                      </span>
-                      <span className="text-xs text-white/70">
-                        {participation.years.length} year
-                        {participation.years.length !== 1 ? "s" : ""}
-                      </span>
-                    </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="p-3 rounded-2xl bg-zinc-900/50 border border-zinc-800">
+                <div className="text-xl font-black text-white mb-1">
+                  {allYears.length}
+                </div>
+                <div className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">
+                  Years Active
+                </div>
+              </div>
+              <div className="p-3 rounded-2xl bg-zinc-900/50 border border-zinc-800">
+                <div className="text-xl font-black text-cyan-400 mb-1">
+                  {displayedProjects.length}
+                </div>
+                <div className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">
+                  Total Projects
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-3 pt-3 border-t border-zinc-800 flex-1">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-zinc-400 text-xs">Programs</span>
+                <div className="flex gap-1.5">
+                  {[...new Set(organization.participation.map(p => p.program))].map(prog => (
+                    <span key={prog} className="px-1.5 py-0.5 rounded bg-zinc-800 text-[10px] font-bold text-white">
+                      {prog}
+                    </span>
                   ))}
                 </div>
               </div>
 
-              {/* Discover More */}
-              {relatedOrgs.length > 0 && (
-                <div className="mt-6 pt-6 border-t border-[#8A6FA0]/30">
-                  <h3 className="text-sm font-semibold text-white mb-3">
-                    Discover More
-                  </h3>
-                  <div className="space-y-2">
-                    {relatedOrgs.map((org) => (
-                      <Link
-                        key={org._id}
-                        href={`/organizations/${org.slug}`}
-                        className="block p-2 rounded-lg hover:bg-[#8A6FA0]/20 transition-colors"
-                      >
-                        <div className="flex items-center gap-2">
-                          {org.image_url ? (
-                            <div className="flex-shrink-0 w-8 h-8 relative rounded-lg overflow-hidden bg-[#271E37]/60">
-                              <Image
-                                src={org.image_url}
-                                alt={org.name}
-                                fill
-                                className="object-contain"
-                                style={{
-                                  backgroundColor:
-                                    org.image_background_color || "transparent",
-                                }}
-                                onError={(e) => {
-                                  e.currentTarget.style.display = "none"
-                                }}
-                              />
-                            </div>
-                          ) : (
-                            <div className="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-[#533F67]/30 to-[#8A6FA0]/30 rounded-lg flex items-center justify-center text-white text-xs font-semibold border border-[#8A6FA0]/30">
-                              {org.name.substring(0, 2).toUpperCase()}
-                            </div>
-                          )}
-                          <span className="text-sm text-white/70 hover:text-white transition-colors truncate">
-                            {org.name}
-                          </span>
-                        </div>
-                      </Link>
+              {organization.technologies && organization.technologies.length > 0 && (
+                <div className="space-y-2">
+                  <span className="text-xs text-zinc-400">Technologies</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {organization.technologies.map((tech) => (
+                      <span key={tech} className="px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-[10px] text-zinc-300">
+                        {tech}
+                      </span>
                     ))}
                   </div>
                 </div>
               )}
+            </div>
+          </motion.div>
+
+          {/* Block 3: Projects Chart (Middle Left) */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="lg:col-span-2 p-6 rounded-3xl border border-zinc-800 bg-black/40 backdrop-blur-xl"
+          >
+            <ProjectsChart organization={organization} />
+          </motion.div>
+
+          {/* Block 4: Similar Organizations (Middle Right) */}
+          {relatedOrgs.length > 0 ? (
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.3 }}
+              className="lg:col-span-1 p-5 rounded-3xl border border-zinc-800 bg-black/40 backdrop-blur-xl flex flex-col"
+            >
+              <h3 className="text-lg font-bold text-white mb-3">Similar Organizations</h3>
+              <div className="space-y-3 flex-1 overflow-y-auto max-h-[300px] scrollbar-hide">
+                {relatedOrgs.map((org) => (
+                  <Link
+                    key={org.slug}
+                    href={`/dashboard/organizations/${org.slug}`}
+                    className="flex items-center gap-3 p-2 rounded-xl hover:bg-zinc-900/50 transition-colors group"
+                  >
+                    <div className="relative w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0">
+                      <OrganizationLogo url={org.image_url} name={org.name} size="sm" />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="text-sm font-bold text-white truncate group-hover:text-cyan-400 transition-colors">
+                        {org.name}
+                      </h4>
+                      <p className="text-[10px] text-zinc-500 truncate">
+                        {org.category}
+                      </p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </motion.div>
+          ) : (
+            <div className="lg:col-span-1" />
+          )}
+
+          {/* Block 5: Projects Grid (Bottom Full Width) */}
+          <div className="lg:col-span-3 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold text-white">Projects</h2>
+              <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                <button
+                  onClick={() => setSelectedYear(null)}
+                  className={cn(
+                    "px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap",
+                    selectedYear === null
+                      ? "bg-white text-black"
+                      : "bg-zinc-900 text-zinc-400 hover:text-white"
+                  )}
+                >
+                  All Years
+                </button>
+                {allYears.map((year) => (
+                  <button
+                    key={year}
+                    onClick={() => setSelectedYear(year)}
+                    className={cn(
+                      "px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap",
+                      selectedYear === year
+                        ? "bg-white text-black"
+                        : "bg-zinc-900 text-zinc-400 hover:text-white"
+                    )}
+                  >
+                    {year}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className={cn(
+              "grid grid-cols-1 gap-4 transition-all duration-300 ease-in-out",
+              isSidebarOpen
+                ? "md:grid-cols-2 lg:grid-cols-3"
+                : "md:grid-cols-2 lg:grid-cols-4"
+            )}>
+              {displayedProjects.map((item, index) => (
+                <ProjectCard
+                  key={`${item.project.title}-${index}`}
+                  project={item.project}
+                  program={item.program}
+                  organization={organization}
+                />
+              ))}
             </div>
           </div>
         </div>
