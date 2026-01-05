@@ -18,7 +18,7 @@ let isPreFetchingTimelines = false
 let preFetchTimelinesPromise: Promise<void> | null = null
 
 const TIMELINE_CACHE_DURATION = 30 * 60 * 1000 // 30 minutes
-const TIMELINE_CACHE_KEY = "timelines_cache"
+const TIMELINE_CACHE_KEY = "timelines_cache_v2"
 
 // Load timeline cache from localStorage
 const loadTimelineCacheFromStorage = (): void => {
@@ -206,26 +206,27 @@ function TimelinePageContent() {
         // If no cache, fetch from API
         setLoading(true)
         setError(null)
-        const yearParam = searchParams.get("year")
+        const yearParam = searchParams.get("year") // Still allow manual year override
         const programParam = searchParams.get("program")
 
-        const params: {
-          year?: number
-          program?: "GSoC" | "LFX" | "SoB" | "ESoC"
-        } = {}
+        // We fetch ALL timelines to determine the "latest" locally if no year is strict
+        const data = await fetchTimelines({})
+        let allFetchedTimelines = data.timelines || []
+
+        // If year param is present, strictly filter by it
         if (yearParam) {
           const year = parseInt(yearParam)
-          if (!isNaN(year)) params.year = year
-        }
-        if (
-          programParam &&
-          ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)
-        ) {
-          params.program = programParam as "GSoC" | "LFX" | "SoB" | "ESoC"
+          if (!isNaN(year)) {
+            allFetchedTimelines = allFetchedTimelines.filter(t => t.year === year)
+          }
         }
 
-        const data = await fetchTimelines(params)
-        setTimelines(data.timelines || [])
+        // If program param is present
+        if (programParam && ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)) {
+          allFetchedTimelines = allFetchedTimelines.filter(t => t.program === programParam)
+        }
+
+        setTimelines(allFetchedTimelines)
 
         // Update cache with all timelines (for future instant filtering)
         if (!allTimelinesCache) {
@@ -271,21 +272,19 @@ function TimelinePageContent() {
             <div className="flex items-center gap-1 bg-[#1A1528]/60 backdrop-blur-xl p-1 rounded-xl border border-[#b026ff]/20 shadow-lg shadow-[#b026ff]/10">
               <button
                 onClick={() => setViewMode("gantt")}
-                className={`px-4 md:px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${
-                  viewMode === "gantt"
-                    ? "bg-[#8b5cf6] text-white border border-[#b026ff]/50 shadow-md shadow-[#8b5cf6]/20"
-                    : "text-white/50 hover:text-white/70 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
-                }`}
+                className={`px-4 md:px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${viewMode === "gantt"
+                  ? "bg-[#8b5cf6] text-white border border-[#b026ff]/50 shadow-md shadow-[#8b5cf6]/20"
+                  : "text-white/50 hover:text-white/70 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
+                  }`}
               >
                 Timeline View
               </button>
               <button
                 onClick={() => setViewMode("calendar")}
-                className={`px-4 md:px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${
-                  viewMode === "calendar"
-                    ? "bg-[#8b5cf6] text-white border border-[#b026ff]/50 shadow-md shadow-[#8b5cf6]/20"
-                    : "text-white/50 hover:text-white/70 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
-                }`}
+                className={`px-4 md:px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${viewMode === "calendar"
+                  ? "bg-[#8b5cf6] text-white border border-[#b026ff]/50 shadow-md shadow-[#8b5cf6]/20"
+                  : "text-white/50 hover:text-white/70 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
+                  }`}
               >
                 Calendar View
               </button>
@@ -305,11 +304,10 @@ function TimelinePageContent() {
             <div className="flex items-center gap-2.5 flex-wrap">
               <button
                 onClick={() => handleProgramFilter("all")}
-                className={`px-4 md:px-5 py-2 md:py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${
-                  selectedProgram === "all"
-                    ? "bg-[#8b5cf6] text-white shadow-lg shadow-[#8b5cf6]/30 border border-[#b026ff]/40 scale-105"
-                    : "bg-[#1A1528]/80 backdrop-blur-sm text-white/60 border border-white/20 hover:text-white hover:border-white/40 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
-                }`}
+                className={`px-4 md:px-5 py-2 md:py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${selectedProgram === "all"
+                  ? "bg-[#8b5cf6] text-white shadow-lg shadow-[#8b5cf6]/30 border border-[#b026ff]/40 scale-105"
+                  : "bg-[#1A1528]/80 backdrop-blur-sm text-white/60 border border-white/20 hover:text-white hover:border-white/40 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
+                  }`}
               >
                 All Programs
               </button>
@@ -317,11 +315,10 @@ function TimelinePageContent() {
                 <button
                   key={program}
                   onClick={() => handleProgramFilter(program)}
-                  className={`px-4 md:px-5 py-2 md:py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${
-                    selectedProgram === program
-                      ? "bg-[#8b5cf6] text-white shadow-lg shadow-[#8b5cf6]/30 border border-[#b026ff]/40 scale-105"
-                      : "bg-[#1A1528]/80 backdrop-blur-sm text-white/60 border border-white/20 hover:text-white hover:border-white/40 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
-                  }`}
+                  className={`px-4 md:px-5 py-2 md:py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${selectedProgram === program
+                    ? "bg-[#8b5cf6] text-white shadow-lg shadow-[#8b5cf6]/30 border border-[#b026ff]/40 scale-105"
+                    : "bg-[#1A1528]/80 backdrop-blur-sm text-white/60 border border-white/20 hover:text-white hover:border-white/40 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
+                    }`}
                 >
                   {program}
                 </button>
