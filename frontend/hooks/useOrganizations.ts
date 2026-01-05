@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback, useRef } from "react"
-import { useSearchParams, useRouter } from "next/navigation"
+import { useSearchParams } from "next/navigation"
 import {
     fetchOrganizations,
     Organization,
@@ -17,7 +17,7 @@ import {
     saveFilterOptionsCache,
 } from "@/lib/organizationsPrefetch"
 
-const CACHE_DURATION = 25 * 60 * 1000 // 25 minutes
+
 
 type ProgramName = "GSoC" | "LFX" | "SoB" | "ESoC"
 
@@ -37,7 +37,7 @@ interface SavedFilters {
 
 export function useOrganizations() {
     const searchParams = useSearchParams()
-    const router = useRouter()
+
     const programFromURL = searchParams.get("program") as ProgramName | null
 
     // State

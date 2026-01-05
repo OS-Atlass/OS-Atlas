@@ -8,14 +8,12 @@ import { motion } from "framer-motion"
 import {
   X,
   FileText,
-  Calendar,
   Tag,
   Code,
   Github,
   Globe,
   Layers,
   ExternalLink,
-  ArrowLeft,
   Sparkles,
   Trophy,
   Zap,
@@ -24,7 +22,7 @@ import {
   CheckCircle2,
   XCircle
 } from "lucide-react"
-import { Organization, fetchOrganizations } from "@/lib/api"
+import { Organization } from "@/lib/api"
 import {
   getCachedComparison,
   saveComparisonCache,
@@ -91,13 +89,7 @@ function CompareContent() {
     }
   }
 
-  const getBackUrl = () => {
-    const orgsParam = searchParams.get("orgs")
-    if (orgsParam) {
-      return `/dashboard/organizations?compare=${orgsParam}`
-    }
-    return "/dashboard/organizations"
-  }
+
 
   const getProgramColor = (program: string) => {
     switch (program) {

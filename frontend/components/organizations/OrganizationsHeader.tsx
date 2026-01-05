@@ -7,8 +7,7 @@ import { Button } from "@/components/ui/button"
 interface OrganizationsHeaderProps {
     searchQuery: string
     onSearchChange: (value: string) => void
-    totalResults: number
-    loading: boolean
+
     viewMode: "grid" | "list"
     onViewModeChange: (mode: "grid" | "list") => void
     onMobileFilterOpen: () => void
@@ -18,8 +17,7 @@ interface OrganizationsHeaderProps {
 export default function OrganizationsHeader({
     searchQuery,
     onSearchChange,
-    totalResults,
-    loading,
+
     viewMode,
     onViewModeChange,
     onMobileFilterOpen,
@@ -29,10 +27,10 @@ export default function OrganizationsHeader({
     selectedForCompare = new Set(),
 }: OrganizationsHeaderProps & {
     selectedPrograms?: string[]
-    onProgramToggle?: (program: any) => void
+    onProgramToggle?: (program: "GSoC" | "LFX" | "SoB" | "ESoC") => void
     selectedForCompare?: Set<string>
 }) {
-    const programs = ["GSoC", "LFX", "SoB", "ESoC"]
+    const programs = ["GSoC", "LFX", "SoB", "ESoC"] as const
 
     return (
         <div className="sticky top-16 z-40 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-3 bg-black mb-2 transition-all duration-200">

@@ -4,7 +4,7 @@ import React, { useEffect, useState, useMemo } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowLeft, Github, ExternalLink, Users, Code2 } from "lucide-react"
+import { Github, ExternalLink, Users, Code2 } from "lucide-react"
 import {
   Bar,
   BarChart,
@@ -268,7 +268,6 @@ function ProjectsChart({ organization }: { organization: Organization }) {
 function ProjectCard({
   project,
   program,
-  organization,
 }: {
   project: {
     title: string
@@ -410,17 +409,19 @@ export default function OrganizationDetailPage() {
           if (allYears.length > 0) setSelectedYear(Math.max(...allYears))
         }
 
+        let fetchedRelatedOrgs: Organization[] = []
         try {
           const relatedResponse = await fetchOrganizations({
             category: data.category,
             limit: 6,
           })
-          setRelatedOrgs(relatedResponse.organizations.filter(org => org.slug !== data.slug).slice(0, 5))
+          fetchedRelatedOrgs = relatedResponse.organizations.filter(org => org.slug !== data.slug).slice(0, 5)
+          setRelatedOrgs(fetchedRelatedOrgs)
         } catch (err) {
           console.error("Failed to load related organizations:", err)
         }
 
-        saveIndividualOrgCache(slug, data, relatedOrgs)
+        saveIndividualOrgCache(slug, data, fetchedRelatedOrgs)
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to load organization")
       } finally {
@@ -433,7 +434,8 @@ export default function OrganizationDetailPage() {
 
   const displayedProjects = useMemo(() => {
     if (!organization) return []
-    const projects: any[] = []
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const projects: { project: any; year: number; program: "GSoC" | "LFX" | "SoB" | "ESoC" }[] = []
     organization.participation.forEach((participation) => {
       if (participation.yearData) {
         Object.entries(participation.yearData).forEach(([year, data]) => {
@@ -443,7 +445,7 @@ export default function OrganizationDetailPage() {
               projects.push({
                 project,
                 year: yearNum,
-                program: participation.program,
+                program: participation.program as "GSoC" | "LFX" | "SoB" | "ESoC",
               })
             })
           }
@@ -482,7 +484,7 @@ export default function OrganizationDetailPage() {
       <div className="min-h-screen bg-black flex items-center justify-center">
         <div className="text-center space-y-4">
           <h1 className="text-4xl font-black text-white tracking-tight">Organization Not Found</h1>
-          <p className="text-zinc-500">The organization you're looking for doesn't exist.</p>
+          <p className="text-zinc-500">The organization you&apos;re looking for doesn&apos;t exist.</p>
           <Button onClick={() => router.push("/dashboard/organizations")} className="bg-cyan-500 text-black hover:bg-cyan-400">
             Back to Organizations
           </Button>

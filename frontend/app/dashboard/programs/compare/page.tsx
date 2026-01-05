@@ -7,7 +7,6 @@ import { motion } from "framer-motion"
 import {
   ExternalLink,
   CheckCircle2,
-  Info,
   ChevronDown,
   Sparkles,
   Calendar,
@@ -16,7 +15,6 @@ import {
   Award,
   ArrowRight
 } from "lucide-react"
-import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 
 // Program logos mapping

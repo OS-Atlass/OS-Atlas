@@ -271,7 +271,7 @@ const FilterSection = memo(function FilterSection<T extends string | number>({
 
 export default function FilterSidebar({
   filterOptions,
-  selectedPrograms,
+
   selectedYears,
   selectedCategories,
   selectedTechnologies,
@@ -286,7 +286,7 @@ export default function FilterSidebar({
   selectedCommunicationChannels: _selectedCommunicationChannels,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   minScore: _minScore,
-  isProgramFromURL = false,
+
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onProgramToggle: _onProgramToggle,
   onYearToggle,
@@ -325,8 +325,6 @@ export default function FilterSidebar({
     if (selectedTopics.length > 0) count++
     return count
   }, [
-    isProgramFromURL,
-    selectedPrograms,
     selectedYears,
     selectedCategories,
     selectedTechnologies,

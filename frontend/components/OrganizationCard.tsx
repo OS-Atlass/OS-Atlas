@@ -17,20 +17,7 @@ interface OrganizationCardProps {
 }
 
 // Memoize program color function
-const getProgramColor = (program: string) => {
-  switch (program) {
-    case "GSoC":
-      return "bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 border-blue-200 dark:border-blue-800"
-    case "LFX":
-      return "bg-cyan-100 dark:bg-cyan-900/30 text-cyan-800 dark:text-cyan-200 border-cyan-200 dark:border-cyan-800"
-    case "SoB":
-      return "bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200 border-orange-200 dark:border-orange-800"
-    case "ESoC":
-      return "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 border-green-200 dark:border-green-800"
-    default:
-      return "bg-muted text-muted-foreground border-border"
-  }
-}
+
 
 import { normalizeCategoryName } from "@/lib/categoryUtils"
 import { normalizeTechnologyName } from "@/lib/technologyUtils"

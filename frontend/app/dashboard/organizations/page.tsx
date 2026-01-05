@@ -53,6 +53,7 @@ export default function OrganizationsPage() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false)
 
+
   const activeFilterCount =
     selectedYears.length +
     selectedCategories.length +
@@ -115,6 +116,8 @@ export default function OrganizationsPage() {
             <div className="flex items-center gap-4 mb-6 lg:hidden">
               <SidebarTrigger />
               <MobileFilterDrawer
+                open={isMobileFiltersOpen}
+                onOpenChange={setIsMobileFiltersOpen}
                 activeFilterCount={activeFilterCount}
                 filterOptions={filterOptions || {
                   programs: [],
@@ -156,8 +159,7 @@ export default function OrganizationsPage() {
             <OrganizationsHeader
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
-              totalResults={totalResults}
-              loading={loading}
+
               viewMode={viewMode}
               onViewModeChange={setViewMode}
               onMobileFilterOpen={() => setIsMobileFiltersOpen(true)}
@@ -209,7 +211,7 @@ export default function OrganizationsPage() {
                       No organizations found
                     </h3>
                     <p className="text-zinc-400 max-w-md mx-auto">
-                      We couldn't find any organizations matching your criteria. Try
+                      We couldn&apos;t find any organizations matching your criteria. Try
                       adjusting your filters or search query.
                     </p>
                     <button
