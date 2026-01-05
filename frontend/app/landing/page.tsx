@@ -1,6 +1,9 @@
 import { Navbar } from "./components/Navbar"
 import { Footer } from "./components/Footer"
 import { HeroSection } from "./components/HeroSection"
+import { Programs } from "./components/Programs"
+import Timeline from "./components/Timeline"
+
 // import { Newsletter } from "./components/Newsletter"
 
 export default function LandingPage() {
@@ -17,6 +20,8 @@ export default function LandingPage() {
       <div className="relative z-10">
         <Navbar />
         <HeroSection />
+        <Programs />
+        <Timeline />
         {/* <Newsletter /> */}
         <Footer />
       </div>

@@ -6,7 +6,6 @@ import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 import { Menu, X } from "lucide-react"
-import StarBorder from "@/components/StarBorder"
 
 export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false)
@@ -78,16 +77,15 @@ export function Navbar() {
               {/* Desktop Actions */}
               <div className="hidden md:flex items-center gap-3 z-10">
                 <ThemeSwitcher />
+                <Link href="/login">
+                  <Button className="rounded-md bg-zinc-900 border border-zinc-800 text-white hover:bg-zinc-800 hover:border-cyan-500/50 hover:text-cyan-400 transition-all duration-300 font-bold">
+                    Sign In
+                  </Button>
+                </Link>
                 <Link href="/signup">
-                  <StarBorder
-                    color="#26efff"
-                    speed="3s"
-                    className="rounded-lg"
-                    thickness={2.5}
-                    innerClassName="px-6 py-2 text-sm font-bold rounded-lg bg-white text-black hover:bg-gray-100 transition-colors"
-                  >
-                    Start Free Trial
-                  </StarBorder>
+                  <Button className="bg-white text-black border border-transparent hover:bg-zinc-900 hover:text-white hover:border-white transition-all duration-300 rounded-md font-bold">
+                    Get Started
+                  </Button>
                 </Link>
               </div>
 
@@ -128,19 +126,18 @@ export function Navbar() {
                   </Link>
                 ))}
                 <Link
+                  href="/login"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="block w-full px-4 py-3 text-base font-bold text-center rounded-md bg-zinc-900 border border-zinc-800 text-white hover:bg-zinc-800 hover:border-cyan-500/50 hover:text-cyan-400 transition-all duration-300"
+                >
+                  Sign In
+                </Link>
+                <Link
                   href="/signup"
                   onClick={() => setIsMenuOpen(false)}
-                  className="block w-full"
+                  className="block w-full px-4 py-3 mt-2 text-base font-bold text-center bg-white text-black border border-transparent hover:bg-zinc-900 hover:text-white hover:border-white rounded-md transition-all duration-300"
                 >
-                  <StarBorder
-                    color="#26efff"
-                    speed="3s"
-                    className="w-full mt-4 rounded-lg"
-                    thickness={2.5}
-                    innerClassName="w-full py-3 text-base font-bold rounded-lg justify-center bg-white text-black"
-                  >
-                    Start Free Trial
-                  </StarBorder>
+                  Get Started
                 </Link>
               </div>
             </div>
