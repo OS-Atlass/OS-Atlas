@@ -75,31 +75,68 @@ const GanttChart = memo(function GanttChart({
   timelines: ProgramTimeline[]
 }) {
   const currentYear = new Date().getFullYear()
-  const [selectedYear] = useState<number>(currentYear)
 
-  // Filter timelines by selected year
+  // Select best timeline for each program (latest available)
   const filteredTimelines = useMemo(() => {
-    return timelines.filter((t) => t.year === selectedYear)
-  }, [timelines, selectedYear])
+    const byProgram: Record<string, ProgramTimeline> = {}
 
-  // Calculate date range for the chart - always show full year (January to December)
+    timelines.forEach((t) => {
+      const existing = byProgram[t.program]
+      if (!existing || t.year > existing.year) {
+        byProgram[t.program] = t
+      }
+    })
+
+    return Object.values(byProgram).sort((a, b) =>
+      a.program.localeCompare(b.program)
+    )
+  }, [timelines])
+
+  // Calculate date range for the chart - always show full current year
   const dateRange = useMemo(() => {
-    // Always use full year for selected year (January 1 to December 31)
-    const start = new Date(selectedYear, 0, 1)
+    const start = new Date(currentYear, 0, 1)
     start.setHours(0, 0, 0, 0)
-    const end = new Date(selectedYear, 11, 31)
+    const end = new Date(currentYear, 11, 31)
     end.setHours(23, 59, 59, 999)
 
     const totalDays = daysBetween(start, end)
     return { start, end, totalDays }
-  }, [selectedYear])
+  }, [currentYear])
 
   // Calculate position and width for a phase - with precise date alignment
+  // Normalizes phase dates to the current year for visualization
   const getPhaseStyle = (phase: Phase) => {
-    const phaseStart = new Date(phase.start_date)
+    const realStart = new Date(phase.start_date)
+    const realEnd = new Date(phase.end_date)
+
+    // Project to current year
+    const phaseStart = new Date(
+      currentYear,
+      realStart.getMonth(),
+      realStart.getDate()
+    )
     phaseStart.setHours(0, 0, 0, 0)
-    const phaseEnd = new Date(phase.end_date)
-    phaseEnd.setHours(0, 0, 0, 0) // Normalize to midnight so same-day phases return 0 days
+
+    const phaseEnd = new Date(
+      currentYear,
+      realEnd.getMonth(),
+      realEnd.getDate()
+    )
+    phaseEnd.setHours(0, 0, 0, 0)
+
+    // Handle year crossover (if end date is earlier than start date in the year, it implies next year)
+    if (phaseEnd < phaseStart) {
+      phaseEnd.setFullYear(currentYear + 1)
+    }
+    // Also handle case where original dates spanned years
+    if (realEnd.getFullYear() > realStart.getFullYear()) {
+      if (phaseEnd.getFullYear() === currentYear && phaseEnd < phaseStart) {
+        phaseEnd.setFullYear(currentYear + 1)
+      }
+    }
+
+    // Check if real duration matches projected duration roughly?
+    // Not strictly necessary, just visualizing Start/End dates.
 
     // Calculate days from range start (which is aligned to month boundary)
     const daysFromStart = daysBetween(dateRange.start, phaseStart)
@@ -232,7 +269,7 @@ const GanttChart = memo(function GanttChart({
           <div className="flex flex-col items-center gap-2 sm:gap-3">
             <Calendar className="w-10 h-10 sm:w-12 sm:h-12 text-accent/50 dark:text-[#8A6FA0]/50" />
             <p className="text-sm sm:text-base md:text-lg text-muted-foreground dark:text-white/70 font-medium px-4">
-              No timeline data available for {selectedYear}
+              No timeline data available for {currentYear}
             </p>
           </div>
         </div>
@@ -359,11 +396,10 @@ const GanttChart = memo(function GanttChart({
                                 >
                                   {/* Month block background */}
                                   <div
-                                    className={`absolute top-0 bottom-0 w-full ${
-                                      isEven
-                                        ? "bg-muted/10 dark:bg-[#1A1528]/30"
-                                        : "bg-muted/5 dark:bg-[#271E37]/20"
-                                    } border-r border-border dark:border-[#8A6FA0]/30`}
+                                    className={`absolute top-0 bottom-0 w-full ${isEven
+                                      ? "bg-muted/10 dark:bg-[#1A1528]/30"
+                                      : "bg-muted/5 dark:bg-[#271E37]/20"
+                                      } border-r border-border dark:border-[#8A6FA0]/30`}
                                   />
 
                                   {/* Month label - centered within the block, hidden if today marker overlaps */}
@@ -481,13 +517,12 @@ const GanttChart = memo(function GanttChart({
                             <div className="w-48 sm:w-56 md:w-64 flex-shrink-0 border-r-2 border-border dark:border-[#8A6FA0]/40 bg-muted/20 dark:bg-gradient-to-r dark:from-[#271E37]/80 dark:to-[#1A1528]/80 px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 h-full flex items-center sticky left-0 z-10">
                               <div className="flex items-center gap-2 sm:gap-3 w-full min-w-0">
                                 <div
-                                  className={`w-2 sm:w-3 h-8 sm:h-10 rounded-full flex-shrink-0 ${
-                                    isActive
-                                      ? "bg-accent dark:bg-[#8A6FA0]"
-                                      : isPast
-                                        ? "bg-muted-foreground dark:bg-[#533F67]"
-                                        : "bg-primary dark:bg-[#271E37]"
-                                  }`}
+                                  className={`w-2 sm:w-3 h-8 sm:h-10 rounded-full flex-shrink-0 ${isActive
+                                    ? "bg-accent dark:bg-[#8A6FA0]"
+                                    : isPast
+                                      ? "bg-muted-foreground dark:bg-[#533F67]"
+                                      : "bg-primary dark:bg-[#271E37]"
+                                    }`}
                                 ></div>
                                 <div className="flex-1 min-w-0">
                                   <div className="font-bold text-[10px] sm:text-xs text-foreground dark:text-white leading-tight flex items-center gap-1.5 sm:gap-2">
@@ -530,11 +565,10 @@ const GanttChart = memo(function GanttChart({
                                     }}
                                   >
                                     <div
-                                      className={`absolute top-0 bottom-0 w-full ${
-                                        isEven
-                                          ? "bg-muted/10 dark:bg-[#1A1528]/20"
-                                          : "bg-muted/5 dark:bg-[#271E37]/10"
-                                      } border-r border-border dark:border-[#8A6FA0]/20`}
+                                      className={`absolute top-0 bottom-0 w-full ${isEven
+                                        ? "bg-muted/10 dark:bg-[#1A1528]/20"
+                                        : "bg-muted/5 dark:bg-[#271E37]/10"
+                                        } border-r border-border dark:border-[#8A6FA0]/20`}
                                     />
                                   </div>
                                 )
@@ -557,13 +591,12 @@ const GanttChart = memo(function GanttChart({
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <div
-                                    className={`absolute top-2 bottom-2 rounded-md flex items-center justify-center px-2 text-[9px] font-semibold text-white transition-all duration-300 cursor-pointer border-2 ${
-                                      isActive
-                                        ? `${barColor} ${barGradient} border-brand-highlight/50 dark:border-[#B899D6]/50 z-10`
-                                        : isPast
-                                          ? `${barColor} ${barGradient} border-muted-foreground/30 dark:border-[#6B4F7F]/30`
-                                          : `${barColor} ${barGradient} border-primary/30 dark:border-[#3A2A4A]/30`
-                                    }`}
+                                    className={`absolute top-2 bottom-2 rounded-md flex items-center justify-center px-2 text-[9px] font-semibold text-white transition-all duration-300 cursor-pointer border-2 ${isActive
+                                      ? `${barColor} ${barGradient} border-brand-highlight/50 dark:border-[#B899D6]/50 z-10`
+                                      : isPast
+                                        ? `${barColor} ${barGradient} border-muted-foreground/30 dark:border-[#6B4F7F]/30`
+                                        : `${barColor} ${barGradient} border-primary/30 dark:border-[#3A2A4A]/30`
+                                      }`}
                                     style={{
                                       left: style.left,
                                       width: `${displayWidth}%`,
@@ -622,13 +655,12 @@ const GanttChart = memo(function GanttChart({
                         return (
                           <div
                             key={phaseIdx}
-                            className={`p-3 sm:p-4 md:p-5 rounded-md border-2 transition-all duration-300 ${
-                              isActive
-                                ? "bg-accent/20 dark:bg-[#8A6FA0]/20 border-accent/50 dark:border-[#8A6FA0]/50"
-                                : isPast
-                                  ? "bg-card/50 dark:bg-[#271E37]/60 border-muted-foreground/40 dark:border-[#533F67]/40 hover:border-muted-foreground/60 dark:hover:border-[#533F67]/60"
-                                  : "bg-card/50 dark:bg-[#271E37]/60 border-border dark:border-[#8A6FA0]/30 hover:border-accent dark:hover:border-[#8A6FA0]/50"
-                            }`}
+                            className={`p-3 sm:p-4 md:p-5 rounded-md border-2 transition-all duration-300 ${isActive
+                              ? "bg-accent/20 dark:bg-[#8A6FA0]/20 border-accent/50 dark:border-[#8A6FA0]/50"
+                              : isPast
+                                ? "bg-card/50 dark:bg-[#271E37]/60 border-muted-foreground/40 dark:border-[#533F67]/40 hover:border-muted-foreground/60 dark:hover:border-[#533F67]/60"
+                                : "bg-card/50 dark:bg-[#271E37]/60 border-border dark:border-[#8A6FA0]/30 hover:border-accent dark:hover:border-[#8A6FA0]/50"
+                              }`}
                           >
                             <div className="flex items-start justify-between mb-2 sm:mb-3">
                               <div className="font-bold text-foreground dark:text-white text-xs sm:text-sm flex-1 min-w-0 pr-2">
@@ -808,11 +840,10 @@ function TimelinePageContent() {
             </div>
             <button
               onClick={() => updateProgramFilter(null)}
-              className={`px-3 sm:px-4 md:px-5 py-1.5 sm:py-2 md:py-2.5 rounded-md font-semibold text-xs sm:text-sm transition-all duration-300 ${
-                !selectedProgram
-                  ? "bg-accent dark:bg-[#8A6FA0] text-accent-foreground dark:text-white"
-                  : "bg-muted/50 dark:bg-[#1A1528]/80 text-foreground dark:text-white/70 hover:bg-muted dark:hover:bg-[#271E37]/80 hover:text-foreground dark:hover:text-white border border-border dark:border-[#8A6FA0]/20 hover:border-accent dark:hover:border-[#8A6FA0]/40"
-              }`}
+              className={`px-3 sm:px-4 md:px-5 py-1.5 sm:py-2 md:py-2.5 rounded-md font-semibold text-xs sm:text-sm transition-all duration-300 ${!selectedProgram
+                ? "bg-accent dark:bg-[#8A6FA0] text-accent-foreground dark:text-white"
+                : "bg-muted/50 dark:bg-[#1A1528]/80 text-foreground dark:text-white/70 hover:bg-muted dark:hover:bg-[#271E37]/80 hover:text-foreground dark:hover:text-white border border-border dark:border-[#8A6FA0]/20 hover:border-accent dark:hover:border-[#8A6FA0]/40"
+                }`}
             >
               All Programs
             </button>
@@ -820,11 +851,10 @@ function TimelinePageContent() {
               <button
                 key={program}
                 onClick={() => updateProgramFilter(program)}
-                className={`px-3 sm:px-4 md:px-5 py-1.5 sm:py-2 md:py-2.5 rounded-md font-semibold text-xs sm:text-sm transition-all duration-300 ${
-                  selectedProgram === program
-                    ? "bg-accent dark:bg-[#8A6FA0] text-accent-foreground dark:text-white"
-                    : "bg-muted/50 dark:bg-[#1A1528]/80 text-foreground dark:text-white/70 hover:bg-muted dark:hover:bg-[#271E37]/80 hover:text-foreground dark:hover:text-white border border-border dark:border-[#8A6FA0]/20 hover:border-accent dark:hover:border-[#8A6FA0]/40"
-                }`}
+                className={`px-3 sm:px-4 md:px-5 py-1.5 sm:py-2 md:py-2.5 rounded-md font-semibold text-xs sm:text-sm transition-all duration-300 ${selectedProgram === program
+                  ? "bg-accent dark:bg-[#8A6FA0] text-accent-foreground dark:text-white"
+                  : "bg-muted/50 dark:bg-[#1A1528]/80 text-foreground dark:text-white/70 hover:bg-muted dark:hover:bg-[#271E37]/80 hover:text-foreground dark:hover:text-white border border-border dark:border-[#8A6FA0]/20 hover:border-accent dark:hover:border-[#8A6FA0]/40"
+                  }`}
               >
                 {program}
               </button>

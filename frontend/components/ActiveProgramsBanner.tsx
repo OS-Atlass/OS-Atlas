@@ -13,9 +13,19 @@ export default function ActiveProgramsBanner() {
   useEffect(() => {
     const loadData = async () => {
       try {
-        const currentYear = new Date().getFullYear()
-        const data = await fetchTimelines({ year: currentYear })
-        setTimelines(data.timelines || [])
+        const data = await fetchTimelines() // Get all timelines
+
+        // Select latest timeline per program
+        const latestTimelines = data.timelines ? Object.values(
+          data.timelines.reduce((acc, curr) => {
+            if (!acc[curr.program] || curr.year > acc[curr.program].year) {
+              acc[curr.program] = curr
+            }
+            return acc
+          }, {} as Record<string, ProgramTimeline>)
+        ) : []
+
+        setTimelines(latestTimelines)
       } catch (error) {
         // Silently handle errors - component will simply not show the banner
         // Network errors are already handled in fetchTimelines
