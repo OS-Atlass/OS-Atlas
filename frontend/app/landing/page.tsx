@@ -3,6 +3,7 @@ import { Footer } from "./components/Footer"
 import { HeroSection } from "./components/HeroSection"
 import { Programs } from "./components/Programs"
 import Timeline from "./components/Timeline"
+import { Features } from "./components/Features"
 
 // import { Newsletter } from "./components/Newsletter"
 
@@ -20,6 +21,7 @@ export default function LandingPage() {
       <div className="relative z-10">
         <Navbar />
         <HeroSection />
+        <Features />
         <Programs />
         <Timeline />
         {/* <Newsletter /> */}
