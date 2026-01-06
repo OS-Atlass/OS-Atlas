@@ -41,15 +41,17 @@ function daysBetween(date1: Date, date2: Date): number {
 // Get phase status
 function getPhaseStatus(phase: Phase): "upcoming" | "active" | "past" {
   const now = new Date()
-  const start = new Date(phase.start_date)
-  const end = new Date(phase.end_date)
-
   now.setHours(0, 0, 0, 0)
+
+  const start = new Date(phase.start_date)
   start.setHours(0, 0, 0, 0)
+
+  const end = new Date(phase.end_date)
   end.setHours(23, 59, 59, 999)
 
-  if (now < start) return "upcoming"
-  if (now >= start && now <= end) return "active"
+  if (now.getTime() < start.getTime()) return "upcoming"
+  if (now.getTime() >= start.getTime() && now.getTime() <= end.getTime())
+    return "active"
   return "past"
 }
 

@@ -17,7 +17,6 @@ import {
 
 export const Features = () => {
   const [activeFilter, setActiveFilter] = React.useState("GSoC")
-  const [isComparing] = React.useState(false)
 
   React.useEffect(() => {
     const filters = ["GSoC", "LFX", "SoB", "ESoC"]
@@ -277,353 +276,269 @@ export const Features = () => {
               {/* Main Visualization Area */}
               <div className="absolute inset-0 top-16 bottom-16 flex items-center justify-center">
                 <AnimatePresence mode="wait">
-                  {!isComparing ? (
-                    <motion.div
-                      key="cloud"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0, scale: 0.9, filter: "blur(10px)" }}
-                      transition={{ duration: 0.5 }}
-                      className="relative w-full h-full"
+                  <motion.div
+                    key="cloud"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0, scale: 0.9, filter: "blur(10px)" }}
+                    transition={{ duration: 0.5 }}
+                    className="relative w-full h-full"
+                  >
+                    {/* Orbital Rings */}
+                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[450px] h-[450px] rounded-full border border-white/10 border-dashed animate-[spin_20s_linear_infinite]" />
+
+                    {/* Center Hub */}
+                    <div
+                      className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full border border-white/10 flex items-center justify-center shadow-[0_0_50px_rgba(0,0,0,0.5)] z-10 group cursor-pointer transition-colors duration-500 bg-neutral-900`}
                     >
-                      {/* Orbital Rings */}
-                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[450px] h-[450px] rounded-full border border-white/10 border-dashed animate-[spin_20s_linear_infinite]" />
-
-                      {/* Center Hub */}
-                      <div
-                        className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full border border-white/10 flex items-center justify-center shadow-[0_0_50px_rgba(0,0,0,0.5)] z-10 group cursor-pointer transition-colors duration-500 bg-neutral-900`}
-                      >
-                        {/* Logo Display */}
-                        <div className="relative z-10 w-24 h-24 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                          <Image
-                            src={
-                              activeFilter === "GSoC"
-                                ? "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Google_Summer_of_Code_sun_logo_2022.svg/1200px-Google_Summer_of_Code_sun_logo_2022.svg.png"
-                                : activeFilter === "LFX"
-                                  ? "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Linux_Foundation_logo_2013.svg/1200px-Linux_Foundation_logo_2013.svg.png"
-                                  : activeFilter === "SoB"
-                                    ? "https://assets.softr-files.com/applications/5abf9a13-d06f-44d6-b50c-187328a34a81/assets/c44fe3ae-957b-45e6-b30f-37986cc291f3.png"
-                                    : "https://www.esoc.dev/logo.png"
-                            }
-                            alt={activeFilter}
-                            fill
-                            className={`object-contain drop-shadow-[0_0_10px_rgba(255,255,255,0.2)] ${
-                              activeFilter === "LFX"
-                                ? "brightness-0 invert"
-                                : ""
-                            }`}
-                            unoptimized
-                          />
-                        </div>
-
-                        {/* Ripple Effect (Dynamic Color) */}
-                        <div
-                          className={`absolute inset-0 rounded-full border animate-[ping_3s_linear_infinite] opacity-20 ${
+                      {/* Logo Display */}
+                      <div className="relative z-10 w-24 h-24 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                        <Image
+                          src={
                             activeFilter === "GSoC"
-                              ? "border-orange-500 bg-orange-500/5 shadow-[0_0_30px_rgba(249,115,22,0.3)]"
+                              ? "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Google_Summer_of_Code_sun_logo_2022.svg/1200px-Google_Summer_of_Code_sun_logo_2022.svg.png"
                               : activeFilter === "LFX"
-                                ? "border-blue-500 bg-blue-500/5 shadow-[0_0_30px_rgba(59,130,246,0.3)]"
+                                ? "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Linux_Foundation_logo_2013.svg/1200px-Linux_Foundation_logo_2013.svg.png"
                                 : activeFilter === "SoB"
-                                  ? "border-orange-600 bg-orange-600/5 shadow-[0_0_30px_rgba(234,88,12,0.3)]"
-                                  : "border-blue-400 bg-blue-400/5 shadow-[0_0_30px_rgba(96,165,250,0.3)]"
-                          }`}
-                        />
-                        <div
-                          className={`absolute inset-0 rounded-full border animate-[ping_3s_linear_infinite_1.5s] opacity-10 ${
-                            activeFilter === "GSoC"
-                              ? "border-yellow-500"
-                              : activeFilter === "LFX"
-                                ? "border-cyan-500"
-                                : activeFilter === "SoB"
-                                  ? "border-red-500"
-                                  : "border-indigo-500"
-                          }`}
-                        />
-                      </div>
-
-                      {/* Orbiting Icons */}
-                      {/* Orbiting Icons */}
-                      {/* Orbital Icons */}
-                      {(() => {
-                        const PROGRAM_ORGS = {
-                          GSoC: [
-                            {
-                              name: "TensorFlow",
-                              logo: "https://upload.wikimedia.org/wikipedia/commons/2/2d/Tensorflow_logo.svg",
-                            },
-                            {
-                              name: "React",
-                              logo: "https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg",
-                            },
-                            {
-                              name: "Python",
-                              logo: "https://upload.wikimedia.org/wikipedia/commons/c/c3/Python-logo-notext.svg",
-                            },
-                            {
-                              name: "Chromium",
-                              logo: "https://upload.wikimedia.org/wikipedia/commons/2/28/Chromium_Logo.svg",
-                            },
-                            {
-                              name: "Blender",
-                              logo: "https://upload.wikimedia.org/wikipedia/commons/0/0c/Blender_logo_no_text.svg",
-                            },
-                            {
-                              name: "Electron",
-                              logo: "https://upload.wikimedia.org/wikipedia/commons/9/91/Electron_Software_Framework_Logo.svg",
-                            },
-                          ],
-                          LFX: [
-                            {
-                              name: "Linux",
-                              logo: "https://upload.wikimedia.org/wikipedia/commons/3/35/Tux.svg",
-                            },
-                            {
-                              name: "Kubernetes",
-                              logo: "https://upload.wikimedia.org/wikipedia/commons/3/39/Kubernetes_logo_without_workmark.svg",
-                            },
-                            {
-                              name: "Hyperledger",
-                              logo: "https://products.containerize.com/blockchain-platforms/hyperledger-fabric/menu_image.png",
-                            },
-                            {
-                              name: "CNCF",
-                              logo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSTAH72vcg--P_4d7merteZ_c80JyGbn0XlFg&s",
-                            },
-                            {
-                              name: "Prometheus",
-                              logo: "https://upload.wikimedia.org/wikipedia/commons/3/38/Prometheus_software_logo.svg",
-                            },
-                            {
-                              name: "GraphQL",
-                              logo: "https://upload.wikimedia.org/wikipedia/commons/1/17/GraphQL_Logo.svg",
-                            },
-                          ],
-                          SoB: [
-                            {
-                              name: "BDK",
-                              logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767729600000/d0JAKbVCS5y-6lNGYXIRQA/mvUmLa8AGx8D7hLV-khkzSfe8krRTW1eXVu99lrNpNoK8Hiq9WgzOihx6FKPReqPwGjGfQQPxPc5B9cXTxTEiEuCWfPaqlbj4vt4zBuEIrTek-JcYK0EsNxZK7zYzPW2rcSWoBb832gkWI7Kcbze5g/mpZi-lmc2WtRfJVFpkWmNBZc8iZHxA8aLdTKeB8qcVg",
-                            },
-                            {
-                              name: "Bitcoin Core",
-                              logo: "https://upload.wikimedia.org/wikipedia/commons/4/46/Bitcoin.svg",
-                            },
-                            {
-                              name: "Ark",
-                              logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767715200000/Bvv4QgA6Z4qrP6CBtxso2g/J0yabdTIlSlcXuiJ61zJulVKFwtE-Efeou7Bcxk8-2SX3cul1xBnIxL-cMwakVS2acqvkH1SYG1AR2OknLqhPkVHmk05jeHVeiOMdYbxwRrA73Ea9ZCC4gFfyuA0gbqyI1vvTTclkNuWdcWbRXz_kg/HTQc_QSoqQDw3O-R4H3kyh23tWj5fDn5zCLKJsLExwo",
-                            },
-                            {
-                              name: "Angor",
-                              logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767715200000/BYQCASkBMG1einNPUUhjAw/JaUkkN5E_vq4Ef3tJasgLgkLyROA_63_gfYYPQVdrRRCLhmLoBkO6qm1nCk6YR8pb0YtTGYPqkNS28dDFJJ7aRbc0t6Za48jtSf9fAXQjcoeVe31U-7Qh34YEqMpUQUE9wc9MknqNaD8ouslnUB1zw/ZkFh-hgTRtcpTt5hdaRP78boTiHcaMRkw1lalPNDBJk",
-                            },
-                            {
-                              name: "Alby",
-                              logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767715200000/gLdmbMfXd2RkRAbL36-Bhw/PJqIK-xs0qWG17J77decedZHG9lCG5WINSeZQwIYK_6Mk277HiTRTGPczwUSg1F6N5ry5RsMJzJTP7hjp1fIVqLT39AqQl9LMJUev_DSU0C50DMWytkV9Mp4S7ilDRcj6-YI4sqVpVr21kYVnDGeKZ6HrO20K-h7hsEq-hiWFdNltvC3X8TadPJ_Fx0h91zR/AC9729KHDsb_bP_CW1nYO0zZO326fYL6QjSa1N0MFtE",
-                            },
-                            {
-                              name: "Breez",
-                              logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767715200000/nTXNMgGqvfWMJx_4ld_TIw/HmluGIfqJup4JoXNs_OV1ldrNbyiHNEepzLQvYdar2hKcHCwpPJ-bMr__sNRBekyJsBqsNOM-MJ43jB73BJ7vvn7QGQ9sblQ6utgtEKC9xpRtnRWNUB9CD7StPBIynnfQK-zJTkIIcy3IhLf4rTVgg/zUZOgAaLpqJAiI1HrGvIQE5uHqZgDPcF3v6f1CApRf4",
-                            },
-                          ],
-                          ESoC: [
-                            {
-                              name: "Hyperactive",
-                              logo: "https://www.esoc.dev/projects/icons/hyperactive-logo-square.png",
-                            },
-                            {
-                              name: "OpenML",
-                              logo: "https://www.esoc.dev/projects/icons/openml-logo-square.png",
-                            },
-                            {
-                              name: "Pixi",
-                              logo: "https://www.esoc.dev/projects/icons/pixi-logo-square.webp",
-                            },
-                            {
-                              name: "pgmpy",
-                              logo: "https://www.esoc.dev/projects/icons/pgmpy-logo-square.png",
-                            },
-                            {
-                              name: "Pykalman",
-                              logo: "https://www.esoc.dev/projects/icons/pykalman-logo-square.png",
-                            },
-                            {
-                              name: "Rattler",
-                              logo: "https://www.esoc.dev/projects/icons/rattler-logo-square.jpg",
-                            },
-                          ],
-                        }
-
-                        const currentOrgs =
-                          PROGRAM_ORGS[
-                            activeFilter as keyof typeof PROGRAM_ORGS
-                          ] || PROGRAM_ORGS["GSoC"]
-
-                        // Helper to generate circular orbital keyframes
-                        const getOrbitalKeyframes = (
-                          radius: number,
-                          startAngle: number
-                        ) => {
-                          const steps = 120
-                          const x = []
-                          const y = []
-                          for (let i = 0; i <= steps; i++) {
-                            const angle = startAngle + (i / steps) * 2 * Math.PI
-                            x.push(Math.cos(angle) * radius)
-                            y.push(Math.sin(angle) * radius)
+                                  ? "https://assets.softr-files.com/applications/5abf9a13-d06f-44d6-b50c-187328a34a81/assets/c44fe3ae-957b-45e6-b30f-37986cc291f3.png"
+                                  : "https://www.esoc.dev/logo.png"
                           }
-                          return { x, y }
+                          alt={activeFilter}
+                          fill
+                          className={`object-contain drop-shadow-[0_0_10px_rgba(255,255,255,0.2)] ${
+                            activeFilter === "LFX" ? "brightness-0 invert" : ""
+                          }`}
+                          unoptimized
+                        />
+                      </div>
+
+                      {/* Ripple Effect (Dynamic Color) */}
+                      <div
+                        className={`absolute inset-0 rounded-full border animate-[ping_3s_linear_infinite] opacity-20 ${
+                          activeFilter === "GSoC"
+                            ? "border-orange-500 bg-orange-500/5 shadow-[0_0_30px_rgba(249,115,22,0.3)]"
+                            : activeFilter === "LFX"
+                              ? "border-blue-500 bg-blue-500/5 shadow-[0_0_30px_rgba(59,130,246,0.3)]"
+                              : activeFilter === "SoB"
+                                ? "border-orange-600 bg-orange-600/5 shadow-[0_0_30px_rgba(234,88,12,0.3)]"
+                                : "border-blue-400 bg-blue-400/5 shadow-[0_0_30px_rgba(96,165,250,0.3)]"
+                        }`}
+                      />
+                      <div
+                        className={`absolute inset-0 rounded-full border animate-[ping_3s_linear_infinite_1.5s] opacity-10 ${
+                          activeFilter === "GSoC"
+                            ? "border-yellow-500"
+                            : activeFilter === "LFX"
+                              ? "border-cyan-500"
+                              : activeFilter === "SoB"
+                                ? "border-red-500"
+                                : "border-indigo-500"
+                        }`}
+                      />
+                    </div>
+
+                    {/* Orbiting Icons */}
+                    {/* Orbiting Icons */}
+                    {/* Orbital Icons */}
+                    {(() => {
+                      const PROGRAM_ORGS = {
+                        GSoC: [
+                          {
+                            name: "TensorFlow",
+                            logo: "https://upload.wikimedia.org/wikipedia/commons/2/2d/Tensorflow_logo.svg",
+                          },
+                          {
+                            name: "React",
+                            logo: "https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg",
+                          },
+                          {
+                            name: "Python",
+                            logo: "https://upload.wikimedia.org/wikipedia/commons/c/c3/Python-logo-notext.svg",
+                          },
+                          {
+                            name: "Chromium",
+                            logo: "https://upload.wikimedia.org/wikipedia/commons/2/28/Chromium_Logo.svg",
+                          },
+                          {
+                            name: "Blender",
+                            logo: "https://upload.wikimedia.org/wikipedia/commons/0/0c/Blender_logo_no_text.svg",
+                          },
+                          {
+                            name: "Electron",
+                            logo: "https://upload.wikimedia.org/wikipedia/commons/9/91/Electron_Software_Framework_Logo.svg",
+                          },
+                        ],
+                        LFX: [
+                          {
+                            name: "Linux",
+                            logo: "https://upload.wikimedia.org/wikipedia/commons/3/35/Tux.svg",
+                          },
+                          {
+                            name: "Kubernetes",
+                            logo: "https://upload.wikimedia.org/wikipedia/commons/3/39/Kubernetes_logo_without_workmark.svg",
+                          },
+                          {
+                            name: "Hyperledger",
+                            logo: "https://products.containerize.com/blockchain-platforms/hyperledger-fabric/menu_image.png",
+                          },
+                          {
+                            name: "CNCF",
+                            logo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSTAH72vcg--P_4d7merteZ_c80JyGbn0XlFg&s",
+                          },
+                          {
+                            name: "Prometheus",
+                            logo: "https://upload.wikimedia.org/wikipedia/commons/3/38/Prometheus_software_logo.svg",
+                          },
+                          {
+                            name: "GraphQL",
+                            logo: "https://upload.wikimedia.org/wikipedia/commons/1/17/GraphQL_Logo.svg",
+                          },
+                        ],
+                        SoB: [
+                          {
+                            name: "BDK",
+                            logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767729600000/d0JAKbVCS5y-6lNGYXIRQA/mvUmLa8AGx8D7hLV-khkzSfe8krRTW1eXVu99lrNpNoK8Hiq9WgzOihx6FKPReqPwGjGfQQPxPc5B9cXTxTEiEuCWfPaqlbj4vt4zBuEIrTek-JcYK0EsNxZK7zYzPW2rcSWoBb832gkWI7Kcbze5g/mpZi-lmc2WtRfJVFpkWmNBZc8iZHxA8aLdTKeB8qcVg",
+                          },
+                          {
+                            name: "Bitcoin Core",
+                            logo: "https://upload.wikimedia.org/wikipedia/commons/4/46/Bitcoin.svg",
+                          },
+                          {
+                            name: "Ark",
+                            logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767715200000/Bvv4QgA6Z4qrP6CBtxso2g/J0yabdTIlSlcXuiJ61zJulVKFwtE-Efeou7Bcxk8-2SX3cul1xBnIxL-cMwakVS2acqvkH1SYG1AR2OknLqhPkVHmk05jeHVeiOMdYbxwRrA73Ea9ZCC4gFfyuA0gbqyI1vvTTclkNuWdcWbRXz_kg/HTQc_QSoqQDw3O-R4H3kyh23tWj5fDn5zCLKJsLExwo",
+                          },
+                          {
+                            name: "Angor",
+                            logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767715200000/BYQCASkBMG1einNPUUhjAw/JaUkkN5E_vq4Ef3tJasgLgkLyROA_63_gfYYPQVdrRRCLhmLoBkO6qm1nCk6YR8pb0YtTGYPqkNS28dDFJJ7aRbc0t6Za48jtSf9fAXQjcoeVe31U-7Qh34YEqMpUQUE9wc9MknqNaD8ouslnUB1zw/ZkFh-hgTRtcpTt5hdaRP78boTiHcaMRkw1lalPNDBJk",
+                          },
+                          {
+                            name: "Alby",
+                            logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767715200000/gLdmbMfXd2RkRAbL36-Bhw/PJqIK-xs0qWG17J77decedZHG9lCG5WINSeZQwIYK_6Mk277HiTRTGPczwUSg1F6N5ry5RsMJzJTP7hjp1fIVqLT39AqQl9LMJUev_DSU0C50DMWytkV9Mp4S7ilDRcj6-YI4sqVpVr21kYVnDGeKZ6HrO20K-h7hsEq-hiWFdNltvC3X8TadPJ_Fx0h91zR/AC9729KHDsb_bP_CW1nYO0zZO326fYL6QjSa1N0MFtE",
+                          },
+                          {
+                            name: "Breez",
+                            logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767715200000/nTXNMgGqvfWMJx_4ld_TIw/HmluGIfqJup4JoXNs_OV1ldrNbyiHNEepzLQvYdar2hKcHCwpPJ-bMr__sNRBekyJsBqsNOM-MJ43jB73BJ7vvn7QGQ9sblQ6utgtEKC9xpRtnRWNUB9CD7StPBIynnfQK-zJTkIIcy3IhLf4rTVgg/zUZOgAaLpqJAiI1HrGvIQE5uHqZgDPcF3v6f1CApRf4",
+                          },
+                        ],
+                        ESoC: [
+                          {
+                            name: "Hyperactive",
+                            logo: "https://www.esoc.dev/projects/icons/hyperactive-logo-square.png",
+                          },
+                          {
+                            name: "OpenML",
+                            logo: "https://www.esoc.dev/projects/icons/openml-logo-square.png",
+                          },
+                          {
+                            name: "Pixi",
+                            logo: "https://www.esoc.dev/projects/icons/pixi-logo-square.webp",
+                          },
+                          {
+                            name: "pgmpy",
+                            logo: "https://www.esoc.dev/projects/icons/pgmpy-logo-square.png",
+                          },
+                          {
+                            name: "Pykalman",
+                            logo: "https://www.esoc.dev/projects/icons/pykalman-logo-square.png",
+                          },
+                          {
+                            name: "Rattler",
+                            logo: "https://www.esoc.dev/projects/icons/rattler-logo-square.jpg",
+                          },
+                        ],
+                      }
+
+                      const currentOrgs =
+                        PROGRAM_ORGS[
+                          activeFilter as keyof typeof PROGRAM_ORGS
+                        ] || PROGRAM_ORGS["GSoC"]
+
+                      // Helper to generate circular orbital keyframes
+                      const getOrbitalKeyframes = (
+                        radius: number,
+                        startAngle: number
+                      ) => {
+                        const steps = 120
+                        const x = []
+                        const y = []
+                        for (let i = 0; i <= steps; i++) {
+                          const angle = startAngle + (i / steps) * 2 * Math.PI
+                          x.push(Math.cos(angle) * radius)
+                          y.push(Math.sin(angle) * radius)
                         }
+                        return { x, y }
+                      }
 
-                        return currentOrgs.map((item, i) => {
-                          const radius = 225
-                          const startAngle =
-                            (i / currentOrgs.length) * 2 * Math.PI
-                          const { x, y } = getOrbitalKeyframes(
-                            radius,
-                            startAngle
-                          )
+                      return currentOrgs.map((item, i) => {
+                        const radius = 225
+                        const startAngle =
+                          (i / currentOrgs.length) * 2 * Math.PI
+                        const { x, y } = getOrbitalKeyframes(radius, startAngle)
 
-                          return (
+                        return (
+                          <motion.div
+                            key={item.name}
+                            initial={{
+                              opacity: 0,
+                              scale: 0,
+                              x: x[0],
+                              y: y[0],
+                            }}
+                            animate={{
+                              opacity: 1,
+                              scale: 1,
+                              x: x,
+                              y: y,
+                            }}
+                            transition={{
+                              opacity: { duration: 0.5 },
+                              scale: { duration: 0.5 },
+                              x: {
+                                duration: 20,
+                                repeat: Infinity,
+                                ease: "linear",
+                              },
+                              y: {
+                                duration: 20,
+                                repeat: Infinity,
+                                ease: "linear",
+                              },
+                            }}
+                            className="absolute top-1/2 left-1/2 -ml-10 -mt-10 w-20 h-20"
+                          >
+                            {/* Floating Effect */}
                             <motion.div
-                              key={item.name}
-                              initial={{
-                                opacity: 0,
-                                scale: 0,
-                                x: x[0],
-                                y: y[0],
-                              }}
-                              animate={{
-                                opacity: 1,
-                                scale: 1,
-                                x: x,
-                                y: y,
-                              }}
+                              animate={{ y: [0, -5, 0] }}
                               transition={{
-                                opacity: { duration: 0.5 },
-                                scale: { duration: 0.5 },
-                                x: {
-                                  duration: 20,
-                                  repeat: Infinity,
-                                  ease: "linear",
-                                },
-                                y: {
-                                  duration: 20,
-                                  repeat: Infinity,
-                                  ease: "linear",
-                                },
+                                duration: 3,
+                                repeat: Infinity,
+                                ease: "easeInOut",
+                                delay: i * 0.2,
                               }}
-                              className="absolute top-1/2 left-1/2 -ml-10 -mt-10 w-20 h-20"
+                              className="w-full h-full flex items-center justify-center p-1 cursor-pointer hover:scale-125 transition-transform drop-shadow-[0_0_15px_rgba(255,255,255,0.2)]"
                             >
-                              {/* Floating Effect */}
-                              <motion.div
-                                animate={{ y: [0, -5, 0] }}
-                                transition={{
-                                  duration: 3,
-                                  repeat: Infinity,
-                                  ease: "easeInOut",
-                                  delay: i * 0.2,
-                                }}
-                                className="w-full h-full flex items-center justify-center p-1 cursor-pointer hover:scale-125 transition-transform drop-shadow-[0_0_15px_rgba(255,255,255,0.2)]"
-                              >
-                                <div className="relative w-full h-full">
-                                  <Image
-                                    src={item.logo}
-                                    alt={item.name}
-                                    fill
-                                    className="object-contain"
-                                    unoptimized
-                                  />
-                                </div>
-                              </motion.div>
-                              <motion.div
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                className="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-md bg-black/50 backdrop-blur-sm border border-white/10 text-[10px] text-white"
-                              >
-                                {item.name}
-                              </motion.div>
+                              <div className="relative w-full h-full">
+                                <Image
+                                  src={item.logo}
+                                  alt={item.name}
+                                  fill
+                                  className="object-contain"
+                                  unoptimized
+                                />
+                              </div>
                             </motion.div>
-                          )
-                        })
-                      })()}
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key="compare"
-                      initial={{ opacity: 0, scale: 1.1, filter: "blur(10px)" }}
-                      animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-                      exit={{ opacity: 0 }}
-                      className="flex gap-4 items-center justify-center h-full w-full"
-                    >
-                      {/* Card left */}
-                      <div className="w-44 bg-neutral-900/90 border border-white/10 rounded-2xl p-4 flex flex-col gap-3 relative overflow-hidden group">
-                        <div className="absolute top-0 right-0 w-16 h-16 bg-blue-500/20 blur-2xl -mr-8 -mt-8" />
-                        <div className="w-10 h-10 rounded-lg bg-blue-500 flex items-center justify-center text-black font-bold">
-                          Re
-                        </div>
-                        <div>
-                          <div className="font-bold text-white">React</div>
-                          <div className="text-[10px] text-neutral-400">
-                            Web Framework
-                          </div>
-                        </div>
-                        <div className="space-y-1">
-                          <div className="flex justify-between text-[10px] text-neutral-500">
-                            <span>Stars</span>
-                            <span>200k</span>
-                          </div>
-                          <div className="h-1 bg-white/10 rounded-full overflow-hidden">
-                            <div className="h-full w-[95%] bg-green-500" />
-                          </div>
-                        </div>
-                        <div className="space-y-1">
-                          <div className="flex justify-between text-[10px] text-neutral-500">
-                            <span>Issues</span>
-                            <span>500+</span>
-                          </div>
-                          <div className="h-1 bg-white/10 rounded-full overflow-hidden">
-                            <div className="h-full w-[40%] bg-blue-500" />
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* VS Badge */}
-                      <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold text-white z-10 shrink-0">
-                        VS
-                      </div>
-
-                      {/* Card right */}
-                      <div className="w-44 bg-neutral-900/90 border border-white/10 rounded-2xl p-4 flex flex-col gap-3 relative overflow-hidden group">
-                        <div className="absolute top-0 right-0 w-16 h-16 bg-emerald-500/20 blur-2xl -mr-8 -mt-8" />
-                        <div className="w-10 h-10 rounded-lg bg-emerald-500 flex items-center justify-center text-black font-bold">
-                          Vu
-                        </div>
-                        <div>
-                          <div className="font-bold text-white">Vue.js</div>
-                          <div className="text-[10px] text-neutral-400">
-                            Web Framework
-                          </div>
-                        </div>
-                        <div className="space-y-1">
-                          <div className="flex justify-between text-[10px] text-neutral-500">
-                            <span>Stars</span>
-                            <span>180k</span>
-                          </div>
-                          <div className="h-1 bg-white/10 rounded-full overflow-hidden">
-                            <div className="h-full w-[85%] bg-green-500" />
-                          </div>
-                        </div>
-                        <div className="space-y-1">
-                          <div className="flex justify-between text-[10px] text-neutral-500">
-                            <span>Issues</span>
-                            <span>300+</span>
-                          </div>
-                          <div className="h-1 bg-white/10 rounded-full overflow-hidden">
-                            <div className="h-full w-[30%] bg-blue-500" />
-                          </div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
+                            <motion.div
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              className="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-md bg-black/50 backdrop-blur-sm border border-white/10 text-[10px] text-white"
+                            >
+                              {item.name}
+                            </motion.div>
+                          </motion.div>
+                        )
+                      })
+                    })()}
+                  </motion.div>
                 </AnimatePresence>
               </div>
             </div>

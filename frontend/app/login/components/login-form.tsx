@@ -103,8 +103,7 @@ export function LoginForm() {
                   const storedRedirect = localStorage.getItem("auth_redirect")
                   if (redirectParam) {
                     localStorage.setItem("auth_redirect", redirectParam)
-                  } else if (storedRedirect) {
-                  } else {
+                  } else if (!storedRedirect) {
                     localStorage.setItem("auth_redirect", "/dashboard")
                   }
 

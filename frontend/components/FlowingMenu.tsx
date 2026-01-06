@@ -45,7 +45,7 @@ const FlowingMenu: React.FC<FlowingMenuProps> = ({
       <nav className="flex flex-col h-full m-0 p-0">
         {items.map((item, idx) => (
           <MenuItem
-            key={idx}
+            key={`${item.link}-${idx}`}
             {...item}
             speed={speed}
             textColor={textColor}
@@ -188,6 +188,9 @@ const MenuItem: React.FC<MenuItemProps> = ({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         style={{ color: textColor }}
+        rel="noopener noreferrer"
+        target="_blank"
+        aria-label={hoverText || text}
       >
         {text}
       </a>
@@ -200,7 +203,7 @@ const MenuItem: React.FC<MenuItemProps> = ({
           {[...Array(repetitions)].map((_, idx) => (
             <div
               className="marquee-part flex items-center flex-shrink-0"
-              key={idx}
+              key={`${hoverText || text}-${idx}`}
               style={{ color: marqueeTextColor }}
             >
               <span className="whitespace-nowrap uppercase font-normal text-[4vh] leading-[1] px-[1vw]">

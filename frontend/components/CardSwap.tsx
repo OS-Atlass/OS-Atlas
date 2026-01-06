@@ -227,7 +227,6 @@ const CardSwap: React.FC<CardSwapProps> = ({
     skewAmount,
     refs,
     config,
-    order,
   ])
 
   const rendered = childArr.map((child, i) =>
