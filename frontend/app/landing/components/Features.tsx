@@ -3,12 +3,8 @@
 import React from "react"
 import Image from "next/image"
 import { motion, AnimatePresence } from "framer-motion"
-import CardSwap, { Card } from "../../../components/CardSwap"
+
 import {
-  BarChart3,
-  PieChart,
-  Heart,
-  Users,
   ArrowRight,
   Check,
   Calendar,
@@ -21,11 +17,23 @@ import {
 
 export const Features = () => {
   const [activeFilter, setActiveFilter] = React.useState("GSoC")
-  const [isComparing, setIsComparing] = React.useState(false)
+  const [isComparing] = React.useState(false)
+
+  React.useEffect(() => {
+    const filters = ["GSoC", "LFX", "SoB", "ESoC"]
+    let currentIndex = 0
+
+    const intervalId = setInterval(() => {
+      currentIndex = (currentIndex + 1) % filters.length
+      setActiveFilter(filters[currentIndex])
+    }, 6000)
+
+    return () => clearInterval(intervalId)
+  }, [])
 
   return (
     <section
-      className="w-full py-24 bg-black text-white relative overflow-hidden"
+      className="w-full pt-10 pb-24 bg-black text-white relative overflow-hidden"
       id="features"
     >
       {/* Background gradients and grid */}
@@ -36,7 +44,7 @@ export const Features = () => {
       </div>
 
       <div className="container mx-auto px-4 lg:px-8">
-        <div className="flex flex-col items-center text-center mb-20 relative z-10">
+        <div className="flex flex-col items-center text-center mb-8 relative z-10">
           <h2 className="text-3xl md:text-5xl font-bold mb-4">
             <span className="bg-clip-text text-transparent bg-gradient-to-b from-white to-white/60">
               Everything You Need
@@ -48,184 +56,118 @@ export const Features = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center relative z-10">
-          {/* Left Side: Content */}
-          <div className="flex flex-col gap-8 z-10">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 mb-4">
-                <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
-                <span className="text-xs font-medium text-blue-400 tracking-wide uppercase">
-                  Feature 01
-                </span>
-              </div>
-              <h3 className="text-4xl md:text-5xl font-bold leading-tight mb-4">
-                <span className="text-white">Your Personal </span>
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">
-                  Command Center
-                </span>
-              </h3>
-              <p className="text-lg text-neutral-400 leading-relaxed max-w-xl">
-                Taking control of your open source journey has never been
-                easier. Everything you need to track, manage, and grow is right
-                at your fingertips.
-              </p>
+        {/* Feature 01: Bento Grid Layout */}
+        <div className="flex flex-col gap-12 relative z-10 mb-32">
+          <div className="flex flex-col items-start text-left max-w-2xl">
+            <div className="flex items-center gap-4 mb-6">
+              <div className="h-px w-12 bg-blue-500"></div>
+              <span className="text-blue-400 font-mono text-sm tracking-widest uppercase">
+                Feature 01 · Command Center
+              </span>
             </div>
-
-            <div className="flex flex-col gap-6">
-              {[
-                {
-                  icon: BarChart3,
-                  title: "Deep Analytics",
-                  desc: "Visualize your contribution impact across all your repositories.",
-                  color: "text-blue-400",
-                  bg: "bg-blue-500/10",
-                },
-                {
-                  icon: Heart,
-                  title: "Smart Wishlist",
-                  desc: "Curate and organize the projects you care about most.",
-                  color: "text-red-400",
-                  bg: "bg-red-500/10",
-                },
-                {
-                  icon: Users,
-                  title: "Mentor Connectivity",
-                  desc: "Direct lines to industry veterans for guidance and code reviews.",
-                  color: "text-purple-400",
-                  bg: "bg-purple-500/10",
-                },
-              ].map((feature, idx) => (
-                <div key={idx} className="flex items-start gap-4 group">
-                  <div
-                    className={`mt-1 w-10 h-10 rounded-lg ${feature.bg} flex items-center justify-center border border-white/5 group-hover:scale-110 transition-transform`}
-                  >
-                    <feature.icon className={`w-5 h-5 ${feature.color}`} />
-                  </div>
-                  <div>
-                    <h4 className="text-base font-semibold text-white mb-1 group-hover:text-blue-300 transition-colors">
-                      {feature.title}
-                    </h4>
-                    <p className="text-sm text-neutral-400 leading-relaxed">
-                      {feature.desc}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="pt-2">
-              <button className="relative inline-flex h-12 overflow-hidden rounded-full p-[1px] focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50 cursor-pointer">
-                <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)]" />
-                <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-slate-950 px-8 py-1 text-sm font-medium text-white backdrop-blur-3xl">
-                  Explore Dashboard <ArrowRight className="ml-2 w-4 h-4" />
-                </span>
-              </button>
-            </div>
+            <h3 className="text-4xl md:text-5xl font-bold leading-tight mb-4">
+              <span className="text-white">Your Personal Open Source </span>
+              <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">
+                Command Center
+              </span>
+            </h3>
+            <p className="text-lg text-neutral-400 max-w-xl">
+              A specific toolkit designed to help you navigate, contribute, and
+              grow. Everything you need to manage your open source journey in
+              one place.
+            </p>
           </div>
 
-          {/* Right Side: CardSwap */}
-          <div className="relative h-[600px] w-full flex items-center justify-center perspective-[1000px] -mt-44">
-            <CardSwap cardDistance={40} verticalDistance={60} skewAmount={0}>
-              {/* Card 1: Analytics */}
-              <Card className="w-80 h-[420px] bg-neutral-900/90 backdrop-blur-md rounded-2xl border border-white/10 p-6 shadow-2xl flex flex-col gap-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-neutral-400">
-                    Total Contributions
-                  </span>
-                  <BarChart3 className="w-5 h-5 text-blue-500" />
-                </div>
-                <div className="text-3xl font-bold text-white">1,248</div>
-                <div className="h-32 w-full bg-gradient-to-t from-blue-500/20 to-transparent rounded-lg relative overflow-hidden">
-                  <div className="absolute bottom-0 left-0 w-full flex items-end justify-between px-2 pb-2 gap-1">
-                    {[40, 70, 50, 90, 60].map((h, i) => (
-                      <div
-                        key={i}
-                        className="w-full bg-blue-500 rounded-t-sm"
-                        style={{ height: `${h}%` }}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </Card>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Card 1: Track Your Contribution and Performance (Large) */}
+            <div className="md:col-span-1 bg-neutral-900/50 rounded-3xl border border-white/10 p-6 flex flex-col justify-between overflow-hidden group hover:border-blue-500/30 transition-colors">
+              <div className="relative h-64 w-full mb-6 rounded-xl bg-neutral-950 border border-white/5 overflow-hidden flex items-center justify-center">
+                <span className="text-neutral-600 text-sm">
+                  Image Placeholder
+                </span>
+              </div>
+              <div>
+                <h4 className="text-xl font-bold text-white mb-2">
+                  Track Your Contribution and Performance
+                </h4>
+                <p className="text-sm text-neutral-400 leading-relaxed">
+                  Deep insights into your coding activity and impact over time.
+                </p>
+              </div>
+            </div>
 
-              {/* Card 2: Statistics */}
-              <Card className="w-80 h-[420px] bg-neutral-900/90 backdrop-blur-md rounded-2xl border border-white/10 p-6 shadow-2xl flex flex-col gap-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-neutral-400">
-                    Activity Split
-                  </span>
-                  <PieChart className="w-5 h-5 text-green-500" />
-                </div>
-                <div className="flex-1 flex items-center justify-center relative">
-                  {/* Simple CSS Circle/Pie representation */}
-                  <div className="w-32 h-32 rounded-full border-[6px] border-neutral-800 border-t-green-500 border-r-green-500 rotate-45" />
-                  <div className="absolute inset-0 flex items-center justify-center flex-col">
-                    <span className="text-2xl font-bold">85%</span>
-                    <span className="text-xs text-neutral-500">Code</span>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-2 text-xs text-neutral-400">
-                  <div className="flex items-center gap-1">
-                    <span className="w-2 h-2 bg-green-500 rounded-full" /> Code
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <span className="w-2 h-2 bg-neutral-700 rounded-full" />{" "}
-                    Issues
-                  </div>
-                </div>
-              </Card>
+            {/* Card 2: Get Statistical data of all programs (Center) */}
+            <div className="md:col-span-1 bg-neutral-900/50 rounded-3xl border border-white/10 p-6 flex flex-col justify-between overflow-hidden group hover:border-purple-500/30 transition-colors">
+              <div className="relative h-64 w-full mb-6 rounded-xl bg-neutral-950 border border-white/5 overflow-hidden flex items-center justify-center">
+                <span className="text-neutral-600 text-sm">
+                  Image Placeholder
+                </span>
+              </div>
+              <div>
+                <h4 className="text-xl font-bold text-white mb-2">
+                  Global Program Statistics
+                </h4>
+                <p className="text-sm text-neutral-400 leading-relaxed">
+                  Access comprehensive data and trends from all major open
+                  source programs.
+                </p>
+              </div>
+            </div>
 
-              {/* Card 3: Wishlist */}
-              <Card className="w-80 h-[420px] bg-neutral-900/90 backdrop-blur-md rounded-2xl border border-white/10 p-6 shadow-2xl flex flex-col gap-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-neutral-400">
-                    Saved Projects
-                  </span>
-                  <Heart className="w-5 h-5 text-red-500 fill-red-500/20" />
-                </div>
-                <div className="flex flex-col gap-3 mt-2">
-                  {["React", "TensorFlow", "Kubernetes"].map((proj, i) => (
-                    <div
-                      key={i}
-                      className="flex items-center justify-between p-2 rounded bg-white/5"
-                    >
-                      <span className="font-medium text-sm">{proj}</span>
-                      <div className="w-2 h-2 rounded-full bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.5)]" />
-                    </div>
-                  ))}
-                </div>
-                <button className="mt-auto w-full py-2 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-medium transition-colors cursor-pointer">
-                  View All
-                </button>
-              </Card>
+            {/* Card 3: Wishlists (Right) */}
+            <div className="md:col-span-1 bg-neutral-900/50 rounded-3xl border border-white/10 p-6 flex flex-col justify-between overflow-hidden group hover:border-red-500/30 transition-colors">
+              <div className="relative h-64 w-full mb-6 rounded-xl bg-neutral-950 border border-white/5 overflow-hidden flex items-center justify-center">
+                <span className="text-neutral-600 text-sm">
+                  Image Placeholder
+                </span>
+              </div>
+              <div>
+                <h4 className="text-xl font-bold text-white mb-2">
+                  Smart Wishlists
+                </h4>
+                <p className="text-sm text-neutral-400 leading-relaxed">
+                  Curate and organize the projects and issues you care about
+                  most.
+                </p>
+              </div>
+            </div>
 
-              {/* Card 4: Mentor */}
-              <Card className="w-80 h-[420px] bg-neutral-900/90 backdrop-blur-md rounded-2xl border border-white/10 p-6 shadow-2xl flex flex-col gap-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-neutral-400">Your Mentor</span>
-                  <Users className="w-5 h-5 text-purple-500" />
-                </div>
-                <div className="flex flex-col items-center gap-3 mt-4">
-                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-2xl font-bold">
-                    JD
-                  </div>
-                  <div className="text-center">
-                    <div className="font-bold text-lg">Jane Doe</div>
-                    <div className="text-xs text-neutral-400">
-                      Senior Engineer @ Google
-                    </div>
-                  </div>
-                  <div className="flex gap-2 mt-2">
-                    <span className="px-2 py-1 rounded-full bg-blue-500/20 text-blue-300 text-[10px]">
-                      React
-                    </span>
-                    <span className="px-2 py-1 rounded-full bg-purple-500/20 text-purple-300 text-[10px]">
-                      System Design
-                    </span>
-                  </div>
-                </div>
-              </Card>
-            </CardSwap>
+            {/* Row 2 */}
+            {/* Card 4: Mentor Access (Wide Left) - NOW Card 4 from list */}
+            <div className="md:col-span-2 bg-neutral-900/50 rounded-3xl border border-white/10 p-6 flex flex-col justify-between overflow-hidden group hover:border-green-500/30 transition-colors">
+              <div className="relative h-full min-h-[256px] w-full mb-6 rounded-xl bg-neutral-950 border border-white/5 overflow-hidden flex items-center justify-center">
+                <span className="text-neutral-600 text-sm">
+                  Image Placeholder
+                </span>
+              </div>
+              <div>
+                <h4 className="text-xl font-bold text-white mb-2">
+                  Mentor Access & Proposal Reviews
+                </h4>
+                <p className="text-sm text-neutral-400 leading-relaxed">
+                  Get direct access to industry veterans for guidance and
+                  detailed feedback on your GSOC/LFX proposals.
+                </p>
+              </div>
+            </div>
+
+            {/* Card 5: Set Alerts (Right) */}
+            <div className="md:col-span-1 bg-neutral-900/50 rounded-3xl border border-white/10 p-6 flex flex-col justify-between overflow-hidden group hover:border-orange-500/30 transition-colors">
+              <div className="relative h-64 w-full mb-6 rounded-xl bg-neutral-950 border border-white/5 overflow-hidden flex items-center justify-center">
+                <span className="text-neutral-600 text-sm">
+                  Image Placeholder
+                </span>
+              </div>
+              <div>
+                <h4 className="text-xl font-bold text-white mb-2">
+                  Real-time Alerts
+                </h4>
+                <p className="text-sm text-neutral-400 leading-relaxed">
+                  Set custom notifications for deadlines, issue updates, and
+                  program announcements.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -248,10 +190,10 @@ export const Features = () => {
           {/* Right Side: Content */}
           <div className="flex flex-col gap-8 z-10 order-1 lg:order-2">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 mb-4">
-                <span className="w-2 h-2 rounded-full bg-purple-500 animate-pulse" />
-                <span className="text-xs font-medium text-purple-400 tracking-wide uppercase">
-                  Feature 02
+              <div className="flex items-center gap-4 mb-6">
+                <div className="h-px w-12 bg-purple-500"></div>
+                <span className="text-purple-400 font-mono text-sm tracking-widest uppercase">
+                  Feature 02 · Mentorship
                 </span>
               </div>
               <h3 className="text-4xl md:text-5xl font-bold leading-tight mb-4">
@@ -285,17 +227,17 @@ export const Features = () => {
         </div>
 
         {/* Feature 03: Organization Browser */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center relative z-10 mt-32">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-16 relative z-10 mt-32">
           {/* Left Side: Content */}
-          <div className="flex flex-col gap-8 z-10">
+          <div className="flex flex-col justify-center h-full gap-12 z-10 lg:col-span-2">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/10 border border-green-500/20 mb-4">
-                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                <span className="text-xs font-medium text-green-400 tracking-wide uppercase">
-                  Feature 03
+              <div className="flex items-center gap-4 mb-8">
+                <div className="h-px w-12 bg-green-500"></div>
+                <span className="text-green-400 font-mono text-sm tracking-widest uppercase">
+                  Feature 03 · Exploration
                 </span>
               </div>
-              <h3 className="text-4xl md:text-5xl font-bold leading-tight mb-4">
+              <h3 className="text-4xl md:text-5xl font-bold leading-tight mb-8">
                 <span className="text-white">Discover Every </span>
                 <span className="bg-clip-text text-transparent bg-gradient-to-r from-green-400 to-emerald-400">
                   Opportunity
@@ -305,13 +247,13 @@ export const Features = () => {
                 Stop tab-switching. Access a centralized database of
                 organizations from GSoC, LFX, and more.
               </p>
-              <p className="text-lg text-neutral-400 leading-relaxed max-w-xl mt-4">
+              <p className="text-lg text-neutral-400 leading-relaxed max-w-xl mt-6">
                 Filter by tech stack, category, and compare programs
                 side-by-side to find your perfect match.
               </p>
             </div>
 
-            <div className="pt-2">
+            <div className="pt-4">
               <button className="relative inline-flex h-12 overflow-hidden rounded-full p-[1px] focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50 cursor-pointer">
                 <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)]" />
                 <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-slate-950 px-8 py-1 text-sm font-medium text-white backdrop-blur-3xl">
@@ -322,47 +264,15 @@ export const Features = () => {
           </div>
 
           {/* Right Side: Ecosystem Explorer */}
-          <div className="relative h-[550px] w-full flex items-center justify-center perspective-[1000px]">
+          <div className="relative h-[550px] w-full flex items-center justify-center perspective-[1000px] lg:col-span-3">
             {/* Ambient Background Glow */}
             <div className="absolute inset-0 bg-gradient-to-tr from-green-500/5 via-transparent to-blue-500/5 rounded-full blur-3xl" />
 
             {/* Explorer Container */}
-            <div className="relative w-full h-full max-w-md mx-auto">
+            <div className="relative w-full h-full max-w-2xl mx-auto">
               {/* Filter Tabs (Redesigned Segmented Control) */}
-              <div className="absolute top-0 left-0 right-0 flex justify-center z-20">
-                <div className="p-1.5 rounded-full bg-neutral-900/80 backdrop-blur-xl border border-white/10 flex relative shadow-2xl overflow-hidden">
-                  {["GSoC", "SoB", "LFX", "ESoC"].map((filter) => {
-                    const isActive = activeFilter === filter
-                    return (
-                      <button
-                        key={filter}
-                        onClick={() => {
-                          setActiveFilter(filter)
-                          setIsComparing(false)
-                        }}
-                        className={`relative z-10 px-6 py-2 rounded-full text-xs font-bold tracking-wide transition-colors duration-300 ${
-                          isActive
-                            ? "text-white"
-                            : "text-neutral-400 hover:text-white"
-                        }`}
-                      >
-                        {isActive && (
-                          <motion.div
-                            layoutId="activeTab"
-                            className="absolute inset-0 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full shadow-[0_0_20px_rgba(37,99,235,0.5)]"
-                            transition={{
-                              type: "spring",
-                              bounce: 0.2,
-                              duration: 0.6,
-                            }}
-                          />
-                        )}
-                        <span className="relative z-10">{filter}</span>
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
+              {/* Filter Tabs (Automatically cycling, hidden visual controls) */}
+              <div className="absolute top-0 left-0 right-0 flex justify-center z-20 pointer-events-none"></div>
 
               {/* Main Visualization Area */}
               <div className="absolute inset-0 top-16 bottom-16 flex items-center justify-center">
@@ -376,13 +286,15 @@ export const Features = () => {
                       transition={{ duration: 0.5 }}
                       className="relative w-full h-full"
                     >
-                      {/* Center Hub */}
+                      {/* Orbital Rings */}
+                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[450px] h-[450px] rounded-full border border-white/10 border-dashed animate-[spin_20s_linear_infinite]" />
+
                       {/* Center Hub */}
                       <div
-                        className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full border border-white/10 flex items-center justify-center shadow-[0_0_50px_rgba(0,0,0,0.5)] z-10 group cursor-pointer transition-colors duration-500 bg-neutral-900`}
+                        className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full border border-white/10 flex items-center justify-center shadow-[0_0_50px_rgba(0,0,0,0.5)] z-10 group cursor-pointer transition-colors duration-500 bg-neutral-900`}
                       >
                         {/* Logo Display */}
-                        <div className="relative z-10 w-16 h-16 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                        <div className="relative z-10 w-24 h-24 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
                           <Image
                             src={
                               activeFilter === "GSoC"
@@ -431,6 +343,7 @@ export const Features = () => {
 
                       {/* Orbiting Icons */}
                       {/* Orbiting Icons */}
+                      {/* Orbital Icons */}
                       {(() => {
                         const PROGRAM_ORGS = {
                           GSoC: [
@@ -488,7 +401,7 @@ export const Features = () => {
                           SoB: [
                             {
                               name: "BDK",
-                              logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767715200000/RJJQ0VRAqIgaoRXGWhHS1Q/7ohv-9dHMpBAkTPAzcowqH0zYkIjMg1GY7q2MRuWPzseuD4h7uiEPzhOP2FAcTy4maonjpcTtgLXf8icnml-1RZNJFBYqKdmsaYbFYguS5sxS70APudqOsKNa120su_J6qEBpGe7xjpbm8DVFG8V_w/6_0805cG_BwJZ4iwUgztzkNK7d9AgaCz0TdqgTL3whQ",
+                              logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767729600000/d0JAKbVCS5y-6lNGYXIRQA/mvUmLa8AGx8D7hLV-khkzSfe8krRTW1eXVu99lrNpNoK8Hiq9WgzOihx6FKPReqPwGjGfQQPxPc5B9cXTxTEiEuCWfPaqlbj4vt4zBuEIrTek-JcYK0EsNxZK7zYzPW2rcSWoBb832gkWI7Kcbze5g/mpZi-lmc2WtRfJVFpkWmNBZc8iZHxA8aLdTKeB8qcVg",
                             },
                             {
                               name: "Bitcoin Core",
@@ -497,7 +410,7 @@ export const Features = () => {
                             {
                               name: "Ark",
                               logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767715200000/Bvv4QgA6Z4qrP6CBtxso2g/J0yabdTIlSlcXuiJ61zJulVKFwtE-Efeou7Bcxk8-2SX3cul1xBnIxL-cMwakVS2acqvkH1SYG1AR2OknLqhPkVHmk05jeHVeiOMdYbxwRrA73Ea9ZCC4gFfyuA0gbqyI1vvTTclkNuWdcWbRXz_kg/HTQc_QSoqQDw3O-R4H3kyh23tWj5fDn5zCLKJsLExwo",
-                            }, // Placeholder for Ark Protocol, using generic or falling back
+                            },
                             {
                               name: "Angor",
                               logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767715200000/BYQCASkBMG1einNPUUhjAw/JaUkkN5E_vq4Ef3tJasgLgkLyROA_63_gfYYPQVdrRRCLhmLoBkO6qm1nCk6YR8pb0YtTGYPqkNS28dDFJJ7aRbc0t6Za48jtSf9fAXQjcoeVe31U-7Qh34YEqMpUQUE9wc9MknqNaD8ouslnUB1zw/ZkFh-hgTRtcpTt5hdaRP78boTiHcaMRkw1lalPNDBJk",
@@ -543,17 +456,41 @@ export const Features = () => {
                           PROGRAM_ORGS[
                             activeFilter as keyof typeof PROGRAM_ORGS
                           ] || PROGRAM_ORGS["GSoC"]
-                        const radius = 130
+
+                        // Helper to generate circular orbital keyframes
+                        const getOrbitalKeyframes = (
+                          radius: number,
+                          startAngle: number
+                        ) => {
+                          const steps = 120
+                          const x = []
+                          const y = []
+                          for (let i = 0; i <= steps; i++) {
+                            const angle = startAngle + (i / steps) * 2 * Math.PI
+                            x.push(Math.cos(angle) * radius)
+                            y.push(Math.sin(angle) * radius)
+                          }
+                          return { x, y }
+                        }
 
                         return currentOrgs.map((item, i) => {
-                          const angle = (i / currentOrgs.length) * 2 * Math.PI
-                          const x = Math.cos(angle) * radius
-                          const y = Math.sin(angle) * radius
+                          const radius = 225
+                          const startAngle =
+                            (i / currentOrgs.length) * 2 * Math.PI
+                          const { x, y } = getOrbitalKeyframes(
+                            radius,
+                            startAngle
+                          )
 
                           return (
                             <motion.div
                               key={item.name}
-                              initial={{ opacity: 0, scale: 0 }}
+                              initial={{
+                                opacity: 0,
+                                scale: 0,
+                                x: x[0],
+                                y: y[0],
+                              }}
                               animate={{
                                 opacity: 1,
                                 scale: 1,
@@ -561,16 +498,24 @@ export const Features = () => {
                                 y: y,
                               }}
                               transition={{
-                                type: "spring",
-                                damping: 12,
-                                stiffness: 100,
-                                delay: i * 0.1,
+                                opacity: { duration: 0.5 },
+                                scale: { duration: 0.5 },
+                                x: {
+                                  duration: 20,
+                                  repeat: Infinity,
+                                  ease: "linear",
+                                },
+                                y: {
+                                  duration: 20,
+                                  repeat: Infinity,
+                                  ease: "linear",
+                                },
                               }}
-                              className="absolute top-1/2 left-1/2 -ml-6 -mt-6 w-12 h-12"
+                              className="absolute top-1/2 left-1/2 -ml-10 -mt-10 w-20 h-20"
                             >
-                              {/* Floating Animation Wrapper */}
+                              {/* Floating Effect */}
                               <motion.div
-                                animate={{ y: [0, -10, 0] }}
+                                animate={{ y: [0, -5, 0] }}
                                 transition={{
                                   duration: 3,
                                   repeat: Infinity,
@@ -773,10 +718,10 @@ export const Features = () => {
           {/* Right Side: Content */}
           <div className="flex flex-col gap-8 z-10 order-1 lg:order-2">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/10 border border-pink-500/20 mb-4">
-                <span className="w-2 h-2 rounded-full bg-pink-500 animate-pulse" />
-                <span className="text-xs font-medium text-pink-400 tracking-wide uppercase">
-                  Feature 04
+              <div className="flex items-center gap-4 mb-6">
+                <div className="h-px w-12 bg-pink-500"></div>
+                <span className="text-pink-400 font-mono text-sm tracking-widest uppercase">
+                  Feature 04 · Expert Guidance
                 </span>
               </div>
               <h3 className="text-4xl md:text-5xl font-bold leading-tight mb-4">
@@ -816,7 +761,7 @@ export const Features = () => {
               <button className="relative inline-flex h-12 overflow-hidden rounded-full p-[1px] focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50 cursor-pointer">
                 <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)]" />
                 <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-slate-950 px-8 py-1 text-sm font-medium text-white backdrop-blur-3xl">
-                  Find a Mentor <ArrowRight className="ml-2 w-4 h-4" />
+                  Book a Mentor <ArrowRight className="ml-2 w-4 h-4" />
                 </span>
               </button>
             </div>

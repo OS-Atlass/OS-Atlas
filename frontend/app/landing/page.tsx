@@ -4,6 +4,7 @@ import { HeroSection } from "./components/HeroSection"
 import { Programs } from "./components/Programs"
 import Timeline from "./components/Timeline"
 import { Features } from "./components/Features"
+import { CTASection } from "./components/CTASection"
 
 // import { Newsletter } from "./components/Newsletter"
 
@@ -24,6 +25,7 @@ export default function LandingPage() {
         <Features />
         <Programs />
         <Timeline />
+        <CTASection />
         {/* <Newsletter /> */}
         <Footer />
       </div>

@@ -66,7 +66,7 @@ export const HeroSection = () => {
   }
 
   return (
-    <section className="relative pt-[120px] pb-20 lg:pt-[100px] lg:pb-32 overflow-hidden">
+    <section className="relative pt-[120px] pb-16 lg:pt-[100px] lg:pb-20 overflow-hidden">
       <div className="container mx-auto px-6 relative z-10">
         {/* Full Screen Intro Section */}
         <div className="min-h-[calc(100vh-120px)] flex flex-col justify-center ">
@@ -227,7 +227,7 @@ export const HeroSection = () => {
           whileInView="visible"
           viewport={{ once: true }}
           variants={itemVariants}
-          className="mb-20 max-w-6xl mx-auto"
+          className="mb-12 max-w-6xl mx-auto"
         >
           <p className="text-center text-sm font-semibold text-gray-500 uppercase tracking-widest mb-8">
             Seamlessly Integrates With Your Ecosystem
@@ -272,6 +272,7 @@ export const HeroSection = () => {
               logoHeight={60}
               gap={80}
               pauseOnHover={true}
+              scaleOnHover={true}
             />
           </div>
         </motion.div>
