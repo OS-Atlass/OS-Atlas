@@ -14,6 +14,8 @@ interface OrganizationCardProps {
   isSelected?: boolean
   showWishlist?: boolean
   priority?: boolean // For above-the-fold images
+  initialWishlistState?: boolean
+  onWishlistChange?: (isInWishlist: boolean) => void
 }
 
 // Memoize program color function
@@ -40,6 +42,8 @@ const OrganizationCard = memo(function OrganizationCard({
   isSelected = false,
   showWishlist = true,
   priority = false,
+  initialWishlistState,
+  onWishlistChange,
 }: OrganizationCardProps) {
   const pathname = usePathname()
   const router = useRouter()
@@ -81,6 +85,8 @@ const OrganizationCard = memo(function OrganizationCard({
               organizationId={organization._id}
               organizationName={organization.name || "Unnamed Organization"}
               variant="icon"
+              initialState={initialWishlistState}
+              onWishlistChange={onWishlistChange}
             />
           )}
           {onCompareToggle && (

@@ -6,7 +6,7 @@ import FilterSidebar from "@/components/FilterSidebar"
 import OrganizationGrid from "@/components/OrganizationGrid"
 import OrganizationsHeader from "@/components/organizations/OrganizationsHeader"
 import MobileFilterDrawer from "@/components/MobileFilterDrawer"
-import { SidebarTrigger } from "@/components/ui/sidebar"
+import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar"
 
 export default function OrganizationsPage() {
   const {
@@ -52,6 +52,7 @@ export default function OrganizationsPage() {
 
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false)
+  const { state: sidebarState } = useSidebar()
 
 
   const activeFilterCount =
@@ -112,7 +113,7 @@ export default function OrganizationsPage() {
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
         <div className="flex-1 px-4 sm:px-6 lg:px-8 pb-4 sm:pb-6 lg:pb-8 pt-0">
-          <div className="max-w-7xl mx-auto">
+          <div className="w-full max-w-none">
             <div className="flex items-center gap-4 mb-6 lg:hidden">
               <SidebarTrigger />
               <MobileFilterDrawer
@@ -167,6 +168,7 @@ export default function OrganizationsPage() {
               selectedPrograms={selectedPrograms}
               onProgramToggle={handleProgramToggle}
               selectedForCompare={selectedForCompare}
+              totalResults={totalResults}
             />
 
             {loading && organizations.length === 0 ? (
@@ -186,7 +188,7 @@ export default function OrganizationsPage() {
                   )}
                   onCompareToggle={handleCompareToggle}
                   selectedForCompare={selectedForCompare}
-                  sidebarCollapsed={false}
+                  sidebarCollapsed={sidebarState === "collapsed"}
                   viewMode={viewMode}
                 />
 

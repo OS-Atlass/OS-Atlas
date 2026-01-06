@@ -270,11 +270,30 @@ async function githubRequest(
         const newToken = await refreshGitHubToken(user);
         if (newToken) {
           console.log("Retrying request with new token...");
-          // Retry request with new token string (to avoid infinite recursion if refresh fails repeatedly)
+          // Retry request with new token string
           return githubRequest(url, newToken, useCache, forceRefresh);
         }
+        throw new Error("GitHub authentication failed. Please reconnect your GitHub account.");
       }
-      throw new Error("GitHub authentication failed. Please reconnect your GitHub account.");
+
+      // If we're here, it means we got 401 but we weren't using a user token (or user=null)
+      // This implies GITHUB_TOKEN (server token) might be invalid
+      if (GITHUB_TOKEN && !userAccessToken) {
+        console.warn("[GitHub] Server GITHUB_TOKEN appears invalid (got 401). Falling back to unauthenticated request.");
+        // Retry without any Authorization header
+        // We do this by calling axios directly to avoid infinite recursion or complex logic
+        try {
+          const noAuthHeaders = { ...headers };
+          delete noAuthHeaders.Authorization;
+          const retryResponse = await axios.get(url, { headers: noAuthHeaders, timeout: 30000 });
+          return retryResponse.data;
+        } catch (retryError: any) {
+          console.error("[GitHub] Unauthenticated retry failed:", retryError.message);
+          throw retryError;
+        }
+      }
+
+      throw new Error("GitHub API authentication failed.");
     }
     if (error.code === "ECONNABORTED" || error.message?.includes("timeout")) {
       throw new Error("GitHub API request timed out. Please try again.");
@@ -556,6 +575,18 @@ router.get("/issues/opened", authMiddleware, async (req: AuthRequest, res: Respo
       }
     }
 
+    // If token is invalid or not available, verify username exists
+    if (!tokenIsValid) {
+      const userCheckUrl = `${GITHUB_API_BASE}/users/${githubUsername}`;
+      const userCheck = await githubRequest(userCheckUrl);
+      if (!userCheck) {
+        return res.status(404).json({
+          error: "GitHub user not found",
+          message: `GitHub username "${githubUsername}" not found. Please verify your GitHub username is correct, or connect your GitHub account if you signed up with email.`,
+        });
+      }
+    }
+
     // Fetch all issues opened by the user
     const issuesUrl = `${GITHUB_API_BASE}/search/issues?q=author:${verifiedUsername}+type:issue&sort=updated&order=desc&per_page=100`;
     let issuesData;
@@ -711,6 +742,18 @@ router.get("/issues/assigned", authMiddleware, async (req: AuthRequest, res: Res
         } else {
           console.warn("Could not fetch authenticated user info, using stored username");
         }
+      }
+    }
+
+    // If token is invalid or not available, verify username exists
+    if (!tokenIsValid) {
+      const userCheckUrl = `${GITHUB_API_BASE}/users/${githubUsername}`;
+      const userCheck = await githubRequest(userCheckUrl);
+      if (!userCheck) {
+        return res.status(404).json({
+          error: "GitHub user not found",
+          message: `GitHub username "${githubUsername}" not found. Please verify your GitHub username is correct, or connect your GitHub account if you signed up with email.`,
+        });
       }
     }
 

@@ -25,16 +25,18 @@ export default function OrganizationsHeader({
     selectedPrograms = [],
     onProgramToggle,
     selectedForCompare = new Set(),
+    totalResults = 0,
 }: OrganizationsHeaderProps & {
     selectedPrograms?: string[]
     onProgramToggle?: (program: "GSoC" | "LFX" | "SoB" | "ESoC") => void
     selectedForCompare?: Set<string>
+    totalResults?: number
 }) {
     const programs = ["GSoC", "LFX", "SoB", "ESoC"] as const
 
     return (
         <div className="sticky top-16 z-40 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-3 bg-black mb-2 transition-all duration-200">
-            <div className="max-w-7xl mx-auto">
+            <div className="w-full max-w-none">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     {/* Left: Program Tabs */}
                     <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-hide">
@@ -111,6 +113,14 @@ export default function OrganizationsHeader({
                                 >
                                     <List className="w-4 h-4" />
                                 </button>
+                            </div>
+
+                            {/* Divider */}
+                            <div className="hidden lg:block w-px h-8 bg-zinc-800 mx-1" />
+
+                            {/* Total Results - Desktop */}
+                            <div className="hidden lg:flex px-4 py-2 rounded-xl bg-zinc-900/80 border border-white/10 text-white font-bold text-sm shadow-lg whitespace-nowrap min-w-[120px] items-center justify-center backdrop-blur-md">
+                                {totalResults} results
                             </div>
                         </div>
                     </div>

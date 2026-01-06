@@ -64,7 +64,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       icon: Heart,
     },
     {
-      title: "Showcase",
+      title: "Proposals",
       url: "/dashboard/showcase",
       icon: Award,
     },

@@ -12,7 +12,10 @@ import {
   ChevronDown,
   Search,
   X,
+  Sparkles,
+  Info,
 } from "lucide-react"
+import { motion, AnimatePresence } from "framer-motion"
 import {
   LineChart,
   Line,
@@ -216,6 +219,29 @@ const TECH_COLORS = [
   "#06b6d4",
   "#14b8a6",
 ]
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+}
+
+const itemVariants = {
+  hidden: { y: 20, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: {
+      type: "spring" as const,
+      stiffness: 100,
+      damping: 10,
+    },
+  },
+}
 
 export default function StatisticsPage() {
   const router = useRouter()
@@ -520,30 +546,39 @@ export default function StatisticsPage() {
   )
 
   return (
-    <div className="min-h-screen bg-black p-4 md:p-8 font-sans text-white selection:bg-cyan-500/30 overflow-x-hidden">
-      <div className="max-w-[1600px] mx-auto space-y-8">
+    <div className="min-h-screen bg-black relative selection:bg-cyan-500/30 overflow-x-hidden font-sans">
+      {/* Background Elements */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_800px_at_100%_200px,#00b9da15,transparent)]" />
+        <div className="absolute top-0 left-0 w-full h-[500px] bg-gradient-to-b from-cyan-500/5 to-transparent" />
+      </div>
+
+      <motion.div
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        className="w-full max-w-none p-4 md:p-8 space-y-8 relative z-10"
+      >
         {/* Header Section */}
-        <div className="relative mb-8">
-          <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-            <div>
-              <h1 className="text-3xl font-bold mb-2">
-                <span className="bg-gradient-to-r from-white via-cyan-500 to-white bg-clip-text text-transparent">
-                  Statistics & Archive
-                </span>
-              </h1>
-              <p className="text-white/70 text-base mb-6">
+        <motion.div variants={itemVariants} className="relative mb-8">
+          <div className="w-full bg-black/40 backdrop-blur-xl border border-white/10 rounded-2xl p-2 flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-4 px-2">
+              <div className="h-10 w-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/5">
+                <Sparkles className="w-5 h-5 text-cyan-500" />
+              </div>
+              <p className="text-zinc-400 text-sm font-medium">
                 Explore analytics, trends, and insights across all open source
                 programs.
               </p>
             </div>
 
-            {/* Filters Control Bar */}
-            <div className="flex items-center gap-3 bg-black/40 backdrop-blur-xl p-1.5 rounded-2xl border border-white/10 shadow-xl">
+            <div className="flex items-center gap-2">
               <div className="relative group">
                 <select
                   value={selectedProgram}
                   onChange={(e) => setSelectedProgram(e.target.value)}
-                  className="appearance-none bg-transparent text-white text-sm font-medium px-4 py-2.5 pr-8 rounded-xl outline-none cursor-pointer hover:bg-white/5 transition-colors"
+                  className="appearance-none bg-transparent text-white text-sm font-medium px-4 py-2 pr-8 rounded-xl outline-none cursor-pointer hover:bg-white/5 transition-colors"
                 >
                   <option value="" className="bg-black">
                     All Programs
@@ -561,7 +596,7 @@ export default function StatisticsPage() {
                     ESoC
                   </option>
                 </select>
-                <ChevronDown className="w-4 h-4 text-white/40 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3 h-3 text-white/40 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
               <div className="w-px h-6 bg-white/10" />
@@ -574,7 +609,7 @@ export default function StatisticsPage() {
                       e.target.value ? parseInt(e.target.value) : null
                     )
                   }
-                  className="appearance-none bg-transparent text-white text-sm font-medium px-4 py-2.5 pr-8 rounded-xl outline-none cursor-pointer hover:bg-white/5 transition-colors"
+                  className="appearance-none bg-transparent text-white text-sm font-medium px-4 py-2 pr-8 rounded-xl outline-none cursor-pointer hover:bg-white/5 transition-colors"
                 >
                   <option value="" className="bg-black">
                     All Years
@@ -585,19 +620,19 @@ export default function StatisticsPage() {
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="w-4 h-4 text-white/40 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3 h-3 text-white/40 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
               <div className="w-px h-6 bg-white/10" />
 
-              <div className="relative flex items-center px-2">
-                <Search className="w-4 h-4 text-white/40 absolute left-4" />
+              <div className="relative flex items-center">
+                <Search className="w-3 h-3 text-white/40 absolute left-3" />
                 <input
                   type="text"
                   value={selectedTechnology}
                   onChange={(e) => setSelectedTechnology(e.target.value)}
-                  placeholder="Filter Tech..."
-                  className="bg-transparent text-white text-sm px-8 py-2 w-32 focus:w-48 transition-all outline-none placeholder-white/30"
+                  placeholder="Filter technology"
+                  className="bg-transparent text-white text-sm px-8 py-2 w-48 transition-all outline-none placeholder-white/30"
                 />
                 {selectedTechnology && (
                   <button
@@ -610,7 +645,7 @@ export default function StatisticsPage() {
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {error && (
           <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center gap-3 text-red-400 animate-in fade-in slide-in-from-top-2">
@@ -625,7 +660,14 @@ export default function StatisticsPage() {
             <p className="text-white/60">Loading statistics...</p>
           </div>
         ) : stats ? (
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 animate-in fade-in slide-in-from-bottom-8 duration-700">
+
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="grid grid-cols-1 md:grid-cols-12 gap-6"
+          >
             {/* Total Participation Chart */}
             <div className="col-span-12 lg:col-span-8">
               <div className="bg-black/40 backdrop-blur-xl border border-white/5 rounded-3xl p-6 h-[450px] relative overflow-hidden group hover:border-white/10 transition-all">
@@ -920,7 +962,7 @@ export default function StatisticsPage() {
                     )}
                   </div>
                 </div>
-                <div className="h-[380px] w-full flex items-center justify-center">
+                <div className="h-[340px] w-full flex items-center justify-center">
                   {techChartType === "pie" ? (
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
@@ -1008,6 +1050,14 @@ export default function StatisticsPage() {
                   >
                     <Download className="w-3 h-3" />
                   </button>
+                </div>
+
+                <div className="flex items-center gap-2 mb-4 bg-cyan-500/5 border border-cyan-500/10 rounded-lg p-2 mx-1">
+                  <Info className="w-4 h-4 text-cyan-500" />
+                  <p className="text-xs text-cyan-400/80">
+                    Click on any technology below to view its growth trend over
+                    time
+                  </p>
                 </div>
 
                 <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar space-y-3">
@@ -1164,9 +1214,9 @@ export default function StatisticsPage() {
                 </div>
               </div>
             )}
-          </div>
+          </motion.div>
         ) : null}
-      </div>
+      </motion.div>
     </div>
   )
 }

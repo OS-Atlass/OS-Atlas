@@ -16,6 +16,8 @@ interface OrganizationListItemProps {
     onCompareToggle?: (orgId: string, checked: boolean) => void
     isSelected?: boolean
     showWishlist?: boolean
+    initialWishlistState?: boolean
+    onWishlistChange?: (isInWishlist: boolean) => void
 }
 
 // Function to limit category text to 2 words for display
@@ -34,6 +36,8 @@ const OrganizationListItem = memo(function OrganizationListItem({
     onCompareToggle,
     isSelected = false,
     showWishlist = true,
+    initialWishlistState,
+    onWishlistChange,
 }: OrganizationListItemProps) {
     const pathname = usePathname()
     const router = useRouter()
@@ -169,6 +173,8 @@ const OrganizationListItem = memo(function OrganizationListItem({
                             organizationId={organization._id}
                             organizationName={organization.name || "Unnamed Organization"}
                             variant="icon"
+                            initialState={initialWishlistState}
+                            onWishlistChange={onWishlistChange}
                         />
                     )}
                     {onCompareToggle && (

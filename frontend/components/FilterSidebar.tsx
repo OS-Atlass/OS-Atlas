@@ -356,12 +356,7 @@ export default function FilterSidebar({
         <div className="h-px w-full bg-gradient-to-r from-white/10 to-transparent" />
       </div>
 
-      {/* Result Count */}
-      <div className="mb-4 px-1 flex justify-end">
-        <span className="text-sm font-medium text-zinc-400">
-          Found <span className="text-cyan-400 font-bold">{totalResults}</span> results
-        </span>
-      </div>
+
 
       {/* Clear all button */}
       {hasActiveFilters && (

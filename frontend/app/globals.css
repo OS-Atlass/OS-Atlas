@@ -220,6 +220,11 @@
   animation: gradient 3s ease infinite;
 }
 
+.animate-gradient-x {
+  background-size: 200% 200%;
+  animation: gradient 3s ease infinite;
+}
+
 @keyframes shimmer {
   0% {
     background-position: -200% center;

@@ -8,7 +8,7 @@ export interface TokenPayload {
 
 export function generateAccessToken(userId: string): string {
   return jwt.sign({ id: userId, type: "access" }, process.env.JWT_SECRET!, {
-    expiresIn: "1h",
+    expiresIn: "15d",
   });
 }
 
@@ -21,7 +21,7 @@ export function generateRefreshToken(userId: string): string {
     },
     process.env.JWT_SECRET!,
     {
-      expiresIn: "7d",
+      expiresIn: "15d",
     }
   );
   return token;

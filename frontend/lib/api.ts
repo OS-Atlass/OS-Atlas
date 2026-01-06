@@ -1,6 +1,6 @@
 // API client for backend
 
-const API_BASE_URL =
+export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
   "https://os-atlas-backend-689708011722.us-central1.run.app"
@@ -289,7 +289,7 @@ export async function fetchOrganizations(params: {
       if (errorMessage === "Failed to fetch") {
         throw new Error(
           "Network error: Unable to connect to backend server. Please check if the server is running at " +
-            API_BASE_URL
+          API_BASE_URL
         )
       }
       throw error instanceof Error ? error : new Error(String(error))
@@ -608,9 +608,9 @@ export async function createEmailAlert(
   token: string,
   alert: {
     alertType:
-      | "program_announcement"
-      | "new_mentorship"
-      | "application_reminder"
+    | "program_announcement"
+    | "new_mentorship"
+    | "application_reminder"
     program?: "GSoC" | "LFX" | "SoB" | "ESoC"
     technology?: string
     year?: number
@@ -712,6 +712,26 @@ export async function fetchShowcaseProjects(params?: {
   return response.json()
 }
 
+export async function fetchShowcaseProjectById(
+  token: string,
+  projectId: string
+): Promise<{ project: ShowcaseProject }> {
+  const response = await fetch(`${API_BASE_URL}/api/showcase/${projectId}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response
+      .json()
+      .catch(() => ({ error: "Failed to fetch project" }))
+    throw new Error(error.error || "Failed to fetch showcase project")
+  }
+
+  return response.json()
+}
+
 export async function submitShowcaseProject(
   token: string,
   project: {
@@ -765,8 +785,8 @@ export async function submitShowcaseProject(
 
     throw new Error(
       errorData.error ||
-        errorData.message ||
-        "Failed to submit showcase project"
+      errorData.message ||
+      "Failed to submit showcase project"
     )
   }
 
@@ -778,12 +798,12 @@ export interface CommunitySuggestion {
   organization: string
   organizationName: string
   suggestionType:
-    | "add_technology"
-    | "add_mentor_link"
-    | "add_community_chat"
-    | "update_description"
-    | "add_logo"
-    | "add_other"
+  | "add_technology"
+  | "add_mentor_link"
+  | "add_community_chat"
+  | "update_description"
+  | "add_logo"
+  | "add_other"
   field?: string
   currentValue?: string
   suggestedValue: string
@@ -818,12 +838,12 @@ export async function submitCommunitySuggestion(
     organization: string
     organizationName: string
     suggestionType:
-      | "add_technology"
-      | "add_mentor_link"
-      | "add_community_chat"
-      | "update_description"
-      | "add_logo"
-      | "add_other"
+    | "add_technology"
+    | "add_mentor_link"
+    | "add_community_chat"
+    | "update_description"
+    | "add_logo"
+    | "add_other"
     field?: string
     currentValue?: string
     suggestedValue: string
@@ -1046,6 +1066,11 @@ export async function fetchUserPRs(
       try {
         errorData = await response.json()
       } catch {
+        // Handle 403 errors gracefully even when response is not JSON
+        if (response.status === 403) {
+          console.warn("Analytics API Warning (suppressed): 403 Forbidden - returning empty data")
+          return { prs: [], total: 0 }
+        }
         // If response is not JSON, use status text
         const errorMsg = `Failed to fetch pull requests: ${response.status} ${response.statusText} `
         console.error("Analytics API Error:", errorMsg)
@@ -1056,6 +1081,18 @@ export async function fetchUserPRs(
         errorData.message ||
         errorData.error ||
         `Failed to fetch pull requests(${response.status})`
+
+      // Handle authentication/authorization errors gracefully
+      if (response.status === 403 ||
+        errorMessage.includes("403") ||
+        errorMessage.includes("GitHub authentication failed") ||
+        errorMessage.includes("Could not find GitHub user") ||
+        errorMessage.includes("Forbidden") ||
+        errorMessage.includes("422")) {
+        console.warn("Analytics API Warning (suppressed):", errorMessage)
+        return { prs: [], total: 0 }
+      }
+
       console.error("Analytics API Error:", errorMessage, errorData)
       throw new Error(errorMessage)
     }
@@ -1087,6 +1124,11 @@ export async function fetchUserOpenedIssues(
     try {
       errorData = await response.json()
     } catch {
+      // Handle 403 errors gracefully even when response is not JSON
+      if (response.status === 403) {
+        console.warn("Analytics API Warning (suppressed): 403 Forbidden - returning empty data")
+        return { issues: [], total: 0 }
+      }
       throw new Error(
         `Failed to fetch opened issues: ${response.status} ${response.statusText} `
       )
@@ -1096,6 +1138,13 @@ export async function fetchUserOpenedIssues(
       errorData.message ||
       errorData.error ||
       `Failed to fetch opened issues(${response.status})`
+
+    // Handle authentication/authorization errors gracefully
+    if (response.status === 403 || errorMessage.includes("403") || errorMessage.includes("Forbidden")) {
+      console.warn("Analytics API Warning (suppressed): 403 Forbidden - returning empty data")
+      return { issues: [], total: 0 }
+    }
+
     throw new Error(errorMessage)
   }
 
@@ -1118,6 +1167,11 @@ export async function fetchUserAssignedIssues(
     try {
       errorData = await response.json()
     } catch {
+      // Handle non-JSON error responses
+      if (response.status === 403) {
+        console.warn("Analytics API Warning (suppressed): 403 Forbidden - returning empty data")
+        return { issues: [], total: 0 }
+      }
       throw new Error(
         `Failed to fetch assigned issues: ${response.status} ${response.statusText} `
       )
@@ -1127,6 +1181,17 @@ export async function fetchUserAssignedIssues(
       errorData.message ||
       errorData.error ||
       `Failed to fetch assigned issues(${response.status})`
+
+    // Handle authentication/authorization errors gracefully
+    if (response.status === 403 ||
+      errorMessage.includes("403") ||
+      errorMessage.includes("GitHub authentication failed") ||
+      errorMessage.includes("Could not find GitHub user") ||
+      errorMessage.includes("Forbidden")) {
+      console.warn("Analytics API Warning (suppressed):", errorMessage)
+      return { issues: [], total: 0 }
+    }
+
     throw new Error(errorMessage)
   }
 
@@ -1733,8 +1798,8 @@ export const fetchUserActivities = async (
       }
       throw new Error(
         error.message ||
-          error.error ||
-          `Failed to fetch user activities (${response.status})`
+        error.error ||
+        `Failed to fetch user activities (${response.status})`
       )
     }
 
@@ -1755,11 +1820,37 @@ export const fetchUserActivities = async (
 
 // ==================== MENTOR API FUNCTIONS ====================
 
+export interface MentorProfile {
+  _id: string
+  username: string
+  email: string
+  avatar?: string
+  mentorApplicationId?: {
+    fullName: string
+    details?: {
+      college?: string
+      degree?: string
+      year?: string
+      major?: string
+      company?: string
+      role?: string
+    }
+    experience: string
+    openSourceContributions?: string
+    githubUrl?: string
+    linkedinUrl?: string
+    bio?: string
+    techStack?: string[]
+    whyMentor?: string
+    additionalInfo?: string
+    weeklyAvailability?: string
+    resumeUrl?: string
+  }
+}
+
 export interface Slot {
   _id: string
-  mentorId:
-    | string
-    | { _id: string; username: string; email: string; avatar?: string }
+  mentorId: string | MentorProfile
   startTime: string
   endTime: string
   isBooked: boolean
@@ -1771,11 +1862,11 @@ export interface Slot {
 export interface Session {
   _id: string
   mentorId:
-    | string
-    | { _id: string; username: string; email: string; avatar?: string }
+  | string
+  | { _id: string; username: string; email: string; avatar?: string }
   menteeId:
-    | string
-    | { _id: string; username: string; email: string; avatar?: string }
+  | string
+  | { _id: string; username: string; email: string; avatar?: string }
   slotId: string | { startTime: string; endTime: string }
   startTime: string
   endTime: string
@@ -1927,10 +2018,10 @@ export async function createSlot(
     const errorObj = new Error(
       error.error || error.message || "Failed to create slot"
     )
-    // Attach response data for better error handling
-    ;(errorObj as Error & { response?: { data: unknown } }).response = {
-      data: error,
-    }
+      // Attach response data for better error handling
+      ; (errorObj as Error & { response?: { data: unknown } }).response = {
+        data: error,
+      }
     throw errorObj
   }
 
@@ -1977,6 +2068,26 @@ export async function getAvailableSlots(
       .json()
       .catch(() => ({ error: "Failed to fetch available slots" }))
     throw new Error(error.error || "Failed to fetch available slots")
+  }
+
+  return response.json()
+}
+
+export async function getMentors(
+  search?: string
+): Promise<{ mentors: (MentorProfile & { availableSlots: number })[] }> {
+  const url = new URL(`${API_BASE_URL}/api/mentor/all`)
+  if (search) {
+    url.searchParams.append("search", search)
+  }
+
+  const response = await fetch(url.toString())
+
+  if (!response.ok) {
+    const error = await response
+      .json()
+      .catch(() => ({ error: "Failed to fetch mentors" }))
+    throw new Error(error.error || "Failed to fetch mentors")
   }
 
   return response.json()

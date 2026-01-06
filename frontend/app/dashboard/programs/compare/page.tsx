@@ -267,7 +267,32 @@ export default function CompareProgramsPage() {
         <div className="absolute bottom-0 right-0 w-[800px] h-[600px] bg-cyan-500/5 blur-[100px] rounded-full opacity-30" />
       </div>
 
-      <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="relative z-10 w-full max-w-none px-4 sm:px-6 lg:px-8 py-12">
+        {/* Header Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="relative mb-12"
+        >
+          <div className="w-full bg-black/40 backdrop-blur-xl border border-white/10 rounded-2xl p-2 flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-4 px-2">
+              <div className="h-10 w-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/5">
+                <Globe className="w-5 h-5 text-cyan-500" />
+              </div>
+              <p className="text-zinc-400 text-sm font-medium">
+                Compare open source programs side-by-side to find your perfect match.
+              </p>
+            </div>
+
+            <Link href="/dashboard">
+              <div className="group h-9 px-4 rounded-xl bg-white/5 border border-white/10 flex items-center text-white text-sm hover:bg-white/10 hover:border-cyan-500/50 transition-all duration-300 gap-2 cursor-pointer">
+                <ArrowRight className="w-4 h-4 text-cyan-500" />
+                Back to Dashboard
+              </div>
+            </Link>
+          </div>
+        </motion.div>
 
 
         {/* Comparison Table */}
