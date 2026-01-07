@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dialog"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { toast } from "sonner"
-import { Calendar, Clock, Search, BookOpen, Users, Star, GraduationCap, Github, Linkedin, FileText, Heart, Briefcase, Code2 } from "lucide-react"
+import { Calendar, Clock, Search, BookOpen, Users, Star, GraduationCap, Github, Linkedin, FileText, Briefcase, Code2 } from "lucide-react"
 import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 

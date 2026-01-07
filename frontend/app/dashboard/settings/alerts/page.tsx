@@ -263,7 +263,7 @@ export default function EmailAlertsPage() {
                       onChange={(e) =>
                         setFormData({
                           ...formData,
-                          alertType: e.target.value as any,
+                          alertType: e.target.value as "program_announcement" | "new_mentorship" | "application_reminder",
                         })
                       }
                       className="w-full px-4 py-3 bg-black/40 border-white/10 rounded-xl text-zinc-200 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 appearance-none transition-all"
@@ -291,7 +291,7 @@ export default function EmailAlertsPage() {
                         onChange={(e) =>
                           setFormData({
                             ...formData,
-                            program: e.target.value as any,
+                            program: e.target.value as "" | "GSoC" | "LFX" | "SoB" | "ESoC",
                           })
                         }
                         className="w-full px-4 py-3 bg-black/40 border-white/10 rounded-xl text-zinc-200 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 appearance-none transition-all"
@@ -401,7 +401,7 @@ export default function EmailAlertsPage() {
                 No alerts configured
               </h3>
               <p className="text-zinc-400 max-w-md mx-auto">
-                Set up your first alert to stay ahead of the game. We'll notify you via email when opportunities arise.
+                Set up your first alert to stay ahead of the game. We&apos;ll notify you via email when opportunities arise.
               </p>
               <button
                 onClick={() => setShowForm(true)}

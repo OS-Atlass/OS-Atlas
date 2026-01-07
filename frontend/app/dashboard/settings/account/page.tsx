@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Separator } from "@/components/ui/separator"
+
 import { CreditCardManager } from "@/components/CreditCardManager"
 import { PasswordChangeForm } from "@/components/PasswordChangeForm"
 import { toast } from "sonner"
