@@ -822,19 +822,19 @@ router.get("/all", async (req: Request, res: Response) => {
         // Fetch application data
         if (mentor.mentorApplicationId) {
           applicationData = await MentorApplication.findById(mentor.mentorApplicationId)
-            .select("fullName details techStack experience openSourceContributions githubUrl linkedinUrl bio whyMentor additionalInfo weeklyAvailability resumeUrl");
+            .select("fullName details techStack collegeName degree year major experience openSourceContributions githubUrl linkedinUrl bio whyMentor additionalInfo weeklyAvailability resumeUrl");
         }
 
         // Fallback fetch if not linked
         if (!applicationData && mentor._id) {
           applicationData = await MentorApplication.findOne({ userId: mentor._id })
-            .select("fullName details techStack experience openSourceContributions githubUrl linkedinUrl bio whyMentor additionalInfo weeklyAvailability resumeUrl");
+            .select("fullName details techStack collegeName degree year major experience openSourceContributions githubUrl linkedinUrl bio whyMentor additionalInfo weeklyAvailability resumeUrl");
         }
 
         // Final Fallback: try by email
         if (!applicationData && mentor.email) {
           applicationData = await MentorApplication.findOne({ email: mentor.email.toLowerCase() })
-            .select("fullName details techStack experience openSourceContributions githubUrl linkedinUrl bio whyMentor additionalInfo weeklyAvailability resumeUrl");
+            .select("fullName details techStack collegeName degree year major experience openSourceContributions githubUrl linkedinUrl bio whyMentor additionalInfo weeklyAvailability resumeUrl");
         }
 
         // Count available slots

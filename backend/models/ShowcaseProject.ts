@@ -9,9 +9,9 @@ export interface IShowcaseProject extends Document {
   program: "GSoC" | "LFX" | "SoB" | "ESoC";
   year: number;
   description: string;
-  proposalUrl?: string; // PDF or link to proposal
-  projectUrl?: string; // GitHub or project link
-  codeUrl?: string; // GitHub repository
+  proposalUrl: string; // PDF or link to proposal
+  projectUrl: string; // GitHub or project link
+  codeUrl: string; // GitHub repository
   tags?: string[]; // Technologies used
   status: "draft" | "pending" | "approved" | "rejected" | "changes_requested";
   reviewNotes?: string;
@@ -55,9 +55,18 @@ const showcaseProjectSchema = new Schema<IShowcaseProject>(
       type: String,
       required: true,
     },
-    proposalUrl: String,
-    projectUrl: String,
-    codeUrl: String,
+    proposalUrl: {
+      type: String,
+      required: true,
+    },
+    projectUrl: {
+      type: String,
+      required: true,
+    },
+    codeUrl: {
+      type: String,
+      required: true,
+    },
     tags: [String],
     status: {
       type: String,

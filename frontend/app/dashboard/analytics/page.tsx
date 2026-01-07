@@ -1252,32 +1252,30 @@ export default function AnalyticsPage() {
 
               {/* List Content */}
               <div className="min-h-[400px]">
-                {programAnalytics && (
-                  <motion.div
-                    key={`${activeMainTab}-${activePRTab}-${activeIssueTab}`}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    {activeMainTab === "prs"
-                      ? renderProgramPRs(
-                        activePRTab === "open"
-                          ? programAnalytics.pr.open
-                          : activePRTab === "merged"
-                            ? programAnalytics.pr.merged
-                            : programAnalytics.pr.closed,
-                        activePRTab
-                      )
-                      : renderProgramIssues(
-                        activeIssueTab === "open"
-                          ? programAnalytics.issues.open
-                          : activeIssueTab === "assigned"
-                            ? programAnalytics.issues.assignedOpen
-                            : programAnalytics.issues.closed,
-                        activeIssueTab === "assigned" ? "assignedOpen" : activeIssueTab
-                      )}
-                  </motion.div>
-                )}
+                <motion.div
+                  key={`${activeMainTab}-${activePRTab}-${activeIssueTab}`}
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  {activeMainTab === "prs"
+                    ? renderProgramPRs(
+                      activePRTab === "open"
+                        ? programAnalytics.pr.open
+                        : activePRTab === "merged"
+                          ? programAnalytics.pr.merged
+                          : programAnalytics.pr.closed,
+                      activePRTab
+                    )
+                    : renderProgramIssues(
+                      activeIssueTab === "open"
+                        ? programAnalytics.issues.open
+                        : activeIssueTab === "assigned"
+                          ? programAnalytics.issues.assignedOpen
+                          : programAnalytics.issues.closed,
+                      activeIssueTab === "assigned" ? "assignedOpen" : activeIssueTab
+                    )}
+                </motion.div>
               </div>
             </motion.div>
 

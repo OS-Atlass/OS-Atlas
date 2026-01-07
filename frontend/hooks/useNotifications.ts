@@ -19,12 +19,12 @@ interface NotificationData {
 export interface Notification {
   _id: string
   type:
-    | "pr_merged"
-    | "pr_closed"
-    | "issue_assigned"
-    | "message"
-    | "program_update"
-    | "organization_update"
+  | "pr_merged"
+  | "pr_closed"
+  | "issue_assigned"
+  | "message"
+  | "program_update"
+  | "organization_update"
   title: string
   message: string
   data?: NotificationData
@@ -46,9 +46,7 @@ interface NotificationResponse {
   unreadCount: number
 }
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ||
-  "https://os-atlas-backend-689708011722.us-central1.run.app"
+import { API_BASE_URL } from "@/lib/api"
 
 export function useNotifications() {
   const { user, token } = useAuth()

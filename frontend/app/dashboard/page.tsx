@@ -229,15 +229,24 @@ export default function DashboardPage() {
           </div>
         </div>
       ) : (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="w-full px-6 lg:px-12 py-8">
           {/* Welcome Section */}
-          <div className="mb-8">
-            <h1 className="text-4xl font-bold mb-3">
-              <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-                Welcome back{user ? `, ${user.username}` : ""}!
+          <div className="mb-10">
+            <h1 className="flex flex-col md:flex-row md:items-end gap-3 md:gap-4 mb-3">
+              <span className="font-[family-name:var(--font-montserrat)] text-xl md:text-2xl text-zinc-500 font-bold tracking-[0.3em] uppercase mb-1 md:mb-2">
+                {user &&
+                  (new Date().getTime() - new Date(user.createdAt).getTime()) /
+                  1000 <
+                  300
+                  ? "Welcome"
+                  : "Welcome back"}
+              </span>
+              <span className="hidden md:inline-block h-[2px] w-8 md:w-16 bg-cyan-500 mb-2.5 animate-pulse shadow-[0_0_10px_rgba(6,182,212,0.5)]"></span>
+              <span className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-white via-cyan-100 to-cyan-400 bg-clip-text text-transparent tracking-tight">
+                {user ? user.username : ""}!
               </span>
             </h1>
-            <p className="text-lg text-white/70">
+            <p className="text-lg text-zinc-400">
               Manage your open source journey and track your progress
             </p>
           </div>
@@ -248,10 +257,10 @@ export default function DashboardPage() {
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-6 animate-pulse"
+                  className="bg-gradient-to-b from-zinc-800/10 to-zinc-950/50 backdrop-blur-md border border-white/5 rounded-xl p-6 animate-pulse"
                 >
-                  <div className="h-4 bg-white/10 rounded w-1/2 mb-4"></div>
-                  <div className="h-8 bg-white/10 rounded w-1/3"></div>
+                  <div className="h-4 bg-white/5 rounded w-1/2 mb-4"></div>
+                  <div className="h-8 bg-white/5 rounded w-1/3"></div>
                 </div>
               ))}
             </div>
@@ -259,83 +268,84 @@ export default function DashboardPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
               <Link
                 href="/dashboard/wishlist"
-                className="bg-gradient-to-br from-[#271E37]/60 to-[#533F67]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-6 hover:border-[#8A6FA0]/50 transition-all group"
+                className="bg-gradient-to-b from-zinc-800/10 to-zinc-950/50 backdrop-blur-md border border-white/5 rounded-xl p-6 hover:border-cyan-500/20 hover:from-zinc-800/20 transition-all group"
               >
                 <div className="flex items-center justify-between mb-4">
-                  <div className="p-3 bg-pink-500/20 rounded-lg">
-                    <Heart className="w-6 h-6 text-pink-400" />
+                  <div className="p-3 bg-cyan-500/5 rounded-lg group-hover:bg-cyan-500/10 transition-colors border border-cyan-500/10">
+                    <Heart className="w-5 h-5 text-cyan-400/80 group-hover:text-cyan-400" />
                   </div>
-                  <ArrowRight className="w-5 h-5 text-white/50 group-hover:text-white/80 group-hover:translate-x-1 transition-all" />
+                  <ArrowRight className="w-4 h-4 text-zinc-600 group-hover:text-cyan-400/70 group-hover:translate-x-1 transition-all" />
                 </div>
-                <h3 className="text-white/70 text-sm font-medium mb-2">
+                <h3 className="text-zinc-500 text-xs font-semibold mb-1 uppercase tracking-wider">
                   Wishlist
                 </h3>
-                <p className="text-3xl font-bold text-white">
+                <p className="text-3xl font-bold text-zinc-200 group-hover:text-white transition-colors">
                   {stats.wishlistCount}
                 </p>
-                <p className="text-white/50 text-xs mt-1">
+                <p className="text-zinc-600 text-[10px] mt-1 uppercase tracking-wide">
                   Saved organizations
                 </p>
               </Link>
 
               <Link
                 href="/dashboard/settings/alerts"
-                className="bg-gradient-to-br from-[#271E37]/60 to-[#533F67]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-6 hover:border-[#8A6FA0]/50 transition-all group"
+                className="bg-gradient-to-b from-zinc-800/10 to-zinc-950/50 backdrop-blur-md border border-white/5 rounded-xl p-6 hover:border-cyan-500/20 hover:from-zinc-800/20 transition-all group"
               >
                 <div className="flex items-center justify-between mb-4">
-                  <div className="p-3 bg-blue-500/20 rounded-lg">
-                    <Bell className="w-6 h-6 text-blue-400" />
+                  <div className="p-3 bg-cyan-500/5 rounded-lg group-hover:bg-cyan-500/10 transition-colors border border-cyan-500/10">
+                    <Bell className="w-5 h-5 text-cyan-400/80 group-hover:text-cyan-400" />
                   </div>
-                  <ArrowRight className="w-5 h-5 text-white/50 group-hover:text-white/80 group-hover:translate-x-1 transition-all" />
+                  <ArrowRight className="w-4 h-4 text-zinc-600 group-hover:text-cyan-400/70 group-hover:translate-x-1 transition-all" />
                 </div>
-                <h3 className="text-white/70 text-sm font-medium mb-2">
+                <h3 className="text-zinc-500 text-xs font-semibold mb-1 uppercase tracking-wider">
                   Email Alerts
                 </h3>
-                <p className="text-3xl font-bold text-white">
+                <p className="text-3xl font-bold text-zinc-200 group-hover:text-white transition-colors">
                   {stats.alertsCount}
                 </p>
-                <p className="text-white/50 text-xs mt-1">Active alerts</p>
+                <p className="text-zinc-600 text-[10px] mt-1 uppercase tracking-wide">Active alerts</p>
               </Link>
 
-              <div className="bg-gradient-to-br from-[#271E37]/60 to-[#533F67]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-6">
+              <div className="bg-gradient-to-b from-zinc-800/10 to-zinc-950/50 backdrop-blur-md border border-white/5 rounded-xl p-6 hover:border-white/10 transition-all">
                 <div className="flex items-center justify-between mb-4">
-                  <div className="p-3 bg-green-500/20 rounded-lg">
-                    <Target className="w-6 h-6 text-green-400" />
+                  <div className="p-3 bg-zinc-500/5 rounded-lg border border-white/5">
+                    <Target className="w-5 h-5 text-zinc-400" />
                   </div>
                 </div>
-                <h3 className="text-white/70 text-sm font-medium mb-2">
+                <h3 className="text-zinc-500 text-xs font-semibold mb-1 uppercase tracking-wider">
                   Your Progress
                 </h3>
-                <p className="text-3xl font-bold text-white">Active</p>
-                <p className="text-white/50 text-xs mt-1">Keep exploring!</p>
+                <p className="text-3xl font-bold text-zinc-200">Active</p>
+                <p className="text-zinc-600 text-[10px] mt-1 uppercase tracking-wide">Keep exploring!</p>
               </div>
             </div>
           )}
 
           {/* Quick Links */}
           <div className="mb-8">
-            <h2 className="text-2xl font-bold text-white mb-6">Quick Access</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <h2 className="text-xl font-semibold text-zinc-100 mb-6 flex items-center gap-2">
+              <span className="w-1 h-6 bg-cyan-500/50 rounded-full"></span>
+              Quick Access
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {quickLinks.map((link) => {
                 const Icon = link.icon
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`group bg-gradient-to-br ${link.color} backdrop-blur-md border ${link.borderColor} ${link.hoverColor} rounded-xl p-6 transition-all hover:shadow-lg hover:shadow-[#8A6FA0]/20`}
+                    className="group bg-gradient-to-br from-zinc-900/40 via-zinc-900/10 to-black backdrop-blur-md border border-white/5 rounded-xl p-5 transition-all hover:bg-zinc-800/20 hover:border-cyan-500/30"
                   >
-                    <div className="flex items-start justify-between mb-4">
-                      <div
-                        className={`p-3 bg-gradient-to-br ${link.color} rounded-lg`}
-                      >
-                        <Icon className="w-6 h-6 text-white" />
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="p-2.5 bg-zinc-800/30 rounded-lg group-hover:bg-cyan-500/10 group-hover:text-cyan-400 transition-colors border border-white/5 group-hover:border-cyan-500/20">
+                        <Icon className="w-5 h-5 text-zinc-400 group-hover:text-cyan-400 transition-colors" />
                       </div>
-                      <ArrowRight className="w-5 h-5 text-white/50 group-hover:text-white/80 group-hover:translate-x-1 transition-all" />
+                      <ArrowRight className="w-4 h-4 text-zinc-700 group-hover:text-cyan-500/50 group-hover:translate-x-1 transition-all" />
                     </div>
-                    <h3 className="text-white font-semibold text-lg mb-2">
+                    <h3 className="text-zinc-200 font-medium text-base mb-1 group-hover:text-white transition-colors">
                       {link.name}
                     </h3>
-                    <p className="text-white/60 text-sm">{link.description}</p>
+                    <p className="text-zinc-500 text-xs group-hover:text-zinc-400 transition-colors">{link.description}</p>
                   </Link>
                 )
               })}
@@ -343,44 +353,37 @@ export default function DashboardPage() {
           </div>
 
           {/* Getting Started Section */}
-          <div className="bg-gradient-to-br from-[#271E37]/60 to-[#533F67]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-8">
-            <div className="flex items-start gap-4">
-              <div className="p-3 bg-[#8A6FA0]/20 rounded-lg flex-shrink-0">
-                <BookOpen className="w-6 h-6 text-[#B899D6]" />
+          <div className="bg-gradient-to-br from-zinc-900/50 to-black backdrop-blur-md border border-white/5 rounded-xl p-8 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+            <div className="flex items-start gap-5 relative z-10">
+              <div className="p-3 bg-zinc-800/30 rounded-xl flex-shrink-0 border border-white/5">
+                <BookOpen className="w-6 h-6 text-cyan-400/80" />
               </div>
               <div className="flex-1">
-                <h3 className="text-xl font-bold text-white mb-2">
+                <h3 className="text-lg font-semibold text-zinc-200 mb-2">
                   Getting Started
                 </h3>
-                <p className="text-white/70 mb-4">
+                <p className="text-zinc-400 text-sm mb-6 max-w-2xl">
                   New to OS Atlas? Here are some steps to get you started:
                 </p>
-                <ul className="space-y-2 text-white/70">
-                  <li className="flex items-start gap-2">
-                    <span className="text-[#B899D6] mt-1">•</span>
-                    <span>
-                      Explore organizations by program (GSoC, LFX, SoB, ESoC)
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-[#B899D6] mt-1">•</span>
-                    <span>
-                      Add organizations to your wishlist for easy access
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-[#B899D6] mt-1">•</span>
-                    <span>
-                      Set up email alerts to stay updated on deadlines
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-[#B899D6] mt-1">•</span>
-                    <span>
-                      Compare programs and organizations to find the best fit
-                    </span>
-                  </li>
-                </ul>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="flex items-center gap-3 p-3 rounded-lg bg-white/5 border border-white/5">
+                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-bold">1</span>
+                    <span className="text-sm text-zinc-400">Explore organizations</span>
+                  </div>
+                  <div className="flex items-center gap-3 p-3 rounded-lg bg-white/5 border border-white/5">
+                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-bold">2</span>
+                    <span className="text-sm text-zinc-400">Add to wishlist</span>
+                  </div>
+                  <div className="flex items-center gap-3 p-3 rounded-lg bg-white/5 border border-white/5">
+                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-bold">3</span>
+                    <span className="text-sm text-zinc-400">Set up alerts</span>
+                  </div>
+                  <div className="flex items-center gap-3 p-3 rounded-lg bg-white/5 border border-white/5">
+                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-bold">4</span>
+                    <span className="text-sm text-zinc-400">Compare programs</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

@@ -81,38 +81,41 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     ? {
       name: user.username,
       email: user.email || "",
-      avatar: user.avatar || "/logo.png",
+      avatar: user.avatar || "/Logo_Light.png",
     }
     : {
       name: "Guest",
       email: "",
-      avatar: "/logo.png",
+      avatar: "/Logo_Light.png",
     }
 
   return (
-    <Sidebar collapsible="offcanvas" {...props} className="border-r border-white/10 bg-black/40 backdrop-blur-xl">
+    <Sidebar collapsible="icon" {...props} className="border-r border-white/5 bg-black/60 backdrop-blur-2xl">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              className="data-[slot=sidebar-menu-button]:!p-2 hover:bg-white/5 active:bg-cyan-500/10 group/logo"
+              className="data-[slot=sidebar-menu-button]:!p-3 hover:bg-white/5 active:bg-cyan-500/10 group/logo h-14 group-data-[collapsible=icon]:!p-2 group-data-[collapsible=icon]:justify-center"
             >
               <Link href="/">
-                <div className="flex items-center gap-3">
-                  <div className="relative w-8 h-8 flex items-center justify-center bg-cyan-500/10 rounded-lg border border-cyan-500/20 group-hover/logo:border-cyan-500/50 group-hover/logo:bg-cyan-500/20 transition-all duration-300 shadow-[0_0_15px_rgba(6,182,212,0.1)] group-hover/logo:shadow-[0_0_20px_rgba(6,182,212,0.3)]">
+                <div className="flex items-center gap-4 group-data-[collapsible=icon]:gap-0">
+                  <div className="relative w-10 h-10 flex items-center justify-center bg-white/10 rounded-xl border border-white/20 group-hover/logo:border-white/50 group-hover/logo:bg-white/20 transition-all duration-300 shadow-[0_0_15px_rgba(255,255,255,0.1)] group-hover/logo:shadow-[0_0_20px_rgba(255,255,255,0.2)]">
                     <Image
-                      src="/logo.png"
+                      src="/Logo_Light.png"
                       alt="OS Atlas Logo"
-                      width={20}
-                      height={20}
-                      className="w-5 h-5 object-contain drop-shadow-[0_0_8px_rgba(6,182,212,0.5)]"
+                      width={32}
+                      height={32}
+                      className="w-8 h-8 object-contain drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]"
                       unoptimized
                     />
                   </div>
-                  <span className="text-lg font-bold bg-gradient-to-r from-white via-cyan-200 to-cyan-500 bg-clip-text text-transparent tracking-tight group-hover/logo:from-white group-hover/logo:via-cyan-100 group-hover/logo:to-cyan-400 transition-all duration-300">
-                    OS Atlas
-                  </span>
+                  <div className="flex flex-col gap-0.5 group-data-[collapsible=icon]:hidden">
+                    <span className="text-xl font-bold bg-gradient-to-r from-white via-cyan-100 to-cyan-400 bg-clip-text text-transparent tracking-tight group-hover/logo:from-white group-hover/logo:via-white group-hover/logo:to-cyan-200 transition-all duration-300">
+                      OS Atlas
+                    </span>
+                    <span className="text-[10px] font-medium text-cyan-500/70 tracking-widest uppercase">Dashboard</span>
+                  </div>
                 </div>
               </Link>
             </SidebarMenuButton>

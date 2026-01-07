@@ -291,17 +291,17 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: #271e37;
+  background: #18181b;
   border-radius: 3px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #8a6fa0;
+  background: #06b6d4;
   border-radius: 3px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #b899d6;
+  background: #22d3ee;
 }
 
 /* Hide Scrollbar */

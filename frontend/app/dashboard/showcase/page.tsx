@@ -527,7 +527,7 @@ export default function ShowcasePage() {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="space-y-2">
                       <label className="text-sm font-bold text-zinc-400 uppercase tracking-wider">
-                        Proposal URL
+                        Proposal URL *
                       </label>
                       <input
                         type="url"
@@ -540,11 +540,12 @@ export default function ShowcasePage() {
                         }
                         placeholder="https://..."
                         className="w-full px-4 py-3 bg-black/50 border border-white/10 rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition-all"
+                        required
                       />
                     </div>
                     <div className="space-y-2">
                       <label className="text-sm font-bold text-zinc-400 uppercase tracking-wider">
-                        Project URL
+                        Project URL *
                       </label>
                       <input
                         type="url"
@@ -557,11 +558,12 @@ export default function ShowcasePage() {
                         }
                         placeholder="https://..."
                         className="w-full px-4 py-3 bg-black/50 border border-white/10 rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition-all"
+                        required
                       />
                     </div>
                     <div className="space-y-2">
                       <label className="text-sm font-bold text-zinc-400 uppercase tracking-wider">
-                        Code URL (GitHub)
+                        Code URL (GitHub) *
                       </label>
                       <input
                         type="url"
@@ -571,6 +573,7 @@ export default function ShowcasePage() {
                         }
                         placeholder="https://github.com/..."
                         className="w-full px-4 py-3 bg-black/50 border border-white/10 rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition-all"
+                        required
                       />
                     </div>
                   </div>

@@ -91,11 +91,7 @@ const mentorApplicationSchema = new Schema<IMentorApplication>(
 
     // Additional Information
     bio: String,
-    expertise: {
-      // Keeping for backward compatibility or if used elsewhere
-      type: [String],
-      default: [],
-    },
+    // expertise field removed - legacy field replaced by techStack
     whyMentor: String,
     weeklyAvailability: String,
     additionalInfo: String,

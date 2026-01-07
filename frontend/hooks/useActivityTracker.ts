@@ -2,9 +2,7 @@
 
 import { useEffect, useRef } from "react"
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "https://os-atlas-backend-689708011722.us-central1.run.app"
+import { API_BASE_URL } from "@/lib/api"
 
 export function useActivityTracker() {
   const lastActivityRef = useRef<number>(0)

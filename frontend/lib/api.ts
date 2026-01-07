@@ -3,7 +3,9 @@
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "https://os-atlas-backend-689708011722.us-central1.run.app"
+  (process.env.NODE_ENV === "development"
+    ? "http://localhost:4000"
+    : "https://os-atlas-backend-689708011722.us-central1.run.app")
 
 /**
  * Custom error class for authentication/authorization errors
@@ -664,9 +666,9 @@ export interface ShowcaseProject {
   program: "GSoC" | "LFX" | "SoB" | "ESoC"
   year: number
   description: string
-  proposalUrl?: string
-  projectUrl?: string
-  codeUrl?: string
+  proposalUrl: string
+  projectUrl: string
+  codeUrl: string
   tags?: string[]
   status: "draft" | "pending" | "approved" | "rejected" | "changes_requested"
   reviewNotes?: string
@@ -743,9 +745,9 @@ export async function submitShowcaseProject(
     program: "GSoC" | "LFX" | "SoB" | "ESoC"
     year: number
     description: string
-    proposalUrl?: string
-    projectUrl?: string
-    codeUrl?: string
+    proposalUrl: string
+    projectUrl: string
+    codeUrl: string
     tags?: string[]
   }
 ): Promise<{ project: ShowcaseProject; message: string }> {
