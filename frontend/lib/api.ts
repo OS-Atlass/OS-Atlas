@@ -805,6 +805,7 @@ export interface CommunitySuggestion {
   | "add_community_chat"
   | "update_description"
   | "add_logo"
+  | "update_github_link"
   | "add_other"
   field?: string
   currentValue?: string
@@ -845,6 +846,7 @@ export async function submitCommunitySuggestion(
     | "add_community_chat"
     | "update_description"
     | "add_logo"
+    | "update_github_link"
     | "add_other"
     field?: string
     currentValue?: string

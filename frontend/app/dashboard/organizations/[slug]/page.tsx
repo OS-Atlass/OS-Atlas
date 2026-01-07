@@ -26,7 +26,6 @@ import {
   getCachedIndividualOrg,
   saveIndividualOrgCache,
   loadIndividualOrgCache,
-  backgroundPrefetchIndividualOrg,
 } from "@/lib/individualOrgPrefetch"
 import SuggestEditButton from "@/components/SuggestEditButton"
 import WishlistButton from "@/components/WishlistButton"
@@ -396,20 +395,32 @@ export default function OrganizationDetailPage() {
             if (allYears.length > 0) setSelectedYear(Math.max(...allYears))
           }
           setLoading(false)
-          backgroundPrefetchIndividualOrg(slug)
-          return
+          // Continue to fetch fresh data to ensure updates (like approved suggestions) are reflected
+        } else {
+          setLoading(true)
         }
 
-        setLoading(true)
         const data = await fetchOrganizationBySlug(slug)
         setOrganization(data)
 
         if (data.participation.length > 0) {
           const allYears = data.participation.flatMap(p => p.years)
-          if (allYears.length > 0) setSelectedYear(Math.max(...allYears))
+          // Only update selected year if not already set (preserve user selection if they clicked around while loading)
+          if (allYears.length > 0) {
+            const maxYear = Math.max(...allYears)
+            setSelectedYear(prev => prev || maxYear)
+          }
         }
 
         let fetchedRelatedOrgs: Organization[] = []
+        // Use cached related orgs if available and we haven't fetched them yet, otherwise fetch
+        if (cached?.relatedOrgs && cached.relatedOrgs.length > 0) {
+          fetchedRelatedOrgs = cached.relatedOrgs
+          // We still might want to re-fetch if we suspect they changed, but usually related orgs change less often. 
+          // For simplicity/performance, we can stick to cached related orgs or re-fetch. 
+          // Let's re-fetch to be safe and consistent.
+        }
+
         try {
           const relatedResponse = await fetchOrganizations({
             category: data.category,
