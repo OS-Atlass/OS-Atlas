@@ -59,6 +59,7 @@ export interface FilterSidebarProps {
   onCommunicationChannelToggle: (channel: string) => void
   onMinScoreChange: (score: number | null) => void
   onClearAll: () => void
+  totalResults: number
 }
 
 interface FilterSectionProps<T extends string | number> {
@@ -148,26 +149,25 @@ const FilterSection = memo(function FilterSection<T extends string | number>({
     <div className="space-y-3">
       <button
         onClick={handleToggle}
-        className="w-full flex items-center justify-between p-3 rounded-lg bg-[#271E37]/30 hover:bg-[#271E37]/50 border border-[#8A6FA0]/20 hover:border-[#8A6FA0]/40 transition-colors group"
+        className="w-full flex items-center justify-between p-3 rounded-xl bg-zinc-900/30 hover:bg-zinc-900/50 border border-zinc-800 hover:border-cyan-500/30 transition-all duration-200 group"
       >
         <div className="flex items-center gap-3">
-          <div className="text-[#B899D6] group-hover:text-[#B899D6]">
+          <div className="text-zinc-500 group-hover:text-cyan-400 transition-colors">
             {icon}
           </div>
           <span className="font-semibold text-white text-sm">{title}</span>
           {hasSelection && (
             <Badge
               variant="secondary"
-              className="bg-[#8A6FA0]/30 text-[#B899D6] border-[#8A6FA0]/50 text-xs"
+              className="bg-cyan-950/30 text-cyan-400 border-cyan-500/20 text-xs rounded-full"
             >
               {selectedItems.length}
             </Badge>
           )}
         </div>
         <ChevronDown
-          className={`w-4 h-4 text-white/60 transition-transform duration-200 ${
-            isExpanded ? "rotate-180" : ""
-          }`}
+          className={`w-4 h-4 text-white/60 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""
+            }`}
         />
       </button>
 
@@ -181,7 +181,7 @@ const FilterSection = memo(function FilterSection<T extends string | number>({
                 value={searchValue}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search..."
-                className="pl-9 h-9 bg-[#271E37]/40 border-[#8A6FA0]/30 text-white placeholder:text-white/50 focus:border-[#8A6FA0]/50"
+                className="pl-9 h-9 bg-zinc-900/50 border-zinc-800 text-white placeholder:text-zinc-500 focus:border-cyan-500/50 focus:ring-cyan-500/20"
               />
             </div>
           )}
@@ -198,16 +198,15 @@ const FilterSection = memo(function FilterSection<T extends string | number>({
                   return (
                     <label
                       key={item}
-                      className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer ${
-                        isSelected
-                          ? "bg-[#8A6FA0]/20 border border-[#8A6FA0]/40"
-                          : "hover:bg-[#271E37]/40 border border-transparent"
-                      }`}
+                      className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer ${isSelected
+                        ? "bg-cyan-950/20 border border-cyan-500/30"
+                        : "hover:bg-zinc-900/30 border border-transparent"
+                        }`}
                     >
                       <Checkbox
                         checked={isSelected}
                         onCheckedChange={() => onToggle(item)}
-                        className="border-[#8A6FA0]/50 data-[state=checked]:bg-[#8A6FA0] data-[state=checked]:border-[#8A6FA0] flex-shrink-0"
+                        className="border-zinc-700 data-[state=checked]:bg-cyan-500 data-[state=checked]:border-cyan-500 flex-shrink-0"
                       />
                       <span
                         className="text-sm text-white/90 flex-1 truncate"
@@ -237,16 +236,15 @@ const FilterSection = memo(function FilterSection<T extends string | number>({
                 return (
                   <label
                     key={item}
-                    className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer ${
-                      isSelected
-                        ? "bg-[#8A6FA0]/20 border border-[#8A6FA0]/40"
-                        : "hover:bg-[#271E37]/40 border border-transparent"
-                    }`}
+                    className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer ${isSelected
+                      ? "bg-cyan-950/20 border border-cyan-500/30"
+                      : "hover:bg-zinc-900/30 border border-transparent"
+                      }`}
                   >
                     <Checkbox
                       checked={isSelected}
                       onCheckedChange={() => onToggle(item)}
-                      className="border-[#8A6FA0]/50 data-[state=checked]:bg-[#8A6FA0] data-[state=checked]:border-[#8A6FA0] flex-shrink-0"
+                      className="border-zinc-700 data-[state=checked]:bg-cyan-500 data-[state=checked]:border-cyan-500 flex-shrink-0"
                     />
                     <span
                       className="text-sm text-white/90 flex-1 truncate"
@@ -273,7 +271,7 @@ const FilterSection = memo(function FilterSection<T extends string | number>({
 
 export default function FilterSidebar({
   filterOptions,
-  selectedPrograms,
+
   selectedYears,
   selectedCategories,
   selectedTechnologies,
@@ -288,7 +286,7 @@ export default function FilterSidebar({
   selectedCommunicationChannels: _selectedCommunicationChannels,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   minScore: _minScore,
-  isProgramFromURL = false,
+
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onProgramToggle: _onProgramToggle,
   onYearToggle,
@@ -313,7 +311,6 @@ export default function FilterSidebar({
   const [topicSearch, setTopicSearch] = useState("")
 
   const hasActiveFilters =
-    (!isProgramFromURL && selectedPrograms.length > 0) ||
     selectedYears.length > 0 ||
     selectedCategories.length > 0 ||
     selectedTechnologies.length > 0 ||
@@ -321,15 +318,12 @@ export default function FilterSidebar({
 
   const activeFilterCount = useMemo(() => {
     let count = 0
-    if (!isProgramFromURL && selectedPrograms.length > 0) count++
     if (selectedYears.length > 0) count++
     if (selectedCategories.length > 0) count++
     if (selectedTechnologies.length > 0) count++
     if (selectedTopics.length > 0) count++
     return count
   }, [
-    isProgramFromURL,
-    selectedPrograms,
     selectedYears,
     selectedCategories,
     selectedTechnologies,
@@ -337,34 +331,40 @@ export default function FilterSidebar({
   ])
 
   return (
-    <div className="bg-[#271E37]/40 backdrop-blur-md rounded-2xl border border-[#8A6FA0]/30 p-6 shadow-lg flex flex-col w-full">
+    <div className="bg-zinc-950/90 backdrop-blur-2xl rounded-[1.75rem] border border-white/10 p-6 shadow-2xl flex flex-col w-full h-full relative overflow-hidden">
+      {/* Subtle Cyan Gradient */}
+      <div className="absolute top-0 right-0 w-full h-full bg-[radial-gradient(circle_at_top_right,rgba(6,182,212,0.08),transparent_50%)] pointer-events-none" />
       {/* Header */}
-      <div className="mb-6 flex-shrink-0">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-2">
-            <Filter className="w-5 h-5 text-[#B899D6]" />
-            <h2 className="text-xl font-bold text-white">Filters</h2>
+      <div className="mb-4 flex-shrink-0">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 shadow-[0_0_15px_-5px_rgba(6,182,212,0.3)]">
+              <Filter className="w-5 h-5 text-cyan-400" />
+            </div>
+            <h2 className="text-xl font-bold text-white tracking-tight">FILTERS</h2>
           </div>
           {activeFilterCount > 0 && (
             <Badge
               variant="secondary"
-              className="bg-[#8A6FA0]/30 text-[#B899D6] border-[#8A6FA0]/50"
+              className="bg-cyan-500 text-black border-none font-bold rounded-lg px-2.5 shadow-[0_0_10px_rgba(6,182,212,0.4)]"
             >
               {activeFilterCount}
             </Badge>
           )}
         </div>
-        <p className="text-sm text-white/70">Refine your search</p>
+        <div className="h-px w-full bg-gradient-to-r from-white/10 to-transparent" />
       </div>
+
+
 
       {/* Clear all button */}
       {hasActiveFilters && (
         <Button
           onClick={onClearAll}
           variant="outline"
-          className="w-full mb-6 bg-[#533F67]/30 hover:bg-[#533F67]/50 border-[#8A6FA0]/30 text-white hover:text-white flex-shrink-0"
+          className="w-full mb-6 bg-zinc-900/50 hover:bg-red-950/30 border-zinc-800 hover:border-red-500/30 text-zinc-400 hover:text-red-400 flex-shrink-0 rounded-xl h-10 transition-all duration-300"
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4 mr-2" />
           Clear all filters
         </Button>
       )}
@@ -373,7 +373,7 @@ export default function FilterSidebar({
       <div className="flex-1 overflow-y-auto pr-2 -mr-2 space-y-4 scrollbar-hide">
         {/* Years */}
         <FilterSection
-          title="Years"
+          title="YEARS"
           icon={<Calendar className="w-4 h-4" />}
           items={filterOptions.years}
           selectedItems={selectedYears}
@@ -385,7 +385,7 @@ export default function FilterSidebar({
 
         {/* Categories */}
         <FilterSection
-          title="Categories"
+          title="CATEGORIES"
           icon={<Tag className="w-4 h-4" />}
           items={filterOptions.categories}
           selectedItems={selectedCategories}
@@ -397,7 +397,7 @@ export default function FilterSidebar({
 
         {/* Technologies */}
         <FilterSection
-          title="Technologies"
+          title="TECHNOLOGIES"
           icon={<Code className="w-4 h-4" />}
           items={filterOptions.technologies}
           selectedItems={selectedTechnologies}
@@ -409,7 +409,7 @@ export default function FilterSidebar({
 
         {/* Topics */}
         <FilterSection
-          title="Topics"
+          title="TOPICS"
           icon={<BookOpen className="w-4 h-4" />}
           items={filterOptions.topics}
           selectedItems={selectedTopics}

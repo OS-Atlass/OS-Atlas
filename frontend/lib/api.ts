@@ -1,9 +1,11 @@
 // API client for backend
 
-const API_BASE_URL =
+export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "https://os-atlas-backend-689708011722.us-central1.run.app"
+  (process.env.NODE_ENV === "development"
+    ? "http://localhost:4000"
+    : "https://os-atlas-backend-689708011722.us-central1.run.app")
 
 /**
  * Custom error class for authentication/authorization errors
@@ -289,7 +291,7 @@ export async function fetchOrganizations(params: {
       if (errorMessage === "Failed to fetch") {
         throw new Error(
           "Network error: Unable to connect to backend server. Please check if the server is running at " +
-            API_BASE_URL
+          API_BASE_URL
         )
       }
       throw error instanceof Error ? error : new Error(String(error))
@@ -608,9 +610,9 @@ export async function createEmailAlert(
   token: string,
   alert: {
     alertType:
-      | "program_announcement"
-      | "new_mentorship"
-      | "application_reminder"
+    | "program_announcement"
+    | "new_mentorship"
+    | "application_reminder"
     program?: "GSoC" | "LFX" | "SoB" | "ESoC"
     technology?: string
     year?: number
@@ -664,9 +666,9 @@ export interface ShowcaseProject {
   program: "GSoC" | "LFX" | "SoB" | "ESoC"
   year: number
   description: string
-  proposalUrl?: string
-  projectUrl?: string
-  codeUrl?: string
+  proposalUrl: string
+  projectUrl: string
+  codeUrl: string
   tags?: string[]
   status: "draft" | "pending" | "approved" | "rejected" | "changes_requested"
   reviewNotes?: string
@@ -712,6 +714,26 @@ export async function fetchShowcaseProjects(params?: {
   return response.json()
 }
 
+export async function fetchShowcaseProjectById(
+  token: string,
+  projectId: string
+): Promise<{ project: ShowcaseProject }> {
+  const response = await fetch(`${API_BASE_URL}/api/showcase/${projectId}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response
+      .json()
+      .catch(() => ({ error: "Failed to fetch project" }))
+    throw new Error(error.error || "Failed to fetch showcase project")
+  }
+
+  return response.json()
+}
+
 export async function submitShowcaseProject(
   token: string,
   project: {
@@ -723,9 +745,9 @@ export async function submitShowcaseProject(
     program: "GSoC" | "LFX" | "SoB" | "ESoC"
     year: number
     description: string
-    proposalUrl?: string
-    projectUrl?: string
-    codeUrl?: string
+    proposalUrl: string
+    projectUrl: string
+    codeUrl: string
     tags?: string[]
   }
 ): Promise<{ project: ShowcaseProject; message: string }> {
@@ -765,8 +787,8 @@ export async function submitShowcaseProject(
 
     throw new Error(
       errorData.error ||
-        errorData.message ||
-        "Failed to submit showcase project"
+      errorData.message ||
+      "Failed to submit showcase project"
     )
   }
 
@@ -778,12 +800,13 @@ export interface CommunitySuggestion {
   organization: string
   organizationName: string
   suggestionType:
-    | "add_technology"
-    | "add_mentor_link"
-    | "add_community_chat"
-    | "update_description"
-    | "add_logo"
-    | "add_other"
+  | "add_technology"
+  | "add_mentor_link"
+  | "add_community_chat"
+  | "update_description"
+  | "add_logo"
+  | "update_github_link"
+  | "add_other"
   field?: string
   currentValue?: string
   suggestedValue: string
@@ -818,12 +841,13 @@ export async function submitCommunitySuggestion(
     organization: string
     organizationName: string
     suggestionType:
-      | "add_technology"
-      | "add_mentor_link"
-      | "add_community_chat"
-      | "update_description"
-      | "add_logo"
-      | "add_other"
+    | "add_technology"
+    | "add_mentor_link"
+    | "add_community_chat"
+    | "update_description"
+    | "add_logo"
+    | "update_github_link"
+    | "add_other"
     field?: string
     currentValue?: string
     suggestedValue: string
@@ -1029,12 +1053,110 @@ export interface ProgramAnalyticsResponse {
   }
 }
 
+// In-flight promise tracking for deduplication
+let prsPromise: Promise<PRsResponse> | null = null;
+let openedIssuesPromise: Promise<IssuesResponse> | null = null;
+let assignedIssuesPromise: Promise<IssuesResponse> | null = null;
+
 export async function fetchUserPRs(
   token: string,
   refresh: boolean = false
 ): Promise<PRsResponse> {
-  try {
+  // Return cached promise if request is already in flight and we're not forcing a refresh
+  if (prsPromise && !refresh) {
+    return prsPromise;
+  }
+
+  const fetchPromise = (async () => {
     const url = `${API_BASE_URL}/api/analytics/prs${refresh ? "?refresh=true" : ""}`
+    try {
+      const response = await fetch(url, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+
+      if (!response.ok) {
+        let errorData: AnalyticsError = {}
+        try {
+          errorData = await response.json()
+        } catch {
+          // Handle 403 errors gracefully even when response is not JSON
+          if (response.status === 403) {
+            console.warn("Analytics API Warning (suppressed): 403 Forbidden - returning empty data")
+            return { prs: [], total: 0 }
+          }
+          const errorMsg = `Failed to fetch pull requests: ${response.status} ${response.statusText} `
+          console.error("Analytics API Error:", errorMsg)
+          throw new Error(errorMsg)
+        }
+
+        const errorMsg =
+          errorData.message ||
+          errorData.error ||
+          `Failed to fetch pull requests(${response.status})`
+
+        // Check specifically for rate limits
+        if (response.status === 429 || errorMsg.includes("rate limit")) {
+          console.error("Analytics API Error:", errorMsg)
+          throw new Error(errorMsg)
+        }
+
+        const errorMessage =
+          errorData.message ||
+          errorData.error ||
+          `Failed to fetch pull requests(${response.status})`
+
+        // Handle authentication/authorization errors gracefully
+        if (response.status === 403 ||
+          errorMessage.includes("403") ||
+          errorMessage.includes("GitHub authentication failed") ||
+          errorMessage.includes("Could not find GitHub user") ||
+          errorMessage.includes("Forbidden") ||
+          errorMessage.includes("422")) {
+          console.warn("Analytics API Warning (suppressed):", errorMessage)
+          return { prs: [], total: 0 }
+        }
+
+        console.error("Analytics API Error:", errorMessage, errorData)
+        throw new Error(errorMessage)
+      }
+
+      return response.json()
+    } catch (error) {
+      // Re-throw if it's already an Error, otherwise wrap it
+      if (error instanceof Error) {
+        throw error
+      }
+      console.error("Unexpected error in fetchUserPRs:", error)
+      throw new Error("Failed to fetch pull requests: Unexpected error")
+    }
+  })();
+
+  // Track the promise
+  prsPromise = fetchPromise;
+
+  // Clear the promise when it resolves or rejects
+  fetchPromise.finally(() => {
+    if (prsPromise === fetchPromise) {
+      prsPromise = null;
+    }
+  });
+
+  return fetchPromise;
+}
+
+export async function fetchUserOpenedIssues(
+  token: string,
+  refresh: boolean = false
+): Promise<IssuesResponse> {
+  // Return cached promise if request is already in flight
+  if (openedIssuesPromise && !refresh) {
+    return openedIssuesPromise;
+  }
+
+  const fetchPromise = (async () => {
+    const url = `${API_BASE_URL}/api/analytics/issues/opened${refresh ? "?refresh=true" : ""}`
     const response = await fetch(url, {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -1046,91 +1168,104 @@ export async function fetchUserPRs(
       try {
         errorData = await response.json()
       } catch {
-        // If response is not JSON, use status text
-        const errorMsg = `Failed to fetch pull requests: ${response.status} ${response.statusText} `
-        console.error("Analytics API Error:", errorMsg)
-        throw new Error(errorMsg)
+        // Handle 403 errors gracefully even when response is not JSON
+        if (response.status === 403) {
+          console.warn("Analytics API Warning (suppressed): 403 Forbidden - returning empty data")
+          return { issues: [], total: 0 }
+        }
+        throw new Error(
+          `Failed to fetch opened issues: ${response.status} ${response.statusText} `
+        )
       }
 
       const errorMessage =
         errorData.message ||
         errorData.error ||
-        `Failed to fetch pull requests(${response.status})`
-      console.error("Analytics API Error:", errorMessage, errorData)
+        `Failed to fetch opened issues(${response.status})`
+
+      // Handle authentication/authorization errors gracefully
+      if (response.status === 403 || errorMessage.includes("403") || errorMessage.includes("Forbidden")) {
+        console.warn("Analytics API Warning (suppressed): 403 Forbidden - returning empty data")
+        return { issues: [], total: 0 }
+      }
+
       throw new Error(errorMessage)
     }
 
     return response.json()
-  } catch (error) {
-    // Re-throw if it's already an Error, otherwise wrap it
-    if (error instanceof Error) {
-      throw error
+  })();
+
+  openedIssuesPromise = fetchPromise;
+  fetchPromise.finally(() => {
+    if (openedIssuesPromise === fetchPromise) {
+      openedIssuesPromise = null;
     }
-    console.error("Unexpected error in fetchUserPRs:", error)
-    throw new Error("Failed to fetch pull requests: Unexpected error")
-  }
-}
+  });
 
-export async function fetchUserOpenedIssues(
-  token: string,
-  refresh: boolean = false
-): Promise<IssuesResponse> {
-  const url = `${API_BASE_URL}/api/analytics/issues/opened${refresh ? "?refresh=true" : ""}`
-  const response = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
-
-  if (!response.ok) {
-    let errorData: AnalyticsError = {}
-    try {
-      errorData = await response.json()
-    } catch {
-      throw new Error(
-        `Failed to fetch opened issues: ${response.status} ${response.statusText} `
-      )
-    }
-
-    const errorMessage =
-      errorData.message ||
-      errorData.error ||
-      `Failed to fetch opened issues(${response.status})`
-    throw new Error(errorMessage)
-  }
-
-  return response.json()
+  return fetchPromise;
 }
 
 export async function fetchUserAssignedIssues(
   token: string,
   refresh: boolean = false
 ): Promise<IssuesResponse> {
-  const url = `${API_BASE_URL}/api/analytics/issues/assigned${refresh ? "?refresh=true" : ""}`
-  const response = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
-
-  if (!response.ok) {
-    let errorData: AnalyticsError = {}
-    try {
-      errorData = await response.json()
-    } catch {
-      throw new Error(
-        `Failed to fetch assigned issues: ${response.status} ${response.statusText} `
-      )
-    }
-
-    const errorMessage =
-      errorData.message ||
-      errorData.error ||
-      `Failed to fetch assigned issues(${response.status})`
-    throw new Error(errorMessage)
+  // Return cached promise if request is already in flight
+  if (assignedIssuesPromise && !refresh) {
+    return assignedIssuesPromise;
   }
 
-  return response.json()
+  const fetchPromise = (async () => {
+    const url = `${API_BASE_URL}/api/analytics/issues/assigned${refresh ? "?refresh=true" : ""}`
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+
+    if (!response.ok) {
+      let errorData: AnalyticsError = {}
+      try {
+        errorData = await response.json()
+      } catch {
+        // Handle non-JSON error responses
+        if (response.status === 403) {
+          console.warn("Analytics API Warning (suppressed): 403 Forbidden - returning empty data")
+          return { issues: [], total: 0 }
+        }
+        throw new Error(
+          `Failed to fetch assigned issues: ${response.status} ${response.statusText} `
+        )
+      }
+
+      const errorMessage =
+        errorData.message ||
+        errorData.error ||
+        `Failed to fetch assigned issues(${response.status})`
+
+      // Handle authentication/authorization errors gracefully
+      if (response.status === 403 ||
+        errorMessage.includes("403") ||
+        errorMessage.includes("GitHub authentication failed") ||
+        errorMessage.includes("Could not find GitHub user") ||
+        errorMessage.includes("Forbidden")) {
+        console.warn("Analytics API Warning (suppressed):", errorMessage)
+        return { issues: [], total: 0 }
+      }
+
+      throw new Error(errorMessage)
+    }
+
+    return response.json()
+  })();
+
+  assignedIssuesPromise = fetchPromise;
+  fetchPromise.finally(() => {
+    if (assignedIssuesPromise === fetchPromise) {
+      assignedIssuesPromise = null;
+    }
+  });
+
+  return fetchPromise;
 }
 
 // Program-specific analytics types (duplicate removed - see declarations at lines 958-979)
@@ -1733,8 +1868,8 @@ export const fetchUserActivities = async (
       }
       throw new Error(
         error.message ||
-          error.error ||
-          `Failed to fetch user activities (${response.status})`
+        error.error ||
+        `Failed to fetch user activities (${response.status})`
       )
     }
 
@@ -1755,11 +1890,37 @@ export const fetchUserActivities = async (
 
 // ==================== MENTOR API FUNCTIONS ====================
 
+export interface MentorProfile {
+  _id: string
+  username: string
+  email: string
+  avatar?: string
+  mentorApplicationId?: {
+    fullName: string
+    details?: {
+      college?: string
+      degree?: string
+      year?: string
+      major?: string
+      company?: string
+      role?: string
+    }
+    experience: string
+    openSourceContributions?: string
+    githubUrl?: string
+    linkedinUrl?: string
+    bio?: string
+    techStack?: string[]
+    whyMentor?: string
+    additionalInfo?: string
+    weeklyAvailability?: string
+    resumeUrl?: string
+  }
+}
+
 export interface Slot {
   _id: string
-  mentorId:
-    | string
-    | { _id: string; username: string; email: string; avatar?: string }
+  mentorId: string | MentorProfile
   startTime: string
   endTime: string
   isBooked: boolean
@@ -1771,11 +1932,11 @@ export interface Slot {
 export interface Session {
   _id: string
   mentorId:
-    | string
-    | { _id: string; username: string; email: string; avatar?: string }
+  | string
+  | { _id: string; username: string; email: string; avatar?: string }
   menteeId:
-    | string
-    | { _id: string; username: string; email: string; avatar?: string }
+  | string
+  | { _id: string; username: string; email: string; avatar?: string }
   slotId: string | { startTime: string; endTime: string }
   startTime: string
   endTime: string
@@ -1927,10 +2088,10 @@ export async function createSlot(
     const errorObj = new Error(
       error.error || error.message || "Failed to create slot"
     )
-    // Attach response data for better error handling
-    ;(errorObj as Error & { response?: { data: unknown } }).response = {
-      data: error,
-    }
+      // Attach response data for better error handling
+      ; (errorObj as Error & { response?: { data: unknown } }).response = {
+        data: error,
+      }
     throw errorObj
   }
 
@@ -1977,6 +2138,26 @@ export async function getAvailableSlots(
       .json()
       .catch(() => ({ error: "Failed to fetch available slots" }))
     throw new Error(error.error || "Failed to fetch available slots")
+  }
+
+  return response.json()
+}
+
+export async function getMentors(
+  search?: string
+): Promise<{ mentors: (MentorProfile & { availableSlots: number })[] }> {
+  const url = new URL(`${API_BASE_URL}/api/mentor/all`)
+  if (search) {
+    url.searchParams.append("search", search)
+  }
+
+  const response = await fetch(url.toString())
+
+  if (!response.ok) {
+    const error = await response
+      .json()
+      .catch(() => ({ error: "Failed to fetch mentors" }))
+    throw new Error(error.error || "Failed to fetch mentors")
   }
 
   return response.json()

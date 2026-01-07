@@ -104,9 +104,9 @@ export default function EmailAlertsPage() {
     try {
       const alertData: {
         alertType:
-          | "program_announcement"
-          | "new_mentorship"
-          | "application_reminder"
+        | "program_announcement"
+        | "new_mentorship"
+        | "application_reminder"
         program?: "GSoC" | "LFX" | "SoB" | "ESoC"
         technology?: string
         year?: number
@@ -175,123 +175,146 @@ export default function EmailAlertsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] flex items-center justify-center">
-        <div className="text-center">
-          <div className="inline-flex flex-col items-center gap-4">
-            <div className="relative">
-              <div className="w-12 h-12 border-2 border-white/10 rounded-full"></div>
-              <div className="absolute top-0 left-0 w-12 h-12 border-2 border-white/40 border-t-transparent rounded-full animate-spin"></div>
-            </div>
-            <p className="text-white/60 font-medium">Loading alerts...</p>
+      <div className="relative min-h-screen bg-black overflow-hidden font-sans selection:bg-cyan-500/30 flex items-center justify-center">
+        {/* Background Elements */}
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]" />
+          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-[100px] pointer-events-none opacity-50" />
+          <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-purple-500/5 rounded-full blur-[100px] pointer-events-none opacity-30" />
+        </div>
+
+        <div className="relative z-10 text-center space-y-4">
+          <div className="inline-flex relative">
+            <div className="w-12 h-12 border-2 border-white/10 rounded-full"></div>
+            <div className="absolute top-0 left-0 w-12 h-12 border-2 border-cyan-500/50 border-t-transparent rounded-full animate-spin"></div>
           </div>
+          <p className="text-zinc-500 font-medium">Loading alerts...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <>
-      {/* Header */}
-      <div className="bg-gradient-to-b from-[#0F0B18] via-[#1A1528] to-[#271E37] min-h-screen">
-        <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h1 className="text-3xl font-bold text-white mb-2">
-                Email Alerts
-              </h1>
-              <p className="text-white/60">
-                Get notified about program announcements and opportunities
+    <div className="relative min-h-screen bg-black overflow-hidden font-sans selection:bg-cyan-500/30">
+      {/* Background Elements */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]" />
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-[100px] pointer-events-none opacity-50" />
+        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-purple-500/5 rounded-full blur-[100px] pointer-events-none opacity-30" />
+      </div>
+
+      <div className="w-full px-6 sm:px-8 lg:px-12 py-12 relative z-10 space-y-8">
+        <div className="w-full p-2 pl-3 bg-zinc-900/40 backdrop-blur-xl border border-white/10 rounded-full flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-cyan-500/10 flex items-center justify-center border border-cyan-500/20">
+              <Bell className="w-5 h-5 text-cyan-400" />
+            </div>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+              <span className="text-white font-bold whitespace-nowrap hidden sm:inline">Email Alerts</span>
+              <span className="text-zinc-500 hidden sm:inline">•</span>
+              <p className="text-zinc-400 text-sm font-medium truncate max-w-[200px] sm:max-w-md lg:max-w-none">
+                Get notified about program announcements, mentorships, and deadlines.
               </p>
             </div>
-            <button
-              onClick={() => setShowForm(!showForm)}
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] text-white rounded-lg transition-all shadow-md hover:shadow-lg"
-            >
-              <Plus className="w-4 h-4" />
-              New Alert
-            </button>
           </div>
 
-          {error && (
-            <div className="bg-red-500/20 border border-red-500/30 rounded-lg p-4 mb-6">
-              <p className="text-red-300">{error}</p>
-              <button
-                onClick={() => setError(null)}
-                className="mt-2 text-red-400 hover:text-red-300 underline"
-              >
-                Dismiss
+          <button
+            onClick={() => setShowForm(!showForm)}
+            className="shrink-0 px-5 py-2.5 bg-white text-black font-bold rounded-full transition-all hover:bg-zinc-200 active:scale-95 flex items-center gap-2 text-sm"
+          >
+            <Plus className="w-4 h-4" />
+            New Alert
+          </button>
+        </div>
+
+        {error && (
+          <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-4 flex items-center justify-between">
+            <p className="text-red-400 font-medium">{error}</p>
+            <button
+              onClick={() => setError(null)}
+              className="text-red-400/60 hover:text-red-400 transition-colors p-1"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
+        {/* Create Alert Form */}
+        {showForm && (
+          <div className="rounded-3xl border border-white/10 bg-zinc-900/40 backdrop-blur-xl p-6 md:p-8 space-y-6 relative overflow-hidden animate-in fade-in slide-in-from-top-4 duration-300">
+            <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-transparent to-purple-500/5 pointer-events-none" />
+
+            <div className="flex items-center justify-between relative z-10">
+              <h2 className="text-2xl font-bold text-white">Create New Alert</h2>
+              <button onClick={() => setShowForm(false)} className="text-zinc-500 hover:text-white transition-colors">
+                <X className="w-5 h-5" />
               </button>
             </div>
-          )}
 
-          {/* Create Alert Form */}
-          {showForm && (
-            <div className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-6 mb-8">
-              <h2 className="text-xl font-semibold text-white mb-4">
-                Create New Alert
-              </h2>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-white/70 text-sm font-medium mb-2">
+            <form onSubmit={handleSubmit} className="space-y-6 relative z-10">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-zinc-400">
                     Alert Type
                   </label>
-                  <select
-                    value={formData.alertType}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        alertType: e.target.value as
-                          | "program_announcement"
-                          | "new_mentorship"
-                          | "application_reminder",
-                      })
-                    }
-                    className="w-full px-3 py-2 bg-[#1A1528] border border-[#8A6FA0]/30 rounded-lg text-white focus:outline-none focus:border-[#8A6FA0]/50"
-                  >
-                    <option value="program_announcement">
-                      Program Announcement
-                    </option>
-                    <option value="new_mentorship">New Mentorship</option>
-                    <option value="application_reminder">
-                      Application Reminder
-                    </option>
-                  </select>
-                </div>
-
-                {(formData.alertType === "program_announcement" ||
-                  formData.alertType === "application_reminder") && (
-                  <div>
-                    <label className="block text-white/70 text-sm font-medium mb-2">
-                      Program
-                    </label>
+                  <div className="relative">
                     <select
-                      value={formData.program}
+                      value={formData.alertType}
                       onChange={(e) =>
                         setFormData({
                           ...formData,
-                          program: e.target.value as
-                            | "GSoC"
-                            | "LFX"
-                            | "SoB"
-                            | "ESoC"
-                            | "",
+                          alertType: e.target.value as "program_announcement" | "new_mentorship" | "application_reminder",
                         })
                       }
-                      className="w-full px-3 py-2 bg-[#1A1528] border border-[#8A6FA0]/30 rounded-lg text-white focus:outline-none focus:border-[#8A6FA0]/50"
+                      className="w-full px-4 py-3 bg-black/40 border-white/10 rounded-xl text-zinc-200 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 appearance-none transition-all"
                     >
-                      <option value="">Select Program</option>
-                      <option value="GSoC">Google Summer of Code</option>
-                      <option value="LFX">LFX Mentorship</option>
-                      <option value="SoB">Season of Bugs</option>
-                      <option value="ESoC">ESOC</option>
+                      <option value="program_announcement">Program Announcement</option>
+                      <option value="new_mentorship">New Mentorship Opportunity</option>
+                      <option value="application_reminder">Application Deadline Reminder</option>
                     </select>
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-zinc-500">
+                      <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M1 1L5 5L9 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+
+                {(formData.alertType === "program_announcement" || formData.alertType === "application_reminder") && (
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-zinc-400">
+                      Program
+                    </label>
+                    <div className="relative">
+                      <select
+                        value={formData.program}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            program: e.target.value as "" | "GSoC" | "LFX" | "SoB" | "ESoC",
+                          })
+                        }
+                        className="w-full px-4 py-3 bg-black/40 border-white/10 rounded-xl text-zinc-200 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 appearance-none transition-all"
+                      >
+                        <option value="">Select a Program</option>
+                        <option value="GSoC">Google Summer of Code</option>
+                        <option value="LFX">LFX Mentorship</option>
+                        <option value="SoB">Season of Bugs</option>
+                        <option value="ESoC">ESOC</option>
+                      </select>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-zinc-500">
+                        <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M1 1L5 5L9 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </div>
+                    </div>
                   </div>
                 )}
 
                 {formData.alertType === "program_announcement" && (
-                  <div>
-                    <label className="block text-white/70 text-sm font-medium mb-2">
-                      Year
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-zinc-400">
+                      Target Year
                     </label>
                     <input
                       type="number"
@@ -304,15 +327,15 @@ export default function EmailAlertsPage() {
                       }
                       min={new Date().getFullYear()}
                       max={new Date().getFullYear() + 5}
-                      className="w-full px-3 py-2 bg-[#1A1528] border border-[#8A6FA0]/30 rounded-lg text-white focus:outline-none focus:border-[#8A6FA0]/50"
+                      className="w-full px-4 py-3 bg-black/40 border-white/10 rounded-xl text-zinc-200 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition-all placeholder:text-zinc-600"
                     />
                   </div>
                 )}
 
                 {formData.alertType === "new_mentorship" && (
-                  <div>
-                    <label className="block text-white/70 text-sm font-medium mb-2">
-                      Technology
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-zinc-400">
+                      Technology Keyword
                     </label>
                     <input
                       type="text"
@@ -321,15 +344,15 @@ export default function EmailAlertsPage() {
                         setFormData({ ...formData, technology: e.target.value })
                       }
                       placeholder="e.g., React, Python, Machine Learning"
-                      className="w-full px-3 py-2 bg-[#1A1528] border border-[#8A6FA0]/30 rounded-lg text-white focus:outline-none focus:border-[#8A6FA0]/50"
+                      className="w-full px-4 py-3 bg-black/40 border-white/10 rounded-xl text-zinc-200 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition-all placeholder:text-zinc-600"
                     />
                   </div>
                 )}
 
                 {formData.alertType === "application_reminder" && (
-                  <div>
-                    <label className="block text-white/70 text-sm font-medium mb-2">
-                      Remind me (days before deadline)
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-zinc-400">
+                      Days Before Deadline
                     </label>
                     <input
                       type="number"
@@ -342,101 +365,107 @@ export default function EmailAlertsPage() {
                       }
                       min={1}
                       max={30}
-                      className="w-full px-3 py-2 bg-[#1A1528] border border-[#8A6FA0]/30 rounded-lg text-white focus:outline-none focus:border-[#8A6FA0]/50"
+                      className="w-full px-4 py-3 bg-black/40 border-white/10 rounded-xl text-zinc-200 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition-all placeholder:text-zinc-600"
                     />
                   </div>
                 )}
+              </div>
 
-                <div className="flex gap-3 pt-4">
-                  <button
-                    type="submit"
-                    className="px-6 py-2 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] text-white rounded-lg transition-all shadow-md hover:shadow-lg"
-                  >
-                    Create Alert
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowForm(false)}
-                    className="px-6 py-2 bg-[#1A1528] border border-[#8A6FA0]/30 text-white/70 hover:text-white hover:border-[#8A6FA0]/50 rounded-lg transition-all"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            </div>
-          )}
-
-          {/* Alerts List */}
-          <>
-            {alerts.length === 0 ? (
-              <div className="text-center py-12">
-                <Bell className="w-16 h-16 text-white/30 mx-auto mb-4" />
-                <h3 className="text-xl font-semibold text-white/70 mb-2">
-                  No alerts configured
-                </h3>
-                <p className="text-white/50 mb-6">
-                  Create your first alert to get notified about opportunities
-                </p>
+              <div className="flex gap-3 pt-4">
                 <button
-                  onClick={() => setShowForm(true)}
-                  className="px-6 py-3 bg-gradient-to-r from-[#533F67] to-[#8A6FA0] hover:from-[#8A6FA0] hover:to-[#533F67] text-white rounded-lg transition-all shadow-md hover:shadow-lg"
+                  type="submit"
+                  className="px-8 py-3 bg-cyan-500 text-black font-bold rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.2)] hover:shadow-[0_0_30px_rgba(6,182,212,0.4)] hover:bg-cyan-400 transition-all"
                 >
                   Create Alert
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setShowForm(false)}
+                  className="px-8 py-3 bg-white/5 border border-white/10 text-zinc-400 hover:text-white hover:bg-white/10 rounded-xl transition-all"
+                >
+                  Cancel
+                </button>
               </div>
-            ) : (
-              <div className="space-y-4">
-                <h2 className="text-xl font-semibold text-white mb-4">
-                  Your Alerts ({alerts.length})
-                </h2>
-                {alerts.map((alert) => (
-                  <div
-                    key={alert._id}
-                    className="bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl p-6"
-                  >
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-3">
-                          <div className="p-2 bg-blue-500/20 rounded-lg">
-                            <Mail className="w-5 h-5 text-blue-400" />
-                          </div>
-                          <div>
-                            <h3 className="text-white font-semibold">
-                              {alert.alertType === "program_announcement" &&
-                                "Program Announcement"}
-                              {alert.alertType === "new_mentorship" &&
-                                "New Mentorship"}
-                              {alert.alertType === "application_reminder" &&
-                                "Application Reminder"}
-                            </h3>
-                            <p className="text-white/60 text-sm">
-                              {alert.alertType === "program_announcement" &&
-                                `${alert.program} ${alert.year}`}
-                              {alert.alertType === "new_mentorship" &&
-                                `Technology: ${alert.technology}`}
-                              {alert.alertType === "application_reminder" &&
-                                `${alert.program} - ${alert.reminderDaysBefore} days before`}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="text-sm text-white/70 mt-1">
-                          {alert.email || user?.email || "N/A"}
-                        </div>
+            </form>
+          </div>
+        )}
+
+        {/* Alerts List */}
+        <div className="space-y-4">
+          {alerts.length === 0 && !showForm ? (
+            <div className="rounded-3xl border border-white/5 bg-zinc-900/20 p-12 text-center space-y-4">
+              <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-6 ring-1 ring-white/10">
+                <Bell className="w-8 h-8 text-zinc-500" />
+              </div>
+              <h3 className="text-xl font-bold text-white">
+                No alerts configured
+              </h3>
+              <p className="text-zinc-400 max-w-md mx-auto">
+                Set up your first alert to stay ahead of the game. We&apos;ll notify you via email when opportunities arise.
+              </p>
+              <button
+                onClick={() => setShowForm(true)}
+                className="mt-4 px-6 py-2 bg-white/5 hover:bg-white/10 border border-white/10 text-cyan-400 font-medium rounded-lg transition-all inline-flex items-center gap-2"
+              >
+                <Plus className="w-4 h-4" />
+                Get Started
+              </button>
+            </div>
+          ) : (
+            <div className="grid gap-4">
+              {alerts.length > 0 && <h2 className="text-zinc-500 font-bold uppercase tracking-wider text-sm mb-2">Active Alerts ({alerts.length})</h2>}
+              {alerts.map((alert) => (
+                <div
+                  key={alert._id}
+                  className="group rounded-2xl border border-white/5 bg-zinc-900/40 backdrop-blur-sm p-5 hover:border-cyan-500/30 transition-all duration-300 relative overflow-hidden"
+                >
+                  <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/0 via-cyan-500/0 to-cyan-500/0 group-hover:from-cyan-500/5 group-hover:via-transparent group-hover:to-transparent transition-all duration-500" />
+
+                  <div className="flex items-center justify-between relative z-10">
+                    <div className="flex items-center gap-4">
+                      <div className="p-3 bg-cyan-950/30 rounded-xl border border-cyan-500/20 text-cyan-400">
+                        {alert.alertType === "program_announcement" && <Bell className="w-5 h-5" />}
+                        {alert.alertType === "new_mentorship" && <Mail className="w-5 h-5" />}
+                        {alert.alertType === "application_reminder" && <Bell className="w-5 h-5" />}
                       </div>
-                      <button
-                        onClick={() => handleDelete(alert._id)}
-                        className="text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
-                      >
-                        <X className="w-5 h-5" />
-                      </button>
+
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-lg font-bold text-white">
+                            {alert.alertType === "program_announcement" && "Program Announcement"}
+                            {alert.alertType === "new_mentorship" && "New Mentorship"}
+                            {alert.alertType === "application_reminder" && "Deadline Reminder"}
+                          </h3>
+                          <span className="px-2 py-0.5 rounded-full bg-white/5 border border-white/5 text-[10px] uppercase font-bold text-zinc-500 tracking-wider">
+                            Active
+                          </span>
+                        </div>
+
+                        <p className="text-zinc-400 text-sm mt-0.5">
+                          {alert.alertType === "program_announcement" &&
+                            `Notifications for ${alert.program} ${alert.year}`}
+                          {alert.alertType === "new_mentorship" &&
+                            `Watching for "${alert.technology}" mentorships`}
+                          {alert.alertType === "application_reminder" &&
+                            `Reminder ${alert.reminderDaysBefore} days before ${alert.program} deadline`}
+                        </p>
+                      </div>
                     </div>
+
+                    <button
+                      onClick={() => handleDelete(alert._id)}
+                      className="p-2 text-zinc-600 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+                      title="Delete Alert"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
                   </div>
-                ))}
-              </div>
-            )}
-          </>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
-    </>
+    </div>
   )
 }

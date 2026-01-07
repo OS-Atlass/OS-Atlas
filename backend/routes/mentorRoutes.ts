@@ -111,31 +111,33 @@ router.post("/register", upload.single("resume"), async (req: Request, res: Resp
     }
 
     // Handle file upload (resume)
-    let resumePath: string | undefined;
+    let resumeUrl: string | undefined;
     if (req.file) {
-      resumePath = `/uploads/resumes/${req.file.filename}`;
+      resumeUrl = `/uploads/resumes/${req.file.filename}`;
     }
 
     const application = await MentorApplication.create({
       email: email.toLowerCase(),
       fullName,
-      collegeName,
-      degree,
-      year,
-      major,
+      details: {
+        college: collegeName,
+        degree,
+        year,
+        major,
+      },
       experience,
       openSourceContributions,
       githubUrl,
       linkedinUrl,
-      resumePath,
+      resumeUrl,
       bio,
-      expertise: Array.isArray(expertise)
+      techStack: Array.isArray(expertise)
         ? expertise
         : expertise
           ? expertise
-              .split(",")
-              .map((e: string) => e.trim())
-              .filter(Boolean)
+            .split(",")
+            .map((e: string) => e.trim())
+            .filter(Boolean)
           : [],
       whyMentor,
       weeklyAvailability,
@@ -211,7 +213,7 @@ router.post(
         userId,
         fullName,
         bio,
-        expertise: Array.isArray(expertise) ? expertise : [expertise],
+        techStack: Array.isArray(expertise) ? expertise : [expertise],
         experience,
         githubUrl,
         linkedinUrl,
@@ -318,10 +320,6 @@ router.patch(
       // Update allowed fields
       const allowedFields = [
         "fullName",
-        "collegeName",
-        "degree",
-        "year",
-        "major",
         "experience",
         "openSourceContributions",
         "githubUrl",
@@ -333,15 +331,21 @@ router.patch(
         "additionalInfo",
       ];
 
+      // Handle details object fields separately
+      if (req.body.collegeName) (application.details as any).college = req.body.collegeName;
+      if (req.body.degree) (application.details as any).degree = req.body.degree;
+      if (req.body.year) (application.details as any).year = req.body.year;
+      if (req.body.major) (application.details as any).major = req.body.major;
+
       allowedFields.forEach((field) => {
         if (req.body[field] !== undefined && req.body[field] !== null && req.body[field] !== "") {
           if (field === "expertise") {
-            // Handle expertise as comma-separated string
-            (application as any)[field] = req.body[field]
+            // Handle expertise as comma-separated string mapping to techStack
+            application.techStack = req.body[field]
               ? req.body[field]
-                  .split(",")
-                  .map((e: string) => e.trim())
-                  .filter(Boolean)
+                .split(",")
+                .map((e: string) => e.trim())
+                .filter(Boolean)
               : [];
           } else {
             (application as any)[field] = req.body[field] || undefined;
@@ -352,13 +356,13 @@ router.patch(
       // Handle resume upload
       if (req.file) {
         // Delete old resume if exists
-        if (application.resumePath) {
-          const oldResumePath = path.join(process.cwd(), application.resumePath);
+        if (application.resumeUrl) {
+          const oldResumePath = path.join(process.cwd(), application.resumeUrl);
           if (fs.existsSync(oldResumePath)) {
             fs.unlinkSync(oldResumePath);
           }
         }
-        application.resumePath = `/uploads/resumes/${req.file.filename}`;
+        application.resumeUrl = `/uploads/resumes/${req.file.filename}`;
       }
 
       await application.save();
@@ -739,14 +743,124 @@ router.get("/slots/available", async (req: Request, res: Response) => {
     }
 
     const slots = await Slot.find(query)
-      .populate("mentorId", "username email avatar")
+      .populate({
+        path: "mentorId",
+        select: "username email avatar mentorApplicationId"
+      })
       .sort({ startTime: 1 });
 
-    res.json({ slots });
+    // Manually fetch and attach mentor applications to ensure robust data availability
+    // This handles cases where User.mentorApplicationId might be missing/broken
+    const slotsWithProfile = await Promise.all(slots.map(async (slot) => {
+      const mentor = slot.mentorId as any;
+      if (!mentor) return slot;
+
+      // If populated successfully via ref, use it
+      // But we need to verify if the nested population actually worked (which it didn't in debug)
+      // So we'll fetch explicitly if we need the full profile
+      let applicationData = null;
+
+      if (mentor._id) {
+        // Try finding by userId first
+        applicationData = await MentorApplication.findOne({ userId: mentor._id })
+          .select("fullName details techStack experience openSourceContributions githubUrl linkedinUrl bio whyMentor additionalInfo weeklyAvailability resumeUrl");
+
+        // Fallback: Try finding by email
+        if (!applicationData && mentor.email) {
+          applicationData = await MentorApplication.findOne({ email: mentor.email.toLowerCase() })
+            .select("fullName details techStack experience openSourceContributions githubUrl linkedinUrl bio whyMentor additionalInfo weeklyAvailability resumeUrl");
+        }
+      }
+
+      // Clone the slot to avoid mutability issues with Mongoose docs
+      const slotObj = slot.toObject();
+      if (mentor && applicationData) {
+        (slotObj.mentorId as any).mentorApplicationId = applicationData;
+      }
+      return slotObj;
+    }));
+
+    res.json({ slots: slotsWithProfile });
   } catch (error: any) {
     console.error("Error fetching available slots:", error);
     res.status(500).json({
       error: "Failed to fetch available slots",
+      message: error.message,
+    });
+  }
+});
+
+/**
+ * DELETE /api/mentor/slots/:id
+ * Delete a slot (only if not booked)
+ */
+
+
+/**
+ * GET /api/mentor/all
+ * Get all approved mentors with their slot counts
+ * Public route
+ */
+router.get("/all", async (req: Request, res: Response) => {
+  try {
+    const { search } = req.query;
+
+    const query: any = { isMentor: true };
+    if (search) {
+      const searchRegex = new RegExp(String(search), "i");
+      query.$or = [{ username: searchRegex }, { email: searchRegex }];
+    }
+
+    // 1. Find all users who are mentors
+    const mentors = await User.find(query).select("username email avatar mentorApplicationId");
+
+    // 2. Fetch profile details & slot counts for each mentor
+    const mentorsWithDetails = await Promise.all(
+      mentors.map(async (mentor) => {
+        let applicationData = null;
+
+        // Fetch application data
+        if (mentor.mentorApplicationId) {
+          applicationData = await MentorApplication.findById(mentor.mentorApplicationId)
+            .select("fullName details techStack collegeName degree year major experience openSourceContributions githubUrl linkedinUrl bio whyMentor additionalInfo weeklyAvailability resumeUrl");
+        }
+
+        // Fallback fetch if not linked
+        if (!applicationData && mentor._id) {
+          applicationData = await MentorApplication.findOne({ userId: mentor._id })
+            .select("fullName details techStack collegeName degree year major experience openSourceContributions githubUrl linkedinUrl bio whyMentor additionalInfo weeklyAvailability resumeUrl");
+        }
+
+        // Final Fallback: try by email
+        if (!applicationData && mentor.email) {
+          applicationData = await MentorApplication.findOne({ email: mentor.email.toLowerCase() })
+            .select("fullName details techStack collegeName degree year major experience openSourceContributions githubUrl linkedinUrl bio whyMentor additionalInfo weeklyAvailability resumeUrl");
+        }
+
+        // Count available slots
+        const slotCount = await Slot.countDocuments({
+          mentorId: mentor._id,
+          isBooked: false,
+          startTime: { $gte: new Date() },
+        });
+
+        const mentorObj = mentor.toObject();
+        if (applicationData) {
+          (mentorObj as any).mentorApplicationId = applicationData;
+        }
+
+        return {
+          ...mentorObj,
+          availableSlots: slotCount,
+        };
+      })
+    );
+
+    res.json({ mentors: mentorsWithDetails });
+  } catch (error: any) {
+    console.error("Error fetching all mentors:", error);
+    res.status(500).json({
+      error: "Failed to fetch mentors",
       message: error.message,
     });
   }

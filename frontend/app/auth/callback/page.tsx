@@ -317,9 +317,15 @@ function AuthCallbackContent() {
 
             // Get redirect URL from backend response (for mentor redirect) or localStorage or default to dashboard
             const storedRedirect = localStorage.getItem("auth_redirect")
-            const redirectUrl = validateRedirectPath(
+            let redirectUrl = validateRedirectPath(
               data.redirectPath || storedRedirect
             )
+
+            // Force redirect to mentor-portal if user is a mentor
+            if (data.user?.isMentor) {
+              redirectUrl = "/mentor-portal"
+            }
+
             localStorage.removeItem("auth_redirect") // Clear after use
 
             // Wait for AuthContext to process the token

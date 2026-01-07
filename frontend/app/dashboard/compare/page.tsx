@@ -1,33 +1,42 @@
 "use client"
 
 import { useState, useEffect, Suspense } from "react"
-import { useSearchParams } from "next/navigation"
+import { useSearchParams, useRouter } from "next/navigation"
 import Link from "next/link"
-import { Organization } from "@/lib/api"
-import {
-  getCachedComparison,
-  saveComparisonCache,
-  fetchComparisonOrganizations,
-} from "@/lib/comparisonPrefetch"
-
 import Image from "next/image"
-import { normalizeCategoryName } from "@/lib/categoryUtils"
-import { normalizeTechnologyName } from "@/lib/technologyUtils"
-import { getTechnologyLogo } from "@/lib/technologyLogos"
+import { motion } from "framer-motion"
 import {
   X,
   FileText,
-  Calendar,
   Tag,
   Code,
   Github,
   Globe,
   Layers,
   ExternalLink,
+  Sparkles,
+  Trophy,
+  Zap,
+  Activity,
+  Flame,
+  CheckCircle2,
+  XCircle
 } from "lucide-react"
+import { Organization } from "@/lib/api"
+import {
+  getCachedComparison,
+  saveComparisonCache,
+  fetchComparisonOrganizations,
+} from "@/lib/comparisonPrefetch"
+import { normalizeCategoryName } from "@/lib/categoryUtils"
+import { normalizeTechnologyName } from "@/lib/technologyUtils"
+import { getTechnologyLogo } from "@/lib/technologyLogos"
+import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
 function CompareContent() {
   const searchParams = useSearchParams()
+  const router = useRouter()
   const [organizations, setOrganizations] = useState<Organization[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -47,19 +56,10 @@ function CompareContent() {
       return
     }
 
-    fetchOrganizations(slugs)
+    fetchOrganizationsData(slugs)
   }, [searchParams])
 
-  // Get the back URL with compare param to preserve selection
-  const getBackUrl = () => {
-    const orgsParam = searchParams.get("orgs")
-    if (orgsParam) {
-      return `/dashboard/organizations?compare=${orgsParam}`
-    }
-    return "/dashboard/organizations"
-  }
-
-  const fetchOrganizations = async (slugs: string[]) => {
+  const fetchOrganizationsData = async (slugs: string[]) => {
     setLoading(true)
     setError(null)
 
@@ -67,17 +67,14 @@ function CompareContent() {
       // Try to load from cache first
       const cachedOrgs = getCachedComparison(slugs)
       if (cachedOrgs && cachedOrgs.length === slugs.length) {
-        console.log(`🔄 Loading comparison from cache for: ${slugs.join(", ")}`)
         setOrganizations(cachedOrgs)
         setLoading(false)
         return
       }
 
-      console.log(`🔄 Fetching comparison for: ${slugs.join(", ")}`)
       const organizations = await fetchComparisonOrganizations(slugs)
 
       if (organizations.length > 0) {
-        // Save to cache
         saveComparisonCache(slugs, organizations)
         setOrganizations(organizations)
       } else {
@@ -87,18 +84,103 @@ function CompareContent() {
       setError(
         err instanceof Error ? err.message : "Failed to fetch organizations"
       )
-      console.error("Error fetching organizations:", err)
     } finally {
       setLoading(false)
     }
   }
 
+
+
+  const getProgramColor = (program: string) => {
+    switch (program) {
+      case "GSoC":
+        return "bg-blue-500/10 text-blue-400 border-blue-500/20 shadow-[0_0_10px_-5px_rgba(59,130,246,0.5)]"
+      case "LFX":
+        return "bg-cyan-500/10 text-cyan-400 border-cyan-500/20 shadow-[0_0_10px_-5px_rgba(6,182,212,0.5)]"
+      case "SoB":
+        return "bg-orange-500/10 text-orange-400 border-orange-500/20 shadow-[0_0_10px_-5px_rgba(249,115,22,0.5)]"
+      case "ESoC":
+        return "bg-green-500/10 text-green-400 border-green-500/20 shadow-[0_0_10px_-5px_rgba(34,197,94,0.5)]"
+      default:
+        return "bg-zinc-800/50 text-zinc-400 border-zinc-700/50"
+    }
+  }
+
+  // Helper functions for metrics
+  const getProjectsLastYear = (org: Organization) => {
+    let maxYear = 0
+    let projectCount = 0
+
+    org.participation.forEach(p => {
+      const years = p.years.sort((a, b) => b - a)
+      if (years.length > 0) {
+        const latestYear = years[0]
+        if (latestYear > maxYear) {
+          maxYear = latestYear
+          projectCount = p.yearData?.[latestYear]?.num_projects || 0
+        } else if (latestYear === maxYear) {
+          projectCount += p.yearData?.[latestYear]?.num_projects || 0
+        }
+      }
+    })
+
+    return { year: maxYear, count: projectCount }
+  }
+
+  const getTotalActiveYears = (org: Organization) => {
+    const allYears = new Set<number>()
+    org.participation.forEach(p => {
+      p.years.forEach(y => allYears.add(y))
+    })
+    return allYears.size
+  }
+
+  const getActiveStreak = (org: Organization) => {
+    const allYears = new Set<number>()
+    org.participation.forEach(p => {
+      p.years.forEach(y => allYears.add(y))
+    })
+
+    const sortedYears = Array.from(allYears).sort((a, b) => b - a)
+    if (sortedYears.length === 0) return 0
+
+    let streak = 1
+    for (let i = 0; i < sortedYears.length - 1; i++) {
+      if (sortedYears[i] - sortedYears[i + 1] === 1) {
+        streak++
+      } else {
+        break
+      }
+    }
+    return streak
+  }
+
+  const getRecentActivity = (org: Organization) => {
+    const allYears = new Set<number>()
+    org.participation.forEach(p => {
+      p.years.forEach(y => allYears.add(y))
+    })
+
+    const currentYear = new Date().getFullYear()
+    // Check last 3 years (including current if available, or just previous 3)
+    // Adjust logic based on data availability, assuming 2024/2025 context
+    // Let's check for participation in at least 3 consecutive years ending recently
+
+    const sortedYears = Array.from(allYears).sort((a, b) => b - a)
+    if (sortedYears.length < 3) return false
+
+    // Check if the latest year is recent (e.g., within last 2 years)
+    if (currentYear - sortedYears[0] > 2) return false
+
+    // Check if the last 3 sorted years are consecutive
+    return (sortedYears[0] - sortedYears[1] === 1) && (sortedYears[1] - sortedYears[2] === 1)
+  }
+
   if (loading) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center">
-        <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500"></div>
-          <p className="mt-4 text-gray-400">Loading comparison...</p>
+      <div className="min-h-screen bg-black flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-12 h-12 border-2 border-zinc-800 border-t-cyan-500 rounded-full animate-spin" />
         </div>
       </div>
     )
@@ -106,81 +188,60 @@ function CompareContent() {
 
   if (error || organizations.length === 0) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center p-4">
-        <div className="max-w-md w-full bg-black/20 backdrop-blur-xl border border-white/10 rounded-2xl p-8 text-center">
-          <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
+      <div className="min-h-screen bg-black flex items-center justify-center p-4 relative overflow-hidden">
+        <div className="relative z-10 max-w-md w-full bg-zinc-900/50 backdrop-blur-xl border border-white/10 rounded-3xl p-8 text-center shadow-2xl">
+          <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4 border border-red-500/20">
             <X className="w-8 h-8 text-red-500" />
           </div>
           <h2 className="text-xl font-bold text-white mb-2">
             {error || "No organizations found"}
           </h2>
-          <p className="text-gray-400 mb-6">
-            Please select at least 2 organizations to compare
-          </p>
-          <Link
-            href="/dashboard/organizations"
-            className="inline-flex items-center justify-center px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-medium transition-colors"
+          <Button
+            onClick={() => router.push("/dashboard/organizations")}
+            className="w-full bg-cyan-500 text-black hover:bg-cyan-400 font-bold rounded-xl"
           >
             Browse Organizations
-          </Link>
+          </Button>
         </div>
       </div>
     )
   }
 
-  const getProgramColor = (program: string) => {
-    switch (program) {
-      case "GSoC":
-        return "bg-blue-500/10 text-blue-400 border-blue-500/20"
-      case "LFX":
-        return "bg-purple-500/10 text-purple-400 border-purple-500/20"
-      case "SoB":
-        return "bg-orange-500/10 text-orange-400 border-orange-500/20"
-      case "ESoC":
-        return "bg-green-500/10 text-green-400 border-green-500/20"
-      default:
-        return "bg-white/5 text-gray-400 border-white/10"
-    }
-  }
-
   return (
-    <div className="p-6 lg:p-8 max-w-[1800px] mx-auto space-y-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-            <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
-              Organization Comparison
-            </span>
-            <span className="text-sm font-medium text-gray-400 bg-white/5 px-3 py-1 rounded-full border border-white/10">
-              {organizations.length} selected
-            </span>
-          </h1>
-        </div>
+    <div className="min-h-screen bg-black relative overflow-hidden selection:bg-cyan-500/30">
+      {/* Background Elements */}
+      <div className="absolute inset-0 z-0 pointer-events-none fixed">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-cyan-500/10 blur-[120px] rounded-full opacity-50" />
       </div>
 
-      {/* Comparison Table */}
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-black/20 backdrop-blur-2xl shadow-2xl shadow-black/50">
-        <div className="overflow-x-auto custom-scrollbar">
-          <table className="w-full border-collapse text-sm">
-            <thead>
-              <tr className="border-b border-white/10">
-                <th className="text-left p-4 bg-black/40 font-semibold text-gray-300 sticky left-0 z-20 min-w-[200px] backdrop-blur-xl border-r border-white/10">
-                  <div className="flex items-center gap-2 text-purple-400">
-                    <Layers className="w-4 h-4" />
-                    <span>Feature</span>
-                  </div>
-                </th>
-                {organizations.map((org) => (
-                  <th
-                    key={org._id}
-                    className="p-4 text-center min-w-[260px] border-r border-white/5 last:border-r-0 relative group"
-                  >
-                    <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                    <div className="relative flex flex-col items-center gap-4">
-                      <div className="relative">
-                        <div className="absolute -inset-4 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                        <div className="w-16 h-16 relative bg-white rounded-xl p-2 border border-white/10 shadow-xl shadow-black/30 group-hover:scale-105 transition-transform duration-300">
+      <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+
+        {/* Comparison Table Container */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="relative rounded-3xl border border-zinc-800 bg-zinc-900/40 backdrop-blur-xl overflow-hidden shadow-2xl"
+        >
+          <div className="overflow-x-auto custom-scrollbar">
+            <table className="w-full border-collapse text-sm">
+              <thead>
+                <tr>
+                  <th className="text-left p-6 bg-zinc-950/90 font-bold text-zinc-400 sticky left-0 z-20 min-w-[240px] backdrop-blur-xl border-r border-white/5 border-b border-white/5">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-cyan-400" />
+                      <span>Organization</span>
+                    </div>
+                  </th>
+                  {organizations.map((org) => (
+                    <th
+                      key={org._id}
+                      className="p-6 text-center min-w-[300px] border-r border-white/5 last:border-r-0 border-b border-white/5 bg-zinc-950/40 relative group"
+                    >
+                      <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                      <div className="relative flex flex-col items-center gap-4">
+                        <div className="w-16 h-16 relative bg-zinc-900 rounded-xl p-2 border border-zinc-800 shadow-lg group-hover:border-cyan-500/30 transition-colors">
                           {org.image_url ? (
                             <Image
                               src={org.image_url}
@@ -189,284 +250,313 @@ function CompareContent() {
                               className="object-contain p-1"
                             />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center text-xl font-bold text-gray-500">
+                            <div className="w-full h-full flex items-center justify-center text-xl font-black text-zinc-700">
                               {org.name.substring(0, 2).toUpperCase()}
                             </div>
                           )}
                         </div>
-                      </div>
-                      <div className="space-y-1">
-                        <div className="font-bold text-lg text-white leading-tight px-2">
-                          {org.name}
+                        <div className="space-y-1">
+                          <div className="font-bold text-base text-white leading-tight px-4 line-clamp-1">
+                            {org.name}
+                          </div>
+                          <Link
+                            href={`/dashboard/organizations/${org.slug}`}
+                            className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-cyan-400 hover:text-cyan-300 transition-colors"
+                          >
+                            View Details
+                            <ExternalLink className="w-3 h-3" />
+                          </Link>
                         </div>
-                        <Link
-                          href={`/dashboard/organizations/${org.slug}`}
-                          className="inline-flex items-center gap-1 text-[10px] font-medium text-purple-400 hover:text-purple-300 transition-colors px-2 py-0.5 rounded-full bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/20"
-                        >
-                          View Details
-                          <ExternalLink className="w-3 h-3" />
-                        </Link>
                       </div>
-                    </div>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/5">
-              {/* Description */}
-              <tr className="group hover:bg-white/[0.02] transition-colors">
-                <td className="p-4 font-medium text-gray-300 sticky left-0 bg-black/40 backdrop-blur-xl border-r border-white/10 z-10 group-hover:bg-black/50 transition-colors">
-                  <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400">
-                      <FileText className="w-4 h-4" />
-                    </div>
-                    Description
-                  </div>
-                </td>
-                {organizations.map((org) => (
-                  <td
-                    key={org._id}
-                    className="p-4 text-gray-400 leading-relaxed border-r border-white/5 last:border-r-0 min-w-[260px] align-top"
-                  >
-                    <div className="line-clamp-4 text-sm">
-                      {org.description}
-                    </div>
-                  </td>
-                ))}
-              </tr>
-
-              {/* Programs */}
-              <tr className="group hover:bg-white/[0.02] transition-colors">
-                <td className="p-4 font-medium text-gray-300 sticky left-0 bg-black/40 backdrop-blur-xl border-r border-white/10 z-10 group-hover:bg-black/50 transition-colors">
-                  <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-lg bg-green-500/10 text-green-400">
-                      <Layers className="w-4 h-4" />
-                    </div>
-                    Programs
-                  </div>
-                </td>
-                {organizations.map((org) => (
-                  <td
-                    key={org._id}
-                    className="p-4 border-r border-white/5 last:border-r-0 align-middle"
-                  >
-                    <div className="flex flex-wrap gap-2 justify-center">
-                      {org.participation.map((p, idx) => (
-                        <span
-                          key={idx}
-                          className={`px-3 py-1 rounded-full text-xs font-medium border shadow-lg shadow-black/10 ${getProgramColor(
-                            p.program
-                          )}`}
-                        >
-                          {p.program}
-                        </span>
-                      ))}
-                    </div>
-                  </td>
-                ))}
-              </tr>
-
-              {/* Years Active */}
-              <tr className="group hover:bg-white/[0.02] transition-colors">
-                <td className="p-4 font-medium text-gray-300 sticky left-0 bg-black/40 backdrop-blur-xl border-r border-white/10 z-10 group-hover:bg-black/50 transition-colors">
-                  <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-lg bg-orange-500/10 text-orange-400">
-                      <Calendar className="w-4 h-4" />
-                    </div>
-                    Years Active
-                  </div>
-                </td>
-                {organizations.map((org) => (
-                  <td
-                    key={org._id}
-                    className="p-4 text-center border-r border-white/5 last:border-r-0 align-middle"
-                  >
-                    <div className="flex flex-wrap gap-1.5 justify-center">
-                      {org.participation
-                        .flatMap((p) => p.years)
-                        .sort((a, b) => b - a)
-                        .slice(0, 8)
-                        .map((year, idx) => (
-                          <span
-                            key={idx}
-                            className="px-2 py-0.5 text-[10px] font-medium bg-white/5 text-gray-300 rounded border border-white/10 hover:bg-white/10 transition-colors"
-                          >
-                            {year}
-                          </span>
-                        ))}
-                    </div>
-                  </td>
-                ))}
-              </tr>
-
-              {/* Category */}
-              <tr className="group hover:bg-white/[0.02] transition-colors">
-                <td className="p-4 font-medium text-gray-300 sticky left-0 bg-black/40 backdrop-blur-xl border-r border-white/10 z-10 group-hover:bg-black/50 transition-colors">
-                  <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-lg bg-purple-500/10 text-purple-400">
-                      <Tag className="w-4 h-4" />
-                    </div>
-                    Category
-                  </div>
-                </td>
-                {organizations.map((org) => (
-                  <td
-                    key={org._id}
-                    className="p-4 text-center border-r border-white/5 last:border-r-0 align-middle"
-                  >
-                    <span className="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-purple-500/10 text-purple-300 border border-purple-500/20">
-                      {normalizeCategoryName(org.category)}
-                    </span>
-                  </td>
-                ))}
-              </tr>
-
-              {/* Technologies */}
-              <tr className="group hover:bg-white/[0.02] transition-colors">
-                <td className="p-4 font-medium text-gray-300 sticky left-0 bg-black/40 backdrop-blur-xl border-r border-white/10 z-10 group-hover:bg-black/50 transition-colors">
-                  <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-lg bg-pink-500/10 text-pink-400">
-                      <Code className="w-4 h-4" />
-                    </div>
-                    Technologies
-                  </div>
-                </td>
-                {organizations.map((org) => (
-                  <td
-                    key={org._id}
-                    className="p-4 border-r border-white/5 last:border-r-0 align-middle"
-                  >
-                    <div className="flex flex-wrap gap-1.5 justify-center max-h-32 overflow-y-auto custom-scrollbar p-1">
-                      {org.technologies.slice(0, 10).map((tech, idx) => {
-                        const normalizedTech = normalizeTechnologyName(tech)
-                        if (!normalizedTech) return null
-                        const logoUrl = getTechnologyLogo(normalizedTech)
-                        return (
-                          <span
-                            key={idx}
-                            className="px-2 py-1 text-[10px] font-medium bg-[#1A1528] text-gray-300 rounded border border-white/10 flex items-center gap-1.5 hover:bg-white/10 hover:border-white/20 transition-all hover:scale-105"
-                          >
-                            {logoUrl && (
-                              <Image
-                                src={logoUrl}
-                                alt={normalizedTech}
-                                width={12}
-                                height={12}
-                                className="w-3 h-3 object-contain"
-                                onError={(e) => {
-                                  e.currentTarget.style.display = "none"
-                                }}
-                                unoptimized
-                              />
-                            )}
-                            <span>{normalizedTech}</span>
-                          </span>
-                        )
-                      })}
-                      {org.technologies.length > 10 && (
-                        <span className="text-[10px] font-medium text-gray-500 px-2 py-1 flex items-center">
-                          +{org.technologies.length - 10} more
-                        </span>
-                      )}
-                    </div>
-                  </td>
-                ))}
-              </tr>
-
-              {/* GitHub */}
-              {organizations.some((org) => org.github_url) && (
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {/* Description */}
                 <tr className="group hover:bg-white/[0.02] transition-colors">
-                  <td className="p-4 font-medium text-gray-300 sticky left-0 bg-black/40 backdrop-blur-xl border-r border-white/10 z-10 group-hover:bg-black/50 transition-colors">
-                    <div className="flex items-center gap-2">
-                      <div className="p-1.5 rounded-lg bg-gray-500/10 text-gray-400">
-                        <Github className="w-4 h-4" />
+                  <td className="p-6 font-medium text-zinc-300 sticky left-0 bg-zinc-950/90 backdrop-blur-xl border-r border-white/5 z-10">
+                    <div className="flex items-center gap-3">
+                      <div className="p-1.5 rounded-md bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                        <FileText className="w-4 h-4" />
                       </div>
-                      GitHub
+                      Description
                     </div>
                   </td>
                   {organizations.map((org) => (
                     <td
                       key={org._id}
-                      className="p-4 text-center border-r border-white/5 last:border-r-0 align-middle"
+                      className="p-6 text-zinc-400 leading-relaxed border-r border-white/5 last:border-r-0 align-top text-center"
                     >
-                      {org.github_url ? (
-                        <a
-                          href={org.github_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-gray-400 hover:text-white transition-colors text-xs font-medium group/link"
-                        >
-                          <Github className="w-3.5 h-3.5 group-hover/link:scale-110 transition-transform" />
-                          View Repository
-                        </a>
+                      <div className="line-clamp-3 text-xs max-w-xs mx-auto">
+                        {org.description}
+                      </div>
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Programs */}
+                <tr className="group hover:bg-white/[0.02] transition-colors">
+                  <td className="p-6 font-medium text-zinc-300 sticky left-0 bg-zinc-950/90 backdrop-blur-xl border-r border-white/5 z-10">
+                    <div className="flex items-center gap-3">
+                      <div className="p-1.5 rounded-md bg-green-500/10 text-green-400 border border-green-500/20">
+                        <Layers className="w-4 h-4" />
+                      </div>
+                      Programs
+                    </div>
+                  </td>
+                  {organizations.map((org) => (
+                    <td
+                      key={org._id}
+                      className="p-6 border-r border-white/5 last:border-r-0 align-middle"
+                    >
+                      <div className="flex flex-wrap gap-2 justify-center">
+                        {org.participation.map((p, idx) => (
+                          <span
+                            key={idx}
+                            className={cn(
+                              "px-2.5 py-0.5 rounded-md text-[10px] font-bold border",
+                              getProgramColor(p.program)
+                            )}
+                          >
+                            {p.program}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Category */}
+                <tr className="group hover:bg-white/[0.02] transition-colors">
+                  <td className="p-6 font-medium text-zinc-300 sticky left-0 bg-zinc-950/90 backdrop-blur-xl border-r border-white/5 z-10">
+                    <div className="flex items-center gap-3">
+                      <div className="p-1.5 rounded-md bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                        <Tag className="w-4 h-4" />
+                      </div>
+                      Category
+                    </div>
+                  </td>
+                  {organizations.map((org) => (
+                    <td
+                      key={org._id}
+                      className="p-6 text-center border-r border-white/5 last:border-r-0 align-middle"
+                    >
+                      <span className="inline-flex px-3 py-1 rounded-full text-[10px] font-bold bg-purple-500/10 text-purple-300 border border-purple-500/20">
+                        {normalizeCategoryName(org.category)}
+                      </span>
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Technologies */}
+                <tr className="group hover:bg-white/[0.02] transition-colors">
+                  <td className="p-6 font-medium text-zinc-300 sticky left-0 bg-zinc-950/90 backdrop-blur-xl border-r border-white/5 z-10">
+                    <div className="flex items-center gap-3">
+                      <div className="p-1.5 rounded-md bg-pink-500/10 text-pink-400 border border-pink-500/20">
+                        <Code className="w-4 h-4" />
+                      </div>
+                      Technologies
+                    </div>
+                  </td>
+                  {organizations.map((org) => (
+                    <td
+                      key={org._id}
+                      className="p-6 border-r border-white/5 last:border-r-0 align-middle"
+                    >
+                      <div className="flex flex-wrap gap-1.5 justify-center max-w-xs mx-auto">
+                        {org.technologies.slice(0, 10).map((tech, idx) => {
+                          const normalizedTech = normalizeTechnologyName(tech)
+                          if (!normalizedTech) return null
+                          const logoUrl = getTechnologyLogo(normalizedTech)
+                          return (
+                            <span
+                              key={idx}
+                              className="px-2 py-1 text-[10px] font-medium bg-zinc-900 text-zinc-400 rounded border border-zinc-800 flex items-center gap-1.5"
+                            >
+                              {logoUrl && (
+                                <Image
+                                  src={logoUrl}
+                                  alt={normalizedTech}
+                                  width={10}
+                                  height={10}
+                                  className="w-2.5 h-2.5 object-contain opacity-60"
+                                  onError={(e) => {
+                                    e.currentTarget.style.display = "none"
+                                  }}
+                                  unoptimized
+                                />
+                              )}
+                              <span>{normalizedTech}</span>
+                            </span>
+                          )
+                        })}
+                      </div>
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Projects (Last Year) */}
+                <tr className="group hover:bg-white/[0.02] transition-colors">
+                  <td className="p-6 font-medium text-zinc-300 sticky left-0 bg-zinc-950/90 backdrop-blur-xl border-r border-white/5 z-10">
+                    <div className="flex items-center gap-3">
+                      <div className="p-1.5 rounded-md bg-teal-500/10 text-teal-400 border border-teal-500/20">
+                        <Zap className="w-4 h-4" />
+                      </div>
+                      Projects (Last Year)
+                    </div>
+                  </td>
+                  {organizations.map((org) => {
+                    const { year, count } = getProjectsLastYear(org)
+                    return (
+                      <td
+                        key={org._id}
+                        className="p-6 border-r border-white/5 last:border-r-0 align-middle text-center"
+                      >
+                        <div className="flex flex-col items-center">
+                          <span className="text-xl font-black text-white">{count}</span>
+                          <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">
+                            in {year > 0 ? year : "-"}
+                          </span>
+                        </div>
+                      </td>
+                    )
+                  })}
+                </tr>
+
+                {/* Total Active Years */}
+                <tr className="group hover:bg-white/[0.02] transition-colors">
+                  <td className="p-6 font-medium text-zinc-300 sticky left-0 bg-zinc-950/90 backdrop-blur-xl border-r border-white/5 z-10">
+                    <div className="flex items-center gap-3">
+                      <div className="p-1.5 rounded-md bg-yellow-500/10 text-yellow-400 border border-yellow-500/20">
+                        <Trophy className="w-4 h-4" />
+                      </div>
+                      Total Active Years
+                    </div>
+                  </td>
+                  {organizations.map((org) => (
+                    <td
+                      key={org._id}
+                      className="p-6 border-r border-white/5 last:border-r-0 align-middle text-center"
+                    >
+                      <span className="text-lg font-bold text-yellow-400">
+                        {getTotalActiveYears(org)}
+                      </span>
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Active Streak */}
+                <tr className="group hover:bg-white/[0.02] transition-colors">
+                  <td className="p-6 font-medium text-zinc-300 sticky left-0 bg-zinc-950/90 backdrop-blur-xl border-r border-white/5 z-10">
+                    <div className="flex items-center gap-3">
+                      <div className="p-1.5 rounded-md bg-orange-500/10 text-orange-400 border border-orange-500/20">
+                        <Flame className="w-4 h-4" />
+                      </div>
+                      Active Streak
+                    </div>
+                  </td>
+                  {organizations.map((org) => (
+                    <td
+                      key={org._id}
+                      className="p-6 border-r border-white/5 last:border-r-0 align-middle text-center"
+                    >
+                      <div className="flex items-center justify-center gap-1">
+                        <span className="text-lg font-bold text-orange-400">
+                          {getActiveStreak(org)}
+                        </span>
+                        <span className="text-xs text-zinc-500 font-medium">years</span>
+                      </div>
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Recent Activity (3 Years) */}
+                <tr className="group hover:bg-white/[0.02] transition-colors">
+                  <td className="p-6 font-medium text-zinc-300 sticky left-0 bg-zinc-950/90 backdrop-blur-xl border-r border-white/5 z-10">
+                    <div className="flex items-center gap-3">
+                      <div className="p-1.5 rounded-md bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                        <Activity className="w-4 h-4" />
+                      </div>
+                      Recent Activity (3y)
+                    </div>
+                  </td>
+                  {organizations.map((org) => (
+                    <td
+                      key={org._id}
+                      className="p-6 border-r border-white/5 last:border-r-0 align-middle text-center"
+                    >
+                      {getRecentActivity(org) ? (
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-500/10 text-green-400 border border-green-500/20">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span className="text-[10px] font-bold uppercase tracking-wider">Consistent</span>
+                        </div>
                       ) : (
-                        <span className="text-gray-600 text-xs">N/A</span>
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-800/50 text-zinc-500 border border-zinc-700/50">
+                          <XCircle className="w-3.5 h-3.5" />
+                          <span className="text-[10px] font-bold uppercase tracking-wider">Irregular</span>
+                        </div>
                       )}
                     </td>
                   ))}
                 </tr>
-              )}
 
-              {/* Website */}
-              <tr className="group hover:bg-white/[0.02] transition-colors">
-                <td className="p-4 font-medium text-gray-300 sticky left-0 bg-black/40 backdrop-blur-xl border-r border-white/10 z-10 group-hover:bg-black/50 transition-colors">
-                  <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-lg bg-cyan-500/10 text-cyan-400">
-                      <Globe className="w-4 h-4" />
+                {/* Links */}
+                <tr className="group hover:bg-white/[0.02] transition-colors">
+                  <td className="p-6 font-medium text-zinc-300 sticky left-0 bg-zinc-950/90 backdrop-blur-xl border-r border-white/5 z-10">
+                    <div className="flex items-center gap-3">
+                      <div className="p-1.5 rounded-md bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                        <Globe className="w-4 h-4" />
+                      </div>
+                      Links
                     </div>
-                    Website
-                  </div>
-                </td>
-                {organizations.map((org) => (
-                  <td
-                    key={org._id}
-                    className="p-4 text-center border-r border-white/5 last:border-r-0 align-middle"
-                  >
-                    <a
-                      href={org.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-cyan-400 hover:text-cyan-300 transition-colors text-xs font-medium group/link"
-                    >
-                      <Globe className="w-3.5 h-3.5 group-hover/link:scale-110 transition-transform" />
-                      Visit Site
-                    </a>
                   </td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Action Buttons */}
-      <div className="flex justify-center pb-12">
-        <Link
-          href={getBackUrl()}
-          className="group relative px-8 py-4 bg-[#8A6FA0] hover:bg-[#8A6FA0]/90 text-white rounded-xl font-bold shadow-lg shadow-purple-500/20 transition-all hover:scale-105 active:scale-95 overflow-hidden"
-        >
-          <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
-          <span className="relative flex items-center gap-2">
-            Compare More Organizations
-            <ArrowLeft className="w-4 h-4 rotate-180" />
-          </span>
-        </Link>
+                  {organizations.map((org) => (
+                    <td
+                      key={org._id}
+                      className="p-6 text-center border-r border-white/5 last:border-r-0 align-middle"
+                    >
+                      <div className="flex flex-col gap-2 items-center">
+                        <a
+                          href={org.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 text-xs font-bold text-white hover:text-cyan-400 transition-colors"
+                        >
+                          <Globe className="w-3.5 h-3.5" />
+                          Website
+                        </a>
+                        {org.github_url && (
+                          <a
+                            href={org.github_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 text-xs font-bold text-zinc-400 hover:text-white transition-colors"
+                          >
+                            <Github className="w-3.5 h-3.5" />
+                            GitHub
+                          </a>
+                        )}
+                      </div>
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </motion.div>
       </div>
     </div>
   )
 }
 
-// Need to re-import ArrowLeft for the button
-import { ArrowLeft } from "lucide-react"
-
 export default function ComparePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center">
-          <div className="text-center">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500"></div>
-            <p className="mt-4 text-gray-400">Loading...</p>
+        <div className="min-h-screen bg-black flex items-center justify-center">
+          <div className="flex flex-col items-center gap-4">
+            <div className="w-12 h-12 border-2 border-zinc-800 border-t-cyan-500 rounded-full animate-spin" />
           </div>
         </div>
       }

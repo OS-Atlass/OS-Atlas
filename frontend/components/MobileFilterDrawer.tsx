@@ -14,14 +14,20 @@ import FilterSidebar, { FilterSidebarProps } from "./FilterSidebar"
 
 export type MobileFilterDrawerProps = FilterSidebarProps & {
   activeFilterCount: number
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }
 
 export default function MobileFilterDrawer(props: MobileFilterDrawerProps) {
-  const { activeFilterCount, ...filterProps } = props
-  const [open, setOpen] = useState(false)
+  const { activeFilterCount, open: controlledOpen, onOpenChange: controlledOnOpenChange, ...filterProps } = props
+  const [internalOpen, setInternalOpen] = useState(false)
+
+  const isControlled = controlledOpen !== undefined
+  const open = isControlled ? controlledOpen : internalOpen
+  const onOpenChange = isControlled ? controlledOnOpenChange : setInternalOpen
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetTrigger asChild>
         <button className="w-full px-4 py-3 bg-[#271E37]/40 backdrop-blur-md border border-[#8A6FA0]/30 rounded-xl font-medium text-white hover:bg-[#271E37]/60 transition-colors shadow-lg flex items-center justify-center gap-2">
           <Filter className="w-5 h-5" />

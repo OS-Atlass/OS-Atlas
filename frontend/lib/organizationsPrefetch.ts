@@ -131,13 +131,13 @@ const compressOrganizations = (
         image_url: org.image_url,
         image_background_color: org.image_background_color,
         description:
-          org.description.length > 200
+          org.description && org.description.length > 200
             ? org.description.substring(0, 200) + "..."
-            : org.description,
+            : org.description || "",
         category: org.category,
-        topics: org.topics.slice(0, 10), // Limit topics
-        technologies: org.technologies.slice(0, 15), // Limit technologies
-        participation: org.participation.map((p) => ({
+        topics: (org.topics || []).slice(0, 10), // Limit topics
+        technologies: (org.technologies || []).slice(0, 15), // Limit technologies
+        participation: (org.participation || []).map((p) => ({
           program: p.program,
           years: p.years,
           // Remove yearData to save space
@@ -406,7 +406,7 @@ export const prefetchOrganizations = async (): Promise<void> => {
       if (
         !globalFilterOptionsCache ||
         Date.now() - globalFilterOptionsCache.timestamp >
-          FILTER_OPTIONS_CACHE_DURATION / 2
+        FILTER_OPTIONS_CACHE_DURATION / 2
       ) {
         try {
           const filterOptions = await fetchFilterOptions()

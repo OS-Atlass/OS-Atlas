@@ -5,22 +5,30 @@ export interface IMentorApplication extends Document {
   email: string; // Email from registration form (before account creation)
   fullName: string;
 
-  // Education Details
-  collegeName?: string;
-  degree?: string;
-  year?: string;
-  major?: string;
+  // Details Object
+  details?: {
+    college?: string;
+    degree?: string;
+    year?: string;
+    major?: string;
+    company?: string;
+    role?: string;
+  };
+
+  // Tech Stack
+  techStack?: string[];
 
   // Experience & Links
-  experience: string;
+  experience?: string;
   openSourceContributions?: string;
   githubUrl?: string;
   linkedinUrl?: string;
-  resumePath?: string; // Path to uploaded resume file
+  resumeUrl?: string;
+  proposalUrl?: string;
 
   // Additional Information
   bio?: string;
-  expertise?: string[];
+  expertise?: string[]; // Legacy
   whyMentor?: string;
   weeklyAvailability?: string;
   additionalInfo?: string;
@@ -52,28 +60,38 @@ const mentorApplicationSchema = new Schema<IMentorApplication>(
       required: true,
     },
 
-    // Education Details
-    collegeName: String,
-    degree: String,
-    year: String,
-    major: String,
+    // Flexible Details Object (matches screenshot)
+    details: {
+      college: String,
+      degree: String,
+      year: String,
+      major: String,
+      company: String,
+      role: String,
+    },
+
+    // Tech Stack (matches screenshot)
+    techStack: {
+      type: [String],
+      default: [],
+    },
 
     // Experience & Links
     experience: {
       type: String,
-      required: true,
+      required: false, // Relaxing requirement as data might be in 'details' or loose
     },
     openSourceContributions: String,
+
+    // Links (matches screenshot)
     githubUrl: String,
     linkedinUrl: String,
-    resumePath: String, // Path to uploaded resume file
+    resumeUrl: String, // Changed from resumePath
+    proposalUrl: String,
 
     // Additional Information
     bio: String,
-    expertise: {
-      type: [String],
-      default: [],
-    },
+    // expertise field removed - legacy field replaced by techStack
     whyMentor: String,
     weeklyAvailability: String,
     additionalInfo: String,
@@ -82,11 +100,11 @@ const mentorApplicationSchema = new Schema<IMentorApplication>(
     userId: {
       type: Schema.Types.ObjectId,
       ref: "User",
-      sparse: true, // Allow null, but ensure uniqueness when set
+      sparse: true,
     },
     generatedPassword: {
       type: String,
-      select: false, // Don't return in queries by default
+      select: false,
     },
 
     // Review & Status
@@ -104,6 +122,7 @@ const mentorApplicationSchema = new Schema<IMentorApplication>(
   },
   {
     timestamps: true,
+    strict: false, // Allow other fields to exist without strict schema validation
   }
 );
 

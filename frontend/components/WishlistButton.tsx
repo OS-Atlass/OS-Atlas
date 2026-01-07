@@ -3,12 +3,17 @@
 import { useState, useEffect, useRef } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { useRouter } from "next/navigation"
+import { motion, AnimatePresence } from "framer-motion"
+import { clearWishlistCache } from "@/lib/wishlistPrefetch"
+import { toast } from "sonner"
 
 interface WishlistButtonProps {
   organizationId: string
   organizationName: string
   variant?: "icon" | "full"
   className?: string
+  initialState?: boolean
+  onWishlistChange?: (isInWishlist: boolean) => void
 }
 
 const API_BASE_URL =
@@ -21,11 +26,12 @@ export default function WishlistButton({
   organizationName,
   variant = "icon",
   className = "",
+  initialState,
+  onWishlistChange,
 }: WishlistButtonProps) {
   const { loading: authLoading } = useAuth()
   const router = useRouter()
-  const [isInWishlist, setIsInWishlist] = useState(false)
-  const [loading, setLoading] = useState(false)
+  const [isInWishlist, setIsInWishlist] = useState(initialState ?? false)
   const isProcessingRef = useRef(false) // Prevent duplicate requests
   const lastCheckRef = useRef<number>(0) // Track last check time to prevent excessive checks
 
@@ -111,7 +117,7 @@ export default function WishlistButton({
     e.stopPropagation()
 
     // Prevent duplicate clicks
-    if (isProcessingRef.current || loading) {
+    if (isProcessingRef.current) {
       return
     }
 
@@ -141,9 +147,14 @@ export default function WishlistButton({
 
     // Optimistic UI update - update immediately for better UX
     const previousState = isInWishlist
-    setIsInWishlist(!isInWishlist)
-    setLoading(true)
+    const newState = !isInWishlist
+    setIsInWishlist(newState)
+    onWishlistChange?.(newState)
+
+    // Removed setLoading(true) to prevent spinner and make it feel real-time
     isProcessingRef.current = true
+
+    console.log(`[Wishlist] Toggling ${organizationId} to ${newState}`)
 
     try {
       const endpoint = previousState
@@ -159,10 +170,17 @@ export default function WishlistButton({
         body: JSON.stringify({ organization_id: organizationId }),
       })
 
+      console.log(`[Wishlist] API Response status: ${response.status}`)
+
       if (response.ok) {
         // Success - state already updated optimistically
         // Update last check time to prevent immediate re-check
         lastCheckRef.current = Date.now()
+        // Clear cache to ensure other pages (like Wishlist page) fetch fresh data
+        clearWishlistCache()
+        toast.success(
+          !previousState ? "Added to wishlist" : "Removed from wishlist"
+        )
       } else if (response.status === 401) {
         // Revert optimistic update on auth error
         setIsInWishlist(previousState)
@@ -184,17 +202,18 @@ export default function WishlistButton({
         }
 
         // Show user-friendly error
-        alert(
+        console.error(
           `Failed to ${previousState ? "remove from" : "add to"} wishlist: ${errorMessage}`
         )
+        toast.error("Failed to update wishlist")
       }
     } catch (error) {
       // Revert optimistic update on network error
       setIsInWishlist(previousState)
       console.error("Error updating wishlist:", error)
-      alert("Network error. Please check your connection and try again.")
+      toast.error("Failed to update wishlist")
     } finally {
-      setLoading(false)
+      // Removed setLoading(false)
       isProcessingRef.current = false
     }
   }
@@ -205,10 +224,16 @@ export default function WishlistButton({
 
   if (variant === "icon") {
     return (
-      <button
+      <motion.button
         onClick={handleClick}
-        disabled={loading || authLoading}
-        className={`p-2 rounded-full hover:bg-accent transition-colors ${className}`}
+        disabled={authLoading}
+        whileTap={{ scale: 0.8 }}
+        animate={isInWishlist ? { scale: [1, 1.2, 1] } : { scale: 1 }}
+        transition={{ duration: 0.3 }}
+        className={`p-2 rounded-full transition-colors ${className} ${isInWishlist
+          ? "text-red-500 hover:bg-red-500/10"
+          : "text-zinc-400 hover:text-red-500 hover:bg-red-500/10"
+          }`}
         title={
           !hasToken
             ? "Sign in to save to wishlist"
@@ -222,68 +247,61 @@ export default function WishlistButton({
             : `Add ${organizationName} to wishlist`
         }
       >
-        {loading ? (
-          <span className="text-sm">⏳</span>
-        ) : (
-          <svg
+        <AnimatePresence mode="wait">
+          <motion.svg
+            key="heart"
             xmlns="http://www.w3.org/2000/svg"
             className="h-5 w-5"
             fill={isInWishlist ? "currentColor" : "none"}
             viewBox="0 0 24 24"
             stroke="currentColor"
             strokeWidth={2}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
           >
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
               d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
             />
-          </svg>
-        )}
-      </button>
+          </motion.svg>
+        </AnimatePresence>
+      </motion.button>
     )
   }
 
   return (
-    <button
+    <motion.button
       onClick={handleClick}
-      disabled={loading || authLoading}
-      className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg border transition-colors ${
-        isInWishlist
-          ? "bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/30"
-          : "bg-background border-border hover:bg-accent"
-      } ${className}`}
+      disabled={authLoading}
+      whileTap={{ scale: 0.95 }}
+      className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg border transition-colors ${isInWishlist
+        ? "bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/30"
+        : "bg-background border-border hover:bg-accent"
+        } ${className}`}
     >
-      {loading ? (
-        <>
-          <span className="animate-spin">⏳</span>
-          <span>Processing...</span>
-        </>
-      ) : (
-        <>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-5 w-5"
-            fill={isInWishlist ? "currentColor" : "none"}
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-            />
-          </svg>
-          <span>
-            {!hasToken
-              ? "Sign in to save"
-              : isInWishlist
-                ? "Saved"
-                : "Save to Wishlist"}
-          </span>
-        </>
-      )}
-    </button>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        className={`h-5 w-5 ${isInWishlist ? "text-red-500 fill-current" : ""}`}
+        fill={isInWishlist ? "currentColor" : "none"}
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        strokeWidth={2}
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+        />
+      </svg>
+      <span>
+        {!hasToken
+          ? "Sign in to save"
+          : isInWishlist
+            ? "Saved"
+            : "Save to Wishlist"}
+      </span>
+    </motion.button>
   )
 }

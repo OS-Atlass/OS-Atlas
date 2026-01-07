@@ -24,6 +24,7 @@ export default function SuggestEditButton({
       | "add_community_chat"
       | "update_description"
       | "add_logo"
+      | "update_github_link"
       | "add_other",
     suggestedValue: "",
     additionalInfo: "",
@@ -46,12 +47,13 @@ export default function SuggestEditButton({
         organization: string
         organizationName: string
         suggestionType:
-          | "add_technology"
-          | "add_mentor_link"
-          | "add_community_chat"
-          | "update_description"
-          | "add_logo"
-          | "add_other"
+        | "add_technology"
+        | "add_mentor_link"
+        | "add_community_chat"
+        | "update_description"
+        | "add_logo"
+        | "update_github_link"
+        | "add_other"
         suggestedValue: string
         additionalInfo?: string
         links?: Array<{ url: string; label: string }>
@@ -104,61 +106,73 @@ export default function SuggestEditButton({
       }}
     >
       <div
-        className="bg-[#1A1528]/95 backdrop-blur-xl border border-white/10 rounded-xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl"
+        className="bg-zinc-950 border border-white/10 rounded-2xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative overflow-hidden"
         style={{ zIndex: 100000 }}
       >
-        <div className="flex items-center justify-between mb-6">
+        <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-transparent to-purple-500/5 pointer-events-none" />
+
+        <div className="flex items-center justify-between mb-6 relative z-10">
           <h2 className="text-2xl font-bold text-white">Suggest an Edit</h2>
           <button
             onClick={() => setShowForm(false)}
-            className="text-white/60 hover:text-white transition-colors p-1 hover:bg-white/10 rounded-lg"
+            className="text-zinc-400 hover:text-white transition-colors p-2 hover:bg-white/5 rounded-lg"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5 relative z-10">
           <div>
-            <label className="block text-sm font-semibold text-white/90 mb-2">
+            <label className="block text-sm font-bold text-zinc-400 uppercase tracking-wider mb-2">
               Suggestion Type
             </label>
-            <select
-              value={formData.suggestionType}
-              onChange={(e) => {
-                const newType = e.target.value as typeof formData.suggestionType
-                setFormData({
-                  ...formData,
-                  suggestionType: newType,
-                  suggestedValue: "", // Reset value when changing type
-                })
-                // Reset logo preview when changing away from logo type
-                if (newType !== "add_logo") {
-                  setLogoPreview(null)
-                }
-              }}
-              className="w-full px-4 py-2.5 bg-[#1A1528]/60 backdrop-blur-sm border border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-[#b026ff]/50 focus:border-[#b026ff]/50 transition-all"
-            >
-              <option value="add_technology" className="bg-[#1A1528]">
-                Add Technology
-              </option>
-              <option value="add_mentor_link" className="bg-[#1A1528]">
-                Add Mentor Link
-              </option>
-              <option value="add_community_chat" className="bg-[#1A1528]">
-                Add Community Chat
-              </option>
-              <option value="update_description" className="bg-[#1A1528]">
-                Update Description
-              </option>
-              <option value="add_logo" className="bg-[#1A1528]">
-                Add/Update Logo
-              </option>
-              <option value="add_other" className="bg-[#1A1528]">
-                Other
-              </option>
-            </select>
+            <div className="relative">
+              <select
+                value={formData.suggestionType}
+                onChange={(e) => {
+                  const newType = e.target.value as typeof formData.suggestionType
+                  setFormData({
+                    ...formData,
+                    suggestionType: newType,
+                    suggestedValue: "", // Reset value when changing type
+                  })
+                  // Reset logo preview when changing away from logo type
+                  if (newType !== "add_logo") {
+                    setLogoPreview(null)
+                  }
+                }}
+                className="w-full px-4 py-3 bg-black/50 border border-white/10 rounded-xl text-zinc-200 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 appearance-none transition-all"
+              >
+                <option value="add_technology" className="bg-zinc-900 text-zinc-200">
+                  Add Technology
+                </option>
+                <option value="add_mentor_link" className="bg-zinc-900 text-zinc-200">
+                  Add Mentor Link
+                </option>
+                <option value="add_community_chat" className="bg-zinc-900 text-zinc-200">
+                  Add Community Chat
+                </option>
+                <option value="update_description" className="bg-zinc-900 text-zinc-200">
+                  Update Description
+                </option>
+                <option value="add_logo" className="bg-zinc-900 text-zinc-200">
+                  Add/Update Logo
+                </option>
+                <option value="update_github_link" className="bg-zinc-900 text-zinc-200">
+                  Update GitHub Link
+                </option>
+                <option value="add_other" className="bg-zinc-900 text-zinc-200">
+                  Other
+                </option>
+              </select>
+              <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-zinc-500">
+                <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M1 1L5 5L9 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+            </div>
           </div>
           <div>
-            <label className="block text-sm font-semibold text-white/90 mb-2">
+            <label className="block text-sm font-bold text-zinc-400 uppercase tracking-wider mb-2">
               {formData.suggestionType === "add_technology" &&
                 "Technology Name"}
               {formData.suggestionType === "add_mentor_link" &&
@@ -168,6 +182,7 @@ export default function SuggestEditButton({
               {formData.suggestionType === "update_description" &&
                 "Updated Description"}
               {formData.suggestionType === "add_logo" && "Logo Image URL"}
+              {formData.suggestionType === "update_github_link" && "GitHub Repository URL"}
               {formData.suggestionType === "add_other" && "Suggestion"} *
             </label>
             <input
@@ -180,7 +195,7 @@ export default function SuggestEditButton({
                   setLogoPreview(e.target.value)
                 }
               }}
-              className="w-full px-4 py-2.5 bg-[#1A1528]/60 backdrop-blur-sm border border-white/10 rounded-lg text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#b026ff]/50 focus:border-[#b026ff]/50 transition-all"
+              className="w-full px-4 py-3 bg-black/50 border border-white/10 rounded-xl text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition-all"
               placeholder={
                 formData.suggestionType === "add_technology"
                   ? "e.g., React, Python, Docker"
@@ -192,16 +207,18 @@ export default function SuggestEditButton({
                         ? "Enter updated description..."
                         : formData.suggestionType === "add_logo"
                           ? "https://example.com/logo.png"
-                          : "Enter your suggestion..."
+                          : formData.suggestionType === "update_github_link"
+                            ? "https://github.com/organization/repo"
+                            : "Enter your suggestion..."
               }
               required
             />
             {/* Logo Preview */}
             {formData.suggestionType === "add_logo" && logoPreview && (
-              <div className="mt-3 p-3 bg-[#1A1528]/40 border border-white/10 rounded-lg">
-                <p className="text-sm text-white/70 mb-2">Logo Preview:</p>
-                <div className="flex items-center gap-3">
-                  <div className="w-16 h-16 bg-white/5 border border-white/10 rounded-lg flex items-center justify-center overflow-hidden">
+              <div className="mt-3 p-4 bg-zinc-900/50 border border-white/10 rounded-xl">
+                <p className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3">Logo Preview</p>
+                <div className="flex items-center gap-4">
+                  <div className="w-16 h-16 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center overflow-hidden shrink-0">
                     <Image
                       src={logoPreview}
                       alt="Logo preview"
@@ -223,17 +240,17 @@ export default function SuggestEditButton({
                       }}
                     />
                     <div
-                      className="text-white/40 text-xs text-center p-2"
+                      className="text-zinc-500 text-[10px] text-center p-2 font-medium"
                       style={{ display: "none" }}
                     >
-                      Invalid Image URL
+                      Invalid URL
                     </div>
                   </div>
                   <div className="flex-1">
-                    <p className="text-xs text-white/60">
-                      Current logo will be replaced with this image
+                    <p className="text-sm text-zinc-300">
+                      Current logo will be replaced
                     </p>
-                    <p className="text-xs text-white/40 mt-1">
+                    <p className="text-xs text-zinc-500 mt-1">
                       Recommended: Square format, min 64x64px, PNG/JPG/SVG
                     </p>
                   </div>
@@ -243,41 +260,41 @@ export default function SuggestEditButton({
           </div>
           {(formData.suggestionType === "add_mentor_link" ||
             formData.suggestionType === "add_community_chat") && (
-            <>
-              <div>
-                <label className="block text-sm font-semibold text-white/90 mb-2">
-                  Link URL *
-                </label>
-                <input
-                  type="url"
-                  value={formData.linkUrl}
-                  onChange={(e) =>
-                    setFormData({ ...formData, linkUrl: e.target.value })
-                  }
-                  placeholder="https://..."
-                  className="w-full px-4 py-2.5 bg-[#1A1528]/60 backdrop-blur-sm border border-white/10 rounded-lg text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#b026ff]/50 focus:border-[#b026ff]/50 transition-all"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-semibold text-white/90 mb-2">
-                  Link Label *
-                </label>
-                <input
-                  type="text"
-                  value={formData.linkLabel}
-                  onChange={(e) =>
-                    setFormData({ ...formData, linkLabel: e.target.value })
-                  }
-                  placeholder="e.g., Mentor Profile, Discord Server"
-                  className="w-full px-4 py-2.5 bg-[#1A1528]/60 backdrop-blur-sm border border-white/10 rounded-lg text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#b026ff]/50 focus:border-[#b026ff]/50 transition-all"
-                  required
-                />
-              </div>
-            </>
-          )}
+              <>
+                <div>
+                  <label className="block text-sm font-bold text-zinc-400 uppercase tracking-wider mb-2">
+                    Link URL *
+                  </label>
+                  <input
+                    type="url"
+                    value={formData.linkUrl}
+                    onChange={(e) =>
+                      setFormData({ ...formData, linkUrl: e.target.value })
+                    }
+                    placeholder="https://..."
+                    className="w-full px-4 py-3 bg-black/50 border border-white/10 rounded-xl text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition-all"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-bold text-zinc-400 uppercase tracking-wider mb-2">
+                    Link Label *
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.linkLabel}
+                    onChange={(e) =>
+                      setFormData({ ...formData, linkLabel: e.target.value })
+                    }
+                    placeholder="e.g., Mentor Profile, Discord Server"
+                    className="w-full px-4 py-3 bg-black/50 border border-white/10 rounded-xl text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition-all"
+                    required
+                  />
+                </div>
+              </>
+            )}
           <div>
-            <label className="block text-sm font-semibold text-white/90 mb-2">
+            <label className="block text-sm font-bold text-zinc-400 uppercase tracking-wider mb-2">
               Additional Information
             </label>
             <textarea
@@ -286,22 +303,22 @@ export default function SuggestEditButton({
                 setFormData({ ...formData, additionalInfo: e.target.value })
               }
               rows={4}
-              className="w-full px-4 py-2.5 bg-[#1A1528]/60 backdrop-blur-sm border border-white/10 rounded-lg text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#b026ff]/50 focus:border-[#b026ff]/50 transition-all resize-none"
+              className="w-full px-4 py-3 bg-black/50 border border-white/10 rounded-xl text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition-all resize-none"
               placeholder="Any additional context or information..."
             />
           </div>
-          <div className="flex gap-3 pt-2">
+          <div className="flex gap-4 pt-4 border-t border-white/5">
             <button
               type="submit"
               disabled={submitting}
-              className="flex-1 px-4 py-2.5 bg-[#8b5cf6] text-white rounded-lg hover:bg-[#7c3aed] disabled:opacity-50 disabled:cursor-not-allowed transition-all font-semibold shadow-lg shadow-[#8b5cf6]/20"
+              className="flex-1 px-6 py-3 bg-cyan-500 text-black font-bold rounded-xl hover:bg-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-[0_0_20px_rgba(6,182,212,0.2)] hover:shadow-[0_0_30px_rgba(6,182,212,0.4)]"
             >
               {submitting ? "Submitting..." : "Submit Suggestion"}
             </button>
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="px-6 py-2.5 bg-[#1A1528]/60 backdrop-blur-sm border border-white/10 text-white rounded-lg hover:bg-[#1A1528]/80 hover:border-white/20 transition-all font-medium"
+              className="px-6 py-3 bg-transparent border border-white/10 text-zinc-400 hover:text-white hover:bg-white/5 rounded-xl transition-all font-medium"
             >
               Cancel
             </button>
@@ -315,10 +332,10 @@ export default function SuggestEditButton({
     <>
       <button
         onClick={() => setShowForm(true)}
-        className="flex items-center gap-2 px-4 py-2 bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-lg hover:border-white/10 hover:bg-[#1A1528]/80 transition-all text-sm text-white font-medium"
+        className="flex items-center gap-2 px-4 py-2 bg-zinc-900/40 backdrop-blur-xl border border-white/5 rounded-xl hover:border-cyan-500/30 hover:bg-zinc-900/60 transition-all text-sm text-zinc-300 font-medium group"
       >
-        <Edit className="w-4 h-4" />
-        Suggest an Edit
+        <Edit className="w-4 h-4 text-zinc-500 group-hover:text-cyan-400 transition-colors" />
+        <span className="group-hover:text-white transition-colors">Suggest an Edit</span>
       </button>
 
       {typeof window !== "undefined" &&

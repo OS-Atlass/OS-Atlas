@@ -16,14 +16,32 @@ import { useRouter } from "next/navigation"
 import { logger } from "@/lib/logger"
 
 export default function MentorPortalPage() {
-  const { user } = useAuth()
+  const { user, loading: loadingAuth } = useAuth()
   const router = useRouter()
   const [sessions, setSessions] = useState<Session[]>([])
   const [slots, setSlots] = useState<Slot[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    // Wait for auth to load
+    if (loadingAuth) return
+
+    console.log("MentorPortal Debug:", { user, isMentor: user?.isMentor, loadingAuth })
+
     const fetchData = async () => {
+      // If not authenticated, redirect to login
+      if (!user) {
+        router.push("/login")
+        return
+      }
+
+      // If authenticated but not a mentor, redirect to dashboard
+      // This prevents the "Only mentors can view slots" error
+      if (!user.isMentor) {
+        router.push("/dashboard")
+        return
+      }
+
       const token = getToken()
       if (!token) {
         router.push("/login")
@@ -46,8 +64,20 @@ export default function MentorPortalPage() {
 
         setSessions(sessionsRes.sessions || [])
         setSlots(slotsRes.slots || [])
-      } catch (error) {
+      } catch (error: unknown) {
         logger.error("Error fetching mentor data", error)
+
+        const errorMessage = error instanceof Error ? error.message : String(error)
+
+        // Check for 403 or specific error message to handle authorization mismatch
+        if (errorMessage.includes("Only mentors") || errorMessage.includes("403")) {
+          // Do NOT redirect to dashboard, as dashboard redirects back to mentor-portal
+          // This causes an infinite loop / flickering
+          // Instead, just log it and show empty state or handle UI error
+          console.error("Authorization mismatch: User is mentor in frontend but backend rejected request")
+          // We could set an error state here to show "Access Denied" to user
+        }
+
         // Don't show error to user, just log it
         setSessions([])
         setSlots([])
@@ -55,7 +85,7 @@ export default function MentorPortalPage() {
     }
 
     fetchData()
-  }, [router])
+  }, [user, loadingAuth, router])
 
   const pendingSessions = sessions.filter((s) => s.status === "PENDING")
   const acceptedSessions = sessions.filter((s) => s.status === "ACCEPTED")
@@ -160,13 +190,12 @@ export default function MentorPortalPage() {
                       </p>
                     </div>
                     <span
-                      className={`text-xs px-2 py-1 rounded ${
-                        session.status === "ACCEPTED"
-                          ? "bg-green-100 text-green-800"
-                          : session.status === "PENDING"
-                            ? "bg-yellow-100 text-yellow-800"
-                            : "bg-gray-100 text-gray-800"
-                      }`}
+                      className={`text-xs px-2 py-1 rounded ${session.status === "ACCEPTED"
+                        ? "bg-green-100 text-green-800"
+                        : session.status === "PENDING"
+                          ? "bg-yellow-100 text-yellow-800"
+                          : "bg-gray-100 text-gray-800"
+                        }`}
                     >
                       {session.status}
                     </span>

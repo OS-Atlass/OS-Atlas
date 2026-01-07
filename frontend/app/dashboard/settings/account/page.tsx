@@ -5,16 +5,10 @@ import { useAuth } from "@/contexts/AuthContext"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Separator } from "@/components/ui/separator"
+
 import { CreditCardManager } from "@/components/CreditCardManager"
 import { PasswordChangeForm } from "@/components/PasswordChangeForm"
 import { toast } from "sonner"
@@ -283,360 +277,319 @@ export default function AccountSettingsPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6 max-w-4xl">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold mb-2">Account Settings</h1>
-        <p className="text-muted-foreground">
-          Manage your account information and preferences
-        </p>
+    <div className="relative min-h-screen bg-black overflow-hidden font-sans selection:bg-cyan-500/30">
+      {/* Background Elements */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]" />
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-[100px] pointer-events-none opacity-50" />
+        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-purple-500/5 rounded-full blur-[100px] pointer-events-none opacity-30" />
       </div>
 
-      {/* Profile Information */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <User className="h-5 w-5" />
-            Profile Information
-          </CardTitle>
-          <CardDescription>
-            Update your personal information and profile picture
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {/* Avatar Section */}
-          <div className="flex items-center gap-4">
-            <Avatar className="h-20 w-20">
-              <AvatarImage src={formData.avatar} alt={formData.username} />
-              <AvatarFallback className="text-lg">
-                {getInitials(formData.username)}
-              </AvatarFallback>
-            </Avatar>
-            <div className="space-y-2">
-              <Label htmlFor="avatar">Profile Picture URL</Label>
-              <Input
-                id="avatar"
-                value={formData.avatar}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, avatar: e.target.value }))
-                }
-                placeholder="https://example.com/avatar.jpg"
-                className="w-full max-w-md"
-              />
+      <div className="w-full px-6 sm:px-8 lg:px-12 py-12 relative z-10 space-y-8">
+        {/* Header */}
+        <div className="space-y-2">
+          <h1 className="text-4xl font-black tracking-tight text-white">
+            Account{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-white to-purple-400 animate-gradient-x">
+              Settings
+            </span>
+          </h1>
+          <p className="text-zinc-400 text-lg max-w-2xl">
+            Manage your personal profile, security preferences, and connected accounts.
+          </p>
+        </div>
+
+        {/* Profile Information */}
+        <div className="rounded-3xl border border-white/10 bg-zinc-900/40 backdrop-blur-xl p-6 md:p-8 space-y-8 relative overflow-hidden group hover:border-cyan-500/30 transition-all duration-500">
+          <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-transparent to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+
+          <div className="flex items-center gap-3 relative z-10">
+            <div className="p-2.5 bg-cyan-500/10 rounded-xl border border-cyan-500/20">
+              <User className="h-5 w-5 text-cyan-400" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-white">Profile Information</h2>
+              <p className="text-zinc-500 text-sm">Update your public identity</p>
             </div>
           </div>
 
-          <Separator />
-
-          {/* Form Fields */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Full Name - Show for all users, editable for OAuth users */}
-            {(accountData.provider !== "local" || accountData.fullName) && (
-              <div className="space-y-2">
-                <Label htmlFor="fullName">Full Name</Label>
-                <Input
-                  id="fullName"
-                  value={formData.fullName}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      fullName: e.target.value,
-                    }))
-                  }
-                  placeholder="Enter full name"
-                  disabled={loadingGithub}
-                />
-                {loadingGithub && (
-                  <p className="text-xs text-muted-foreground">
-                    Loading from GitHub...
-                  </p>
-                )}
-              </div>
-            )}
-
-            <div className="space-y-2">
-              <Label htmlFor="username">
-                Username
-                {accountData.provider !== "local" && (
-                  <span className="text-xs text-muted-foreground ml-1">
-                    (from {getProviderName(accountData.provider)})
-                  </span>
-                )}
-              </Label>
-              <Input
-                id="username"
-                value={formData.username}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, username: e.target.value }))
-                }
-                placeholder="Enter username"
-                disabled={accountData.provider !== "local"}
-                className={accountData.provider !== "local" ? "bg-muted" : ""}
-              />
-              {accountData.provider !== "local" && (
-                <p className="text-xs text-muted-foreground">
-                  Username is managed by {getProviderName(accountData.provider)}{" "}
-                  and cannot be changed
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="email">
-                Email
-                {accountData.provider !== "local" && (
-                  <span className="text-xs text-muted-foreground ml-1">
-                    (from {getProviderName(accountData.provider)})
-                  </span>
-                )}
-              </Label>
-              <Input
-                id="email"
-                type="email"
-                value={formData.email}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, email: e.target.value }))
-                }
-                placeholder="Enter email"
-                disabled={accountData.provider !== "local"}
-                className={accountData.provider !== "local" ? "bg-muted" : ""}
-              />
-              {accountData.provider !== "local" && (
-                <p className="text-xs text-muted-foreground">
-                  Email is managed by {getProviderName(accountData.provider)}{" "}
-                  and cannot be changed
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="flex justify-end">
-            <Button onClick={handleSave} disabled={saving}>
-              {saving ? (
-                <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"></div>
-                  Saving...
-                </>
-              ) : (
-                <>
-                  <Save className="h-4 w-4 mr-2" />
-                  {accountData.provider !== "local"
-                    ? "Save Profile"
-                    : "Save Changes"}
-                </>
-              )}
-            </Button>
-          </div>
-
-          {accountData.provider !== "local" && (
-            <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-950 rounded-lg">
-              <p className="text-sm text-blue-900 dark:text-blue-100">
-                <strong>Note:</strong> As a{" "}
-                {getProviderName(accountData.provider)} user, you can only
-                update your profile picture and full name. Your username and
-                email are managed by {getProviderName(accountData.provider)}.
-              </p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* GitHub Profile Information */}
-      {accountData.provider === "github" && githubProfile && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Github className="h-5 w-5" />
-              GitHub Profile Information
-            </CardTitle>
-            <CardDescription>
-              Additional information from your GitHub profile
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-4">
-                {githubProfile.bio && (
-                  <div>
-                    <span className="text-sm font-medium">Bio</span>
-                    <p className="text-sm text-muted-foreground">
-                      {githubProfile.bio}
-                    </p>
-                  </div>
-                )}
-
-                {githubProfile.location && (
-                  <div>
-                    <span className="text-sm font-medium">Location</span>
-                    <p className="text-sm text-muted-foreground">
-                      {githubProfile.location}
-                    </p>
-                  </div>
-                )}
-
-                {githubProfile.company && (
-                  <div>
-                    <span className="text-sm font-medium">Company</span>
-                    <p className="text-sm text-muted-foreground">
-                      {githubProfile.company}
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">
-                    Public Repositories
-                  </span>
-                  <span className="text-sm text-muted-foreground">
-                    {githubProfile.publicRepos}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">Followers</span>
-                  <span className="text-sm text-muted-foreground">
-                    {githubProfile.followers}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">Following</span>
-                  <span className="text-sm text-muted-foreground">
-                    {githubProfile.following}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">
-                    GitHub Member Since
-                  </span>
-                  <span className="text-sm text-muted-foreground">
-                    {new Date(githubProfile.createdAt).toLocaleDateString()}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {githubProfile.blog && (
-              <div className="pt-4 border-t">
-                <span className="text-sm font-medium">Website</span>
-                <p className="text-sm text-muted-foreground">
-                  <a
-                    href={
-                      githubProfile.blog.startsWith("http")
-                        ? githubProfile.blog
-                        : `https://${githubProfile.blog}`
-                    }
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline"
-                  >
-                    {githubProfile.blog}
-                  </a>
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Password Change - Only for local users */}
-      {accountData.provider === "local" && <PasswordChangeForm />}
-
-      {/* Credit Card Management */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <CreditCard className="h-5 w-5" />
-            Payment Methods
-          </CardTitle>
-          <CardDescription>
-            Manage your saved credit cards for payments
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <CreditCardManager />
-        </CardContent>
-      </Card>
-
-      {/* Account Information */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5" />
-            Account Information
-          </CardTitle>
-          <CardDescription>
-            View your account details and status
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Account Provider</span>
-                <Badge variant="secondary" className="flex items-center gap-1">
+          <div className="flex flex-col md:flex-row gap-8 items-start relative z-10">
+            {/* Avatar Section */}
+            <div className="flex flex-col items-center gap-4 shrink-0">
+              <div className="relative">
+                <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/20 to-purple-500/20 rounded-full blur-xl animate-pulse" />
+                <Avatar className="h-32 w-32 border-4 border-black ring-4 ring-white/5 shadow-2xl">
+                  <AvatarImage src={formData.avatar} alt={formData.username} />
+                  <AvatarFallback className="text-3xl bg-zinc-800 text-zinc-400 font-bold">
+                    {getInitials(formData.username)}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="absolute bottom-1 right-1 p-2 bg-zinc-900 rounded-full border border-white/10 text-cyan-400 shadow-xl">
                   {getProviderIcon(accountData.provider)}
-                  {getProviderName(accountData.provider)}
-                </Badge>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex-1 space-y-6 w-full">
+              <div className="space-y-2">
+                <Label htmlFor="avatar" className="text-zinc-400">Profile Picture URL</Label>
+                <div className="relative">
+                  <Input
+                    id="avatar"
+                    value={formData.avatar}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, avatar: e.target.value }))
+                    }
+                    placeholder="https://example.com/avatar.jpg"
+                    className="bg-black/40 border-white/10 text-zinc-200 focus:border-cyan-500/50 focus:ring-cyan-500/20 rounded-xl"
+                  />
+                </div>
               </div>
 
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Email Verified</span>
-                <Badge
-                  variant={
-                    accountData.isEmailVerified ? "default" : "destructive"
-                  }
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {(accountData.provider !== "local" || accountData.fullName) && (
+                  <div className="space-y-2">
+                    <Label htmlFor="fullName" className="text-zinc-400">Full Name</Label>
+                    <Input
+                      id="fullName"
+                      value={formData.fullName}
+                      onChange={(e) =>
+                        setFormData((prev) => ({ ...prev, fullName: e.target.value }))
+                      }
+                      placeholder="Enter full name"
+                      disabled={loadingGithub}
+                      className="bg-black/40 border-white/10 text-zinc-200 focus:border-cyan-500/50 focus:ring-cyan-500/20 rounded-xl"
+                    />
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <Label htmlFor="username" className="text-zinc-400 flex items-center justify-between">
+                    Username
+                    {accountData.provider !== "local" && (
+                      <span className="text-xs text-zinc-500 uppercase tracking-wider font-semibold">
+                        Via {getProviderName(accountData.provider)}
+                      </span>
+                    )}
+                  </Label>
+                  <Input
+                    id="username"
+                    value={formData.username}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, username: e.target.value }))
+                    }
+                    disabled={accountData.provider !== "local"}
+                    className={cn(
+                      "rounded-xl",
+                      accountData.provider !== "local"
+                        ? "bg-white/5 border-white/5 text-zinc-500 cursor-not-allowed"
+                        : "bg-black/40 border-white/10 text-zinc-200 focus:border-cyan-500/50 focus:ring-cyan-500/20"
+                    )}
+                  />
+                </div>
+
+                <div className="space-y-2 md:col-span-2">
+                  <Label htmlFor="email" className="text-zinc-400 flex items-center justify-between">
+                    Email Address
+                    <div className="flex items-center gap-2">
+                      <Badge variant={accountData.isEmailVerified ? "default" : "destructive"} className="bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border-emerald-500/20">
+                        {accountData.isEmailVerified ? "Verified" : "Unverified"}
+                      </Badge>
+                      {accountData.provider !== "local" && (
+                        <span className="text-xs text-zinc-500 uppercase tracking-wider font-semibold">
+                          Via {getProviderName(accountData.provider)}
+                        </span>
+                      )}
+                    </div>
+                  </Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, email: e.target.value }))
+                    }
+                    disabled={accountData.provider !== "local"}
+                    className={cn(
+                      "rounded-xl",
+                      accountData.provider !== "local"
+                        ? "bg-white/5 border-white/5 text-zinc-500 cursor-not-allowed"
+                        : "bg-black/40 border-white/10 text-zinc-200 focus:border-cyan-500/50 focus:ring-cyan-500/20"
+                    )}
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end pt-4">
+                <Button
+                  onClick={handleSave}
+                  disabled={saving}
+                  className="bg-cyan-500 text-black hover:bg-cyan-400 font-bold rounded-xl px-8 shadow-[0_0_20px_rgba(6,182,212,0.2)] hover:shadow-[0_0_30px_rgba(6,182,212,0.4)] transition-all duration-300"
                 >
-                  {accountData.isEmailVerified ? "Verified" : "Not Verified"}
-                </Badge>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Mentor Status</span>
-                <Badge variant={accountData.isMentor ? "default" : "secondary"}>
-                  {accountData.isMentor ? (
+                  {saving ? (
                     <>
-                      <UserCheck className="h-3 w-3 mr-1" />
-                      Mentor
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-black mr-2"></div>
+                      Saving...
                     </>
                   ) : (
-                    "Regular User"
+                    <>
+                      <Save className="h-4 w-4 mr-2" />
+                      Save Changes
+                    </>
                   )}
-                </Badge>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Member Since</span>
-                <span className="text-sm text-muted-foreground">
-                  {new Date(accountData.createdAt).toLocaleDateString()}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Last Updated</span>
-                <span className="text-sm text-muted-foreground">
-                  {new Date(accountData.updatedAt).toLocaleDateString()}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium flex items-center gap-1">
-                  <Activity className="h-3 w-3" />
-                  Total Active Time
-                </span>
-                <span className="text-sm text-muted-foreground">
-                  {accountData.totalActiveTimeFormatted}
-                </span>
+                </Button>
               </div>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+
+        {/* GitHub Profile Information */}
+        {accountData.provider === "github" && githubProfile && (
+          <div className="rounded-3xl border border-white/10 bg-zinc-900/40 backdrop-blur-xl p-6 md:p-8 space-y-6 relative overflow-hidden group hover:border-cyan-500/30 transition-all duration-500">
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+
+            <div className="flex items-center gap-3 relative z-10">
+              <div className="p-2.5 bg-zinc-800 rounded-xl border border-white/10">
+                <Github className="h-5 w-5 text-white" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-white">GitHub Profile</h2>
+                <p className="text-zinc-500 text-sm">Synced from your GitHub account</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
+              <div className="space-y-4">
+                <div className="p-4 rounded-2xl bg-black/40 border border-white/5 space-y-1">
+                  <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider">Bio</span>
+                  <p className="text-zinc-300 text-sm leading-relaxed">
+                    {githubProfile.bio || "No bio available"}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="p-4 rounded-2xl bg-black/40 border border-white/5">
+                    <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider block mb-1">Location</span>
+                    <p className="text-white font-medium">{githubProfile.location || "N/A"}</p>
+                  </div>
+                  <div className="p-4 rounded-2xl bg-black/40 border border-white/5">
+                    <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider block mb-1">Company</span>
+                    <p className="text-white font-medium">{githubProfile.company || "N/A"}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="p-3 rounded-2xl bg-black/40 border border-white/5 text-center">
+                    <span className="text-2xl font-bold text-white block">{githubProfile.publicRepos}</span>
+                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold">Repos</span>
+                  </div>
+                  <div className="p-3 rounded-2xl bg-black/40 border border-white/5 text-center">
+                    <span className="text-2xl font-bold text-white block">{githubProfile.followers}</span>
+                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold">Followers</span>
+                  </div>
+                  <div className="p-3 rounded-2xl bg-black/40 border border-white/5 text-center">
+                    <span className="text-2xl font-bold text-white block">{githubProfile.following}</span>
+                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold">Following</span>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-black/40 border border-white/5 flex items-center justify-between">
+                  <div>
+                    <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider block mb-0.5">Member Since</span>
+                    <p className="text-white font-medium">{new Date(githubProfile.createdAt).toLocaleDateString()}</p>
+                  </div>
+                  {githubProfile.blog && (
+                    <a
+                      href={githubProfile.blog.startsWith("http") ? githubProfile.blog : `https://${githubProfile.blog}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-cyan-400 text-xs font-bold transition-all flex items-center gap-2"
+                    >
+                      Visit Website
+                      <Chrome className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Password Change - Only for local users */}
+        {accountData.provider === "local" && (
+          <div className="rounded-3xl border border-white/10 bg-zinc-900/40 backdrop-blur-xl p-6 md:p-8 space-y-6 relative overflow-hidden group hover:border-cyan-500/30 transition-all duration-500">
+            <PasswordChangeForm />
+          </div>
+        )}
+
+        {/* Credit Card Management */}
+        <div className="rounded-3xl border border-white/10 bg-zinc-900/40 backdrop-blur-xl p-6 md:p-8 space-y-6 relative overflow-hidden group hover:border-cyan-500/30 transition-all duration-500">
+          <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+
+          <div className="flex items-center gap-3 relative z-10">
+            <div className="p-2.5 bg-emerald-500/10 rounded-xl border border-emerald-500/20">
+              <CreditCard className="h-5 w-5 text-emerald-400" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-white">Payment Methods</h2>
+              <p className="text-zinc-500 text-sm">Manage your billing details</p>
+            </div>
+          </div>
+          <div className="relative z-10">
+            <CreditCardManager />
+          </div>
+        </div>
+
+        {/* Account Status Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="rounded-2xl border border-white/10 bg-zinc-900/40 p-5 flex items-center gap-4">
+            <div className="p-3 bg-white/5 rounded-xl">
+              <Shield className="w-5 h-5 text-zinc-400" />
+            </div>
+            <div>
+              <span className="text-xs text-zinc-500 uppercase tracking-wider font-bold">Account Status</span>
+              <div className="flex items-center gap-2 mt-1">
+                <span className="text-white font-semibold">Active</span>
+                <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]"></div>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-zinc-900/40 p-5 flex items-center gap-4">
+            <div className="p-3 bg-white/5 rounded-xl">
+              <UserCheck className={cn("w-5 h-5", accountData.isMentor ? "text-cyan-400" : "text-zinc-400")} />
+            </div>
+            <div>
+              <span className="text-xs text-zinc-500 uppercase tracking-wider font-bold">Role</span>
+              <p className={cn("text-white font-semibold mt-1", accountData.isMentor && "text-cyan-400")}>
+                {accountData.isMentor ? "Mentor" : "Regular User"}
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-zinc-900/40 p-5 flex items-center gap-4">
+            <div className="p-3 bg-white/5 rounded-xl">
+              <Activity className="w-5 h-5 text-purple-400" />
+            </div>
+            <div>
+              <span className="text-xs text-zinc-500 uppercase tracking-wider font-bold">Active Time</span>
+              <p className="text-white font-semibold mt-1">
+                {accountData.totalActiveTimeFormatted}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex justify-center pt-8 pb-4">
+          <p className="text-zinc-600 text-xs text-center max-w-sm">
+            Account created on {new Date(accountData.createdAt).toLocaleDateString()}.
+            Last updated on {new Date(accountData.updatedAt).toLocaleDateString()}.
+          </p>
+        </div>
+
+      </div>
     </div>
   )
 }
