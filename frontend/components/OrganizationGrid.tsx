@@ -23,24 +23,6 @@ const OrganizationGrid = memo(function OrganizationGrid({
   showWishlist = true,
   viewMode = "grid",
 }: OrganizationGridProps) {
-  if (organizations.length === 0) {
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="text-center py-12"
-      >
-        <p className="text-white/60 text-lg">
-          No organizations found matching your filters.
-        </p>
-        <p className="text-white/40 text-sm mt-2">
-          Try adjusting your search or filter criteria.
-        </p>
-      </motion.div>
-    )
-  }
-
   if (viewMode === "list") {
     return (
       <div className="flex flex-col gap-3">

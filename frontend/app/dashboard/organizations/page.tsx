@@ -204,26 +204,7 @@ export default function OrganizationsPage() {
                   </div>
                 )}
 
-                {!loading && organizations.length === 0 && (
-                  <div className="text-center py-20">
-                    <div className="w-20 h-20 bg-zinc-900/50 rounded-full flex items-center justify-center mx-auto mb-6 border border-zinc-800">
-                      <span className="text-4xl">🔍</span>
-                    </div>
-                    <h3 className="text-2xl font-bold text-white mb-2">
-                      No organizations found
-                    </h3>
-                    <p className="text-zinc-400 max-w-md mx-auto">
-                      We couldn&apos;t find any organizations matching your criteria. Try
-                      adjusting your filters or search query.
-                    </p>
-                    <button
-                      onClick={handleClearAll}
-                      className="mt-6 px-6 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-lg font-medium transition-colors"
-                    >
-                      Clear all filters
-                    </button>
-                  </div>
-                )}
+
               </>
             )}
           </div>
