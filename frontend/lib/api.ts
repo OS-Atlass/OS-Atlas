@@ -1053,12 +1053,110 @@ export interface ProgramAnalyticsResponse {
   }
 }
 
+// In-flight promise tracking for deduplication
+let prsPromise: Promise<PRsResponse> | null = null;
+let openedIssuesPromise: Promise<IssuesResponse> | null = null;
+let assignedIssuesPromise: Promise<IssuesResponse> | null = null;
+
 export async function fetchUserPRs(
   token: string,
   refresh: boolean = false
 ): Promise<PRsResponse> {
-  try {
+  // Return cached promise if request is already in flight and we're not forcing a refresh
+  if (prsPromise && !refresh) {
+    return prsPromise;
+  }
+
+  const fetchPromise = (async () => {
     const url = `${API_BASE_URL}/api/analytics/prs${refresh ? "?refresh=true" : ""}`
+    try {
+      const response = await fetch(url, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+
+      if (!response.ok) {
+        let errorData: AnalyticsError = {}
+        try {
+          errorData = await response.json()
+        } catch {
+          // Handle 403 errors gracefully even when response is not JSON
+          if (response.status === 403) {
+            console.warn("Analytics API Warning (suppressed): 403 Forbidden - returning empty data")
+            return { prs: [], total: 0 }
+          }
+          const errorMsg = `Failed to fetch pull requests: ${response.status} ${response.statusText} `
+          console.error("Analytics API Error:", errorMsg)
+          throw new Error(errorMsg)
+        }
+
+        const errorMsg =
+          errorData.message ||
+          errorData.error ||
+          `Failed to fetch pull requests(${response.status})`
+
+        // Check specifically for rate limits
+        if (response.status === 429 || errorMsg.includes("rate limit")) {
+          console.error("Analytics API Error:", errorMsg)
+          throw new Error(errorMsg)
+        }
+
+        const errorMessage =
+          errorData.message ||
+          errorData.error ||
+          `Failed to fetch pull requests(${response.status})`
+
+        // Handle authentication/authorization errors gracefully
+        if (response.status === 403 ||
+          errorMessage.includes("403") ||
+          errorMessage.includes("GitHub authentication failed") ||
+          errorMessage.includes("Could not find GitHub user") ||
+          errorMessage.includes("Forbidden") ||
+          errorMessage.includes("422")) {
+          console.warn("Analytics API Warning (suppressed):", errorMessage)
+          return { prs: [], total: 0 }
+        }
+
+        console.error("Analytics API Error:", errorMessage, errorData)
+        throw new Error(errorMessage)
+      }
+
+      return response.json()
+    } catch (error) {
+      // Re-throw if it's already an Error, otherwise wrap it
+      if (error instanceof Error) {
+        throw error
+      }
+      console.error("Unexpected error in fetchUserPRs:", error)
+      throw new Error("Failed to fetch pull requests: Unexpected error")
+    }
+  })();
+
+  // Track the promise
+  prsPromise = fetchPromise;
+
+  // Clear the promise when it resolves or rejects
+  fetchPromise.finally(() => {
+    if (prsPromise === fetchPromise) {
+      prsPromise = null;
+    }
+  });
+
+  return fetchPromise;
+}
+
+export async function fetchUserOpenedIssues(
+  token: string,
+  refresh: boolean = false
+): Promise<IssuesResponse> {
+  // Return cached promise if request is already in flight
+  if (openedIssuesPromise && !refresh) {
+    return openedIssuesPromise;
+  }
+
+  const fetchPromise = (async () => {
+    const url = `${API_BASE_URL}/api/analytics/issues/opened${refresh ? "?refresh=true" : ""}`
     const response = await fetch(url, {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -1073,133 +1171,101 @@ export async function fetchUserPRs(
         // Handle 403 errors gracefully even when response is not JSON
         if (response.status === 403) {
           console.warn("Analytics API Warning (suppressed): 403 Forbidden - returning empty data")
-          return { prs: [], total: 0 }
+          return { issues: [], total: 0 }
         }
-        // If response is not JSON, use status text
-        const errorMsg = `Failed to fetch pull requests: ${response.status} ${response.statusText} `
-        console.error("Analytics API Error:", errorMsg)
-        throw new Error(errorMsg)
+        throw new Error(
+          `Failed to fetch opened issues: ${response.status} ${response.statusText} `
+        )
       }
 
       const errorMessage =
         errorData.message ||
         errorData.error ||
-        `Failed to fetch pull requests(${response.status})`
+        `Failed to fetch opened issues(${response.status})`
 
       // Handle authentication/authorization errors gracefully
-      if (response.status === 403 ||
-        errorMessage.includes("403") ||
-        errorMessage.includes("GitHub authentication failed") ||
-        errorMessage.includes("Could not find GitHub user") ||
-        errorMessage.includes("Forbidden") ||
-        errorMessage.includes("422")) {
-        console.warn("Analytics API Warning (suppressed):", errorMessage)
-        return { prs: [], total: 0 }
+      if (response.status === 403 || errorMessage.includes("403") || errorMessage.includes("Forbidden")) {
+        console.warn("Analytics API Warning (suppressed): 403 Forbidden - returning empty data")
+        return { issues: [], total: 0 }
       }
 
-      console.error("Analytics API Error:", errorMessage, errorData)
       throw new Error(errorMessage)
     }
 
     return response.json()
-  } catch (error) {
-    // Re-throw if it's already an Error, otherwise wrap it
-    if (error instanceof Error) {
-      throw error
+  })();
+
+  openedIssuesPromise = fetchPromise;
+  fetchPromise.finally(() => {
+    if (openedIssuesPromise === fetchPromise) {
+      openedIssuesPromise = null;
     }
-    console.error("Unexpected error in fetchUserPRs:", error)
-    throw new Error("Failed to fetch pull requests: Unexpected error")
-  }
-}
+  });
 
-export async function fetchUserOpenedIssues(
-  token: string,
-  refresh: boolean = false
-): Promise<IssuesResponse> {
-  const url = `${API_BASE_URL}/api/analytics/issues/opened${refresh ? "?refresh=true" : ""}`
-  const response = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
-
-  if (!response.ok) {
-    let errorData: AnalyticsError = {}
-    try {
-      errorData = await response.json()
-    } catch {
-      // Handle 403 errors gracefully even when response is not JSON
-      if (response.status === 403) {
-        console.warn("Analytics API Warning (suppressed): 403 Forbidden - returning empty data")
-        return { issues: [], total: 0 }
-      }
-      throw new Error(
-        `Failed to fetch opened issues: ${response.status} ${response.statusText} `
-      )
-    }
-
-    const errorMessage =
-      errorData.message ||
-      errorData.error ||
-      `Failed to fetch opened issues(${response.status})`
-
-    // Handle authentication/authorization errors gracefully
-    if (response.status === 403 || errorMessage.includes("403") || errorMessage.includes("Forbidden")) {
-      console.warn("Analytics API Warning (suppressed): 403 Forbidden - returning empty data")
-      return { issues: [], total: 0 }
-    }
-
-    throw new Error(errorMessage)
-  }
-
-  return response.json()
+  return fetchPromise;
 }
 
 export async function fetchUserAssignedIssues(
   token: string,
   refresh: boolean = false
 ): Promise<IssuesResponse> {
-  const url = `${API_BASE_URL}/api/analytics/issues/assigned${refresh ? "?refresh=true" : ""}`
-  const response = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
-
-  if (!response.ok) {
-    let errorData: AnalyticsError = {}
-    try {
-      errorData = await response.json()
-    } catch {
-      // Handle non-JSON error responses
-      if (response.status === 403) {
-        console.warn("Analytics API Warning (suppressed): 403 Forbidden - returning empty data")
-        return { issues: [], total: 0 }
-      }
-      throw new Error(
-        `Failed to fetch assigned issues: ${response.status} ${response.statusText} `
-      )
-    }
-
-    const errorMessage =
-      errorData.message ||
-      errorData.error ||
-      `Failed to fetch assigned issues(${response.status})`
-
-    // Handle authentication/authorization errors gracefully
-    if (response.status === 403 ||
-      errorMessage.includes("403") ||
-      errorMessage.includes("GitHub authentication failed") ||
-      errorMessage.includes("Could not find GitHub user") ||
-      errorMessage.includes("Forbidden")) {
-      console.warn("Analytics API Warning (suppressed):", errorMessage)
-      return { issues: [], total: 0 }
-    }
-
-    throw new Error(errorMessage)
+  // Return cached promise if request is already in flight
+  if (assignedIssuesPromise && !refresh) {
+    return assignedIssuesPromise;
   }
 
-  return response.json()
+  const fetchPromise = (async () => {
+    const url = `${API_BASE_URL}/api/analytics/issues/assigned${refresh ? "?refresh=true" : ""}`
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+
+    if (!response.ok) {
+      let errorData: AnalyticsError = {}
+      try {
+        errorData = await response.json()
+      } catch {
+        // Handle non-JSON error responses
+        if (response.status === 403) {
+          console.warn("Analytics API Warning (suppressed): 403 Forbidden - returning empty data")
+          return { issues: [], total: 0 }
+        }
+        throw new Error(
+          `Failed to fetch assigned issues: ${response.status} ${response.statusText} `
+        )
+      }
+
+      const errorMessage =
+        errorData.message ||
+        errorData.error ||
+        `Failed to fetch assigned issues(${response.status})`
+
+      // Handle authentication/authorization errors gracefully
+      if (response.status === 403 ||
+        errorMessage.includes("403") ||
+        errorMessage.includes("GitHub authentication failed") ||
+        errorMessage.includes("Could not find GitHub user") ||
+        errorMessage.includes("Forbidden")) {
+        console.warn("Analytics API Warning (suppressed):", errorMessage)
+        return { issues: [], total: 0 }
+      }
+
+      throw new Error(errorMessage)
+    }
+
+    return response.json()
+  })();
+
+  assignedIssuesPromise = fetchPromise;
+  fetchPromise.finally(() => {
+    if (assignedIssuesPromise === fetchPromise) {
+      assignedIssuesPromise = null;
+    }
+  });
+
+  return fetchPromise;
 }
 
 // Program-specific analytics types (duplicate removed - see declarations at lines 958-979)
