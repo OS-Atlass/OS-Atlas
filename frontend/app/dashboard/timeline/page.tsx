@@ -4,7 +4,6 @@ import { useState, useEffect, Suspense, useRef } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { AlertCircle, Calendar, GanttChart } from "lucide-react"
 import { motion } from "framer-motion"
-import { SidebarTrigger } from "@/components/ui/sidebar"
 import { fetchTimelines, ProgramTimeline } from "@/lib/api"
 
 import { CalendarView } from "@/components/timeline/CalendarView"

@@ -4,7 +4,6 @@ import { useState, useEffect, useRef } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
-import { Loader2 } from "lucide-react"
 import { clearWishlistCache } from "@/lib/wishlistPrefetch"
 import { toast } from "sonner"
 
@@ -33,7 +32,6 @@ export default function WishlistButton({
   const { loading: authLoading } = useAuth()
   const router = useRouter()
   const [isInWishlist, setIsInWishlist] = useState(initialState ?? false)
-  const [loading, setLoading] = useState(false)
   const isProcessingRef = useRef(false) // Prevent duplicate requests
   const lastCheckRef = useRef<number>(0) // Track last check time to prevent excessive checks
 
@@ -119,7 +117,7 @@ export default function WishlistButton({
     e.stopPropagation()
 
     // Prevent duplicate clicks
-    if (isProcessingRef.current || loading) {
+    if (isProcessingRef.current) {
       return
     }
 
@@ -228,7 +226,7 @@ export default function WishlistButton({
     return (
       <motion.button
         onClick={handleClick}
-        disabled={loading || authLoading}
+        disabled={authLoading}
         whileTap={{ scale: 0.8 }}
         animate={isInWishlist ? { scale: [1, 1.2, 1] } : { scale: 1 }}
         transition={{ duration: 0.3 }}
@@ -250,36 +248,24 @@ export default function WishlistButton({
         }
       >
         <AnimatePresence mode="wait">
-          {loading ? (
-            <motion.div
-              key="loading"
-              initial={{ opacity: 0, scale: 0.5 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.5 }}
-              className="inline-flex items-center justify-center"
-            >
-              <Loader2 className="h-4 w-4 animate-spin text-current" />
-            </motion.div>
-          ) : (
-            <motion.svg
-              key="heart"
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5"
-              fill={isInWishlist ? "currentColor" : "none"}
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-              />
-            </motion.svg>
-          )}
+          <motion.svg
+            key="heart"
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-5 w-5"
+            fill={isInWishlist ? "currentColor" : "none"}
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+            />
+          </motion.svg>
         </AnimatePresence>
       </motion.button>
     )
@@ -288,43 +274,34 @@ export default function WishlistButton({
   return (
     <motion.button
       onClick={handleClick}
-      disabled={loading || authLoading}
+      disabled={authLoading}
       whileTap={{ scale: 0.95 }}
       className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg border transition-colors ${isInWishlist
         ? "bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/30"
         : "bg-background border-border hover:bg-accent"
         } ${className}`}
     >
-      {loading ? (
-        <>
-          <Loader2 className="h-4 w-4 animate-spin" />
-          <span>Processing...</span>
-        </>
-      ) : (
-        <>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className={`h-5 w-5 ${isInWishlist ? "text-red-500 fill-current" : ""}`}
-            fill={isInWishlist ? "currentColor" : "none"}
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-            />
-          </svg>
-          <span>
-            {!hasToken
-              ? "Sign in to save"
-              : isInWishlist
-                ? "Saved"
-                : "Save to Wishlist"}
-          </span>
-        </>
-      )}
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        className={`h-5 w-5 ${isInWishlist ? "text-red-500 fill-current" : ""}`}
+        fill={isInWishlist ? "currentColor" : "none"}
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        strokeWidth={2}
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+        />
+      </svg>
+      <span>
+        {!hasToken
+          ? "Sign in to save"
+          : isInWishlist
+            ? "Saved"
+            : "Save to Wishlist"}
+      </span>
     </motion.button>
   )
 }

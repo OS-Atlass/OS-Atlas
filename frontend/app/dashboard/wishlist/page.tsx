@@ -14,10 +14,6 @@ import { Organization } from "@/lib/api"
 import OrganizationCard from "@/components/OrganizationCard"
 import { motion } from "framer-motion"
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  "https://os-atlas-backend-689708011722.us-central1.run.app"
 
 interface WishlistItem {
   organization_id: Organization

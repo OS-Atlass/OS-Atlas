@@ -304,7 +304,6 @@ export default function FilterSidebar({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onMinScoreChange: _onMinScoreChange,
   onClearAll,
-  totalResults,
 }: FilterSidebarProps) {
   const [yearSearch, setYearSearch] = useState("")
   const [categorySearch, setCategorySearch] = useState("")

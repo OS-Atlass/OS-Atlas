@@ -64,11 +64,13 @@ export default function MentorPortalPage() {
 
         setSessions(sessionsRes.sessions || [])
         setSlots(slotsRes.slots || [])
-      } catch (error: any) {
+      } catch (error: unknown) {
         logger.error("Error fetching mentor data", error)
 
+        const errorMessage = error instanceof Error ? error.message : String(error)
+
         // Check for 403 or specific error message to handle authorization mismatch
-        if (error.message?.includes("Only mentors") || error.message?.includes("403")) {
+        if (errorMessage.includes("Only mentors") || errorMessage.includes("403")) {
           // Do NOT redirect to dashboard, as dashboard redirects back to mentor-portal
           // This causes an infinite loop / flickering
           // Instead, just log it and show empty state or handle UI error

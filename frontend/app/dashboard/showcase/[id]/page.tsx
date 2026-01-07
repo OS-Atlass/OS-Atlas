@@ -17,7 +17,6 @@ import {
   XCircle,
   AlertCircle,
   Loader2,
-  User,
   Building2,
 } from "lucide-react"
 import {
@@ -30,7 +29,7 @@ import { motion } from "framer-motion"
 
 export default function ProposalDetailsPage() {
   const { id } = useParams()
-  const { user, token, isAuthenticated } = useAuth()
+  const { token, isAuthenticated } = useAuth()
   const router = useRouter()
   const [project, setProject] = useState<ShowcaseProject | null>(null)
   const [loading, setLoading] = useState(true)
@@ -133,7 +132,7 @@ export default function ProposalDetailsPage() {
           {error || "Proposal not found"}
         </h2>
         <p className="text-zinc-400 mb-8 max-w-md">
-          The proposal you are looking for might have been deleted or you don't
+          The proposal you are looking for might have been deleted or you don&apos;t
           have permission to view it.
         </p>
         <Link

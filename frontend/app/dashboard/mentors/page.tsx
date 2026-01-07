@@ -14,10 +14,10 @@ import {
 } from "@/components/ui/dialog"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { toast } from "sonner"
-import { Calendar, Clock, Search, BookOpen, Users, Star, ArrowRight, GraduationCap, Briefcase, Github, Linkedin, ExternalLink, FileText, Heart } from "lucide-react"
+import { Calendar, Clock, Search, BookOpen, Users, Star, GraduationCap, Github, Linkedin, FileText, Heart } from "lucide-react"
 import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
-import { cn } from "@/lib/utils"
+
 
 export default function MentorsPage() {
   const [mentors, setMentors] = useState<(MentorProfile & { availableSlots: number })[]>([])
@@ -27,7 +27,7 @@ export default function MentorsPage() {
   const [bookingDialogOpen, setBookingDialogOpen] = useState(false)
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null)
   const [bookingProcessing, setBookingProcessing] = useState(false)
-  const [selectedMentor, setSelectedMentor] = useState<any>(null)
+  const [selectedMentor, setSelectedMentor] = useState<(MentorProfile & { availableSlots: number }) | null>(null)
   const [profileDialogOpen, setProfileDialogOpen] = useState(false)
 
   useEffect(() => {
@@ -77,7 +77,7 @@ export default function MentorsPage() {
     }
   }
 
-  const handleViewProfile = (mentor: any) => {
+  const handleViewProfile = (mentor: MentorProfile & { availableSlots: number }) => {
     setSelectedMentor(mentor)
     setProfileDialogOpen(true)
   }
@@ -143,7 +143,7 @@ export default function MentorsPage() {
               </div>
               <p className="text-zinc-400 text-sm font-medium">
                 Connect with experienced contributors, get code reviews, and
-                accelerate your open source journey.
+                Let&apos;s connect! I&apos;m happy to help with your open source journey.
               </p>
             </div>
 
@@ -194,7 +194,6 @@ export default function MentorsPage() {
           ) : (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {filteredMentors.map((mentor, index) => {
-                const mentorSlots = slotsByMentor[mentor._id] || [];
                 return (
                   <motion.div
                     key={mentor._id}
@@ -251,7 +250,7 @@ export default function MentorsPage() {
           <DialogHeader className="p-6 relative z-10 pb-2">
             <DialogTitle className="text-2xl font-bold">Book Session</DialogTitle>
             <DialogDescription className="text-zinc-400">
-              Confirm your mentoring session details below.
+              Let&apos;s clean up your resume and make it stand out!ails below.
             </DialogDescription>
           </DialogHeader>
 
@@ -321,7 +320,7 @@ export default function MentorsPage() {
                 <div className="flex gap-3">
                   <Star className="w-5 h-5 text-blue-400 shrink-0 mt-0.5" />
                   <p className="text-sm text-blue-200/80 leading-relaxed">
-                    Once booked, the mentor will review your request. You'll receive a notification upon acceptance.
+                    Once booked, the mentor will review your request. You&apos;ll receive a notification upon acceptance.
                   </p>
                 </div>
               </div>
@@ -352,7 +351,7 @@ export default function MentorsPage() {
           <DialogHeader className="sr-only">
             <DialogTitle>Mentor Profile</DialogTitle>
             <DialogDescription>
-              Detailed view of the mentor's profile including bio, background, and available slots.
+              Detailed view of the mentor&apos;s profile including bio, background, and available slots.
             </DialogDescription>
           </DialogHeader>
           <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/10 to-transparent pointer-events-none h-48" />

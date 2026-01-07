@@ -10,8 +10,7 @@ import {
   Activity,
   BarChart3,
   Search,
-  X,
-  Calendar,
+
   UserPlus,
   Loader2,
   ExternalLink,
@@ -27,8 +26,7 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  Area,
-  AreaChart,
+
 } from "recharts"
 import {
   fetchProgramAnalytics,
@@ -90,9 +88,7 @@ export default function AnalyticsPage() {
   const [activeIssueTab, setActiveIssueTab] = useState<
     "open" | "closed" | "assigned"
   >("open")
-  const [activityChartType, setActivityChartType] = useState<"bar" | "area">(
-    "area"
-  )
+
   const [pieChartType, setPieChartType] = useState<"prs" | "issues">("prs")
   const [programAnalytics, setProgramAnalytics] =
     useState<ProgramAnalyticsResponse | null>(null)
@@ -104,13 +100,7 @@ export default function AnalyticsPage() {
 
   const [searchQuery, setSearchQuery] = useState("")
   const [isSearchOpen, setIsSearchOpen] = useState(false)
-  const [dateFilter, setDateFilter] = useState<
-    "all" | "year" | "month" | "date"
-  >("all")
-  const [isDateFilterOpen, setIsDateFilterOpen] = useState(false)
-  const [selectedYear, setSelectedYear] = useState<string>("")
-  const [selectedMonth, setSelectedMonth] = useState<string>("")
-  const [selectedDate, setSelectedDate] = useState<string>("")
+
 
   const loadData = useCallback(
     async (showRefreshing = false, programToLoad?: Program) => {
@@ -574,37 +564,7 @@ export default function AnalyticsPage() {
     }
   }, [programAnalytics])
 
-  const matchesDateFilter = useCallback(
-    (dateString: string): boolean => {
-      if (dateFilter === "all") return true
 
-      const date = new Date(dateString)
-      if (isNaN(date.getTime())) return true // Invalid date, include it
-
-      if (dateFilter === "year" && selectedYear) {
-        return date.getFullYear().toString() === selectedYear
-      }
-
-      if (dateFilter === "month" && selectedYear && selectedMonth) {
-        return (
-          date.getFullYear().toString() === selectedYear &&
-          (date.getMonth() + 1).toString().padStart(2, "0") === selectedMonth
-        )
-      }
-
-      if (dateFilter === "date" && selectedDate) {
-        const filterDate = new Date(selectedDate)
-        return (
-          date.getFullYear() === filterDate.getFullYear() &&
-          date.getMonth() === filterDate.getMonth() &&
-          date.getDate() === filterDate.getDate()
-        )
-      }
-
-      return true
-    },
-    [dateFilter, selectedYear, selectedMonth, selectedDate]
-  )
 
   const filterPRs = useCallback(
     (prs: ProgramPR[], query: string): ProgramPR[] => {
@@ -621,41 +581,29 @@ export default function AnalyticsPage() {
         )
       }
 
-      // Apply date filter
-      if (dateFilter !== "all") {
-        filtered = filtered.filter((pr) => matchesDateFilter(pr.updatedAt))
-      }
-
       return filtered
     },
-    [dateFilter, matchesDateFilter]
+    []
   )
 
   const filterIssues = useCallback(
     (issues: ProgramIssue[], query: string): ProgramIssue[] => {
       let filtered = issues
 
-      // Apply search query filter
+    // Apply search query filter
       if (query.trim()) {
         const lowerQuery = query.toLowerCase()
         filtered = filtered.filter(
           (issue) =>
-            issue.title.toLowerCase().includes(lowerQuery) ||
+             issue.title.toLowerCase().includes(lowerQuery) ||
             issue.orgName.toLowerCase().includes(lowerQuery) ||
             issue.repoName.toLowerCase().includes(lowerQuery)
         )
       }
 
-      // Apply date filter
-      if (dateFilter !== "all") {
-        filtered = filtered.filter((issue) =>
-          matchesDateFilter(issue.updatedAt)
-        )
-      }
-
       return filtered
     },
-    [dateFilter, matchesDateFilter]
+    []
   )
 
   // Memoized filtered counts for tab labels to avoid redundant computation
