@@ -146,7 +146,7 @@
 
 .dark {
   /* Dark Mode Theme - Using brand colors */
-  --background: #0f0b18;
+  --background: #000000;
   --foreground: #ffffff;
   --card: #1a1528;
   --card-foreground: #ffffff;

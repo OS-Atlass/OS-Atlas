@@ -1,6 +1,6 @@
 // API client for backend
 
-const API_BASE_URL =
+export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
   "https://os-atlas-backend-689708011722.us-central1.run.app"
