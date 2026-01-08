@@ -64,7 +64,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       icon: Heart,
     },
     {
-      title: "Showcase",
+      title: "Proposals",
       url: "/dashboard/showcase",
       icon: Award,
     },
@@ -79,38 +79,43 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   const userData = user
     ? {
-        name: user.username,
-        email: user.email || "",
-        avatar: user.avatar || "/logo.png",
-      }
+      name: user.username,
+      email: user.email || "",
+      avatar: user.avatar || "/Logo_Light.png",
+    }
     : {
-        name: "Guest",
-        email: "",
-        avatar: "/logo.png",
-      }
+      name: "Guest",
+      email: "",
+      avatar: "/Logo_Light.png",
+    }
 
   return (
-    <Sidebar collapsible="offcanvas" {...props}>
+    <Sidebar collapsible="icon" {...props} className="border-r border-white/5 bg-black/60 backdrop-blur-2xl">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              className="data-[slot=sidebar-menu-button]:!p-1.5"
+              className="data-[slot=sidebar-menu-button]:!p-3 hover:bg-white/5 active:bg-cyan-500/10 group/logo h-14 group-data-[collapsible=icon]:!p-2 group-data-[collapsible=icon]:justify-center"
             >
               <Link href="/">
-                <div className="flex items-center gap-2">
-                  <Image
-                    src="/logo.png"
-                    alt="OS Atlas Logo"
-                    width={20}
-                    height={20}
-                    className="w-5 h-5"
-                    unoptimized
-                  />
-                  <span className="text-base font-semibold bg-gradient-to-r from-[#B899D6] to-[#8A6FA0] bg-clip-text text-transparent">
-                    OS Atlas
-                  </span>
+                <div className="flex items-center gap-4 group-data-[collapsible=icon]:gap-0">
+                  <div className="relative w-10 h-10 flex items-center justify-center bg-white/10 rounded-xl border border-white/20 group-hover/logo:border-white/50 group-hover/logo:bg-white/20 transition-all duration-300 shadow-[0_0_15px_rgba(255,255,255,0.1)] group-hover/logo:shadow-[0_0_20px_rgba(255,255,255,0.2)]">
+                    <Image
+                      src="/Logo_Light.png"
+                      alt="OS Atlas Logo"
+                      width={32}
+                      height={32}
+                      className="w-8 h-8 object-contain drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]"
+                      unoptimized
+                    />
+                  </div>
+                  <div className="flex flex-col gap-0.5 group-data-[collapsible=icon]:hidden">
+                    <span className="text-xl font-bold bg-gradient-to-r from-white via-cyan-100 to-cyan-400 bg-clip-text text-transparent tracking-tight group-hover/logo:from-white group-hover/logo:via-white group-hover/logo:to-cyan-200 transition-all duration-300">
+                      OS Atlas
+                    </span>
+                    <span className="text-[10px] font-medium text-cyan-500/70 tracking-widest uppercase">Dashboard</span>
+                  </div>
                 </div>
               </Link>
             </SidebarMenuButton>

@@ -1,5 +1,6 @@
 import { useMemo, memo } from "react"
 import Image from "next/image"
+import { motion } from "framer-motion"
 import {
   ExternalLink,
   Clock,
@@ -55,6 +56,57 @@ function getPhaseStatus(phase: Phase): "upcoming" | "active" | "past" {
 // Check if timeline has any currently active phase
 function isTimelineActive(timeline: ProgramTimeline): boolean {
   return timeline.phases.some((phase) => getPhaseStatus(phase) === "active")
+}
+
+// Get program specific styles
+const getProgramStyles = (program: string) => {
+  switch (program) {
+    case "GSoC": // Cyan
+      return {
+        gradient: "bg-gradient-to-r from-cyan-500 to-cyan-400",
+        border: "border-cyan-500/30",
+        text: "text-cyan-400",
+        bg: "bg-cyan-500/10",
+        dot: "bg-cyan-500",
+        shadow: "shadow-cyan-500/20"
+      }
+    case "LFX": // Blue
+      return {
+        gradient: "bg-gradient-to-r from-blue-500 to-blue-400",
+        border: "border-blue-500/30",
+        text: "text-blue-400",
+        bg: "bg-blue-500/10",
+        dot: "bg-blue-500",
+        shadow: "shadow-blue-500/20"
+      }
+    case "SoB": // Purple
+      return {
+        gradient: "bg-gradient-to-r from-purple-500 to-purple-400",
+        border: "border-purple-500/30",
+        text: "text-purple-400",
+        bg: "bg-purple-500/10",
+        dot: "bg-purple-500",
+        shadow: "shadow-purple-500/20"
+      }
+    case "ESoC": // Pink
+      return {
+        gradient: "bg-gradient-to-r from-pink-500 to-pink-400",
+        border: "border-pink-500/30",
+        text: "text-pink-400",
+        bg: "bg-pink-500/10",
+        dot: "bg-pink-500",
+        shadow: "shadow-pink-500/20"
+      }
+    default:
+      return {
+        gradient: "bg-gradient-to-r from-white/20 to-white/10",
+        border: "border-white/20",
+        text: "text-white/60",
+        bg: "bg-white/5",
+        dot: "bg-white/40",
+        shadow: "shadow-white/10"
+      }
+  }
 }
 
 export const GanttView = memo(function GanttView({
@@ -228,7 +280,12 @@ export const GanttView = memo(function GanttView({
   return (
     <div className="space-y-6 md:space-y-8">
       {filteredTimelines.length === 0 ? (
-        <div className="text-center py-20 md:py-32 bg-[#1A1528]/60 backdrop-blur-xl rounded-3xl border border-white/5">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="text-center py-20 md:py-32 bg-black/40 backdrop-blur-xl rounded-3xl border border-white/5"
+        >
           <div className="flex flex-col items-center gap-5">
             <Calendar className="w-20 h-20 md:w-24 md:h-24 text-white/20" />
             <div>
@@ -240,22 +297,30 @@ export const GanttView = memo(function GanttView({
               </p>
             </div>
           </div>
-        </div>
+        </motion.div>
       ) : (
         <div className="space-y-6 md:space-y-8">
-          {filteredTimelines.map((timeline) => {
+          {filteredTimelines.map((timeline, index) => {
             const isActive = timeline.is_active || isTimelineActive(timeline)
             return (
-              <div
+              <motion.div
                 key={`${timeline.program}-${timeline.year}`}
-                className="group bg-[#1A1528]/60 backdrop-blur-xl rounded-2xl md:rounded-3xl border border-white/5 overflow-hidden transition-all duration-300 hover:border-white/10"
+                initial={{ opacity: 0, x: -50 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{
+                  type: "tween",
+                  ease: "linear",
+                  duration: 0.4,
+                  delay: index * 0.05
+                }}
+                className="group bg-zinc-900/40 backdrop-blur-3xl rounded-2xl md:rounded-3xl border border-white/10 overflow-hidden transition-colors duration-300 hover:border-white/20 hover:bg-zinc-900/60 hover:shadow-2xl shadow-xl"
               >
                 {/* Program Header */}
-                <div className="relative bg-[#1A1528]/80 backdrop-blur-xl border-b border-white/5 p-5 md:p-6">
+                <div className="relative bg-black/60 backdrop-blur-xl border-b border-white/5 p-5 md:p-6">
                   <div className="flex items-center justify-between flex-wrap gap-4">
                     <div className="flex items-center gap-4 flex-wrap">
                       <div className="relative">
-                        <div className="relative px-4 md:px-5 py-2 md:py-2.5 rounded-lg text-sm md:text-base font-semibold bg-[#1A1528] text-white border border-white/5 flex items-center gap-3 hover:border-white/10 transition-all duration-200">
+                        <div className="relative px-4 md:px-5 py-2 md:py-2.5 rounded-lg text-sm md:text-base font-semibold bg-black text-white border border-white/5 flex items-center gap-3 hover:border-white/10 transition-all duration-200">
                           {getProgramLogo(timeline.program) && (
                             <div className="relative w-7 h-7 md:w-8 md:h-8 flex-shrink-0 flex items-center justify-center bg-white/5 rounded p-1 border border-white/10">
                               <Image
@@ -276,12 +341,12 @@ export const GanttView = memo(function GanttView({
                           </span>
                         </div>
                         {isActive && (
-                          <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full animate-pulse border-2 border-white/20"></div>
+                          <div className={`absolute -top-1 -right-1 w-3 h-3 rounded-full animate-pulse border-2 border-white/20 ${getProgramStyles(timeline.program).dot}`}></div>
                         )}
                       </div>
                       {isActive && (
-                        <div className="flex items-center gap-2 px-3 md:px-4 py-1.5 bg-green-500/10 text-green-400 text-xs rounded-lg font-semibold border border-green-500/20">
-                          <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                        <div className={`flex items-center gap-2 px-3 md:px-4 py-1.5 text-xs rounded-lg font-semibold border ${getProgramStyles(timeline.program).bg} ${getProgramStyles(timeline.program).text} ${getProgramStyles(timeline.program).border}`}>
+                          <div className={`w-2 h-2 rounded-full animate-pulse ${getProgramStyles(timeline.program).dot}`}></div>
                           <span>Active</span>
                         </div>
                       )}
@@ -291,7 +356,7 @@ export const GanttView = memo(function GanttView({
                         href={timeline.application_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group/btn px-4 md:px-5 py-2 md:py-2.5 bg-[#8b5cf6] text-white text-sm rounded-lg transition-all duration-200 flex items-center gap-2 font-semibold border border-[#b026ff]/50 shadow-md shadow-[#8b5cf6]/20 hover:shadow-lg hover:shadow-[#8b5cf6]/30 hover:scale-105"
+                        className="group/btn px-4 md:px-5 py-2 md:py-2.5 bg-cyan-600 text-white text-sm rounded-lg transition-all duration-200 flex items-center gap-2 font-semibold border border-cyan-500/50 shadow-md shadow-cyan-600/20 hover:shadow-lg hover:shadow-cyan-600/30 hover:scale-105"
                       >
                         <span>Apply Now</span>
                         <ExternalLink className="w-4 h-4 text-white/90 group-hover/btn:text-white transition-colors" />
@@ -302,19 +367,19 @@ export const GanttView = memo(function GanttView({
 
                 {/* Gantt Chart with Swimlanes */}
                 <div className="p-4 md:p-6">
-                  <div className="relative bg-[#1A1528]/60 backdrop-blur-xl rounded-xl md:rounded-2xl border border-white/5 overflow-hidden hover:border-white/10 transition-all">
+                  <div className="relative bg-black/40 backdrop-blur-xl rounded-xl md:rounded-2xl border border-white/5 overflow-hidden hover:border-white/10 transition-all">
                     {/* Timeline Header */}
-                    <div className="relative bg-[#1A1528]/80 border-b border-white/5">
-                      <div className="flex overflow-x-auto scrollbar-thin scrollbar-thumb-[#b026ff]/30 scrollbar-track-[#0A0416]/50">
+                    <div className="relative bg-black/60 border-b border-white/5">
+                      <div className="flex overflow-x-auto scrollbar-thin scrollbar-thumb-cyan-500/30 scrollbar-track-black/50">
                         {/* Empty space for swimlane labels */}
-                        <div className="w-72 flex-shrink-0 border-r border-white/5 bg-[#1A1528]/80 sticky left-0 z-20 flex items-center px-4">
+                        <div className="w-72 flex-shrink-0 border-r border-white/5 bg-black/60 sticky left-0 z-20 flex items-center px-4">
                           <span className="text-xs font-bold text-white/50 uppercase tracking-wider">
                             Phase
                           </span>
                         </div>
                         {/* Month markers - Scrollable */}
                         <div
-                          className="flex-1 relative h-12 bg-[#0A0416]/40"
+                          className="flex-1 relative h-12 bg-black/20"
                           style={{ minWidth: `${dateRange.totalDays * 2}px` }}
                         >
                           {/* Month blocks */}
@@ -362,16 +427,15 @@ export const GanttView = memo(function GanttView({
                                 >
                                   {/* Month block background */}
                                   <div
-                                    className={`absolute top-0 bottom-0 w-full ${
-                                      isEven
-                                        ? "bg-[#1A1528]/20"
-                                        : "bg-[#0A0416]/20"
-                                    } border-r border-[#b026ff]/10`}
+                                    className={`absolute top-0 bottom-0 w-full ${isEven
+                                      ? "bg-white/5"
+                                      : "bg-black/20"
+                                      } border-r border-cyan-500/10`}
                                   />
 
                                   {/* Month label */}
                                   {marker.showLabel && !todayInThisBlock && (
-                                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-xs font-bold text-white/70 whitespace-nowrap px-3 py-1 bg-[#1A1528] backdrop-blur-sm rounded-lg border border-white/5 z-10">
+                                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-xs font-bold text-white/70 whitespace-nowrap px-3 py-1 bg-black backdrop-blur-sm rounded-lg border border-white/5 z-10">
                                       {marker.month}
                                     </div>
                                   )}
@@ -391,7 +455,7 @@ export const GanttView = memo(function GanttView({
                                 }}
                               >
                                 <div
-                                  className="absolute top-0 bottom-0 w-px bg-[#b026ff]/20"
+                                  className="absolute top-0 bottom-0 w-px bg-cyan-500/20"
                                   style={{
                                     left: "0",
                                   }}
@@ -447,7 +511,7 @@ export const GanttView = memo(function GanttView({
                     </div>
 
                     {/* Swimlanes */}
-                    <div className="divide-y divide-[#b026ff]/20 overflow-x-auto scrollbar-thin scrollbar-thumb-[#b026ff]/30 scrollbar-track-[#0A0416]/50">
+                    <div className="divide-y divide-cyan-500/20 overflow-x-auto scrollbar-thin scrollbar-thumb-cyan-500/30 scrollbar-track-black/50">
                       {timeline.phases.map((phase, phaseIdx) => {
                         const status = getPhaseStatus(phase)
                         const style = getPhaseStyle(phase)
@@ -458,12 +522,13 @@ export const GanttView = memo(function GanttView({
                         )
                         const displayWidth = Math.max(widthPercent, 0.5)
 
+                        const styles = getProgramStyles(timeline.program)
                         let barColor = ""
+
                         if (isActive) {
-                          barColor =
-                            "bg-gradient-to-r from-[#b026ff] to-[#c084fc]"
+                          barColor = styles.gradient
                         } else if (isPast) {
-                          barColor = "bg-white/10"
+                          barColor = "bg-white/5"
                         } else {
                           barColor = "bg-white/5"
                         }
@@ -471,19 +536,18 @@ export const GanttView = memo(function GanttView({
                         return (
                           <div
                             key={phaseIdx}
-                            className="relative h-16 flex items-center hover:bg-[#1A1528]/30 transition-all duration-200 bg-[#0A0416]/40"
+                            className="relative h-16 flex items-center hover:bg-white/5 transition-all duration-200 bg-black/20"
                           >
                             {/* Swimlane Label */}
-                            <div className="w-72 flex-shrink-0 border-r border-white/5 bg-[#1A1528]/80 px-4 py-2 h-full flex items-center sticky left-0 z-10">
+                            <div className="w-72 flex-shrink-0 border-r border-white/5 bg-black/60 px-4 py-2 h-full flex items-center sticky left-0 z-10">
                               <div className="flex items-center gap-3 w-full">
                                 <div
-                                  className={`w-3 h-10 rounded-full flex-shrink-0 ${
-                                    isActive
-                                      ? "bg-[#b026ff]"
-                                      : isPast
-                                        ? "bg-white/20"
-                                        : "bg-white/10"
-                                  }`}
+                                  className={`w-3 h-10 rounded-full flex-shrink-0 ${isActive
+                                    ? styles.dot
+                                    : isPast
+                                      ? "bg-white/10"
+                                      : "bg-white/5"
+                                    }`}
                                 ></div>
                                 <div className="flex-1 min-w-0">
                                   <div className="font-semibold text-xs md:text-sm text-white leading-tight flex items-center gap-2">
@@ -491,11 +555,11 @@ export const GanttView = memo(function GanttView({
                                       {phase.name}
                                     </span>
                                     {isActive && (
-                                      <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse flex-shrink-0"></span>
+                                      <span className={`w-2 h-2 rounded-full animate-pulse flex-shrink-0 ${styles.dot}`}></span>
                                     )}
                                   </div>
                                   <div className="text-[10px] md:text-xs text-white/50 mt-1 flex items-center gap-1.5">
-                                    <Clock className="w-3 h-3 text-[#b026ff]/60" />
+                                    <Clock className="w-3 h-3 text-cyan-500/60" />
                                     <span className="font-mono">
                                       {formatDate(new Date(phase.start_date))} -{" "}
                                       {formatDate(new Date(phase.end_date))}
@@ -507,7 +571,7 @@ export const GanttView = memo(function GanttView({
 
                             {/* Timeline Bar Area */}
                             <div
-                              className="flex-1 relative h-full bg-[#0A0416]/30"
+                              className="flex-1 relative h-full bg-black/10"
                               style={{
                                 minWidth: `${dateRange.totalDays * 2}px`,
                               }}
@@ -526,11 +590,10 @@ export const GanttView = memo(function GanttView({
                                     }}
                                   >
                                     <div
-                                      className={`absolute top-0 bottom-0 w-full ${
-                                        isEven
-                                          ? "bg-[#1A1528]/15"
-                                          : "bg-[#0A0416]/10"
-                                      } border-r border-[#b026ff]/10`}
+                                      className={`absolute top-0 bottom-0 w-full ${isEven
+                                        ? "bg-white/5"
+                                        : "bg-black/10"
+                                        } border-r border-cyan-500/10`}
                                     />
                                   </div>
                                 )
@@ -545,7 +608,7 @@ export const GanttView = memo(function GanttView({
                                     left: `${marker.position}%`,
                                   }}
                                 >
-                                  <div className="absolute top-0 bottom-0 w-px bg-[#b026ff]/15" />
+                                  <div className="absolute top-0 bottom-0 w-px bg-cyan-500/15" />
                                 </div>
                               ))}
 
@@ -553,13 +616,12 @@ export const GanttView = memo(function GanttView({
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <div
-                                    className={`absolute top-2 bottom-2 rounded-lg flex items-center justify-center px-2 text-[9px] md:text-[10px] font-semibold text-white transition-all duration-200 cursor-pointer border ${
-                                      isActive
-                                        ? `${barColor} border-[#b026ff]/30 z-10`
-                                        : isPast
-                                          ? `${barColor} border-white/10 hover:border-white/20`
-                                          : `${barColor} border-white/5 hover:border-white/10`
-                                    }`}
+                                    className={`absolute top-2 bottom-2 rounded-lg flex items-center justify-center px-2 text-[9px] md:text-[10px] font-semibold text-white transition-all duration-200 cursor-pointer border shadow-lg ${isActive
+                                      ? `${barColor} ${styles.border} z-10 ${styles.shadow}`
+                                      : isPast
+                                        ? `${barColor} border-white/5 hover:border-white/10 grayscale opacity-40 hover:opacity-100 transition-opacity`
+                                        : `${barColor} border-white/5 hover:border-white/10 opacity-70 hover:opacity-100`
+                                      }`}
                                     style={{
                                       left: style.left,
                                       width: `${displayWidth}%`,
@@ -573,7 +635,7 @@ export const GanttView = memo(function GanttView({
                                   </div>
                                 </TooltipTrigger>
                                 <TooltipContent
-                                  className="max-w-sm bg-[#1A1528] border border-white/10 text-white p-4 z-50 shadow-xl backdrop-blur-sm"
+                                  className="max-w-sm bg-black border border-white/10 text-white p-4 z-50 shadow-xl backdrop-blur-sm"
                                   side="top"
                                 >
                                   <div className="space-y-3">
@@ -585,7 +647,7 @@ export const GanttView = memo(function GanttView({
                                         </span>
                                       )}
                                     </div>
-                                    <div className="text-xs text-white/60 font-mono bg-[#0A0416]/40 px-3 py-2 rounded border border-white/5">
+                                    <div className="text-xs text-white/60 font-mono bg-black/40 px-3 py-2 rounded border border-white/5">
                                       {formatDate(new Date(phase.start_date))} -{" "}
                                       {formatDate(new Date(phase.end_date))}
                                     </div>
@@ -608,7 +670,7 @@ export const GanttView = memo(function GanttView({
                 {/* Phase details */}
                 <div className="px-4 md:px-6 pb-4 md:pb-6">
                   <details className="group">
-                    <summary className="cursor-pointer text-sm font-semibold text-white/80 hover:text-white transition-all duration-200 mb-4 py-3 px-4 rounded-lg hover:bg-[#1A1528]/60 border border-white/5 hover:border-white/10 inline-flex items-center gap-2 bg-[#1A1528]/40">
+                    <summary className="cursor-pointer text-sm font-semibold text-white/80 hover:text-white transition-all duration-200 mb-4 py-3 px-4 rounded-lg hover:bg-white/5 border border-white/5 hover:border-white/10 inline-flex items-center gap-2 bg-black/40">
                       <ChevronDown className="w-4 h-4 text-white/40 group-open:rotate-180 transition-transform duration-200" />
                       <span>View Detailed Phase Information</span>
                       <span className="ml-2 px-2 py-0.5 bg-white/5 text-white/60 text-xs rounded border border-white/5 font-semibold">
@@ -623,21 +685,18 @@ export const GanttView = memo(function GanttView({
                         return (
                           <div
                             key={phaseIdx}
-                            className={`p-4 md:p-5 rounded-lg border transition-all duration-200 hover:bg-[#1A1528]/60 ${
-                              isActive
-                                ? "bg-[#1A1528] border-white/10 hover:border-white/20"
-                                : isPast
-                                  ? "bg-[#1A1528]/40 border-white/5 hover:border-white/10"
-                                  : "bg-[#1A1528]/40 border-white/5 hover:border-white/10"
-                            }`}
+                            className={`p-4 md:p-5 rounded-lg border transition-all duration-200 hover:bg-white/5 group/card ${isActive
+                              ? `bg-black ${getProgramStyles(timeline.program).border}`
+                              : "bg-black/20 border-white/5 hover:border-white/10"
+                              }`}
                           >
                             <div className="flex items-start justify-between mb-3">
                               <div className="font-semibold text-white text-sm flex-1 pr-2">
                                 {phase.name}
                               </div>
                               {isActive && (
-                                <div className="flex items-center gap-1.5 px-2 py-1 bg-green-500/10 text-green-400 text-xs rounded border border-green-500/20 flex-shrink-0">
-                                  <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
+                                <div className={`flex items-center gap-1.5 px-2 py-1 text-xs rounded border flex-shrink-0 ${getProgramStyles(timeline.program).bg} ${getProgramStyles(timeline.program).text} ${getProgramStyles(timeline.program).border}`}>
+                                  <div className={`w-1.5 h-1.5 rounded-full animate-pulse ${getProgramStyles(timeline.program).dot}`}></div>
                                   <span>Active</span>
                                 </div>
                               )}
@@ -648,7 +707,7 @@ export const GanttView = memo(function GanttView({
                                 <Circle className="w-4 h-4 text-white/30 flex-shrink-0" />
                               )}
                             </div>
-                            <div className="flex items-center gap-2 text-white/50 text-xs mb-3 font-mono bg-[#0A0416]/40 px-3 py-1.5 rounded border border-white/5">
+                            <div className="flex items-center gap-2 text-white/50 text-xs mb-3 font-mono bg-black/40 px-3 py-1.5 rounded border border-white/5">
                               <Calendar className="w-3.5 h-3.5 text-white/30" />
                               <span>
                                 {formatDate(new Date(phase.start_date))} -{" "}
@@ -656,7 +715,7 @@ export const GanttView = memo(function GanttView({
                               </span>
                             </div>
                             {phase.description && (
-                              <div className="text-white/50 text-xs leading-relaxed bg-[#0A0416]/40 p-3 rounded border border-white/10">
+                              <div className="text-white/50 text-xs leading-relaxed bg-black/40 p-3 rounded border border-white/10">
                                 {phase.description}
                               </div>
                             )}
@@ -666,7 +725,7 @@ export const GanttView = memo(function GanttView({
                     </div>
                   </details>
                 </div>
-              </div>
+              </motion.div>
             )
           })}
         </div>

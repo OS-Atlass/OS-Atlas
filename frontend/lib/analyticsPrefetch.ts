@@ -262,7 +262,7 @@ export const prefetchAllAnalytics = async (token: string): Promise<void> => {
             prefetchAnalytics(token, program)
               .then(resolve)
               .catch(() => resolve())
-          }, index * 500) // 500ms delay between each program
+          }, index * 2000) // 2000ms delay between each program
         })
     )
 

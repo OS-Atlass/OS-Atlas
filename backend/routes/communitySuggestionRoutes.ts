@@ -195,6 +195,10 @@ router.patch("/:id/status", adminMiddleware, async (req: Request, res: Response)
           organization.image_url = finalValue;
           break;
 
+        case "update_github_link":
+          organization.github_url = finalValue;
+          break;
+
         case "add_other":
           // No automatic update for "other", just mark as approved
           break;

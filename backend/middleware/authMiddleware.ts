@@ -42,7 +42,7 @@ export const authMiddleware = async (
   const token = authHeader.split(" ")[1];
 
   // Check cache first to avoid repeated JWT verifications
-  const tokenKey = token.substring(0, 32); // Use first 32 chars as key
+  const tokenKey = token; // Use full token as key to prevent collisions with identical headers
   const cached = tokenCache.get(tokenKey);
   const now = Date.now();
 
@@ -134,7 +134,7 @@ export const verifyToken = (req: Request, res: Response, next: NextFunction): vo
   const token = authHeader.split(" ")[1];
 
   // Check cache first
-  const tokenKey = token.substring(0, 32);
+  const tokenKey = token;
   const cached = tokenCache.get(tokenKey);
   const now = Date.now();
 

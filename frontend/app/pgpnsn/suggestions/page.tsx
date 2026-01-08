@@ -30,6 +30,7 @@ import {
   Link as LinkIcon,
   FileText,
   Settings,
+  Github,
 } from "lucide-react"
 import { AdminSidebar } from "@/components/admin/AdminSidebar"
 
@@ -38,12 +39,13 @@ interface Suggestion {
   organization: string
   organizationName: string
   suggestionType:
-    | "add_technology"
-    | "add_mentor_link"
-    | "add_community_chat"
-    | "update_description"
-    | "add_logo"
-    | "add_other"
+  | "add_technology"
+  | "add_mentor_link"
+  | "add_community_chat"
+  | "update_description"
+  | "add_logo"
+  | "update_github_link"
+  | "add_other"
   suggestedValue: string
   additionalInfo?: string
   links?: { url: string; label: string }[]
@@ -189,10 +191,10 @@ export default function AdminSuggestionsPage() {
         ...suggestion,
         submittedBy: suggestion.submittedBy
           ? {
-              username: suggestion.submittedBy.username,
-              avatar: suggestion.submittedBy.avatar,
-              _id: suggestion.submittedBy._id,
-            }
+            username: suggestion.submittedBy.username,
+            avatar: suggestion.submittedBy.avatar,
+            _id: suggestion.submittedBy._id,
+          }
           : undefined,
       }))
       setSuggestions(allSuggestions)
@@ -274,6 +276,8 @@ export default function AdminSuggestionsPage() {
         return <FileText className="w-4 h-4 text-orange-400" />
       case "add_logo":
         return <Edit className="w-4 h-4 text-yellow-400" />
+      case "update_github_link":
+        return <Github className="w-4 h-4 text-white" />
       default:
         return <Edit className="w-4 h-4 text-gray-400" />
     }
@@ -329,11 +333,10 @@ export default function AdminSuggestionsPage() {
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${
-                    activeTab === tab
-                      ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
-                      : "text-white/50 hover:text-white/80 hover:bg-white/5"
-                  }`}
+                  className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${activeTab === tab
+                    ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
+                    : "text-white/50 hover:text-white/80 hover:bg-white/5"
+                    }`}
                 >
                   {tab.charAt(0).toUpperCase() + tab.slice(1)}
                   {activeTab === tab && (
@@ -401,11 +404,10 @@ export default function AdminSuggestionsPage() {
                                   {activeTab !== "pending" && (
                                     <Badge
                                       variant="outline"
-                                      className={`ml-auto border ${
-                                        activeTab === "approved"
-                                          ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
-                                          : "bg-rose-500/20 text-rose-300 border-rose-500/30"
-                                      }`}
+                                      className={`ml-auto border ${activeTab === "approved"
+                                        ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+                                        : "bg-rose-500/20 text-rose-300 border-rose-500/30"
+                                        }`}
                                     >
                                       {activeTab === "approved" ? (
                                         <Check className="w-3 h-3 mr-1" />
@@ -536,7 +538,7 @@ export default function AdminSuggestionsPage() {
                       Suggested Value
                     </label>
                     {selectedSuggestion?.suggestionType ===
-                    "update_description" ? (
+                      "update_description" ? (
                       <Textarea
                         value={editForm.suggestedValue}
                         onChange={(e) =>

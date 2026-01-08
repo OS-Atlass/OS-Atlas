@@ -331,17 +331,17 @@ const preFetchAllOrganizations = async (): Promise<void> => {
         organizations: response.organizations,
         filterOptions: response.filters
           ? {
-              programs: response.filters.programs || [],
-              years: response.filters.years || [],
-              categories: response.filters.categories || [],
-              technologies: response.filters.technologies || [],
-              topics: response.filters.topics || [],
-              contribution_types: response.filters.contribution_types || [],
-              difficulties: response.filters.difficulties || [],
-              eligibility: response.filters.eligibility || [],
-              communication_channels:
-                response.filters.communication_channels || [],
-            }
+            programs: response.filters.programs || [],
+            years: response.filters.years || [],
+            categories: response.filters.categories || [],
+            technologies: response.filters.technologies || [],
+            topics: response.filters.topics || [],
+            contribution_types: response.filters.contribution_types || [],
+            difficulties: response.filters.difficulties || [],
+            eligibility: response.filters.eligibility || [],
+            communication_channels:
+              response.filters.communication_channels || [],
+          }
           : undefined,
         timestamp: Date.now(),
       }
@@ -779,18 +779,18 @@ function OrganizationsPageContent() {
               totalResults: response.pagination.total,
               filterOptions: response.filters
                 ? {
-                    programs: response.filters.programs || [],
-                    years: response.filters.years || [],
-                    categories: response.filters.categories || [],
-                    technologies: response.filters.technologies || [],
-                    topics: response.filters.topics || [],
-                    contribution_types:
-                      response.filters.contribution_types || [],
-                    difficulties: response.filters.difficulties || [],
-                    eligibility: response.filters.eligibility || [],
-                    communication_channels:
-                      response.filters.communication_channels || [],
-                  }
+                  programs: response.filters.programs || [],
+                  years: response.filters.years || [],
+                  categories: response.filters.categories || [],
+                  technologies: response.filters.technologies || [],
+                  topics: response.filters.topics || [],
+                  contribution_types:
+                    response.filters.contribution_types || [],
+                  difficulties: response.filters.difficulties || [],
+                  eligibility: response.filters.eligibility || [],
+                  communication_channels:
+                    response.filters.communication_channels || [],
+                }
                 : undefined,
               timestamp: Date.now(),
             }
@@ -1147,18 +1147,18 @@ function OrganizationsPageContent() {
                 totalResults: response.pagination.total,
                 filterOptions: response.filters
                   ? {
-                      programs: response.filters.programs || [],
-                      years: response.filters.years || [],
-                      categories: response.filters.categories || [],
-                      technologies: response.filters.technologies || [],
-                      topics: response.filters.topics || [],
-                      contribution_types:
-                        response.filters.contribution_types || [],
-                      difficulties: response.filters.difficulties || [],
-                      eligibility: response.filters.eligibility || [],
-                      communication_channels:
-                        response.filters.communication_channels || [],
-                    }
+                    programs: response.filters.programs || [],
+                    years: response.filters.years || [],
+                    categories: response.filters.categories || [],
+                    technologies: response.filters.technologies || [],
+                    topics: response.filters.topics || [],
+                    contribution_types:
+                      response.filters.contribution_types || [],
+                    difficulties: response.filters.difficulties || [],
+                    eligibility: response.filters.eligibility || [],
+                    communication_channels:
+                      response.filters.communication_channels || [],
+                  }
                   : undefined,
                 timestamp: Date.now(),
               }
@@ -1298,17 +1298,17 @@ function OrganizationsPageContent() {
           totalResults: response.pagination.total,
           filterOptions: response.filters
             ? {
-                programs: response.filters.programs || [],
-                years: response.filters.years || [],
-                categories: response.filters.categories || [],
-                technologies: response.filters.technologies || [],
-                topics: response.filters.topics || [],
-                contribution_types: response.filters.contribution_types || [],
-                difficulties: response.filters.difficulties || [],
-                eligibility: response.filters.eligibility || [],
-                communication_channels:
-                  response.filters.communication_channels || [],
-              }
+              programs: response.filters.programs || [],
+              years: response.filters.years || [],
+              categories: response.filters.categories || [],
+              technologies: response.filters.technologies || [],
+              topics: response.filters.topics || [],
+              contribution_types: response.filters.contribution_types || [],
+              difficulties: response.filters.difficulties || [],
+              eligibility: response.filters.eligibility || [],
+              communication_channels:
+                response.filters.communication_channels || [],
+            }
             : undefined,
           timestamp: Date.now(),
         }
@@ -1548,18 +1548,18 @@ function OrganizationsPageContent() {
                   totalResults: response.pagination.total,
                   filterOptions: response.filters
                     ? {
-                        programs: response.filters.programs || [],
-                        years: response.filters.years || [],
-                        categories: response.filters.categories || [],
-                        technologies: response.filters.technologies || [],
-                        topics: response.filters.topics || [],
-                        contribution_types:
-                          response.filters.contribution_types || [],
-                        difficulties: response.filters.difficulties || [],
-                        eligibility: response.filters.eligibility || [],
-                        communication_channels:
-                          response.filters.communication_channels || [],
-                      }
+                      programs: response.filters.programs || [],
+                      years: response.filters.years || [],
+                      categories: response.filters.categories || [],
+                      technologies: response.filters.technologies || [],
+                      topics: response.filters.topics || [],
+                      contribution_types:
+                        response.filters.contribution_types || [],
+                      difficulties: response.filters.difficulties || [],
+                      eligibility: response.filters.eligibility || [],
+                      communication_channels:
+                        response.filters.communication_channels || [],
+                    }
                     : undefined,
                   timestamp: Date.now(),
                 }
@@ -1833,9 +1833,8 @@ function OrganizationsPageContent() {
             alt={program}
             width={18}
             height={18}
-            className={`w-4 h-4 object-contain ${
-              program === "LFX" ? "brightness-0 invert" : ""
-            }`}
+            className={`w-4 h-4 object-contain ${program === "LFX" ? "brightness-0 invert" : ""
+              }`}
             priority
             quality={75}
             loading="eager"
@@ -1863,9 +1862,8 @@ function OrganizationsPageContent() {
             {selectedPrograms.length > 0 ? (
               <>
                 <h1
-                  className={`text-3xl font-bold mb-2 transition-opacity ${
-                    loading && !initialLoad ? "opacity-70" : ""
-                  }`}
+                  className={`text-3xl font-bold mb-2 transition-opacity ${loading && !initialLoad ? "opacity-70" : ""
+                    }`}
                 >
                   <span className="bg-gradient-to-r from-white via-[#B899D6] to-white bg-clip-text text-transparent">
                     {selectedPrograms[0]} Organizations
@@ -1877,9 +1875,8 @@ function OrganizationsPageContent() {
                   </span>
                 </h1>
                 <p
-                  className={`text-white/70 text-base mb-6 transition-opacity ${
-                    loading && !initialLoad ? "opacity-60" : ""
-                  }`}
+                  className={`text-white/70 text-base mb-6 transition-opacity ${loading && !initialLoad ? "opacity-60" : ""
+                    }`}
                 >
                   Discover and explore organizations participating in{" "}
                   {selectedPrograms[0]}
@@ -1927,6 +1924,7 @@ function OrganizationsPageContent() {
               onCommunicationChannelToggle={handleCommunicationChannelToggle}
               onMinScoreChange={handleMinScoreChange}
               onClearAll={handleClearAll}
+              totalResults={totalResults}
             />
           </div>
         </div>
@@ -1948,19 +1946,17 @@ function OrganizationsPageContent() {
       <div className="sticky top-0 z-50 w-full">
         <div className="w-full max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div
-            className={`transition-all duration-300 ${
-              isScrolled
-                ? "flex flex-col lg:flex-row gap-6 lg:gap-8 items-start"
-                : "flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4"
-            }`}
+            className={`transition-all duration-300 ${isScrolled
+              ? "flex flex-col lg:flex-row gap-6 lg:gap-8 items-start"
+              : "flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4"
+              }`}
           >
             {/* Search Bar - Matches sidebar width when scrolled on large screens */}
             <div
-              className={`transition-all duration-300 ${
-                isScrolled
-                  ? "w-full lg:w-72 xl:w-80 flex-shrink-0"
-                  : "flex-1 w-full min-w-0"
-              }`}
+              className={`transition-all duration-300 ${isScrolled
+                ? "w-full lg:w-72 xl:w-80 flex-shrink-0"
+                : "flex-1 w-full min-w-0"
+                }`}
             >
               <div className="relative">
                 <input
@@ -2017,9 +2013,8 @@ function OrganizationsPageContent() {
                   </div>
                 ) : (
                   <div
-                    className={`px-4 sm:px-5 py-2.5 sm:py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white text-xs sm:text-sm font-semibold whitespace-nowrap shadow-lg transition-opacity flex-shrink-0 ${
-                      loading && !initialLoad ? "opacity-50" : ""
-                    }`}
+                    className={`px-4 sm:px-5 py-2.5 sm:py-3 bg-[#533F67]/50 border border-[#8A6FA0]/30 rounded-xl text-white text-xs sm:text-sm font-semibold whitespace-nowrap shadow-lg transition-opacity flex-shrink-0 ${loading && !initialLoad ? "opacity-50" : ""
+                      }`}
                   >
                     {loading && !initialLoad ? (
                       <div className="flex items-center gap-2">
@@ -2058,6 +2053,7 @@ function OrganizationsPageContent() {
                 selectedCommunicationChannels={selectedCommunicationChannels}
                 minScore={minScore}
                 isProgramFromURL={isProgramFromURL}
+                totalResults={totalResults}
                 {...handlers}
               />
               <CompareOrganizations

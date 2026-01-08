@@ -6,21 +6,18 @@ import {
   GitPullRequest,
   AlertCircle,
   CheckCircle2,
-  Clock,
-  ExternalLink,
   RefreshCw,
   Activity,
   BarChart3,
   Search,
-  X,
-  Calendar,
-  Mail,
-  Heart,
-  MessageSquare,
-  XCircle,
-  Award,
+
   UserPlus,
+  Loader2,
+  ExternalLink,
+  Clock,
 } from "lucide-react"
+import { motion } from "framer-motion"
+import { Button } from "@/components/ui/button"
 import {
   BarChart,
   Bar,
@@ -29,24 +26,18 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  Area,
-  AreaChart,
+
 } from "recharts"
 import {
   fetchProgramAnalytics,
   type ProgramPR,
   type ProgramIssue,
   type ProgramAnalyticsResponse,
-  fetchUserActivities,
-  type UserActivity,
 } from "@/lib/api"
 import {
   getCachedAnalytics,
   saveAnalyticsCache,
-  getCachedUserActivities,
-  saveUserActivitiesCache,
   loadAnalyticsCache,
-  loadUserActivitiesCache,
 } from "@/lib/analyticsPrefetch"
 import { useAuth } from "@/contexts/AuthContext"
 import { DistributionPieChart } from "@/components/DistributionPieChart"
@@ -97,9 +88,7 @@ export default function AnalyticsPage() {
   const [activeIssueTab, setActiveIssueTab] = useState<
     "open" | "closed" | "assigned"
   >("open")
-  const [activityChartType, setActivityChartType] = useState<"bar" | "area">(
-    "area"
-  )
+
   const [pieChartType, setPieChartType] = useState<"prs" | "issues">("prs")
   const [programAnalytics, setProgramAnalytics] =
     useState<ProgramAnalyticsResponse | null>(null)
@@ -108,17 +97,10 @@ export default function AnalyticsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
-  const [recentActivities, setRecentActivities] = useState<UserActivity[]>([])
-  const [loadingActivities, setLoadingActivities] = useState(false)
+
   const [searchQuery, setSearchQuery] = useState("")
   const [isSearchOpen, setIsSearchOpen] = useState(false)
-  const [dateFilter, setDateFilter] = useState<
-    "all" | "year" | "month" | "date"
-  >("all")
-  const [isDateFilterOpen, setIsDateFilterOpen] = useState(false)
-  const [selectedYear, setSelectedYear] = useState<string>("")
-  const [selectedMonth, setSelectedMonth] = useState<string>("")
-  const [selectedDate, setSelectedDate] = useState<string>("")
+
 
   const loadData = useCallback(
     async (showRefreshing = false, programToLoad?: Program) => {
@@ -236,6 +218,8 @@ export default function AnalyticsPage() {
 
   // Sync selectedProgram with URL params and load data
   useEffect(() => {
+    if (!token) return
+
     const programParam = searchParams.get("program")?.toLowerCase()
     let programFromUrl: Program = "GSoC"
     if (programParam === "gsoc") programFromUrl = "GSoC"
@@ -243,175 +227,21 @@ export default function AnalyticsPage() {
     else if (programParam === "sob") programFromUrl = "SoB"
     else if (programParam === "esoc") programFromUrl = "ESoC"
 
-    // Only update if URL param exists and is different from current state
-    if (programParam && programFromUrl !== selectedProgram) {
-      // Clear old data immediately to prevent showing stale data
+    // Case 1: URL mismatch -> Update State & Fetch
+    if (programFromUrl !== selectedProgram) {
       setProgramAnalytics(null)
       setSelectedProgram(programFromUrl)
-      // Load new data with the new program
-      if (token) {
-        loadData(false, programFromUrl)
-      }
-    } else if (!programParam && selectedProgram !== "GSoC") {
-      // If no program param, default to GSoC
-      setProgramAnalytics(null)
-      setSelectedProgram("GSoC")
-      if (token) {
-        loadData(false, "GSoC")
-      }
+      loadData(false, programFromUrl)
+    }
+    // Case 2: URL matched but no data loaded yet (syncs with initial loading state)
+    // This handles the "token loaded late" or "initial mount" case
+    else if (!programAnalytics && !error) {
+      loadData(false, selectedProgram)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams, token])
+  }, [searchParams, token, selectedProgram]) // Re-run when these change
 
-  // Initial load when component mounts
-  useEffect(() => {
-    if (token && selectedProgram) {
-      loadData()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
-  const loadingActivitiesRef = useRef(false)
-  const hasLoadedRef = useRef(false)
-
-  const loadActivities = useCallback(async () => {
-    if (!token) return
-    if (loadingActivitiesRef.current) return // Prevent duplicate calls
-    if (hasLoadedRef.current) return // Already loaded, don't reload
-
-    try {
-      loadingActivitiesRef.current = true
-      setLoadingActivities(true)
-
-      // Try to load from cache first
-      const cachedActivities = getCachedUserActivities()
-      if (cachedActivities) {
-        console.log("📊 Loading user activities from cache")
-        setRecentActivities(cachedActivities)
-        hasLoadedRef.current = true
-        setLoadingActivities(false)
-
-        // Start background refresh if cache is getting stale
-        const cacheAge =
-          Date.now() - (loadUserActivitiesCache()?.timestamp || 0)
-        if (cacheAge > 5 * 60 * 1000) {
-          // 5 minutes
-          console.log("🔄 Background refreshing user activities")
-          fetchUserActivities(token, 50)
-            .then(async (data) => {
-              const activities = data.activities || []
-
-              // Enhance activities with organization names for old format activities
-              const enhancedActivities = await Promise.all(
-                activities.map(async (activity) => {
-                  // Check if this is a wishlist activity with an organization ID
-                  if (
-                    (activity.action === "wishlist_add" ||
-                      activity.action === "wishlist_remove") &&
-                    activity.details &&
-                    activity.details.includes("organization")
-                  ) {
-                    // Check if details contains an ObjectId (24 hex characters)
-                    const orgIdMatch = activity.details.match(
-                      /organization\s+([a-f0-9]{24})(\s|$)/i
-                    )
-                    if (orgIdMatch) {
-                      const orgId = orgIdMatch[1]
-                      try {
-                        const { fetchOrganizationNameById } = await import(
-                          "@/lib/api"
-                        )
-                        const orgData = await fetchOrganizationNameById(orgId)
-                        // Update details with organization name
-                        return {
-                          ...activity,
-                          details: activity.details.replace(
-                            `organization ${orgId}`,
-                            `organization ${orgData.name}`
-                          ),
-                        }
-                      } catch (err) {
-                        console.warn(
-                          `Failed to fetch organization name for ${orgId}:`,
-                          err
-                        )
-                        // Return activity as-is if fetch fails
-                        return activity
-                      }
-                    }
-                  }
-                  return activity
-                })
-              )
-
-              saveUserActivitiesCache(enhancedActivities)
-              setRecentActivities(enhancedActivities)
-            })
-            .catch((err) =>
-              console.warn("Background activities refresh failed:", err)
-            )
-        }
-        return
-      }
-
-      const data = await fetchUserActivities(token, 50)
-      const activities = data.activities || []
-
-      // Enhance activities with organization names for old format activities
-      const enhancedActivities = await Promise.all(
-        activities.map(async (activity) => {
-          // Check if this is a wishlist activity with an organization ID
-          if (
-            (activity.action === "wishlist_add" ||
-              activity.action === "wishlist_remove") &&
-            activity.details &&
-            activity.details.includes("organization")
-          ) {
-            // Check if details contains an ObjectId (24 hex characters)
-            const orgIdMatch = activity.details.match(
-              /organization\s+([a-f0-9]{24})(\s|$)/i
-            )
-            if (orgIdMatch) {
-              const orgId = orgIdMatch[1]
-              try {
-                const { fetchOrganizationNameById } = await import("@/lib/api")
-                const orgData = await fetchOrganizationNameById(orgId)
-                // Update details with organization name
-                return {
-                  ...activity,
-                  details: activity.details.replace(
-                    `organization ${orgId}`,
-                    `organization ${orgData.name}`
-                  ),
-                }
-              } catch (err) {
-                console.warn(
-                  `Failed to fetch organization name for ${orgId}:`,
-                  err
-                )
-                // Return activity as-is if fetch fails
-                return activity
-              }
-            }
-          }
-          return activity
-        })
-      )
-
-      // Save to cache
-      saveUserActivitiesCache(enhancedActivities)
-
-      setRecentActivities(enhancedActivities)
-      hasLoadedRef.current = true
-    } catch (err: unknown) {
-      console.error("Error loading activities:", err)
-      // Set empty array on error to prevent UI issues
-      setRecentActivities([])
-    } finally {
-      setLoadingActivities(false)
-      loadingActivitiesRef.current = false
-    }
-  }, [token])
 
   useEffect(() => {
     setActiveMainTab("prs")
@@ -419,14 +249,9 @@ export default function AnalyticsPage() {
     setActiveIssueTab("open")
   }, [selectedProgram])
 
-  // Load activities only once when token becomes available
-  useEffect(() => {
-    if (token && !hasLoadedRef.current && !loadingActivitiesRef.current) {
-      loadActivities()
-    }
-    // Only check token, don't re-run if already loaded
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token])
+
+
+
 
   const getTimeAgo = (dateString: string) => {
     const date = new Date(dateString)
@@ -443,105 +268,6 @@ export default function AnalyticsPage() {
       month: "short",
       day: "numeric",
     })
-  }
-
-  // Helper to get activity icon and color
-  const getActivityIcon = (action: string) => {
-    switch (action) {
-      case "project_submitted":
-        return { Icon: Award, color: CHART_COLORS.prs }
-      case "alert_created":
-        return { Icon: Mail, color: CHART_COLORS.issues }
-      case "wishlist_add":
-        return { Icon: Heart, color: "#E91E63" }
-      case "suggestion_created":
-        return { Icon: MessageSquare, color: "#22c55e" }
-      case "issue_opened":
-      case "issue_reopened":
-        return { Icon: AlertCircle, color: COLORS.open }
-      case "issue_closed":
-        return { Icon: XCircle, color: COLORS.closed }
-      case "pr_opened":
-        return { Icon: GitPullRequest, color: COLORS.open }
-      case "pr_merged":
-        return { Icon: CheckCircle2, color: COLORS.merged }
-      case "pr_closed":
-        return { Icon: XCircle, color: COLORS.closed }
-      case "pr_commented":
-        return { Icon: MessageSquare, color: CHART_COLORS.prs }
-      case "login":
-      case "signup":
-        return { Icon: UserPlus, color: "#22c55e" }
-      default:
-        return { Icon: Activity, color: "#64748b" }
-    }
-  }
-
-  // Helper to format activity message
-  const formatActivityMessage = (activity: UserActivity) => {
-    const { action, details } = activity
-
-    // If details exist, use it (it may contain organization name or other info)
-    if (details) {
-      // For wishlist activities, check if details contains organization ID (for backward compatibility)
-      if (
-        (action === "wishlist_add" || action === "wishlist_remove") &&
-        details.includes("organization")
-      ) {
-        // Check if it's an ObjectId (24 hex characters) - if so, it's an old format
-        // Pattern: "Added organization <id>" where id is 24 hex chars
-        const orgIdMatch = details.match(/organization\s+([a-f0-9]{24})(\s|$)/i)
-        if (orgIdMatch) {
-          // Old format with just ID - return generic message
-          return action === "wishlist_add"
-            ? "Added an organization to wishlist"
-            : "Removed an organization from wishlist"
-        }
-        // New format with organization name - return as is
-        // Format: "Added organization <OrgName> to wishlist"
-        return details
-      }
-      return details
-    }
-
-    switch (action) {
-      case "project_submitted":
-        return "Submitted a project to showcase"
-      case "alert_created":
-        return "Created an email alert"
-      case "wishlist_add":
-        return "Added an organization to wishlist"
-      case "wishlist_remove":
-        return "Removed an organization from wishlist"
-      case "alert_deleted":
-        return "Deleted an email alert"
-      case "suggestion_created":
-        return "Created a community suggestion"
-      case "profile_updated":
-        return "Updated profile"
-      case "issue_opened":
-        return "Opened an issue"
-      case "issue_reopened":
-        return "Reopened an issue"
-      case "issue_closed":
-        return "Closed an issue"
-      case "pr_opened":
-        return "Opened a pull request"
-      case "pr_merged":
-        return "Merged a pull request"
-      case "pr_closed":
-        return "Closed a pull request"
-      case "pr_commented":
-        return "Commented on a pull request"
-      case "login":
-        return "Logged in"
-      case "signup":
-        return "Signed up"
-      default:
-        return action
-          .replace(/_/g, " ")
-          .replace(/\b\w/g, (l) => l.toUpperCase())
-    }
   }
 
   // Calculate statistics with percentages
@@ -565,6 +291,9 @@ export default function AnalyticsPage() {
         issueDistribution: [],
         orgBreakdown: [],
         activityByMonth: [],
+        activeOrgs30d: 0,
+        activeOrgsChange: 0,
+        assignedIssuesChange: 0,
       }
     }
 
@@ -641,8 +370,8 @@ export default function AnalyticsPage() {
     const dailyMergedPRChange =
       mergedPRsYesterday > 0
         ? Math.round(
-            ((mergedPRsToday - mergedPRsYesterday) / mergedPRsYesterday) * 100
-          )
+          ((mergedPRsToday - mergedPRsYesterday) / mergedPRsYesterday) * 100
+        )
         : mergedPRsToday > 0
           ? 100
           : 0
@@ -758,18 +487,59 @@ export default function AnalyticsPage() {
       monthMap.get(monthKey)!.issues++
     })
 
-    const activityByMonth = Array.from(monthMap.entries())
-      .sort((a, b) => a[0].localeCompare(b[0])) // Sort by YYYY-MM string chronologically
-      .map(([month, data]) => ({
-        month: new Date(month + "-01").toLocaleDateString("en-US", {
-          month: "short",
-        }),
-        prs: data.prs,
-        issues: data.issues,
-        count: data.prs + data.issues,
-        value: data.prs + data.issues,
-      }))
-      .slice(-12) // Last 12 months
+    // Activity by month - Calculate last 12 months (Yearly)
+    const activityByMonth = []
+    const todayDate = new Date()
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(todayDate.getFullYear(), todayDate.getMonth() - i, 1)
+      const monthKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`
+      const monthLabel = d.toLocaleDateString("en-US", { month: "short" })
+
+      const prsCount = monthMap.get(monthKey)?.prs || 0
+      const issuesCount = monthMap.get(monthKey)?.issues || 0
+
+      activityByMonth.push({
+        month: monthLabel,
+        prs: prsCount,
+        issues: issuesCount,
+        count: prsCount + issuesCount,
+        value: prsCount + issuesCount, // For the main area
+      })
+    }
+
+    // Assigned Issues Change
+    const assignedIssuesToday = programAnalytics.issues.assignedOpen.filter(
+      (issue) => isToday(issue.updatedAt) || isToday(issue.createdAt)
+    ).length
+    const assignedIssuesYesterday = programAnalytics.issues.assignedOpen.filter(
+      (issue) => isYesterday(issue.updatedAt) || isYesterday(issue.createdAt)
+    ).length
+    const assignedIssuesChange =
+      assignedIssuesYesterday > 0
+        ? Math.round(((assignedIssuesToday - assignedIssuesYesterday) / assignedIssuesYesterday) * 100)
+        : assignedIssuesToday > 0
+          ? 100
+          : 0
+
+    // Active Orgs (30d)
+    const thirtyDaysAgo = new Date(today)
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
+
+    const activeOrgsSet = new Set<string>()
+    // Check PRs
+    allPRs.forEach((pr) => {
+      if (new Date(pr.updatedAt) >= thirtyDaysAgo) {
+        activeOrgsSet.add(pr.orgName)
+      }
+    })
+    // Check Issues
+    allIssues.forEach((issue) => {
+      if (new Date(issue.updatedAt) >= thirtyDaysAgo) {
+        activeOrgsSet.add(issue.orgName)
+      }
+    })
+    const activeOrgs30d = activeOrgsSet.size
+    const activeOrgsChange = 0 // Placeholder for now
 
     return {
       totalPRs,
@@ -788,41 +558,13 @@ export default function AnalyticsPage() {
       prDistribution,
       issueDistribution,
       orgBreakdown,
-      activityByMonth,
+      activeOrgs30d,
+      activeOrgsChange,
+      assignedIssuesChange,
     }
   }, [programAnalytics])
 
-  const matchesDateFilter = useCallback(
-    (dateString: string): boolean => {
-      if (dateFilter === "all") return true
 
-      const date = new Date(dateString)
-      if (isNaN(date.getTime())) return true // Invalid date, include it
-
-      if (dateFilter === "year" && selectedYear) {
-        return date.getFullYear().toString() === selectedYear
-      }
-
-      if (dateFilter === "month" && selectedYear && selectedMonth) {
-        return (
-          date.getFullYear().toString() === selectedYear &&
-          (date.getMonth() + 1).toString().padStart(2, "0") === selectedMonth
-        )
-      }
-
-      if (dateFilter === "date" && selectedDate) {
-        const filterDate = new Date(selectedDate)
-        return (
-          date.getFullYear() === filterDate.getFullYear() &&
-          date.getMonth() === filterDate.getMonth() &&
-          date.getDate() === filterDate.getDate()
-        )
-      }
-
-      return true
-    },
-    [dateFilter, selectedYear, selectedMonth, selectedDate]
-  )
 
   const filterPRs = useCallback(
     (prs: ProgramPR[], query: string): ProgramPR[] => {
@@ -839,41 +581,29 @@ export default function AnalyticsPage() {
         )
       }
 
-      // Apply date filter
-      if (dateFilter !== "all") {
-        filtered = filtered.filter((pr) => matchesDateFilter(pr.updatedAt))
-      }
-
       return filtered
     },
-    [dateFilter, matchesDateFilter]
+    []
   )
 
   const filterIssues = useCallback(
     (issues: ProgramIssue[], query: string): ProgramIssue[] => {
       let filtered = issues
 
-      // Apply search query filter
+    // Apply search query filter
       if (query.trim()) {
         const lowerQuery = query.toLowerCase()
         filtered = filtered.filter(
           (issue) =>
-            issue.title.toLowerCase().includes(lowerQuery) ||
+             issue.title.toLowerCase().includes(lowerQuery) ||
             issue.orgName.toLowerCase().includes(lowerQuery) ||
             issue.repoName.toLowerCase().includes(lowerQuery)
         )
       }
 
-      // Apply date filter
-      if (dateFilter !== "all") {
-        filtered = filtered.filter((issue) =>
-          matchesDateFilter(issue.updatedAt)
-        )
-      }
-
       return filtered
     },
-    [dateFilter, matchesDateFilter]
+    []
   )
 
   // Memoized filtered counts for tab labels to avoid redundant computation
@@ -940,7 +670,7 @@ export default function AnalyticsPage() {
         {filteredPRs.map((pr) => (
           <div
             key={pr.id}
-            className="group bg-[#1A1528] border border-white/5 rounded-xl p-4 transition-all duration-300 hover:-translate-y-0.5"
+            className="group bg-[#0b0e0f] border border-white/5 rounded-xl p-4 transition-all duration-300 hover:-translate-y-0.5"
             style={{
               borderColor: "rgba(255,255,255,0.05)",
             }}
@@ -1003,13 +733,12 @@ export default function AnalyticsPage() {
               </div>
               <div className="flex flex-col items-end gap-2">
                 <span
-                  className={`px-3 py-1 rounded-full text-xs font-semibold border ${
-                    category === "open"
-                      ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                      : category === "merged"
-                        ? "bg-violet-500/10 text-violet-400 border-violet-500/20"
-                        : "bg-red-600/10 text-red-500 border-red-600/20"
-                  }`}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold border ${category === "open"
+                    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                    : category === "merged"
+                      ? "bg-violet-500/10 text-violet-400 border-violet-500/20"
+                      : "bg-red-600/10 text-red-500 border-red-600/20"
+                    }`}
                 >
                   {category === "open"
                     ? "Open"
@@ -1059,7 +788,7 @@ export default function AnalyticsPage() {
         {filteredIssues.map((issue) => (
           <div
             key={issue.id}
-            className="group bg-[#1A1528] border border-white/5 rounded-xl p-4 hover:border-[#26efff]/30 transition-all duration-300 hover:shadow-[0_0_20px_rgba(38,239,255,0.1)] hover:-translate-y-0.5"
+            className="group bg-[#0b0e0f] border border-white/5 rounded-xl p-4 hover:border-[#26efff]/30 transition-all duration-300 hover:shadow-[0_0_20px_rgba(38,239,255,0.1)] hover:-translate-y-0.5"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1 min-w-0">
@@ -1104,11 +833,10 @@ export default function AnalyticsPage() {
               </div>
               <div className="flex flex-col items-end gap-2">
                 <span
-                  className={`px-3 py-1 rounded-full text-xs font-semibold border ${
-                    category === "closed"
-                      ? "bg-red-500/10 text-red-400 border-red-500/20"
-                      : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                  }`}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold border ${category === "closed"
+                    ? "bg-red-500/10 text-red-400 border-red-500/20"
+                    : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                    }`}
                 >
                   {category === "closed" ? "Closed" : "Open"}
                 </span>
@@ -1121,1073 +849,439 @@ export default function AnalyticsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0416] p-6">
-      <div className="max-w-[1600px] mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent mb-2">
-                Analytics Dashboard
-              </h1>
-              <p className="text-white/40 text-sm">
-                Track your program metrics and performance
+    <div className="min-h-screen bg-black relative overflow-hidden font-sans selection:bg-cyan-500/30">
+      {/* Background Elements */}
+      <div className="absolute inset-0 z-0 pointer-events-none fixed">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-cyan-500/10 blur-[120px] rounded-full opacity-50" />
+        <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-purple-500/5 blur-[100px] rounded-full opacity-30" />
+      </div>
+
+      <div className="relative z-10 w-full max-w-none px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+        {/* Header Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="relative mb-8 lg:mb-12"
+        >
+          <div className="w-full bg-black/40 backdrop-blur-xl border border-white/10 rounded-2xl p-2 flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-4 px-2">
+              <div className="h-10 w-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/5">
+                <BarChart3 className="w-5 h-5 text-cyan-500" />
+              </div>
+              <p className="text-zinc-400 text-sm font-medium">
+                Track your open source contributions and impact across programs.
               </p>
             </div>
 
-            {/* Program Selector */}
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2 p-1 bg-white/5 rounded-xl">
-                {(["GSoC", "LFX", "SoB", "ESoC"] as Program[]).map(
-                  (program) => (
-                    <button
-                      key={program}
-                      onClick={() =>
-                        router.push(`/dashboard/analytics?program=${program}`)
+            <div className="flex items-center gap-3 w-full lg:w-auto overflow-x-auto pb-1 lg:pb-0 scrollbar-hide">
+              {/* Program Selector */}
+              <div className="flex p-1 bg-white/5 border border-white/5 rounded-xl">
+                {(["GSoC", "LFX", "SoB", "ESoC"] as Program[]).map((prog) => (
+                  <button
+                    key={prog}
+                    onClick={() => {
+                      const params = new URLSearchParams(searchParams.toString())
+                      params.set("program", prog)
+                      router.push(`?${params.toString()}`)
+                    }}
+                    className={`
+                      px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-300
+                      ${selectedProgram === prog
+                        ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/20"
+                        : "text-zinc-400 hover:text-white hover:bg-white/5"
                       }
-                      className={`px-4 py-1.5 text-xs font-medium rounded-lg transition-all ${
-                        selectedProgram === program
-                          ? "bg-[#b026ff] text-white shadow-lg"
-                          : "text-white/60 hover:text-white hover:bg-white/5"
-                      }`}
-                    >
-                      {program}
-                    </button>
-                  )
-                )}
+                    `}
+                  >
+                    {prog}
+                  </button>
+                ))}
               </div>
+
+              {/* Refresh Button */}
               <button
                 onClick={() => loadData(true)}
                 disabled={loading || refreshing}
-                className="p-3 bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 rounded-xl hover:border-white/10 transition-all duration-200 disabled:opacity-50"
+                className="p-2 bg-white/5 border border-white/5 rounded-xl text-zinc-400 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-50"
               >
                 <RefreshCw
-                  className={`w-5 h-5 text-white/60 ${loading || refreshing ? "animate-spin" : ""}`}
+                  className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`}
                 />
               </button>
             </div>
           </div>
-        </div>
+        </motion.div>
 
-        {error && (
-          <div className="mb-6 p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-400 text-sm">
-            {error}
-          </div>
-        )}
-
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <StatsCard
-            title="Total Pull Requests"
-            value={stats.totalPRs.toLocaleString()}
-            change={stats.dailyPRChange}
-            data={[
-              { value: 12 },
-              { value: 19 },
-              { value: 15 },
-              { value: 28 },
-              { value: 35 },
-              { value: 42 },
-              { value: 38 },
-              { value: 45 },
-            ]}
-            color={CHART_COLORS.prs}
-            icon={GitPullRequest}
-            loading={loading || refreshing}
-          />
-          <StatsCard
-            title="Merged PRs"
-            value={stats.mergedPRs.toLocaleString()}
-            change={stats.dailyMergedPRChange}
-            data={[
-              { value: 8 },
-              { value: 12 },
-              { value: 18 },
-              { value: 15 },
-              { value: 22 },
-              { value: 28 },
-              { value: 32 },
-              { value: 38 },
-            ]}
-            color="#22c55e"
-            icon={CheckCircle2}
-            loading={loading || refreshing}
-          />
-          <StatsCard
-            title="Total Issues"
-            value={(
-              stats.totalOpenedIssues + stats.totalAssignedIssues
-            ).toLocaleString()}
-            change={stats.dailyIssueChange}
-            data={[
-              { value: 15 },
-              { value: 22 },
-              { value: 18 },
-              { value: 32 },
-              { value: 28 },
-              { value: 38 },
-              { value: 42 },
-              { value: 48 },
-            ]}
-            color={CHART_COLORS.issues}
-            icon={AlertCircle}
-            loading={loading || refreshing}
-          />
-        </div>
-
-        {/* Top Row: PR/Issues Distribution Pie Chart and Top Organizations */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          {/* PR/Issues Distribution Pie Chart with Toggle */}
-          <div className="rounded-3xl bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 p-6 shadow-lg h-full">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h3 className="text-lg font-semibold text-white">
-                  {pieChartType === "prs"
-                    ? "PR Distribution"
-                    : "Issue Distribution"}
-                </h3>
-                <p className="text-sm text-white/40">
-                  {pieChartType === "prs"
-                    ? "Total Pull Requests"
-                    : "Total Issues"}
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-2 bg-[#1A1528] border border-white/10 rounded-lg p-1">
-                  <button
-                    onClick={() => setPieChartType("prs")}
-                    className={`px-3 py-1 rounded text-xs font-medium transition-all ${
-                      pieChartType === "prs"
-                        ? "bg-white/10 text-white"
-                        : "text-white/40 hover:text-white/60"
-                    }`}
-                  >
-                    PRs
-                  </button>
-                  <button
-                    onClick={() => setPieChartType("issues")}
-                    className={`px-3 py-1 rounded text-xs font-medium transition-all ${
-                      pieChartType === "issues"
-                        ? "bg-white/10 text-white"
-                        : "text-white/40 hover:text-white/60"
-                    }`}
-                  >
-                    Issues
-                  </button>
-                </div>
-                <div className="text-right">
-                  <p className="text-2xl font-bold text-white">
-                    {loading
-                      ? "..."
-                      : pieChartType === "prs"
-                        ? stats.totalPRs
-                        : stats.uniqueTotalIssues}
-                  </p>
-                </div>
-              </div>
-            </div>
-            <DistributionPieChart
-              title=""
-              data={
-                pieChartType === "prs"
-                  ? stats.prDistribution
-                  : stats.issueDistribution
-              }
-              totalLabel={
-                pieChartType === "prs" ? "Total Pull Requests" : "Total Issues"
-              }
-              totalCount={
-                pieChartType === "prs"
-                  ? stats.totalPRs
-                  : stats.uniqueTotalIssues
-              }
-              emptyStateIcon={
-                pieChartType === "prs" ? GitPullRequest : AlertCircle
-              }
-              emptyStateMessage={
-                pieChartType === "prs"
-                  ? "No available data to show"
-                  : "No available data to show"
-              }
-              tooltipLabel={pieChartType === "prs" ? "PRs" : "Issues"}
-              loading={loading || refreshing}
-              hideHeader={true}
-            />
-          </div>
-
-          {/* Top Organizations Chart */}
-          <div className="rounded-3xl bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 shadow-lg overflow-hidden">
-            <div className="flex items-center justify-between px-6 pt-6 pb-20">
-              <div>
-                <h3 className="text-lg font-semibold text-white">
-                  Top Organizations
-                </h3>
-                <p className="text-sm text-white/40">
-                  Organizations where you contributed
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1.5">
-                  <div
-                    className="w-3 h-3 rounded-full"
-                    style={{ backgroundColor: CHART_COLORS.prs }}
-                  ></div>
-                  <span className="text-xs text-white/60">PRs</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <div
-                    className="w-3 h-3 rounded-full"
-                    style={{ backgroundColor: CHART_COLORS.issues }}
-                  ></div>
-                  <span className="text-xs text-white/60">Issues</span>
-                </div>
-              </div>
-            </div>
-            <div className="h-[320px] w-full -mx-0">
-              {loading || refreshing ? (
-                <div className="h-full w-full flex items-center justify-center">
-                  <div className="flex flex-col items-center gap-3">
-                    <div
-                      className="inline-block animate-spin rounded-full h-10 w-10 border-b-2"
-                      style={{ borderColor: CHART_COLORS.prs }}
-                    ></div>
-                    <p className="text-white/50 text-sm">
-                      Loading chart data...
-                    </p>
-                  </div>
-                </div>
-              ) : stats.orgBreakdown.length === 0 ? (
-                <div className="h-full w-full flex flex-col items-center justify-center text-white/40">
-                  <BarChart3 className="w-12 h-12 mb-3 opacity-30" />
-                  <p className="text-sm">No available data to show</p>
-                  <p className="text-xs text-white/30 mt-1">
-                    Start contributing to organizations to see data here
-                  </p>
-                </div>
-              ) : (
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    data={stats.orgBreakdown.slice(0, 6)}
-                    margin={{ top: 0, right: 0, left: 0, bottom: 60 }}
-                    barGap={0}
-                    barCategoryGap="20%"
-                  >
-                    <defs>
-                      <linearGradient
-                        id="prBarGradient"
-                        x1="0"
-                        y1="0"
-                        x2="1"
-                        y2="0"
-                      >
-                        <stop
-                          offset="0%"
-                          stopColor={CHART_COLORS.prs}
-                          stopOpacity={1}
-                        />
-                        <stop
-                          offset="20%"
-                          stopColor="#ffffff"
-                          stopOpacity={0.4}
-                        />
-                        <stop
-                          offset="50%"
-                          stopColor={CHART_COLORS.prs}
-                          stopOpacity={0.9}
-                        />
-                        <stop
-                          offset="100%"
-                          stopColor={CHART_COLORS.prs}
-                          stopOpacity={0.8}
-                        />
-                      </linearGradient>
-                      <linearGradient
-                        id="issueBarGradient"
-                        x1="0"
-                        y1="0"
-                        x2="1"
-                        y2="0"
-                      >
-                        <stop
-                          offset="0%"
-                          stopColor={CHART_COLORS.issues}
-                          stopOpacity={1}
-                        />
-                        <stop
-                          offset="20%"
-                          stopColor="#ffffff"
-                          stopOpacity={0.4}
-                        />
-                        <stop
-                          offset="50%"
-                          stopColor={CHART_COLORS.issues}
-                          stopOpacity={0.9}
-                        />
-                        <stop
-                          offset="100%"
-                          stopColor={CHART_COLORS.issues}
-                          stopOpacity={0.8}
-                        />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid
-                      strokeDasharray="3 3"
-                      stroke="#ffffff"
-                      opacity={0.05}
-                      vertical={false}
-                    />
-                    <XAxis
-                      dataKey="name"
-                      stroke="#ffffff"
-                      opacity={0.2}
-                      tick={{ fill: "#ffffff", opacity: 0.6, fontSize: 11 }}
-                      tickLine={false}
-                      axisLine={false}
-                      angle={-45}
-                      textAnchor="end"
-                      height={60}
-                    />
-                    <YAxis
-                      stroke="#ffffff"
-                      opacity={0.2}
-                      tick={{ fill: "#ffffff", opacity: 0.4, fontSize: 12 }}
-                      tickLine={false}
-                      axisLine={false}
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "#1A1528",
-                        border: "1px solid rgba(255,255,255,0.1)",
-                        borderRadius: "12px",
-                        color: "#fff",
-                      }}
-                      cursor={{ fill: "rgba(255,255,255,0.05)" }}
-                    />
-                    <Bar
-                      dataKey="prs"
-                      fill="url(#prBarGradient)"
-                      radius={[10, 10, 0, 0]}
-                      barSize={12}
-                      style={{
-                        filter: `drop-shadow(0 4px 6px ${CHART_COLORS.prs}30)`,
-                      }}
-                      stroke={CHART_COLORS.prs}
-                      strokeOpacity={0.3}
-                    />
-                    <Bar
-                      dataKey="issues"
-                      fill="url(#issueBarGradient)"
-                      radius={[10, 10, 0, 0]}
-                      barSize={12}
-                      style={{
-                        filter: `drop-shadow(0 4px 6px ${CHART_COLORS.issues}30)`,
-                      }}
-                      stroke={CHART_COLORS.issues}
-                      strokeOpacity={0.3}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom Row: Activity Overview (Full Width) */}
-        <div className="mb-8">
-          <div className="rounded-3xl bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 p-6 shadow-lg">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h3 className="text-lg font-semibold text-white">
-                  Activity Overview
-                </h3>
-                <p className="text-sm text-white/40">
-                  Pull requests vs Issues over time
-                </p>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2 bg-[#1A1528] border border-white/10 rounded-lg p-1">
-                  <button
-                    onClick={() => setActivityChartType("bar")}
-                    className={`px-3 py-1 rounded text-xs font-medium transition-all ${
-                      activityChartType === "bar"
-                        ? "bg-white/10 text-white"
-                        : "text-white/40 hover:text-white/60"
-                    }`}
-                  >
-                    Bar
-                  </button>
-                  <button
-                    onClick={() => setActivityChartType("area")}
-                    className={`px-3 py-1 rounded text-xs font-medium transition-all ${
-                      activityChartType === "area"
-                        ? "bg-white/10 text-white"
-                        : "text-white/40 hover:text-white/60"
-                    }`}
-                  >
-                    Area
-                  </button>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <div
-                      className="w-3 h-3 rounded-full"
-                      style={{ backgroundColor: CHART_COLORS.prs }}
-                    ></div>
-                    <span className="text-xs text-white/60">PRs</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <div
-                      className="w-3 h-3 rounded-full"
-                      style={{ backgroundColor: CHART_COLORS.issues }}
-                    ></div>
-                    <span className="text-xs text-white/60">Issues</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="h-[320px] w-full">
-              {loading || refreshing ? (
-                <div className="h-full w-full flex items-center justify-center">
-                  <div className="flex flex-col items-center gap-3">
-                    <div
-                      className="inline-block animate-spin rounded-full h-10 w-10 border-b-2"
-                      style={{ borderColor: CHART_COLORS.prs }}
-                    ></div>
-                    <p className="text-white/50 text-sm">
-                      Loading chart data...
-                    </p>
-                  </div>
-                </div>
-              ) : stats.activityByMonth.length === 0 ? (
-                <div className="h-full w-full flex flex-col items-center justify-center text-white/40">
-                  <Activity className="w-12 h-12 mb-3 opacity-30" />
-                  <p className="text-sm">No available data to show</p>
-                  <p className="text-xs text-white/30 mt-1">
-                    Your activity will appear here once you start contributing
-                  </p>
-                </div>
-              ) : (
-                <ResponsiveContainer width="100%" height="100%">
-                  {activityChartType === "bar" ? (
-                    <BarChart
-                      data={stats.activityByMonth}
-                      margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-                    >
-                      <CartesianGrid
-                        strokeDasharray="3 3"
-                        stroke="#ffffff"
-                        opacity={0.05}
-                        vertical={false}
-                      />
-                      <XAxis
-                        dataKey="month"
-                        stroke="#ffffff"
-                        opacity={0.2}
-                        tick={{ fill: "#ffffff", opacity: 0.4, fontSize: 12 }}
-                        tickLine={false}
-                        axisLine={false}
-                        dy={10}
-                      />
-                      <YAxis
-                        stroke="#ffffff"
-                        opacity={0.2}
-                        tick={{ fill: "#ffffff", opacity: 0.4, fontSize: 12 }}
-                        tickLine={false}
-                        axisLine={false}
-                      />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: "#1A1528",
-                          border: "1px solid rgba(255,255,255,0.1)",
-                          borderRadius: "12px",
-                          boxShadow: "0 4px 20px rgba(0,0,0,0.5)",
-                          color: "#fff",
-                        }}
-                        itemStyle={{ color: "#fff" }}
-                        cursor={{ fill: "rgba(255,255,255,0.05)" }}
-                      />
-                      <Bar
-                        dataKey="prs"
-                        fill={CHART_COLORS.prs}
-                        radius={[4, 4, 0, 0]}
-                        maxBarSize={20}
-                        style={{
-                          filter: `drop-shadow(0 2px 4px ${CHART_COLORS.prs}40)`,
-                        }}
-                      />
-                      <Bar
-                        dataKey="issues"
-                        fill={CHART_COLORS.issues}
-                        radius={[4, 4, 0, 0]}
-                        maxBarSize={20}
-                        style={{
-                          filter: `drop-shadow(0 2px 4px ${CHART_COLORS.issues}40)`,
-                        }}
-                      />
-                    </BarChart>
-                  ) : (
-                    <AreaChart
-                      data={stats.activityByMonth}
-                      margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-                    >
-                      <defs>
-                        <linearGradient
-                          id="prGradient"
-                          x1="0"
-                          y1="0"
-                          x2="0"
-                          y2="1"
-                        >
-                          <stop
-                            offset="0%"
-                            stopColor={CHART_COLORS.prsGradientStart}
-                            stopOpacity={0.6}
-                          />
-                          <stop
-                            offset="50%"
-                            stopColor={CHART_COLORS.prs}
-                            stopOpacity={0.4}
-                          />
-                          <stop
-                            offset="100%"
-                            stopColor={CHART_COLORS.prsGradientEnd}
-                            stopOpacity={0}
-                          />
-                        </linearGradient>
-                        <linearGradient
-                          id="issueGradient"
-                          x1="0"
-                          y1="0"
-                          x2="0"
-                          y2="1"
-                        >
-                          <stop
-                            offset="0%"
-                            stopColor={CHART_COLORS.issuesGradientStart}
-                            stopOpacity={0.6}
-                          />
-                          <stop
-                            offset="50%"
-                            stopColor={CHART_COLORS.issues}
-                            stopOpacity={0.4}
-                          />
-                          <stop
-                            offset="100%"
-                            stopColor={CHART_COLORS.issuesGradientEnd}
-                            stopOpacity={0}
-                          />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid
-                        strokeDasharray="3 3"
-                        stroke="#ffffff"
-                        opacity={0.05}
-                        vertical={false}
-                      />
-                      <XAxis
-                        dataKey="month"
-                        stroke="#ffffff"
-                        opacity={0.2}
-                        tick={{ fill: "#ffffff", opacity: 0.4, fontSize: 12 }}
-                        tickLine={false}
-                        axisLine={false}
-                        dy={10}
-                      />
-                      <YAxis
-                        stroke="#ffffff"
-                        opacity={0.2}
-                        tick={{ fill: "#ffffff", opacity: 0.4, fontSize: 12 }}
-                        tickLine={false}
-                        axisLine={false}
-                      />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: "#1A1528",
-                          border: "1px solid rgba(255,255,255,0.1)",
-                          borderRadius: "12px",
-                          boxShadow: "0 4px 20px rgba(0,0,0,0.5)",
-                          color: "#fff",
-                        }}
-                        itemStyle={{ color: "#fff" }}
-                        cursor={{ fill: "rgba(255,255,255,0.05)" }}
-                      />
-                      <Area
-                        type="monotone"
-                        dataKey="prs"
-                        stroke={CHART_COLORS.prs}
-                        strokeWidth={3}
-                        fill="url(#prGradient)"
-                        fillOpacity={1}
-                        style={{
-                          filter: `drop-shadow(0 0 8px ${CHART_COLORS.prs}80)`,
-                        }}
-                      />
-                      <Area
-                        type="monotone"
-                        dataKey="issues"
-                        stroke={CHART_COLORS.issues}
-                        strokeWidth={3}
-                        fill="url(#issueGradient)"
-                        fillOpacity={1}
-                        style={{
-                          filter: `drop-shadow(0 0 8px ${CHART_COLORS.issues}80)`,
-                        }}
-                      />
-                    </AreaChart>
-                  )}
-                </ResponsiveContainer>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Tabs */}
-      <div className="mb-8">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-white/10 pb-1">
-          <div className="flex gap-6">
-            <button
-              onClick={() => setActiveMainTab("prs")}
-              className={`pb-3 font-medium text-sm transition-all relative ${
-                activeMainTab === "prs"
-                  ? "text-white"
-                  : "text-white/40 hover:text-white/70"
-              }`}
-            >
-              Pull Requests ({stats.totalPRs})
-              {activeMainTab === "prs" && (
-                <div className="absolute bottom-[-1px] left-0 w-full h-[2px] bg-gradient-to-r from-[#b026ff] to-[#26efff] shadow-[0_0_10px_rgba(176,38,255,0.5)]" />
-              )}
-            </button>
-            <button
-              onClick={() => setActiveMainTab("issues")}
-              className={`pb-3 font-medium text-sm transition-all relative ${
-                activeMainTab === "issues"
-                  ? "text-white"
-                  : "text-white/40 hover:text-white/70"
-              }`}
-            >
-              Issues ({stats.uniqueTotalIssues})
-              {activeMainTab === "issues" && (
-                <div className="absolute bottom-[-1px] left-0 w-full h-[2px] bg-gradient-to-r from-[#b026ff] to-[#26efff] shadow-[0_0_10px_rgba(176,38,255,0.5)]" />
-              )}
-            </button>
-          </div>
-
-          {/* Date Filter and Search Bar */}
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-            {/* Date Filter */}
-            <div className="relative z-20">
-              <div
-                className={`absolute right-0 top-0 transition-all duration-300 ease-in-out origin-top-right ${
-                  isDateFilterOpen
-                    ? "scale-100 opacity-100"
-                    : "scale-95 opacity-0 pointer-events-none"
-                }`}
-              >
-                <div className="absolute right-0 top-12 w-72 bg-[#1A1528] border border-white/10 rounded-xl shadow-2xl p-4 backdrop-blur-xl z-50">
-                  <h4 className="text-white/90 font-medium mb-3 text-sm">
-                    Filter by Date
-                  </h4>
-                  <div className="space-y-3">
-                    <select
-                      value={dateFilter}
-                      onChange={(e) => {
-                        const newFilter = e.target.value as
-                          | "all"
-                          | "year"
-                          | "month"
-                          | "date"
-                        setDateFilter(newFilter)
-                        if (newFilter === "all") {
-                          setSelectedYear("")
-                          setSelectedMonth("")
-                          setSelectedDate("")
-                        }
-                      }}
-                      className="w-full bg-white/5 text-sm text-white border border-white/10 rounded-lg px-3 py-2 focus:outline-none focus:border-[#b026ff]/50 focus:ring-1 focus:ring-[#b026ff]/50 transition-all"
-                    >
-                      <option value="all" className="bg-[#1A1528]">
-                        All Time
-                      </option>
-                      <option value="year" className="bg-[#1A1528]">
-                        By Year
-                      </option>
-                      <option value="month" className="bg-[#1A1528]">
-                        By Month
-                      </option>
-                      <option value="date" className="bg-[#1A1528]">
-                        By Date
-                      </option>
-                    </select>
-
-                    {dateFilter === "year" && (
-                      <input
-                        type="number"
-                        placeholder="YYYY"
-                        value={selectedYear}
-                        onChange={(e) => setSelectedYear(e.target.value)}
-                        min="2000"
-                        max={new Date().getFullYear()}
-                        className="w-full bg-white/5 text-sm text-white border border-white/10 rounded-lg px-3 py-2 focus:outline-none focus:border-[#b026ff]/50 focus:ring-1 focus:ring-[#b026ff]/50 transition-all"
-                      />
-                    )}
-
-                    {dateFilter === "month" && (
-                      <div className="flex gap-2">
-                        <input
-                          type="number"
-                          placeholder="YYYY"
-                          value={selectedYear}
-                          onChange={(e) => setSelectedYear(e.target.value)}
-                          min="2000"
-                          max={new Date().getFullYear()}
-                          className="w-20 bg-white/5 text-sm text-white border border-white/10 rounded-lg px-3 py-2 focus:outline-none focus:border-[#b026ff]/50 focus:ring-1 focus:ring-[#b026ff]/50 transition-all"
-                        />
-                        <select
-                          value={selectedMonth}
-                          onChange={(e) => setSelectedMonth(e.target.value)}
-                          className="flex-1 bg-white/5 text-sm text-white border border-white/10 rounded-lg px-3 py-2 focus:outline-none focus:border-[#b026ff]/50 focus:ring-1 focus:ring-[#b026ff]/50 transition-all"
-                        >
-                          <option value="" className="bg-[#1A1528]">
-                            Month
-                          </option>
-                          {Array.from({ length: 12 }, (_, i) => i + 1).map(
-                            (month) => (
-                              <option
-                                key={month}
-                                value={month.toString().padStart(2, "0")}
-                                className="bg-[#1A1528]"
-                              >
-                                {new Date(2000, month - 1).toLocaleString(
-                                  "default",
-                                  { month: "long" }
-                                )}
-                              </option>
-                            )
-                          )}
-                        </select>
-                      </div>
-                    )}
-
-                    {dateFilter === "date" && (
-                      <input
-                        type="date"
-                        value={selectedDate}
-                        onChange={(e) => setSelectedDate(e.target.value)}
-                        className="w-full bg-white/5 text-sm text-white border border-white/10 rounded-lg px-3 py-2 focus:outline-none focus:border-[#b026ff]/50 focus:ring-1 focus:ring-[#b026ff]/50 transition-all"
-                      />
-                    )}
-
-                    {(selectedYear || selectedMonth || selectedDate) && (
-                      <button
-                        onClick={() => {
-                          setDateFilter("all")
-                          setSelectedYear("")
-                          setSelectedMonth("")
-                          setSelectedDate("")
-                        }}
-                        className="w-full py-2 text-xs font-medium text-white/50 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-all"
-                      >
-                        Clear Filters
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <button
-                onClick={() => setIsDateFilterOpen(!isDateFilterOpen)}
-                className={`p-2.5 rounded-xl transition-all border ${
-                  isDateFilterOpen || dateFilter !== "all"
-                    ? "bg-[#b026ff]/20 text-white border-[#b026ff]/30"
-                    : "bg-white/5 text-white/60 hover:text-white border-white/5 hover:border-white/10"
-                }`}
-                title="Filter by Date"
-              >
-                <Calendar className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Search Bar */}
-            <div
-              className={`relative transition-all duration-300 ${isSearchOpen ? "w-full sm:w-64" : "w-10"}`}
-            >
-              <div
-                className={`absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none ${!isSearchOpen && "hidden"}`}
-              >
-                <Search className="w-4 h-4 text-white/40" />
-              </div>
-              <input
-                type="text"
-                placeholder="Search..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className={`w-full bg-white/5 border border-white/5 rounded-xl py-2.5 pl-10 pr-10 text-sm text-white placeholder-white/40 focus:outline-none focus:border-[#b026ff]/30 focus:bg-white/10 transition-all ${
-                  isSearchOpen
-                    ? "opacity-100 px-10"
-                    : "opacity-0 px-0 w-0 pointer-events-none"
-                }`}
-              />
-              <button
-                onClick={() => {
-                  if (isSearchOpen && searchQuery) {
-                    setSearchQuery("")
-                  } else {
-                    setIsSearchOpen(!isSearchOpen)
-                  }
-                }}
-                className={`absolute right-0 top-0 bottom-0 p-2.5 rounded-xl transition-all flex items-center justify-center ${
-                  !isSearchOpen
-                    ? "bg-white/5 text-white/60 hover:text-white border border-white/5 hover:border-white/10 w-10"
-                    : "text-white/40 hover:text-white w-10"
-                }`}
-              >
-                {isSearchOpen ? (
-                  <X className="w-4 h-4" />
-                ) : (
-                  <Search className="w-4 h-4" />
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Content */}
-      <div className="bg-[#1A1528]/40 backdrop-blur-xl border border-white/5 rounded-2xl p-6 shadow-lg min-h-[200px] mb-8">
-        {programAnalytics ? (
-          <>
-            {activeMainTab === "prs" && (
-              <>
-                {/* PR Sub Tabs */}
-                <div className="mb-6">
-                  <div className="flex gap-2 p-1 bg-white/5 rounded-xl inline-flex">
-                    <button
-                      onClick={() => setActivePRTab("open")}
-                      className={`px-4 py-1.5 text-xs font-medium rounded-lg transition-all ${
-                        activePRTab === "open"
-                          ? "bg-[#b026ff] text-white shadow-lg"
-                          : "text-white/60 hover:text-white hover:bg-white/5"
-                      }`}
-                    >
-                      Open ({filteredCounts.openPRs})
-                    </button>
-                    <button
-                      onClick={() => setActivePRTab("merged")}
-                      className={`px-4 py-1.5 text-xs font-medium rounded-lg transition-all ${
-                        activePRTab === "merged"
-                          ? "bg-[#b026ff] text-white shadow-lg"
-                          : "text-white/60 hover:text-white hover:bg-white/5"
-                      }`}
-                    >
-                      Merged ({filteredCounts.mergedPRs})
-                    </button>
-                    <button
-                      onClick={() => setActivePRTab("closed")}
-                      className={`px-4 py-1.5 text-xs font-medium rounded-lg transition-all ${
-                        activePRTab === "closed"
-                          ? "bg-[#b026ff] text-white shadow-lg"
-                          : "text-white/60 hover:text-white hover:bg-white/5"
-                      }`}
-                    >
-                      Closed ({filteredCounts.closedPRs})
-                    </button>
-                  </div>
-                </div>
-
-                {/* PR Content */}
-                {activePRTab === "open" && (
-                  <div>
-                    {renderProgramPRs(programAnalytics.pr.open, "open")}
-                  </div>
-                )}
-                {activePRTab === "merged" && (
-                  <div>
-                    {renderProgramPRs(programAnalytics.pr.merged, "merged")}
-                  </div>
-                )}
-                {activePRTab === "closed" && (
-                  <div>
-                    {renderProgramPRs(programAnalytics.pr.closed, "closed")}
-                  </div>
-                )}
-              </>
-            )}
-
-            {activeMainTab === "issues" && (
-              <>
-                {/* Issue Sub Tabs */}
-                <div className="mb-6">
-                  <div className="flex gap-2 p-1 bg-white/5 rounded-xl inline-flex">
-                    <button
-                      onClick={() => setActiveIssueTab("open")}
-                      className={`px-4 py-1.5 text-xs font-medium rounded-lg transition-all ${
-                        activeIssueTab === "open"
-                          ? "bg-[#b026ff] text-white shadow-lg"
-                          : "text-white/60 hover:text-white hover:bg-white/5"
-                      }`}
-                    >
-                      Open ({filteredCounts.openIssues})
-                    </button>
-                    <button
-                      onClick={() => setActiveIssueTab("assigned")}
-                      className={`px-4 py-1.5 text-xs font-medium rounded-lg transition-all ${
-                        activeIssueTab === "assigned"
-                          ? "bg-[#b026ff] text-white shadow-lg"
-                          : "text-white/60 hover:text-white hover:bg-white/5"
-                      }`}
-                    >
-                      Assigned ({filteredCounts.assignedIssues})
-                    </button>
-                    <button
-                      onClick={() => setActiveIssueTab("closed")}
-                      className={`px-4 py-1.5 text-xs font-medium rounded-lg transition-all ${
-                        activeIssueTab === "closed"
-                          ? "bg-[#b026ff] text-white shadow-lg"
-                          : "text-white/60 hover:text-white hover:bg-white/5"
-                      }`}
-                    >
-                      Closed ({filteredCounts.closedIssues})
-                    </button>
-                  </div>
-                </div>
-
-                {/* Issue Content */}
-                {activeIssueTab === "open" && (
-                  <div>
-                    {renderProgramIssues(programAnalytics.issues.open, "open")}
-                  </div>
-                )}
-                {activeIssueTab === "closed" && (
-                  <div>
-                    {renderProgramIssues(
-                      programAnalytics.issues.closed,
-                      "closed"
-                    )}
-                  </div>
-                )}
-                {activeIssueTab === "assigned" && (
-                  <div>
-                    {renderProgramIssues(
-                      programAnalytics.issues.assignedOpen,
-                      "assignedOpen"
-                    )}
-                  </div>
-                )}
-              </>
-            )}
-          </>
-        ) : (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            {loading ? (
-              <>
-                <div className="w-12 h-12 border-2 border-[#b026ff] border-t-transparent rounded-full animate-spin mb-4" />
-                <p className="text-white/60">Loading analytics data...</p>
-              </>
-            ) : error ? (
-              <>
-                <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mb-4">
-                  <AlertCircle className="w-8 h-8 text-red-400" />
-                </div>
-                <h3 className="text-xl font-bold text-white mb-2">
-                  Failed to load data
-                </h3>
-                <p className="text-white/50 max-w-md mx-auto mb-6">{error}</p>
-                <button
-                  onClick={() => loadData(true)}
-                  className="px-6 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-white transition-all"
-                >
-                  Try Again
-                </button>
-              </>
-            ) : (
-              <>
-                <div className="w-20 h-20 bg-gradient-to-br from-[#b026ff]/20 to-[#26efff]/20 rounded-2xl flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(176,38,255,0.15)]">
-                  <BarChart3 className="w-10 h-10 text-white/80" />
-                </div>
-                <h3 className="text-2xl font-bold text-white mb-2">
-                  Ready to Analyze
-                </h3>
-                <p className="text-white/50 max-w-md mx-auto">
-                  Select a program above to view detailed analytics and track
-                  your open source contributions.
-                </p>
-              </>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* Recent Activities */}
-      <div className="rounded-2xl bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 p-6 md:p-8 shadow-lg mb-8">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h3 className="text-xl font-semibold text-white mb-1">
-              Recent Activities
-            </h3>
-            <p className="text-sm text-white/50">
-              Your recent actions and updates
+        {/* Content */}
+        {loading ? (
+          <div className="flex flex-col items-center justify-center py-32">
+            <Loader2 className="w-12 h-12 text-cyan-500 animate-spin mb-4" />
+            <p className="text-zinc-500 font-medium animate-pulse">
+              Analyzing contributor data...
             </p>
           </div>
-        </div>
-        <div
-          className="max-h-[600px] overflow-y-auto pr-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-white/10 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:hover:bg-white/20"
-          style={{
-            scrollbarWidth: "thin",
-            scrollbarColor: "rgba(255,255,255,0.1) transparent",
-          }}
-        >
-          {loadingActivities ? (
-            <div className="flex flex-col items-center justify-center py-16">
-              <div className="w-12 h-12 border-2 border-white/20 border-t-[#8b5cf6] rounded-full animate-spin mb-4 shadow-lg shadow-[#8b5cf6]/20" />
-              <p className="text-white/60 text-sm font-medium">
-                Loading activities...
-              </p>
+        ) : error ? (
+          <div className="flex flex-col items-center justify-center py-20 text-center">
+            <div className="w-20 h-20 bg-red-500/10 rounded-full flex items-center justify-center mb-6">
+              <AlertCircle className="w-10 h-10 text-red-500" />
             </div>
-          ) : recentActivities.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-white/50">
-              <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mb-4 border border-white/10">
-                <Activity className="w-8 h-8 opacity-50" />
-              </div>
-              <p className="text-sm font-medium">No recent activities</p>
-              <p className="text-xs text-white/40 mt-1">
-                Your activities will appear here
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {recentActivities.map((activity) => {
-                const { Icon, color } = getActivityIcon(activity.action)
-                return (
-                  <div
-                    key={activity._id}
-                    className="flex items-start gap-4 p-4 rounded-xl bg-[#1A1528]/40 backdrop-blur-sm border border-white/5 hover:border-white/10 hover:bg-[#1A1528]/60 transition-all duration-200 group"
-                  >
-                    <div
-                      className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 border border-white/10 shadow-sm"
-                      style={{
-                        backgroundColor: `${color}15`,
-                        borderColor: `${color}30`,
-                      }}
-                    >
-                      <Icon className="w-5 h-5" style={{ color }} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-white mb-2 leading-relaxed">
-                        {formatActivityMessage(activity)}
-                      </p>
-                      <div className="flex items-center gap-2 text-xs text-white/50">
-                        <Clock className="w-3.5 h-3.5" />
-                        <span>{getTimeAgo(activity.createdAt)}</span>
-                      </div>
-                    </div>
+            <h2 className="2xl font-bold text-white mb-2">
+              Unable to load analytics
+            </h2>
+            <p className="text-zinc-400 mb-8 max-w-md">{error}</p>
+            <Button
+              onClick={() => loadData(true)}
+              className="bg-white text-black hover:bg-zinc-200"
+            >
+              Try Again
+            </Button>
+          </div>
+        ) : !programAnalytics ? (
+          <div className="flex flex-col items-center justify-center py-32 text-center text-zinc-500">
+            <p>Select a program to view analytics</p>
+          </div>
+        ) : (
+          <motion.div
+            variants={{
+              hidden: { opacity: 0 },
+              show: {
+                opacity: 1,
+                transition: {
+                  staggerChildren: 0.1,
+                  delayChildren: 0.2
+                }
+              }
+            }}
+            initial="hidden"
+            animate="show"
+            className="space-y-6 lg:space-y-8"
+          >
+            {/* Stats Cards Row */}
+            <motion.div
+              variants={{
+                hidden: { opacity: 0, y: 20 },
+                show: { opacity: 1, y: 0, transition: { duration: 0.5 } }
+              }}
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 lg:gap-6"
+            >
+              <StatsCard
+                title="Total Pull Requests"
+                value={stats.totalPRs.toString()}
+                change={stats.dailyPRChange}
+                data={[{ value: 10 }, { value: 15 }, { value: 12 }, { value: 20 }, { value: 25 }, { value: stats.totalPRs }]}
+                color={CHART_COLORS.prs}
+                icon={GitPullRequest}
+                loading={loading}
+              />
+              <StatsCard
+                title="Merged PRs"
+                value={stats.mergedPRs.toString()}
+                change={stats.dailyMergedPRChange}
+                data={[{ value: 2 }, { value: 5 }, { value: 8 }, { value: 12 }, { value: stats.mergedPRs }]}
+                color="#22c55e"
+                icon={CheckCircle2}
+                loading={loading}
+              />
+              <StatsCard
+                title="Total Issues"
+                value={stats.uniqueTotalIssues.toString()}
+                change={stats.dailyIssueChange}
+                data={[{ value: 5 }, { value: 10 }, { value: 8 }, { value: 15 }, { value: stats.uniqueTotalIssues }]}
+                color={CHART_COLORS.issues}
+                icon={AlertCircle}
+                loading={loading}
+              />
+              <StatsCard
+                title="Assigned Issues"
+                value={stats.totalAssignedIssues.toString()}
+                change={stats.assignedIssuesChange}
+                data={[{ value: 3 }, { value: 6 }, { value: 4 }, { value: 8 }, { value: stats.totalAssignedIssues }]}
+                color="#e11d48" // Rose-600 logic
+                icon={UserPlus}
+                loading={loading}
+              />
+              <StatsCard
+                title="Active Orgs (30d)"
+                value={stats.activeOrgs30d.toString()}
+                change={stats.activeOrgsChange}
+                data={[{ value: 1 }, { value: 3 }, { value: 2 }, { value: 4 }, { value: stats.activeOrgs30d }]}
+                color="#f59e0b" // Amber-500 logic
+                icon={Activity}
+                loading={loading}
+              />
+            </motion.div>
+
+            {/* Charts Row */}
+            <motion.div
+              variants={{
+                hidden: { opacity: 0, y: 20 },
+                show: { opacity: 1, y: 0, transition: { duration: 0.5 } }
+              }}
+              className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8"
+            >
+              {/* Distribution Chart */}
+              <motion.div
+                variants={{
+                  hidden: { opacity: 0, y: 20 },
+                  show: { opacity: 1, y: 0, transition: { duration: 0.5 } }
+                }}
+                className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 rounded-3xl p-6 md:p-8 lg:col-span-1"
+              >
+                <div className="flex items-center justify-between mb-8">
+                  <div>
+                    <h3 className="text-xl font-bold text-white mb-1">
+                      Distribution
+                    </h3>
+                    <p className="text-sm text-zinc-400">
+                      Breakdown by status
+                    </p>
                   </div>
-                )
-              })}
-            </div>
-          )}
-        </div>
+                  <div className="flex p-1 bg-white/5 rounded-lg">
+                    <button
+                      onClick={() => setPieChartType("prs")}
+                      className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${pieChartType === "prs"
+                        ? "bg-purple-500 text-white"
+                        : "text-zinc-500 hover:text-white"
+                        }`}
+                    >
+                      PRs
+                    </button>
+                    <button
+                      onClick={() => setPieChartType("issues")}
+                      className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${pieChartType === "issues"
+                        ? "bg-cyan-500 text-white"
+                        : "text-zinc-500 hover:text-white"
+                        }`}
+                    >
+                      Issues
+                    </button>
+                  </div>
+                </div>
+                <div className="h-[300px] lg:h-[350px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <DistributionPieChart
+                      title=""
+                      totalLabel={pieChartType === "prs" ? "Total PRs" : "Total Issues"}
+                      totalCount={pieChartType === "prs" ? stats.totalPRs : stats.uniqueTotalIssues}
+                      emptyStateIcon={pieChartType === "prs" ? GitPullRequest : AlertCircle}
+                      tooltipLabel={pieChartType === "prs" ? "PRs" : "Issues"}
+                      hideHeader={true}
+                      emptyStateMessage=""
+                      data={
+                        pieChartType === "prs"
+                          ? [
+                            { name: "Merged", value: stats.mergedPRs, color: COLORS.merged },
+                            { name: "Open", value: stats.openPRs, color: COLORS.open },
+                            { name: "Closed", value: stats.closedPRs, color: COLORS.closed },
+                          ]
+                          : [
+                            { name: "Open", value: stats.openOpenedIssues, color: COLORS.open },
+                            { name: "Assigned", value: stats.totalAssignedIssues, color: COLORS.assigned },
+                            { name: "Closed", value: stats.closedIssues, color: COLORS.closed },
+                          ]
+                      }
+                    />
+                  </ResponsiveContainer>
+                </div>
+              </motion.div>
+
+              {/* Organization Chart */}
+              <motion.div
+                variants={{
+                  hidden: { opacity: 0, y: 20 },
+                  show: { opacity: 1, y: 0, transition: { duration: 0.5 } }
+                }}
+                className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 rounded-3xl p-6 md:p-8 lg:col-span-2"
+              >
+                <div className="flex items-center justify-between mb-8">
+                  <div>
+                    <h3 className="text-xl font-bold text-white mb-1">
+                      Top Organizations
+                    </h3>
+                    <p className="text-sm text-zinc-400">
+                      Where you contributed most
+                    </p>
+                  </div>
+                </div>
+                <div className="h-[300px] lg:h-[350px] w-full">
+                  {stats.orgBreakdown.length === 0 ? (
+                    <div className="h-full flex flex-col items-center justify-center text-zinc-500">
+                      <p>No organization data yet</p>
+                    </div>
+                  ) : (
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={stats.orgBreakdown} layout="vertical" margin={{ left: 20 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#333" horizontal={true} vertical={false} opacity={0.5} />
+                        <XAxis type="number" hide />
+                        <YAxis
+                          dataKey="name"
+                          type="category"
+                          width={100}
+                          tick={{ fill: "#9ca3af", fontSize: 12 }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: "#18181b",
+                            borderColor: "#27272a",
+                            borderRadius: "12px",
+                            color: "#fff"
+                          }}
+                          cursor={{ fill: "rgba(255,255,255,0.05)" }}
+                        />
+                        <Bar dataKey="prs" name="PRs" fill={CHART_COLORS.prs} radius={[0, 4, 4, 0]} barSize={20} />
+                        <Bar dataKey="issues" name="Issues" fill={CHART_COLORS.issues} radius={[0, 4, 4, 0]} barSize={20} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  )}
+                </div>
+              </motion.div>
+            </motion.div>
+
+            {/* List Section */}
+            <motion.div
+              variants={{
+                hidden: { opacity: 0, y: 20 },
+                show: { opacity: 1, y: 0, transition: { duration: 0.5 } }
+              }}
+              className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 rounded-3xl p-6 md:p-8 min-h-[600px]"
+            >
+              {/* Tabs */}
+              <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
+                <div className="flex items-center gap-1 p-1 bg-white/5 rounded-xl self-start w-full md:w-auto">
+                  <button
+                    onClick={() => setActiveMainTab("prs")}
+                    className={`flex-1 md:flex-none px-6 py-2.5 rounded-lg text-sm font-bold transition-all duration-300 relative ${activeMainTab === "prs"
+                      ? "text-white bg-white/10 shadow-lg"
+                      : "text-zinc-500 hover:text-white hover:bg-white/5"
+                      }`}
+                  >
+                    Pull Requests
+                    <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${activeMainTab === "prs" ? "bg-cyan-500/20 text-cyan-400" : "bg-white/10 text-zinc-400"
+                      }`}>
+                      {stats.totalPRs}
+                    </span>
+                    {activeMainTab === "prs" && (
+                      <motion.div
+                        layoutId="activeTabBottom"
+                        className="absolute bottom-0 left-2 right-2 h-0.5 bg-cyan-500 rounded-full"
+                      />
+                    )}
+                  </button>
+                  <button
+                    onClick={() => setActiveMainTab("issues")}
+                    className={`flex-1 md:flex-none px-6 py-2.5 rounded-lg text-sm font-bold transition-all duration-300 relative ${activeMainTab === "issues"
+                      ? "text-white bg-white/10 shadow-lg"
+                      : "text-zinc-500 hover:text-white hover:bg-white/5"
+                      }`}
+                  >
+                    Issues
+                    <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${activeMainTab === "issues" ? "bg-cyan-500/20 text-cyan-400" : "bg-white/10 text-zinc-400"
+                      }`}>
+                      {stats.uniqueTotalIssues}
+                    </span>
+                    {activeMainTab === "issues" && (
+                      <motion.div
+                        layoutId="activeTabBottom"
+                        className="absolute bottom-0 left-2 right-2 h-0.5 bg-cyan-500 rounded-full"
+                      />
+                    )}
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-3 w-full md:w-auto">
+                  <div className={`relative group flex-1 md:w-64 transition-all duration-300 ${isSearchOpen ? "w-full" : ""}`}>
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 group-focus-within:text-cyan-400 transition-colors" />
+                    <input
+                      type="text"
+                      placeholder="Search..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onFocus={() => setIsSearchOpen(true)}
+                      onBlur={() => setIsSearchOpen(false)}
+                      className="w-full bg-white/5 border border-white/5 rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-cyan-500/50 focus:bg-white/10 transition-all"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Status Filters */}
+              <div className="flex flex-wrap items-center gap-2 mb-6">
+                {activeMainTab === "prs" ? (
+                  <>
+                    {(["open", "merged", "closed"] as const).map((tab) => (
+                      <button
+                        key={tab}
+                        onClick={() => setActivePRTab(tab)}
+                        className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide border transition-all duration-300 ${activePRTab === tab
+                          ? "bg-white/10 border-white/20 text-white shadow-lg"
+                          : "bg-transparent border-transparent text-zinc-500 hover:bg-white/5 hover:text-zinc-300"
+                          }`}
+                      >
+                        {tab} ({
+                          tab === "open" ? filteredCounts.openPRs :
+                            tab === "merged" ? filteredCounts.mergedPRs :
+                              filteredCounts.closedPRs
+                        })
+                      </button>
+                    ))}
+                  </>
+                ) : (
+                  <>
+                    {(["open", "assigned", "closed"] as const).map((tab) => (
+                      <button
+                        key={tab}
+                        onClick={() => setActiveIssueTab(tab)}
+                        className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide border transition-all duration-300 ${activeIssueTab === tab
+                          ? "bg-white/10 border-white/20 text-white shadow-lg"
+                          : "bg-transparent border-transparent text-zinc-500 hover:bg-white/5 hover:text-zinc-300"
+                          }`}
+                      >
+                        {tab} ({
+                          tab === "open" ? filteredCounts.openIssues :
+                            tab === "assigned" ? filteredCounts.assignedIssues :
+                              filteredCounts.closedIssues
+                        })
+                      </button>
+                    ))}
+                  </>
+                )}
+              </div>
+
+              {/* List Content */}
+              <div className="min-h-[400px]">
+                <motion.div
+                  key={`${activeMainTab}-${activePRTab}-${activeIssueTab}`}
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  {activeMainTab === "prs"
+                    ? renderProgramPRs(
+                      activePRTab === "open"
+                        ? programAnalytics.pr.open
+                        : activePRTab === "merged"
+                          ? programAnalytics.pr.merged
+                          : programAnalytics.pr.closed,
+                      activePRTab
+                    )
+                    : renderProgramIssues(
+                      activeIssueTab === "open"
+                        ? programAnalytics.issues.open
+                        : activeIssueTab === "assigned"
+                          ? programAnalytics.issues.assignedOpen
+                          : programAnalytics.issues.closed,
+                      activeIssueTab === "assigned" ? "assignedOpen" : activeIssueTab
+                    )}
+                </motion.div>
+              </div>
+            </motion.div>
+
+
+          </motion.div>
+        )}
       </div>
     </div>
   )
