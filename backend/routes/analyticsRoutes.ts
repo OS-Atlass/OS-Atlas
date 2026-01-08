@@ -251,7 +251,7 @@ async function githubRequest(
       });
     }
 
-    if (error.response?.status === 404) {
+    if (error.response?.status === 404 || error.message?.includes("status code 404")) {
       return null; // User or repo not found
     }
     if (error.response?.status === 403) {
