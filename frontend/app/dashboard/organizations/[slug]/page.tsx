@@ -263,27 +263,30 @@ function ProjectsChart({ organization }: { organization: Organization }) {
   )
 }
 
+// Project Type Definition
+interface Project {
+  title: string
+  short_description?: string
+  description?: string
+  student_name?: string
+  code_url?: string
+  proposal_id?: string
+  project_url?: string
+  project_size?: string
+  difficulty?: string
+  track?: string
+  mentor_name?: string
+  sponsor?: string
+  hub?: string
+  skills?: string[]
+}
+
 // Project Card Component
 function ProjectCard({
   project,
   program,
 }: {
-  project: {
-    title: string
-    short_description?: string
-    description?: string
-    student_name?: string
-    code_url?: string
-    proposal_id?: string
-    project_url?: string
-    project_size?: string
-    difficulty?: string
-    track?: string
-    mentor_name?: string
-    sponsor?: string
-    hub?: string
-    skills?: string[]
-  }
+  project: Project
   program: "GSoC" | "LFX" | "SoB" | "ESoC"
   organization: Organization
 }) {
@@ -454,9 +457,8 @@ export default function OrganizationDetailPage() {
 
   const displayedProjects = useMemo(() => {
     if (!organization) return []
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const projects: {
-      project: any
+      project: Project
       year: number
       program: "GSoC" | "LFX" | "SoB" | "ESoC"
     }[] = []
