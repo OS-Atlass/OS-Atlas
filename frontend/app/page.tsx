@@ -1,86 +1,66 @@
 "use client"
 
-import Beams from "@/components/Beams"
-import ClickSpark from "@/components/ClickSpark"
-import ComingSoonFooter from "@/components/ComingSoonFooter"
-import { SubscribeDialog } from "@/components/SubscribeDialog"
-import { useState, useEffect } from "react"
-import HeroSection from "@/components/HeroSection"
-import FeaturesSection from "@/components/FeaturesSection"
-import { useRouter } from "next/navigation"
+import { motion } from "framer-motion"
 
-export default function Home() {
-  const [isSubscribeOpen, setIsSubscribeOpen] = useState(false)
-  const router = useRouter()
-
-  // Handle OAuth callback redirects from root path
-  useEffect(() => {
-    if (typeof window === "undefined") return
-
-    // Check if there's an OAuth callback in the hash (Supabase redirects to root with hash)
-    const hash = window.location.hash
-
-    // If there's any hash (even empty #), redirect to callback page
-    // This handles cases where Supabase redirects to root with hash
-    if (hash) {
-      // Extract query params if any, and preserve them
-      const searchParams = new URLSearchParams(window.location.search)
-
-      // Build redirect URL to /auth/callback with hash and any existing query params
-      const redirectUrl = `/auth/callback${searchParams.toString() ? `?${searchParams.toString()}` : ""}${hash}`
-      router.replace(redirectUrl)
-      return
-    }
-
-    // Also check if we're coming from an OAuth flow (check for OAuth-related query params)
-    const searchParams = new URLSearchParams(window.location.search)
-    if (
-      searchParams.has("code") ||
-      searchParams.has("error") ||
-      searchParams.has("error_description")
-    ) {
-      const redirectUrl = `/auth/callback?${searchParams.toString()}`
-      router.replace(redirectUrl)
-      return
-    }
-  }, [router])
-
+export default function ComingSoon() {
   return (
-    <ClickSpark
-      sparkColor="#fff"
-      sparkSize={10}
-      sparkRadius={15}
-      sparkCount={8}
-      duration={400}
-    >
-      <div className="relative h-screen w-full overflow-y-scroll snap-y snap-mandatory scroll-smooth">
-        <div className="fixed inset-0 bg-black z-[-2]" />
-        {/* Beams Background */}
-        <div className="fixed inset-0 z-[-1] opacity-60 pointer-events-none">
-          <Beams
-            beamWidth={2}
-            beamHeight={15}
-            beamNumber={12}
-            lightColor="#ffffff"
-            speed={2}
-            noiseIntensity={1.75}
-            scale={0.2}
-            rotation={20} // Adjusted for diagonal effect
-          />
-        </div>
+    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-black selection:bg-white/10">
+      {/* Background radial gradient for depth */}
+      <div className="absolute inset-0 z-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-neutral-900 via-black to-black opacity-50" />
 
-        <HeroSection setIsSubscribeOpen={setIsSubscribeOpen} />
+      {/* Animated background blur element */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: [0.1, 0.15, 0.1] }}
+        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute top-1/2 left-1/2 -z-10 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-500/10 blur-[120px]"
+      />
 
-        {/* Features Section */}
-        <FeaturesSection />
+      <div className="relative z-10 flex flex-col items-center text-center px-4">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <span className="mb-4 inline-block rounded-full bg-neutral-900 px-3 py-1 text-xs font-medium tracking-tight text-neutral-400 ring-1 ring-white/10">
+            Phase 1
+          </span>
+        </motion.div>
 
-        <SubscribeDialog
-          isOpen={isSubscribeOpen}
-          onOpenChange={setIsSubscribeOpen}
-        />
+        <motion.h1
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+          className="bg-gradient-to-b from-white to-white/50 bg-clip-text text-5xl font-bold tracking-tighter text-transparent sm:text-7xl lg:text-8xl"
+        >
+          Coming Soon
+        </motion.h1>
 
-        <ComingSoonFooter />
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-6 max-w-[600px] text-lg text-neutral-400 sm:text-xl"
+        >
+          The next generation of open-source discovery is under construction.
+          Stay tuned for something remarkable.
+        </motion.p>
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1, delay: 0.5 }}
+          className="mt-12 flex items-center gap-4 text-xs font-medium uppercase tracking-[0.2em] text-neutral-500"
+        >
+          <span>OS Atlas</span>
+          <span className="h-4 w-[1px] bg-neutral-800" />
+          <span>2026</span>
+        </motion.div>
       </div>
-    </ClickSpark>
+
+      {/* Decorative lines at top and bottom */}
+      <div className="absolute top-0 left-0 h-px w-full bg-gradient-to-r from-transparent via-neutral-800 to-transparent opacity-20" />
+      <div className="absolute bottom-0 left-0 h-px w-full bg-gradient-to-r from-transparent via-neutral-800 to-transparent opacity-20" />
+    </main>
   )
 }

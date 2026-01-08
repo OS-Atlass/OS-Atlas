@@ -217,13 +217,20 @@ function TimelinePageContent() {
         if (yearParam) {
           const year = parseInt(yearParam)
           if (!isNaN(year)) {
-            allFetchedTimelines = allFetchedTimelines.filter(t => t.year === year)
+            allFetchedTimelines = allFetchedTimelines.filter(
+              (t) => t.year === year
+            )
           }
         }
 
         // If program param is present
-        if (programParam && ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)) {
-          allFetchedTimelines = allFetchedTimelines.filter(t => t.program === programParam)
+        if (
+          programParam &&
+          ["GSoC", "LFX", "SoB", "ESoC"].includes(programParam)
+        ) {
+          allFetchedTimelines = allFetchedTimelines.filter(
+            (t) => t.program === programParam
+          )
         }
 
         setTimelines(allFetchedTimelines)
@@ -272,19 +279,21 @@ function TimelinePageContent() {
             <div className="flex items-center gap-1 bg-[#1A1528]/60 backdrop-blur-xl p-1 rounded-xl border border-[#b026ff]/20 shadow-lg shadow-[#b026ff]/10">
               <button
                 onClick={() => setViewMode("gantt")}
-                className={`px-4 md:px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${viewMode === "gantt"
-                  ? "bg-[#8b5cf6] text-white border border-[#b026ff]/50 shadow-md shadow-[#8b5cf6]/20"
-                  : "text-white/50 hover:text-white/70 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
-                  }`}
+                className={`px-4 md:px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${
+                  viewMode === "gantt"
+                    ? "bg-[#8b5cf6] text-white border border-[#b026ff]/50 shadow-md shadow-[#8b5cf6]/20"
+                    : "text-white/50 hover:text-white/70 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
+                }`}
               >
                 Timeline View
               </button>
               <button
                 onClick={() => setViewMode("calendar")}
-                className={`px-4 md:px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${viewMode === "calendar"
-                  ? "bg-[#8b5cf6] text-white border border-[#b026ff]/50 shadow-md shadow-[#8b5cf6]/20"
-                  : "text-white/50 hover:text-white/70 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
-                  }`}
+                className={`px-4 md:px-5 py-2 rounded-lg text-sm font-semibold transition-all duration-200 ${
+                  viewMode === "calendar"
+                    ? "bg-[#8b5cf6] text-white border border-[#b026ff]/50 shadow-md shadow-[#8b5cf6]/20"
+                    : "text-white/50 hover:text-white/70 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
+                }`}
               >
                 Calendar View
               </button>
@@ -304,10 +313,11 @@ function TimelinePageContent() {
             <div className="flex items-center gap-2.5 flex-wrap">
               <button
                 onClick={() => handleProgramFilter("all")}
-                className={`px-4 md:px-5 py-2 md:py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${selectedProgram === "all"
-                  ? "bg-[#8b5cf6] text-white shadow-lg shadow-[#8b5cf6]/30 border border-[#b026ff]/40 scale-105"
-                  : "bg-[#1A1528]/80 backdrop-blur-sm text-white/60 border border-white/20 hover:text-white hover:border-white/40 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
-                  }`}
+                className={`px-4 md:px-5 py-2 md:py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${
+                  selectedProgram === "all"
+                    ? "bg-[#8b5cf6] text-white shadow-lg shadow-[#8b5cf6]/30 border border-[#b026ff]/40 scale-105"
+                    : "bg-[#1A1528]/80 backdrop-blur-sm text-white/60 border border-white/20 hover:text-white hover:border-white/40 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
+                }`}
               >
                 All Programs
               </button>
@@ -315,10 +325,11 @@ function TimelinePageContent() {
                 <button
                   key={program}
                   onClick={() => handleProgramFilter(program)}
-                  className={`px-4 md:px-5 py-2 md:py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${selectedProgram === program
-                    ? "bg-[#8b5cf6] text-white shadow-lg shadow-[#8b5cf6]/30 border border-[#b026ff]/40 scale-105"
-                    : "bg-[#1A1528]/80 backdrop-blur-sm text-white/60 border border-white/20 hover:text-white hover:border-white/40 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
-                    }`}
+                  className={`px-4 md:px-5 py-2 md:py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${
+                    selectedProgram === program
+                      ? "bg-[#8b5cf6] text-white shadow-lg shadow-[#8b5cf6]/30 border border-[#b026ff]/40 scale-105"
+                      : "bg-[#1A1528]/80 backdrop-blur-sm text-white/60 border border-white/20 hover:text-white hover:border-white/40 hover:bg-[#1A1528] hover:scale-105 active:scale-95"
+                  }`}
                 >
                   {program}
                 </button>

@@ -362,10 +362,11 @@ export const GanttView = memo(function GanttView({
                                 >
                                   {/* Month block background */}
                                   <div
-                                    className={`absolute top-0 bottom-0 w-full ${isEven
-                                      ? "bg-[#1A1528]/20"
-                                      : "bg-[#0A0416]/20"
-                                      } border-r border-[#b026ff]/10`}
+                                    className={`absolute top-0 bottom-0 w-full ${
+                                      isEven
+                                        ? "bg-[#1A1528]/20"
+                                        : "bg-[#0A0416]/20"
+                                    } border-r border-[#b026ff]/10`}
                                   />
 
                                   {/* Month label */}
@@ -476,12 +477,13 @@ export const GanttView = memo(function GanttView({
                             <div className="w-72 flex-shrink-0 border-r border-white/5 bg-[#1A1528]/80 px-4 py-2 h-full flex items-center sticky left-0 z-10">
                               <div className="flex items-center gap-3 w-full">
                                 <div
-                                  className={`w-3 h-10 rounded-full flex-shrink-0 ${isActive
-                                    ? "bg-[#b026ff]"
-                                    : isPast
-                                      ? "bg-white/20"
-                                      : "bg-white/10"
-                                    }`}
+                                  className={`w-3 h-10 rounded-full flex-shrink-0 ${
+                                    isActive
+                                      ? "bg-[#b026ff]"
+                                      : isPast
+                                        ? "bg-white/20"
+                                        : "bg-white/10"
+                                  }`}
                                 ></div>
                                 <div className="flex-1 min-w-0">
                                   <div className="font-semibold text-xs md:text-sm text-white leading-tight flex items-center gap-2">
@@ -524,10 +526,11 @@ export const GanttView = memo(function GanttView({
                                     }}
                                   >
                                     <div
-                                      className={`absolute top-0 bottom-0 w-full ${isEven
-                                        ? "bg-[#1A1528]/15"
-                                        : "bg-[#0A0416]/10"
-                                        } border-r border-[#b026ff]/10`}
+                                      className={`absolute top-0 bottom-0 w-full ${
+                                        isEven
+                                          ? "bg-[#1A1528]/15"
+                                          : "bg-[#0A0416]/10"
+                                      } border-r border-[#b026ff]/10`}
                                     />
                                   </div>
                                 )
@@ -550,12 +553,13 @@ export const GanttView = memo(function GanttView({
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <div
-                                    className={`absolute top-2 bottom-2 rounded-lg flex items-center justify-center px-2 text-[9px] md:text-[10px] font-semibold text-white transition-all duration-200 cursor-pointer border ${isActive
-                                      ? `${barColor} border-[#b026ff]/30 z-10`
-                                      : isPast
-                                        ? `${barColor} border-white/10 hover:border-white/20`
-                                        : `${barColor} border-white/5 hover:border-white/10`
-                                      }`}
+                                    className={`absolute top-2 bottom-2 rounded-lg flex items-center justify-center px-2 text-[9px] md:text-[10px] font-semibold text-white transition-all duration-200 cursor-pointer border ${
+                                      isActive
+                                        ? `${barColor} border-[#b026ff]/30 z-10`
+                                        : isPast
+                                          ? `${barColor} border-white/10 hover:border-white/20`
+                                          : `${barColor} border-white/5 hover:border-white/10`
+                                    }`}
                                     style={{
                                       left: style.left,
                                       width: `${displayWidth}%`,
@@ -619,12 +623,13 @@ export const GanttView = memo(function GanttView({
                         return (
                           <div
                             key={phaseIdx}
-                            className={`p-4 md:p-5 rounded-lg border transition-all duration-200 hover:bg-[#1A1528]/60 ${isActive
-                              ? "bg-[#1A1528] border-white/10 hover:border-white/20"
-                              : isPast
-                                ? "bg-[#1A1528]/40 border-white/5 hover:border-white/10"
-                                : "bg-[#1A1528]/40 border-white/5 hover:border-white/10"
-                              }`}
+                            className={`p-4 md:p-5 rounded-lg border transition-all duration-200 hover:bg-[#1A1528]/60 ${
+                              isActive
+                                ? "bg-[#1A1528] border-white/10 hover:border-white/20"
+                                : isPast
+                                  ? "bg-[#1A1528]/40 border-white/5 hover:border-white/10"
+                                  : "bg-[#1A1528]/40 border-white/5 hover:border-white/10"
+                            }`}
                           >
                             <div className="flex items-start justify-between mb-3">
                               <div className="font-semibold text-white text-sm flex-1 pr-2">
