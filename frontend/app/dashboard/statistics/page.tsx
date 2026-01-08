@@ -660,7 +660,6 @@ export default function StatisticsPage() {
             <p className="text-white/60">Loading statistics...</p>
           </div>
         ) : stats ? (
-
           <motion.div
             variants={containerVariants}
             initial="hidden"

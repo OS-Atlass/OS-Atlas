@@ -13,7 +13,7 @@ import {
   Zap,
   Globe,
   Award,
-  ArrowRight
+  ArrowRight,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
@@ -134,8 +134,7 @@ const programData: ProgramComparison[] = [
         "Mentors review applications",
         "Selected mentees announced",
       ],
-      timeline:
-        "Three terms per year (Spring, Summer, Fall)",
+      timeline: "Three terms per year (Spring, Summer, Fall)",
       requirements: [
         "Application form on LFX platform",
         "Resume/CV",
@@ -210,8 +209,7 @@ const programData: ProgramComparison[] = [
     stipend: {
       amount: "₹1,02,300 - ₹5,11,500",
       currency: "INR",
-      notes:
-        "Varies by project and sponsor (approx. €1,000 - €5,000 EUR)",
+      notes: "Varies by project and sponsor (approx. €1,000 - €5,000 EUR)",
     },
     programFocus: [
       "AI & Machine Learning",
@@ -227,8 +225,7 @@ const programData: ProgramComparison[] = [
         "Submit application",
         "Results announced within 6 weeks",
       ],
-      timeline:
-        "Projects released in batches (March-April)",
+      timeline: "Projects released in batches (March-April)",
       requirements: [
         "Project-specific application steps",
         "Technical skills demonstration",
@@ -252,7 +249,9 @@ export default function CompareProgramsPage() {
 
   const toggleRow = () => {
     setExpandedRows((prev) => {
-      const allRowKeys = programData.map((program) => `app-process-${program.program}`)
+      const allRowKeys = programData.map(
+        (program) => `app-process-${program.program}`
+      )
       const allExpanded = allRowKeys.every((key) => prev.has(key))
       return allExpanded ? new Set<string>() : new Set(allRowKeys)
     })
@@ -281,7 +280,8 @@ export default function CompareProgramsPage() {
                 <Globe className="w-5 h-5 text-cyan-500" />
               </div>
               <p className="text-zinc-400 text-sm font-medium">
-                Compare open source programs side-by-side to find your perfect match.
+                Compare open source programs side-by-side to find your perfect
+                match.
               </p>
             </div>
 
@@ -293,7 +293,6 @@ export default function CompareProgramsPage() {
             </Link>
           </div>
         </motion.div>
-
 
         {/* Comparison Table */}
         <motion.div
@@ -317,9 +316,13 @@ export default function CompareProgramsPage() {
                       key={program.program}
                       className="p-6 text-center min-w-[300px] border-r border-white/5 last:border-r-0 border-b border-white/5 bg-zinc-950/40 relative group"
                     >
-                      <div className={`absolute inset-0 bg-gradient-to-b ${program.theme.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
+                      <div
+                        className={`absolute inset-0 bg-gradient-to-b ${program.theme.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
+                      />
                       <div className="relative flex flex-col items-center gap-4">
-                        <div className={`w-16 h-16 relative bg-zinc-900 rounded-2xl p-2 border border-zinc-800 ${program.theme.shadow} transition-all duration-300 group-hover:scale-110`}>
+                        <div
+                          className={`w-16 h-16 relative bg-zinc-900 rounded-2xl p-2 border border-zinc-800 ${program.theme.shadow} transition-all duration-300 group-hover:scale-110`}
+                        >
                           {getProgramLogo(program.program) && (
                             <Image
                               src={getProgramLogo(program.program)}
@@ -334,7 +337,9 @@ export default function CompareProgramsPage() {
                           <div className="font-bold text-lg text-white leading-tight">
                             {program.program}
                           </div>
-                          <div className={`text-xs font-medium ${program.theme.primary}`}>
+                          <div
+                            className={`text-xs font-medium ${program.theme.primary}`}
+                          >
                             {program.name}
                           </div>
                         </div>
@@ -355,11 +360,19 @@ export default function CompareProgramsPage() {
                     </div>
                   </td>
                   {programData.map((program) => (
-                    <td key={program.program} className="p-6 border-r border-white/5 last:border-r-0 align-top">
+                    <td
+                      key={program.program}
+                      className="p-6 border-r border-white/5 last:border-r-0 align-top"
+                    >
                       <ul className="space-y-3">
                         {program.eligibility.map((item, idx) => (
-                          <li key={idx} className="flex items-start gap-3 text-sm text-zinc-400">
-                            <div className={`mt-1 w-1.5 h-1.5 rounded-full ${program.theme.accent} shrink-0`} />
+                          <li
+                            key={idx}
+                            className="flex items-start gap-3 text-sm text-zinc-400"
+                          >
+                            <div
+                              className={`mt-1 w-1.5 h-1.5 rounded-full ${program.theme.accent} shrink-0`}
+                            />
                             <span className="leading-relaxed">{item}</span>
                           </li>
                         ))}
@@ -379,7 +392,10 @@ export default function CompareProgramsPage() {
                     </div>
                   </td>
                   {programData.map((program) => (
-                    <td key={program.program} className="p-6 border-r border-white/5 last:border-r-0 align-top">
+                    <td
+                      key={program.program}
+                      className="p-6 border-r border-white/5 last:border-r-0 align-top"
+                    >
                       <div className="space-y-2">
                         <div className="text-xl font-black text-white">
                           {program.stipend.amount}
@@ -408,7 +424,10 @@ export default function CompareProgramsPage() {
                     </div>
                   </td>
                   {programData.map((program) => (
-                    <td key={program.program} className="p-6 border-r border-white/5 last:border-r-0 align-top">
+                    <td
+                      key={program.program}
+                      className="p-6 border-r border-white/5 last:border-r-0 align-top"
+                    >
                       <div className="flex flex-wrap gap-2">
                         {program.programFocus.map((focus, idx) => (
                           <span
@@ -436,19 +455,30 @@ export default function CompareProgramsPage() {
                   {programData.map((program) => {
                     const rowKey = `app-process-${program.program}`
                     const isExpanded = expandedRows.has(rowKey)
-                    const allRowKeys = programData.map((p) => `app-process-${p.program}`)
-                    const allExpanded = allRowKeys.every((key) => expandedRows.has(key))
+                    const allRowKeys = programData.map(
+                      (p) => `app-process-${p.program}`
+                    )
+                    const allExpanded = allRowKeys.every((key) =>
+                      expandedRows.has(key)
+                    )
 
                     return (
-                      <td key={program.program} className="p-6 border-r border-white/5 last:border-r-0 align-top">
+                      <td
+                        key={program.program}
+                        className="p-6 border-r border-white/5 last:border-r-0 align-top"
+                      >
                         <button
                           onClick={toggleRow}
                           className="w-full flex items-center justify-between group/btn mb-4"
                         >
-                          <span className={`text-sm font-bold ${program.theme.primary} group-hover/btn:opacity-80 transition-opacity`}>
+                          <span
+                            className={`text-sm font-bold ${program.theme.primary} group-hover/btn:opacity-80 transition-opacity`}
+                          >
                             View Details
                           </span>
-                          <div className={`p-1 rounded-full bg-zinc-800 transition-transform duration-300 ${allExpanded ? "rotate-180" : ""}`}>
+                          <div
+                            className={`p-1 rounded-full bg-zinc-800 transition-transform duration-300 ${allExpanded ? "rotate-180" : ""}`}
+                          >
                             <ChevronDown className="w-3 h-3 text-zinc-400" />
                           </div>
                         </button>
@@ -464,14 +494,23 @@ export default function CompareProgramsPage() {
                                 Steps
                               </h4>
                               <ol className="space-y-2">
-                                {program.applicationProcess.steps.map((step, idx) => (
-                                  <li key={idx} className="flex gap-3 text-sm text-zinc-300">
-                                    <span className={`flex-shrink-0 w-5 h-5 rounded-full ${program.theme.secondary} ${program.theme.primary} flex items-center justify-center text-[10px] font-bold`}>
-                                      {idx + 1}
-                                    </span>
-                                    <span className="leading-snug">{step}</span>
-                                  </li>
-                                ))}
+                                {program.applicationProcess.steps.map(
+                                  (step, idx) => (
+                                    <li
+                                      key={idx}
+                                      className="flex gap-3 text-sm text-zinc-300"
+                                    >
+                                      <span
+                                        className={`flex-shrink-0 w-5 h-5 rounded-full ${program.theme.secondary} ${program.theme.primary} flex items-center justify-center text-[10px] font-bold`}
+                                      >
+                                        {idx + 1}
+                                      </span>
+                                      <span className="leading-snug">
+                                        {step}
+                                      </span>
+                                    </li>
+                                  )
+                                )}
                               </ol>
                             </div>
 
@@ -488,7 +527,11 @@ export default function CompareProgramsPage() {
                               asChild
                               className={`w-full ${program.theme.secondary} hover:${program.theme.accent} hover:text-white ${program.theme.primary} border-0 transition-all duration-300`}
                             >
-                              <a href={program.officialUrl} target="_blank" rel="noopener noreferrer">
+                              <a
+                                href={program.officialUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
                                 Visit Official Site
                                 <ExternalLink className="w-4 h-4 ml-2" />
                               </a>
@@ -523,14 +566,34 @@ export default function CompareProgramsPage() {
 
             <ul className="space-y-4">
               {[
-                { label: "GSoC", text: "Best for wide variety & beginners", color: "text-blue-400" },
-                { label: "LFX", text: "Ideal for cloud native & infrastructure", color: "text-cyan-400" },
-                { label: "SoB", text: "Perfect for crypto & blockchain enthusiasts", color: "text-orange-400" },
-                { label: "ESoC", text: "Focus on AI/ML & European projects", color: "text-indigo-400" },
+                {
+                  label: "GSoC",
+                  text: "Best for wide variety & beginners",
+                  color: "text-blue-400",
+                },
+                {
+                  label: "LFX",
+                  text: "Ideal for cloud native & infrastructure",
+                  color: "text-cyan-400",
+                },
+                {
+                  label: "SoB",
+                  text: "Perfect for crypto & blockchain enthusiasts",
+                  color: "text-orange-400",
+                },
+                {
+                  label: "ESoC",
+                  text: "Focus on AI/ML & European projects",
+                  color: "text-indigo-400",
+                },
               ].map((tip, idx) => (
                 <li key={idx} className="flex items-start gap-3">
-                  <span className={`font-bold ${tip.color} min-w-[3rem]`}>{tip.label}</span>
-                  <span className="text-zinc-400 text-sm leading-relaxed">{tip.text}</span>
+                  <span className={`font-bold ${tip.color} min-w-[3rem]`}>
+                    {tip.label}
+                  </span>
+                  <span className="text-zinc-400 text-sm leading-relaxed">
+                    {tip.text}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -553,18 +616,41 @@ export default function CompareProgramsPage() {
 
             <div className="space-y-6">
               {[
-                { label: "GSoC", time: "March - April", desc: "Application Period" },
-                { label: "LFX", time: "Jan, Apr, Jul", desc: "Three terms per year" },
-                { label: "SoB", time: "Jan - March", desc: "Application Period" },
-                { label: "ESoC", time: "March - May", desc: "Application Period" },
+                {
+                  label: "GSoC",
+                  time: "March - April",
+                  desc: "Application Period",
+                },
+                {
+                  label: "LFX",
+                  time: "Jan, Apr, Jul",
+                  desc: "Three terms per year",
+                },
+                {
+                  label: "SoB",
+                  time: "Jan - March",
+                  desc: "Application Period",
+                },
+                {
+                  label: "ESoC",
+                  time: "March - May",
+                  desc: "Application Period",
+                },
               ].map((item, idx) => (
-                <div key={idx} className="flex items-center justify-between border-b border-white/5 pb-4 last:border-0 last:pb-0">
+                <div
+                  key={idx}
+                  className="flex items-center justify-between border-b border-white/5 pb-4 last:border-0 last:pb-0"
+                >
                   <div>
-                    <div className="font-bold text-white mb-1">{item.label}</div>
+                    <div className="font-bold text-white mb-1">
+                      {item.label}
+                    </div>
                     <div className="text-xs text-zinc-500">{item.desc}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-sm font-bold text-cyan-400">{item.time}</div>
+                    <div className="text-sm font-bold text-cyan-400">
+                      {item.time}
+                    </div>
                   </div>
                 </div>
               ))}

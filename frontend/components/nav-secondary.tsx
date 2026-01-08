@@ -42,8 +42,14 @@ export function NavSecondary({
                   className="hover:bg-white/5 data-[active=true]:bg-cyan-500/5 data-[active=true]:text-cyan-400 transition-all duration-200"
                 >
                   <Link href={item.url} className="flex items-center gap-3">
-                    <Icon className={`w-4 h-4 ${isActive ? "text-cyan-400" : "text-zinc-500 group-hover:text-zinc-300"}`} />
-                    <span className={`${isActive ? "font-medium text-cyan-400" : "text-zinc-500 group-hover:text-zinc-300"}`}>{item.title}</span>
+                    <Icon
+                      className={`w-4 h-4 ${isActive ? "text-cyan-400" : "text-zinc-500 group-hover:text-zinc-300"}`}
+                    />
+                    <span
+                      className={`${isActive ? "font-medium text-cyan-400" : "text-zinc-500 group-hover:text-zinc-300"}`}
+                    >
+                      {item.title}
+                    </span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

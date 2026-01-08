@@ -1,10 +1,11 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { motion, AnimatePresence } from "framer-motion"
+import Image from "next/image"
+import { motion } from "framer-motion"
 import { CountdownTimer } from "../components/countdown-timer"
 import { WaitingListForm } from "../components/waiting-list-form"
-import { Rocket, Shield, Zap, Star } from "lucide-react"
+import { Shield, Zap, Star } from "lucide-react"
 import TextType from "../components/TextType"
 import Beams from "../components/Beams"
 import Squares from "../components/Squares"
@@ -15,6 +16,7 @@ export default function ComingSoon() {
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/set-state-in-effect
     setMounted(true)
   }, [])
 
@@ -57,9 +59,11 @@ export default function ComingSoon() {
           >
             <div className="flex items-center gap-4 mb-12">
               <div className="relative h-14 w-14 overflow-hidden">
-                <img
+                <Image
                   src="/Logo_Light.png"
                   alt="OS Atlas Logo"
+                  width={56}
+                  height={56}
                   className="h-full w-full object-contain filter brightness-110"
                 />
               </div>

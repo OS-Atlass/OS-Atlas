@@ -60,10 +60,11 @@ export function StatsCard({
                 {value}
               </span>
               <div
-                className={`flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${isPositive
-                  ? "bg-emerald-500/10 text-emerald-400"
-                  : "bg-rose-500/10 text-rose-400"
-                  }`}
+                className={`flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${
+                  isPositive
+                    ? "bg-emerald-500/10 text-emerald-400"
+                    : "bg-rose-500/10 text-rose-400"
+                }`}
               >
                 {isPositive ? (
                   <ArrowUpRight className="h-3 w-3" />

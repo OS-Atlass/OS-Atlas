@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { motion } from "framer-motion"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -45,7 +44,7 @@ export function WaitingListForm() {
             data.message || "Something went wrong. Please try again.",
         })
       }
-    } catch (error) {
+    } catch {
       toast.error("Connection Error", {
         description:
           "Failed to connect to the server. Please check your internet.",

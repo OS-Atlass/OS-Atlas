@@ -230,10 +230,11 @@ export default function WishlistButton({
         whileTap={{ scale: 0.8 }}
         animate={isInWishlist ? { scale: [1, 1.2, 1] } : { scale: 1 }}
         transition={{ duration: 0.3 }}
-        className={`p-2 rounded-full transition-colors ${className} ${isInWishlist
-          ? "text-red-500 hover:bg-red-500/10"
-          : "text-zinc-400 hover:text-red-500 hover:bg-red-500/10"
-          }`}
+        className={`p-2 rounded-full transition-colors ${className} ${
+          isInWishlist
+            ? "text-red-500 hover:bg-red-500/10"
+            : "text-zinc-400 hover:text-red-500 hover:bg-red-500/10"
+        }`}
         title={
           !hasToken
             ? "Sign in to save to wishlist"
@@ -276,10 +277,11 @@ export default function WishlistButton({
       onClick={handleClick}
       disabled={authLoading}
       whileTap={{ scale: 0.95 }}
-      className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg border transition-colors ${isInWishlist
-        ? "bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/30"
-        : "bg-background border-border hover:bg-accent"
-        } ${className}`}
+      className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg border transition-colors ${
+        isInWishlist
+          ? "bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/30"
+          : "bg-background border-border hover:bg-accent"
+      } ${className}`}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

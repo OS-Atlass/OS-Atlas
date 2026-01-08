@@ -406,7 +406,7 @@ export const prefetchOrganizations = async (): Promise<void> => {
       if (
         !globalFilterOptionsCache ||
         Date.now() - globalFilterOptionsCache.timestamp >
-        FILTER_OPTIONS_CACHE_DURATION / 2
+          FILTER_OPTIONS_CACHE_DURATION / 2
       ) {
         try {
           const filterOptions = await fetchFilterOptions()

@@ -20,7 +20,7 @@ import {
   Activity,
   Flame,
   CheckCircle2,
-  XCircle
+  XCircle,
 } from "lucide-react"
 import { Organization } from "@/lib/api"
 import {
@@ -89,8 +89,6 @@ function CompareContent() {
     }
   }
 
-
-
   const getProgramColor = (program: string) => {
     switch (program) {
       case "GSoC":
@@ -111,7 +109,7 @@ function CompareContent() {
     let maxYear = 0
     let projectCount = 0
 
-    org.participation.forEach(p => {
+    org.participation.forEach((p) => {
       const years = p.years.sort((a, b) => b - a)
       if (years.length > 0) {
         const latestYear = years[0]
@@ -129,16 +127,16 @@ function CompareContent() {
 
   const getTotalActiveYears = (org: Organization) => {
     const allYears = new Set<number>()
-    org.participation.forEach(p => {
-      p.years.forEach(y => allYears.add(y))
+    org.participation.forEach((p) => {
+      p.years.forEach((y) => allYears.add(y))
     })
     return allYears.size
   }
 
   const getActiveStreak = (org: Organization) => {
     const allYears = new Set<number>()
-    org.participation.forEach(p => {
-      p.years.forEach(y => allYears.add(y))
+    org.participation.forEach((p) => {
+      p.years.forEach((y) => allYears.add(y))
     })
 
     const sortedYears = Array.from(allYears).sort((a, b) => b - a)
@@ -157,8 +155,8 @@ function CompareContent() {
 
   const getRecentActivity = (org: Organization) => {
     const allYears = new Set<number>()
-    org.participation.forEach(p => {
-      p.years.forEach(y => allYears.add(y))
+    org.participation.forEach((p) => {
+      p.years.forEach((y) => allYears.add(y))
     })
 
     const currentYear = new Date().getFullYear()
@@ -173,7 +171,10 @@ function CompareContent() {
     if (currentYear - sortedYears[0] > 2) return false
 
     // Check if the last 3 sorted years are consecutive
-    return (sortedYears[0] - sortedYears[1] === 1) && (sortedYears[1] - sortedYears[2] === 1)
+    return (
+      sortedYears[0] - sortedYears[1] === 1 &&
+      sortedYears[1] - sortedYears[2] === 1
+    )
   }
 
   if (loading) {
@@ -216,8 +217,6 @@ function CompareContent() {
       </div>
 
       <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 py-6">
-
-
         {/* Comparison Table Container */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -414,7 +413,9 @@ function CompareContent() {
                         className="p-6 border-r border-white/5 last:border-r-0 align-middle text-center"
                       >
                         <div className="flex flex-col items-center">
-                          <span className="text-xl font-black text-white">{count}</span>
+                          <span className="text-xl font-black text-white">
+                            {count}
+                          </span>
                           <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">
                             in {year > 0 ? year : "-"}
                           </span>
@@ -465,7 +466,9 @@ function CompareContent() {
                         <span className="text-lg font-bold text-orange-400">
                           {getActiveStreak(org)}
                         </span>
-                        <span className="text-xs text-zinc-500 font-medium">years</span>
+                        <span className="text-xs text-zinc-500 font-medium">
+                          years
+                        </span>
                       </div>
                     </td>
                   ))}
@@ -489,12 +492,16 @@ function CompareContent() {
                       {getRecentActivity(org) ? (
                         <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-500/10 text-green-400 border border-green-500/20">
                           <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span className="text-[10px] font-bold uppercase tracking-wider">Consistent</span>
+                          <span className="text-[10px] font-bold uppercase tracking-wider">
+                            Consistent
+                          </span>
                         </div>
                       ) : (
                         <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-800/50 text-zinc-500 border border-zinc-700/50">
                           <XCircle className="w-3.5 h-3.5" />
-                          <span className="text-[10px] font-bold uppercase tracking-wider">Irregular</span>
+                          <span className="text-[10px] font-bold uppercase tracking-wider">
+                            Irregular
+                          </span>
                         </div>
                       )}
                     </td>
