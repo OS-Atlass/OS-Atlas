@@ -305,35 +305,32 @@ export const Features = () => {
                           }
                           alt={activeFilter}
                           fill
-                          className={`object-contain drop-shadow-[0_0_10px_rgba(255,255,255,0.2)] ${
-                            activeFilter === "LFX" ? "brightness-0 invert" : ""
-                          }`}
+                          className={`object-contain drop-shadow-[0_0_10px_rgba(255,255,255,0.2)] ${activeFilter === "LFX" ? "brightness-0 invert" : ""
+                            }`}
                           unoptimized
                         />
                       </div>
 
                       {/* Ripple Effect (Dynamic Color) */}
                       <div
-                        className={`absolute inset-0 rounded-full border animate-[ping_3s_linear_infinite] opacity-20 ${
-                          activeFilter === "GSoC"
+                        className={`absolute inset-0 rounded-full border animate-[ping_3s_linear_infinite] opacity-20 ${activeFilter === "GSoC"
                             ? "border-orange-500 bg-orange-500/5 shadow-[0_0_30px_rgba(249,115,22,0.3)]"
                             : activeFilter === "LFX"
                               ? "border-blue-500 bg-blue-500/5 shadow-[0_0_30px_rgba(59,130,246,0.3)]"
                               : activeFilter === "SoB"
                                 ? "border-orange-600 bg-orange-600/5 shadow-[0_0_30px_rgba(234,88,12,0.3)]"
                                 : "border-blue-400 bg-blue-400/5 shadow-[0_0_30px_rgba(96,165,250,0.3)]"
-                        }`}
+                          }`}
                       />
                       <div
-                        className={`absolute inset-0 rounded-full border animate-[ping_3s_linear_infinite_1.5s] opacity-10 ${
-                          activeFilter === "GSoC"
+                        className={`absolute inset-0 rounded-full border animate-[ping_3s_linear_infinite_1.5s] opacity-10 ${activeFilter === "GSoC"
                             ? "border-yellow-500"
                             : activeFilter === "LFX"
                               ? "border-cyan-500"
                               : activeFilter === "SoB"
                                 ? "border-red-500"
                                 : "border-indigo-500"
-                        }`}
+                          }`}
                       />
                     </div>
 
@@ -450,7 +447,7 @@ export const Features = () => {
 
                       const currentOrgs =
                         PROGRAM_ORGS[
-                          activeFilter as keyof typeof PROGRAM_ORGS
+                        activeFilter as keyof typeof PROGRAM_ORGS
                         ] || PROGRAM_ORGS["GSoC"]
 
                       // Helper to generate circular orbital keyframes
@@ -463,8 +460,11 @@ export const Features = () => {
                         const y = []
                         for (let i = 0; i <= steps; i++) {
                           const angle = startAngle + (i / steps) * 2 * Math.PI
-                          x.push(Math.cos(angle) * radius)
-                          y.push(Math.sin(angle) * radius)
+                          const valX = Math.cos(angle) * radius
+                          const valY = Math.sin(angle) * radius
+                          // Round to 3 decimals to avoid SSR hydration mismatches
+                          x.push(Math.round(valX * 1000) / 1000)
+                          y.push(Math.round(valY * 1000) / 1000)
                         }
                         return { x, y }
                       }
