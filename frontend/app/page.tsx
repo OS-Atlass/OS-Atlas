@@ -112,7 +112,7 @@ export default function ComingSoon() {
 
             <div className="mt-6 mb-8">
               <BlurText
-                text="GENESIS: JAN 10, 2026"
+                text="GENESIS: JAN 12, 2026"
                 delay={150}
                 animateBy="words"
                 direction="top"
@@ -121,7 +121,7 @@ export default function ComingSoon() {
             </div>
 
             <div className="mt-12">
-              <CountdownTimer targetDate="2026-01-10T12:00:00" />
+              <CountdownTimer targetDate="2026-01-12T12:00:00" />
             </div>
 
             <div className="mt-16 flex flex-wrap gap-8 text-neutral-500">

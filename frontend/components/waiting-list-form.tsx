@@ -182,7 +182,7 @@ export function WaitingListForm() {
                   </div>
                   <p className="text-xs text-neutral-500 max-w-[80%] text-center">
                     We&apos;ll notify you immediately when OS Atlas goes live on
-                    Jan 10, 2026.
+                    Jan 12, 2026.
                   </p>
                 </div>
                 <div className="flex justify-center pb-2">

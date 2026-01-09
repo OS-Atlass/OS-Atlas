@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
 // Target date: January 10, 2026, 12:00 PM
-const LAUNCH_DATE = new Date("2026-01-10T12:00:00").getTime()
+const LAUNCH_DATE = new Date("2026-01-12T12:00:00").getTime()
 
 export function middleware(request: NextRequest) {
   const now = Date.now()
