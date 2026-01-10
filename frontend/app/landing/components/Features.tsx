@@ -80,10 +80,20 @@ export const Features = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Card 1: Track Your Contribution and Performance (Large) */}
             <div className="md:col-span-1 bg-neutral-900/50 rounded-3xl border border-white/10 p-6 flex flex-col justify-between overflow-hidden group hover:border-blue-500/30 transition-colors">
-              <div className="relative h-64 w-full mb-6 rounded-xl bg-neutral-950 border border-white/5 overflow-hidden flex items-center justify-center">
-                <span className="text-neutral-600 text-sm">
-                  Image Placeholder
-                </span>
+              <div className="relative h-64 w-full mb-6 rounded-xl bg-neutral-950/50 overflow-hidden shadow-2xl">
+                <div className="relative w-full h-full overflow-hidden">
+                  <Image
+                    src="/images/AnalysticsDashboard.png"
+                    alt="Analytics Dashboard"
+                    fill
+                    className="object-contain"
+                  />
+                  {/* Left Side Lit Effect */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent pointer-events-none" />
+                </div>
+
+                {/* Background Glow */}
+                <div className="absolute inset-0 bg-blue-500/10 blur-3xl -z-10" />
               </div>
               <div>
                 <h4 className="text-xl font-bold text-white mb-2">
@@ -314,22 +324,22 @@ export const Features = () => {
                       {/* Ripple Effect (Dynamic Color) */}
                       <div
                         className={`absolute inset-0 rounded-full border animate-[ping_3s_linear_infinite] opacity-20 ${activeFilter === "GSoC"
-                            ? "border-orange-500 bg-orange-500/5 shadow-[0_0_30px_rgba(249,115,22,0.3)]"
-                            : activeFilter === "LFX"
-                              ? "border-blue-500 bg-blue-500/5 shadow-[0_0_30px_rgba(59,130,246,0.3)]"
-                              : activeFilter === "SoB"
-                                ? "border-orange-600 bg-orange-600/5 shadow-[0_0_30px_rgba(234,88,12,0.3)]"
-                                : "border-blue-400 bg-blue-400/5 shadow-[0_0_30px_rgba(96,165,250,0.3)]"
+                          ? "border-orange-500 bg-orange-500/5 shadow-[0_0_30px_rgba(249,115,22,0.3)]"
+                          : activeFilter === "LFX"
+                            ? "border-blue-500 bg-blue-500/5 shadow-[0_0_30px_rgba(59,130,246,0.3)]"
+                            : activeFilter === "SoB"
+                              ? "border-orange-600 bg-orange-600/5 shadow-[0_0_30px_rgba(234,88,12,0.3)]"
+                              : "border-blue-400 bg-blue-400/5 shadow-[0_0_30px_rgba(96,165,250,0.3)]"
                           }`}
                       />
                       <div
                         className={`absolute inset-0 rounded-full border animate-[ping_3s_linear_infinite_1.5s] opacity-10 ${activeFilter === "GSoC"
-                            ? "border-yellow-500"
-                            : activeFilter === "LFX"
-                              ? "border-cyan-500"
-                              : activeFilter === "SoB"
-                                ? "border-red-500"
-                                : "border-indigo-500"
+                          ? "border-yellow-500"
+                          : activeFilter === "LFX"
+                            ? "border-cyan-500"
+                            : activeFilter === "SoB"
+                              ? "border-red-500"
+                              : "border-indigo-500"
                           }`}
                       />
                     </div>

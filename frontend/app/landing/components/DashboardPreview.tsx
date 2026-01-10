@@ -1,11 +1,12 @@
 "use client"
 
-import React from "react"
-import { motion, useScroll, useTransform } from "framer-motion"
-import { useRef } from "react"
+import React, { useRef } from "react"
+import { motion, useScroll, useTransform, useMotionValueEvent } from "framer-motion"
 
 export const DashboardPreview = () => {
   const containerRef = useRef<HTMLDivElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const hasScrolledDown = useRef(false)
   const { scrollY } = useScroll()
 
   // As user scrolls from 0 to 300px, straighten the dashboard from 12deg to 0deg
@@ -13,6 +14,19 @@ export const DashboardPreview = () => {
   const scale = useTransform(scrollY, [0, 300], [0.95, 1])
   const y = useTransform(scrollY, [0, 300], [0, 0])
   const opacity = useTransform(scrollY, [0, 300], [0.5, 1])
+
+  // Reset video when scrolling back to top
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    if (latest > 100) {
+      hasScrolledDown.current = true
+    } else if (latest < 10 && hasScrolledDown.current) {
+      if (videoRef.current) {
+        videoRef.current.currentTime = 0
+        videoRef.current.play()
+      }
+      hasScrolledDown.current = false
+    }
+  })
 
   return (
     <div
@@ -41,13 +55,15 @@ export const DashboardPreview = () => {
           </div>
         </div>
 
-        <div className="flex flex-col items-center justify-center min-h-[400px] p-8 text-center bg-white/5 mx-6 mb-6 rounded-xl border border-white/5">
-          <p className="text-xl font-medium text-white/50 mb-2">
-            Demo Video Coming Soon
-          </p>
-          <p className="text-sm text-white/30">
-            Stay tuned for a walkthrough of OS-Atlas.
-          </p>
+        <div className="relative w-full h-auto bg-black/50">
+          <video
+            ref={videoRef}
+            src="/videos/DemoVdeo.mp4"
+            autoPlay
+            muted
+            playsInline
+            className="w-full h-auto block"
+          />
         </div>
 
         {/* Gloss Overlay */}
