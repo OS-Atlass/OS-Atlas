@@ -295,7 +295,8 @@ export default function AccountSettingsPage() {
             </span>
           </h1>
           <p className="text-zinc-400 text-lg max-w-2xl">
-            Manage your personal profile, security preferences, and connected accounts.
+            Manage your personal profile, security preferences, and connected
+            accounts.
           </p>
         </div>
 
@@ -308,8 +309,12 @@ export default function AccountSettingsPage() {
               <User className="h-5 w-5 text-cyan-400" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Profile Information</h2>
-              <p className="text-zinc-500 text-sm">Update your public identity</p>
+              <h2 className="text-xl font-bold text-white">
+                Profile Information
+              </h2>
+              <p className="text-zinc-500 text-sm">
+                Update your public identity
+              </p>
             </div>
           </div>
 
@@ -332,13 +337,18 @@ export default function AccountSettingsPage() {
 
             <div className="flex-1 space-y-6 w-full">
               <div className="space-y-2">
-                <Label htmlFor="avatar" className="text-zinc-400">Profile Picture URL</Label>
+                <Label htmlFor="avatar" className="text-zinc-400">
+                  Profile Picture URL
+                </Label>
                 <div className="relative">
                   <Input
                     id="avatar"
                     value={formData.avatar}
                     onChange={(e) =>
-                      setFormData((prev) => ({ ...prev, avatar: e.target.value }))
+                      setFormData((prev) => ({
+                        ...prev,
+                        avatar: e.target.value,
+                      }))
                     }
                     placeholder="https://example.com/avatar.jpg"
                     className="bg-black/40 border-white/10 text-zinc-200 focus:border-cyan-500/50 focus:ring-cyan-500/20 rounded-xl"
@@ -349,12 +359,17 @@ export default function AccountSettingsPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {(accountData.provider !== "local" || accountData.fullName) && (
                   <div className="space-y-2">
-                    <Label htmlFor="fullName" className="text-zinc-400">Full Name</Label>
+                    <Label htmlFor="fullName" className="text-zinc-400">
+                      Full Name
+                    </Label>
                     <Input
                       id="fullName"
                       value={formData.fullName}
                       onChange={(e) =>
-                        setFormData((prev) => ({ ...prev, fullName: e.target.value }))
+                        setFormData((prev) => ({
+                          ...prev,
+                          fullName: e.target.value,
+                        }))
                       }
                       placeholder="Enter full name"
                       disabled={loadingGithub}
@@ -364,7 +379,10 @@ export default function AccountSettingsPage() {
                 )}
 
                 <div className="space-y-2">
-                  <Label htmlFor="username" className="text-zinc-400 flex items-center justify-between">
+                  <Label
+                    htmlFor="username"
+                    className="text-zinc-400 flex items-center justify-between"
+                  >
                     Username
                     {accountData.provider !== "local" && (
                       <span className="text-xs text-zinc-500 uppercase tracking-wider font-semibold">
@@ -376,7 +394,10 @@ export default function AccountSettingsPage() {
                     id="username"
                     value={formData.username}
                     onChange={(e) =>
-                      setFormData((prev) => ({ ...prev, username: e.target.value }))
+                      setFormData((prev) => ({
+                        ...prev,
+                        username: e.target.value,
+                      }))
                     }
                     disabled={accountData.provider !== "local"}
                     className={cn(
@@ -389,11 +410,23 @@ export default function AccountSettingsPage() {
                 </div>
 
                 <div className="space-y-2 md:col-span-2">
-                  <Label htmlFor="email" className="text-zinc-400 flex items-center justify-between">
+                  <Label
+                    htmlFor="email"
+                    className="text-zinc-400 flex items-center justify-between"
+                  >
                     Email Address
                     <div className="flex items-center gap-2">
-                      <Badge variant={accountData.isEmailVerified ? "default" : "destructive"} className="bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border-emerald-500/20">
-                        {accountData.isEmailVerified ? "Verified" : "Unverified"}
+                      <Badge
+                        variant={
+                          accountData.isEmailVerified
+                            ? "default"
+                            : "destructive"
+                        }
+                        className="bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border-emerald-500/20"
+                      >
+                        {accountData.isEmailVerified
+                          ? "Verified"
+                          : "Unverified"}
                       </Badge>
                       {accountData.provider !== "local" && (
                         <span className="text-xs text-zinc-500 uppercase tracking-wider font-semibold">
@@ -407,7 +440,10 @@ export default function AccountSettingsPage() {
                     type="email"
                     value={formData.email}
                     onChange={(e) =>
-                      setFormData((prev) => ({ ...prev, email: e.target.value }))
+                      setFormData((prev) => ({
+                        ...prev,
+                        email: e.target.value,
+                      }))
                     }
                     disabled={accountData.provider !== "local"}
                     className={cn(
@@ -454,14 +490,18 @@ export default function AccountSettingsPage() {
               </div>
               <div>
                 <h2 className="text-xl font-bold text-white">GitHub Profile</h2>
-                <p className="text-zinc-500 text-sm">Synced from your GitHub account</p>
+                <p className="text-zinc-500 text-sm">
+                  Synced from your GitHub account
+                </p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
               <div className="space-y-4">
                 <div className="p-4 rounded-2xl bg-black/40 border border-white/5 space-y-1">
-                  <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider">Bio</span>
+                  <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider">
+                    Bio
+                  </span>
                   <p className="text-zinc-300 text-sm leading-relaxed">
                     {githubProfile.bio || "No bio available"}
                   </p>
@@ -469,12 +509,20 @@ export default function AccountSettingsPage() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="p-4 rounded-2xl bg-black/40 border border-white/5">
-                    <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider block mb-1">Location</span>
-                    <p className="text-white font-medium">{githubProfile.location || "N/A"}</p>
+                    <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider block mb-1">
+                      Location
+                    </span>
+                    <p className="text-white font-medium">
+                      {githubProfile.location || "N/A"}
+                    </p>
                   </div>
                   <div className="p-4 rounded-2xl bg-black/40 border border-white/5">
-                    <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider block mb-1">Company</span>
-                    <p className="text-white font-medium">{githubProfile.company || "N/A"}</p>
+                    <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider block mb-1">
+                      Company
+                    </span>
+                    <p className="text-white font-medium">
+                      {githubProfile.company || "N/A"}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -482,27 +530,47 @@ export default function AccountSettingsPage() {
               <div className="space-y-4">
                 <div className="grid grid-cols-3 gap-3">
                   <div className="p-3 rounded-2xl bg-black/40 border border-white/5 text-center">
-                    <span className="text-2xl font-bold text-white block">{githubProfile.publicRepos}</span>
-                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold">Repos</span>
+                    <span className="text-2xl font-bold text-white block">
+                      {githubProfile.publicRepos}
+                    </span>
+                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold">
+                      Repos
+                    </span>
                   </div>
                   <div className="p-3 rounded-2xl bg-black/40 border border-white/5 text-center">
-                    <span className="text-2xl font-bold text-white block">{githubProfile.followers}</span>
-                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold">Followers</span>
+                    <span className="text-2xl font-bold text-white block">
+                      {githubProfile.followers}
+                    </span>
+                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold">
+                      Followers
+                    </span>
                   </div>
                   <div className="p-3 rounded-2xl bg-black/40 border border-white/5 text-center">
-                    <span className="text-2xl font-bold text-white block">{githubProfile.following}</span>
-                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold">Following</span>
+                    <span className="text-2xl font-bold text-white block">
+                      {githubProfile.following}
+                    </span>
+                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold">
+                      Following
+                    </span>
                   </div>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-black/40 border border-white/5 flex items-center justify-between">
                   <div>
-                    <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider block mb-0.5">Member Since</span>
-                    <p className="text-white font-medium">{new Date(githubProfile.createdAt).toLocaleDateString()}</p>
+                    <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider block mb-0.5">
+                      Member Since
+                    </span>
+                    <p className="text-white font-medium">
+                      {new Date(githubProfile.createdAt).toLocaleDateString()}
+                    </p>
                   </div>
                   {githubProfile.blog && (
                     <a
-                      href={githubProfile.blog.startsWith("http") ? githubProfile.blog : `https://${githubProfile.blog}`}
+                      href={
+                        githubProfile.blog.startsWith("http")
+                          ? githubProfile.blog
+                          : `https://${githubProfile.blog}`
+                      }
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-cyan-400 text-xs font-bold transition-all flex items-center gap-2"
@@ -534,7 +602,9 @@ export default function AccountSettingsPage() {
             </div>
             <div>
               <h2 className="text-xl font-bold text-white">Payment Methods</h2>
-              <p className="text-zinc-500 text-sm">Manage your billing details</p>
+              <p className="text-zinc-500 text-sm">
+                Manage your billing details
+              </p>
             </div>
           </div>
           <div className="relative z-10">
@@ -549,7 +619,9 @@ export default function AccountSettingsPage() {
               <Shield className="w-5 h-5 text-zinc-400" />
             </div>
             <div>
-              <span className="text-xs text-zinc-500 uppercase tracking-wider font-bold">Account Status</span>
+              <span className="text-xs text-zinc-500 uppercase tracking-wider font-bold">
+                Account Status
+              </span>
               <div className="flex items-center gap-2 mt-1">
                 <span className="text-white font-semibold">Active</span>
                 <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]"></div>
@@ -559,11 +631,23 @@ export default function AccountSettingsPage() {
 
           <div className="rounded-2xl border border-white/10 bg-zinc-900/40 p-5 flex items-center gap-4">
             <div className="p-3 bg-white/5 rounded-xl">
-              <UserCheck className={cn("w-5 h-5", accountData.isMentor ? "text-cyan-400" : "text-zinc-400")} />
+              <UserCheck
+                className={cn(
+                  "w-5 h-5",
+                  accountData.isMentor ? "text-cyan-400" : "text-zinc-400"
+                )}
+              />
             </div>
             <div>
-              <span className="text-xs text-zinc-500 uppercase tracking-wider font-bold">Role</span>
-              <p className={cn("text-white font-semibold mt-1", accountData.isMentor && "text-cyan-400")}>
+              <span className="text-xs text-zinc-500 uppercase tracking-wider font-bold">
+                Role
+              </span>
+              <p
+                className={cn(
+                  "text-white font-semibold mt-1",
+                  accountData.isMentor && "text-cyan-400"
+                )}
+              >
                 {accountData.isMentor ? "Mentor" : "Regular User"}
               </p>
             </div>
@@ -574,7 +658,9 @@ export default function AccountSettingsPage() {
               <Activity className="w-5 h-5 text-purple-400" />
             </div>
             <div>
-              <span className="text-xs text-zinc-500 uppercase tracking-wider font-bold">Active Time</span>
+              <span className="text-xs text-zinc-500 uppercase tracking-wider font-bold">
+                Active Time
+              </span>
               <p className="text-white font-semibold mt-1">
                 {accountData.totalActiveTimeFormatted}
               </p>
@@ -584,11 +670,11 @@ export default function AccountSettingsPage() {
 
         <div className="flex justify-center pt-8 pb-4">
           <p className="text-zinc-600 text-xs text-center max-w-sm">
-            Account created on {new Date(accountData.createdAt).toLocaleDateString()}.
-            Last updated on {new Date(accountData.updatedAt).toLocaleDateString()}.
+            Account created on{" "}
+            {new Date(accountData.createdAt).toLocaleDateString()}. Last updated
+            on {new Date(accountData.updatedAt).toLocaleDateString()}.
           </p>
         </div>
-
       </div>
     </div>
   )

@@ -16,9 +16,9 @@ import {
   CheckCircle2,
   XCircle,
   AlertCircle,
-  Loader2,
   Building2,
 } from "lucide-react"
+import { CompassLoader } from "@/components/ui/compass-loader"
 import {
   fetchShowcaseProjectById,
   updateShowcaseProject,
@@ -116,7 +116,7 @@ export default function ProposalDetailsPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center">
-        <Loader2 className="w-12 h-12 text-cyan-500 animate-spin mb-4" />
+        <CompassLoader size={80} />
         <p className="text-zinc-500 font-medium">Loading proposal details...</p>
       </div>
     )
@@ -132,8 +132,8 @@ export default function ProposalDetailsPage() {
           {error || "Proposal not found"}
         </h2>
         <p className="text-zinc-400 mb-8 max-w-md">
-          The proposal you are looking for might have been deleted or you don&apos;t
-          have permission to view it.
+          The proposal you are looking for might have been deleted or you
+          don&apos;t have permission to view it.
         </p>
         <Link
           href="/dashboard/showcase"
@@ -229,8 +229,12 @@ export default function ProposalDetailsPage() {
                       {project.studentName.charAt(0)}
                     </div>
                     <div>
-                      <p className="text-xs text-zinc-500 font-medium uppercase tracking-wider">Author</p>
-                      <p className="font-medium text-zinc-200">{project.studentName}</p>
+                      <p className="text-xs text-zinc-500 font-medium uppercase tracking-wider">
+                        Author
+                      </p>
+                      <p className="font-medium text-zinc-200">
+                        {project.studentName}
+                      </p>
                     </div>
                   </div>
                   <div className="w-px h-8 bg-white/10" />
@@ -239,8 +243,12 @@ export default function ProposalDetailsPage() {
                       <Building2 className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="text-xs text-zinc-500 font-medium uppercase tracking-wider">Organization</p>
-                      <p className="font-medium text-zinc-200">{project.organizationName}</p>
+                      <p className="text-xs text-zinc-500 font-medium uppercase tracking-wider">
+                        Organization
+                      </p>
+                      <p className="font-medium text-zinc-200">
+                        {project.organizationName}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -276,46 +284,45 @@ export default function ProposalDetailsPage() {
 
           {/* Sidebar */}
           <div className="lg:col-span-4 space-y-6">
-
             {/* Actions Card (Owner Only) */}
             {(project.status === "draft" ||
               project.status === "changes_requested") && (
-                <motion.div
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.1 }}
-                  className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 rounded-3xl p-6 shadow-xl"
-                >
-                  <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-4">
-                    Actions
-                  </h3>
-                  <div className="space-y-3">
-                    <button
-                      onClick={() => {
-                        router.push(`/dashboard/showcase?edit=${project._id}`)
-                      }}
-                      className="w-full py-3 bg-white text-black hover:bg-zinc-200 rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-sm shadow-lg shadow-white/5"
-                    >
-                      <Edit className="w-4 h-4" />
-                      Edit Proposal
-                    </button>
-                    <button
-                      onClick={handleRequestReview}
-                      className="w-full py-3 bg-zinc-800 text-white hover:bg-zinc-700 rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-sm border border-white/5"
-                    >
-                      <Clock className="w-4 h-4" />
-                      Request Review
-                    </button>
-                    <button
-                      onClick={handleDelete}
-                      className="w-full py-3 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-sm"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                      Delete Proposal
-                    </button>
-                  </div>
-                </motion.div>
-              )}
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.1 }}
+                className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 rounded-3xl p-6 shadow-xl"
+              >
+                <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-4">
+                  Actions
+                </h3>
+                <div className="space-y-3">
+                  <button
+                    onClick={() => {
+                      router.push(`/dashboard/showcase?edit=${project._id}`)
+                    }}
+                    className="w-full py-3 bg-white text-black hover:bg-zinc-200 rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-sm shadow-lg shadow-white/5"
+                  >
+                    <Edit className="w-4 h-4" />
+                    Edit Proposal
+                  </button>
+                  <button
+                    onClick={handleRequestReview}
+                    className="w-full py-3 bg-zinc-800 text-white hover:bg-zinc-700 rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-sm border border-white/5"
+                  >
+                    <Clock className="w-4 h-4" />
+                    Request Review
+                  </button>
+                  <button
+                    onClick={handleDelete}
+                    className="w-full py-3 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-sm"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    Delete Proposal
+                  </button>
+                </div>
+              </motion.div>
+            )}
 
             {/* Links Card */}
             <motion.div

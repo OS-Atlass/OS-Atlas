@@ -28,6 +28,7 @@ import {
   UserCheck,
   Activity,
 } from "lucide-react"
+import { CompassLoader } from "@/components/ui/compass-loader"
 
 interface UserAccountData {
   _id: string
@@ -253,15 +254,8 @@ export default function AccountSettingsPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto p-6 space-y-6">
-        <div className="animate-pulse space-y-6">
-          <div className="h-8 bg-muted rounded w-1/4"></div>
-          <div className="h-32 bg-muted rounded"></div>
-          <div className="h-48 bg-muted rounded"></div>
-        </div>
-        <p className="text-center text-muted-foreground">
-          Loading account settings...
-        </p>
+      <div className="flex items-center justify-center min-h-[50vh]">
+        <CompassLoader size={48} />
       </div>
     )
   }

@@ -47,13 +47,13 @@ export default function SuggestEditButton({
         organization: string
         organizationName: string
         suggestionType:
-        | "add_technology"
-        | "add_mentor_link"
-        | "add_community_chat"
-        | "update_description"
-        | "add_logo"
-        | "update_github_link"
-        | "add_other"
+          | "add_technology"
+          | "add_mentor_link"
+          | "add_community_chat"
+          | "update_description"
+          | "add_logo"
+          | "update_github_link"
+          | "add_other"
         suggestedValue: string
         additionalInfo?: string
         links?: Array<{ url: string; label: string }>
@@ -129,7 +129,8 @@ export default function SuggestEditButton({
               <select
                 value={formData.suggestionType}
                 onChange={(e) => {
-                  const newType = e.target.value as typeof formData.suggestionType
+                  const newType = e.target
+                    .value as typeof formData.suggestionType
                   setFormData({
                     ...formData,
                     suggestionType: newType,
@@ -142,22 +143,37 @@ export default function SuggestEditButton({
                 }}
                 className="w-full px-4 py-3 bg-black/50 border border-white/10 rounded-xl text-zinc-200 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 appearance-none transition-all"
               >
-                <option value="add_technology" className="bg-zinc-900 text-zinc-200">
+                <option
+                  value="add_technology"
+                  className="bg-zinc-900 text-zinc-200"
+                >
                   Add Technology
                 </option>
-                <option value="add_mentor_link" className="bg-zinc-900 text-zinc-200">
+                <option
+                  value="add_mentor_link"
+                  className="bg-zinc-900 text-zinc-200"
+                >
                   Add Mentor Link
                 </option>
-                <option value="add_community_chat" className="bg-zinc-900 text-zinc-200">
+                <option
+                  value="add_community_chat"
+                  className="bg-zinc-900 text-zinc-200"
+                >
                   Add Community Chat
                 </option>
-                <option value="update_description" className="bg-zinc-900 text-zinc-200">
+                <option
+                  value="update_description"
+                  className="bg-zinc-900 text-zinc-200"
+                >
                   Update Description
                 </option>
                 <option value="add_logo" className="bg-zinc-900 text-zinc-200">
                   Add/Update Logo
                 </option>
-                <option value="update_github_link" className="bg-zinc-900 text-zinc-200">
+                <option
+                  value="update_github_link"
+                  className="bg-zinc-900 text-zinc-200"
+                >
                   Update GitHub Link
                 </option>
                 <option value="add_other" className="bg-zinc-900 text-zinc-200">
@@ -165,8 +181,20 @@ export default function SuggestEditButton({
                 </option>
               </select>
               <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-zinc-500">
-                <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M1 1L5 5L9 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <svg
+                  width="10"
+                  height="6"
+                  viewBox="0 0 10 6"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M1 1L5 5L9 1"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               </div>
             </div>
@@ -182,7 +210,8 @@ export default function SuggestEditButton({
               {formData.suggestionType === "update_description" &&
                 "Updated Description"}
               {formData.suggestionType === "add_logo" && "Logo Image URL"}
-              {formData.suggestionType === "update_github_link" && "GitHub Repository URL"}
+              {formData.suggestionType === "update_github_link" &&
+                "GitHub Repository URL"}
               {formData.suggestionType === "add_other" && "Suggestion"} *
             </label>
             <input
@@ -216,7 +245,9 @@ export default function SuggestEditButton({
             {/* Logo Preview */}
             {formData.suggestionType === "add_logo" && logoPreview && (
               <div className="mt-3 p-4 bg-zinc-900/50 border border-white/10 rounded-xl">
-                <p className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3">Logo Preview</p>
+                <p className="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3">
+                  Logo Preview
+                </p>
                 <div className="flex items-center gap-4">
                   <div className="w-16 h-16 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center overflow-hidden shrink-0">
                     <Image
@@ -260,39 +291,39 @@ export default function SuggestEditButton({
           </div>
           {(formData.suggestionType === "add_mentor_link" ||
             formData.suggestionType === "add_community_chat") && (
-              <>
-                <div>
-                  <label className="block text-sm font-bold text-zinc-400 uppercase tracking-wider mb-2">
-                    Link URL *
-                  </label>
-                  <input
-                    type="url"
-                    value={formData.linkUrl}
-                    onChange={(e) =>
-                      setFormData({ ...formData, linkUrl: e.target.value })
-                    }
-                    placeholder="https://..."
-                    className="w-full px-4 py-3 bg-black/50 border border-white/10 rounded-xl text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition-all"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-bold text-zinc-400 uppercase tracking-wider mb-2">
-                    Link Label *
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.linkLabel}
-                    onChange={(e) =>
-                      setFormData({ ...formData, linkLabel: e.target.value })
-                    }
-                    placeholder="e.g., Mentor Profile, Discord Server"
-                    className="w-full px-4 py-3 bg-black/50 border border-white/10 rounded-xl text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition-all"
-                    required
-                  />
-                </div>
-              </>
-            )}
+            <>
+              <div>
+                <label className="block text-sm font-bold text-zinc-400 uppercase tracking-wider mb-2">
+                  Link URL *
+                </label>
+                <input
+                  type="url"
+                  value={formData.linkUrl}
+                  onChange={(e) =>
+                    setFormData({ ...formData, linkUrl: e.target.value })
+                  }
+                  placeholder="https://..."
+                  className="w-full px-4 py-3 bg-black/50 border border-white/10 rounded-xl text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition-all"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-zinc-400 uppercase tracking-wider mb-2">
+                  Link Label *
+                </label>
+                <input
+                  type="text"
+                  value={formData.linkLabel}
+                  onChange={(e) =>
+                    setFormData({ ...formData, linkLabel: e.target.value })
+                  }
+                  placeholder="e.g., Mentor Profile, Discord Server"
+                  className="w-full px-4 py-3 bg-black/50 border border-white/10 rounded-xl text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 transition-all"
+                  required
+                />
+              </div>
+            </>
+          )}
           <div>
             <label className="block text-sm font-bold text-zinc-400 uppercase tracking-wider mb-2">
               Additional Information
@@ -335,7 +366,9 @@ export default function SuggestEditButton({
         className="flex items-center gap-2 px-4 py-2 bg-zinc-900/40 backdrop-blur-xl border border-white/5 rounded-xl hover:border-cyan-500/30 hover:bg-zinc-900/60 transition-all text-sm text-zinc-300 font-medium group"
       >
         <Edit className="w-4 h-4 text-zinc-500 group-hover:text-cyan-400 transition-colors" />
-        <span className="group-hover:text-white transition-colors">Suggest an Edit</span>
+        <span className="group-hover:text-white transition-colors">
+          Suggest an Edit
+        </span>
       </button>
 
       {typeof window !== "undefined" &&

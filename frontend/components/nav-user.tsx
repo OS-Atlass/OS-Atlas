@@ -80,7 +80,9 @@ export function NavUser({
                 </AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight ml-1">
-                <span className="truncate font-semibold text-zinc-200">{user.name}</span>
+                <span className="truncate font-semibold text-zinc-200">
+                  {user.name}
+                </span>
                 {user.email && (
                   <span className="text-zinc-500 truncate text-xs">
                     {user.email}
@@ -105,7 +107,9 @@ export function NavUser({
                   </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold text-white">{user.name}</span>
+                  <span className="truncate font-semibold text-white">
+                    {user.name}
+                  </span>
                   {user.email && (
                     <span className="truncate text-xs text-zinc-400">
                       {user.email}
@@ -116,19 +120,28 @@ export function NavUser({
             </DropdownMenuLabel>
             <DropdownMenuSeparator className="bg-white/10" />
             <DropdownMenuGroup>
-              <DropdownMenuItem asChild className="focus:bg-cyan-500/10 focus:text-cyan-400 cursor-pointer">
+              <DropdownMenuItem
+                asChild
+                className="focus:bg-cyan-500/10 focus:text-cyan-400 cursor-pointer"
+              >
                 <Link href={accountPath}>
                   <User className="mr-2 h-4 w-4" />
                   Account
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem asChild className="focus:bg-cyan-500/10 focus:text-cyan-400 cursor-pointer">
+              <DropdownMenuItem
+                asChild
+                className="focus:bg-cyan-500/10 focus:text-cyan-400 cursor-pointer"
+              >
                 <Link href={notificationsPath}>
                   <Bell className="mr-2 h-4 w-4" />
                   Alerts
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem asChild className="focus:bg-cyan-500/10 focus:text-cyan-400 cursor-pointer">
+              <DropdownMenuItem
+                asChild
+                className="focus:bg-cyan-500/10 focus:text-cyan-400 cursor-pointer"
+              >
                 <Link href={bugReportPath}>
                   <Bug className="mr-2 h-4 w-4" />
                   Report a Bug
@@ -136,7 +149,10 @@ export function NavUser({
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator className="bg-white/10" />
-            <DropdownMenuItem onClick={handleLogout} className="focus:bg-red-500/10 focus:text-red-400 text-red-400 cursor-pointer">
+            <DropdownMenuItem
+              onClick={handleLogout}
+              className="focus:bg-red-500/10 focus:text-red-400 text-red-400 cursor-pointer"
+            >
               <LogOut className="mr-2 h-4 w-4" />
               Log out
             </DropdownMenuItem>

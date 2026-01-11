@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { Bell, X, Plus, Mail } from "lucide-react"
+import { CompassLoader } from "@/components/ui/compass-loader"
 import {
   fetchEmailAlerts,
   createEmailAlert,
@@ -104,9 +105,9 @@ export default function EmailAlertsPage() {
     try {
       const alertData: {
         alertType:
-        | "program_announcement"
-        | "new_mentorship"
-        | "application_reminder"
+          | "program_announcement"
+          | "new_mentorship"
+          | "application_reminder"
         program?: "GSoC" | "LFX" | "SoB" | "ESoC"
         technology?: string
         year?: number
@@ -184,9 +185,8 @@ export default function EmailAlertsPage() {
         </div>
 
         <div className="relative z-10 text-center space-y-4">
-          <div className="inline-flex relative">
-            <div className="w-12 h-12 border-2 border-white/10 rounded-full"></div>
-            <div className="absolute top-0 left-0 w-12 h-12 border-2 border-cyan-500/50 border-t-transparent rounded-full animate-spin"></div>
+          <div className="inline-flex relative justify-center">
+            <CompassLoader size={48} />
           </div>
           <p className="text-zinc-500 font-medium">Loading alerts...</p>
         </div>
@@ -210,10 +210,13 @@ export default function EmailAlertsPage() {
               <Bell className="w-5 h-5 text-cyan-400" />
             </div>
             <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-              <span className="text-white font-bold whitespace-nowrap hidden sm:inline">Email Alerts</span>
+              <span className="text-white font-bold whitespace-nowrap hidden sm:inline">
+                Email Alerts
+              </span>
               <span className="text-zinc-500 hidden sm:inline">•</span>
               <p className="text-zinc-400 text-sm font-medium truncate max-w-[200px] sm:max-w-md lg:max-w-none">
-                Get notified about program announcements, mentorships, and deadlines.
+                Get notified about program announcements, mentorships, and
+                deadlines.
               </p>
             </div>
           </div>
@@ -245,8 +248,13 @@ export default function EmailAlertsPage() {
             <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-transparent to-purple-500/5 pointer-events-none" />
 
             <div className="flex items-center justify-between relative z-10">
-              <h2 className="text-2xl font-bold text-white">Create New Alert</h2>
-              <button onClick={() => setShowForm(false)} className="text-zinc-500 hover:text-white transition-colors">
+              <h2 className="text-2xl font-bold text-white">
+                Create New Alert
+              </h2>
+              <button
+                onClick={() => setShowForm(false)}
+                className="text-zinc-500 hover:text-white transition-colors"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -263,24 +271,46 @@ export default function EmailAlertsPage() {
                       onChange={(e) =>
                         setFormData({
                           ...formData,
-                          alertType: e.target.value as "program_announcement" | "new_mentorship" | "application_reminder",
+                          alertType: e.target.value as
+                            | "program_announcement"
+                            | "new_mentorship"
+                            | "application_reminder",
                         })
                       }
                       className="w-full px-4 py-3 bg-black/40 border-white/10 rounded-xl text-zinc-200 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 appearance-none transition-all"
                     >
-                      <option value="program_announcement">Program Announcement</option>
-                      <option value="new_mentorship">New Mentorship Opportunity</option>
-                      <option value="application_reminder">Application Deadline Reminder</option>
+                      <option value="program_announcement">
+                        Program Announcement
+                      </option>
+                      <option value="new_mentorship">
+                        New Mentorship Opportunity
+                      </option>
+                      <option value="application_reminder">
+                        Application Deadline Reminder
+                      </option>
                     </select>
                     <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-zinc-500">
-                      <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M1 1L5 5L9 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      <svg
+                        width="10"
+                        height="6"
+                        viewBox="0 0 10 6"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M1 1L5 5L9 1"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
                       </svg>
                     </div>
                   </div>
                 </div>
 
-                {(formData.alertType === "program_announcement" || formData.alertType === "application_reminder") && (
+                {(formData.alertType === "program_announcement" ||
+                  formData.alertType === "application_reminder") && (
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-zinc-400">
                       Program
@@ -291,7 +321,12 @@ export default function EmailAlertsPage() {
                         onChange={(e) =>
                           setFormData({
                             ...formData,
-                            program: e.target.value as "" | "GSoC" | "LFX" | "SoB" | "ESoC",
+                            program: e.target.value as
+                              | ""
+                              | "GSoC"
+                              | "LFX"
+                              | "SoB"
+                              | "ESoC",
                           })
                         }
                         className="w-full px-4 py-3 bg-black/40 border-white/10 rounded-xl text-zinc-200 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/20 appearance-none transition-all"
@@ -303,8 +338,20 @@ export default function EmailAlertsPage() {
                         <option value="ESoC">ESOC</option>
                       </select>
                       <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-zinc-500">
-                        <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path d="M1 1L5 5L9 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                        <svg
+                          width="10"
+                          height="6"
+                          viewBox="0 0 10 6"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M1 1L5 5L9 1"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
                         </svg>
                       </div>
                     </div>
@@ -401,7 +448,8 @@ export default function EmailAlertsPage() {
                 No alerts configured
               </h3>
               <p className="text-zinc-400 max-w-md mx-auto">
-                Set up your first alert to stay ahead of the game. We&apos;ll notify you via email when opportunities arise.
+                Set up your first alert to stay ahead of the game. We&apos;ll
+                notify you via email when opportunities arise.
               </p>
               <button
                 onClick={() => setShowForm(true)}
@@ -413,7 +461,11 @@ export default function EmailAlertsPage() {
             </div>
           ) : (
             <div className="grid gap-4">
-              {alerts.length > 0 && <h2 className="text-zinc-500 font-bold uppercase tracking-wider text-sm mb-2">Active Alerts ({alerts.length})</h2>}
+              {alerts.length > 0 && (
+                <h2 className="text-zinc-500 font-bold uppercase tracking-wider text-sm mb-2">
+                  Active Alerts ({alerts.length})
+                </h2>
+              )}
               {alerts.map((alert) => (
                 <div
                   key={alert._id}
@@ -424,17 +476,26 @@ export default function EmailAlertsPage() {
                   <div className="flex items-center justify-between relative z-10">
                     <div className="flex items-center gap-4">
                       <div className="p-3 bg-cyan-950/30 rounded-xl border border-cyan-500/20 text-cyan-400">
-                        {alert.alertType === "program_announcement" && <Bell className="w-5 h-5" />}
-                        {alert.alertType === "new_mentorship" && <Mail className="w-5 h-5" />}
-                        {alert.alertType === "application_reminder" && <Bell className="w-5 h-5" />}
+                        {alert.alertType === "program_announcement" && (
+                          <Bell className="w-5 h-5" />
+                        )}
+                        {alert.alertType === "new_mentorship" && (
+                          <Mail className="w-5 h-5" />
+                        )}
+                        {alert.alertType === "application_reminder" && (
+                          <Bell className="w-5 h-5" />
+                        )}
                       </div>
 
                       <div>
                         <div className="flex items-center gap-2">
                           <h3 className="text-lg font-bold text-white">
-                            {alert.alertType === "program_announcement" && "Program Announcement"}
-                            {alert.alertType === "new_mentorship" && "New Mentorship"}
-                            {alert.alertType === "application_reminder" && "Deadline Reminder"}
+                            {alert.alertType === "program_announcement" &&
+                              "Program Announcement"}
+                            {alert.alertType === "new_mentorship" &&
+                              "New Mentorship"}
+                            {alert.alertType === "application_reminder" &&
+                              "Deadline Reminder"}
                           </h3>
                           <span className="px-2 py-0.5 rounded-full bg-white/5 border border-white/5 text-[10px] uppercase font-bold text-zinc-500 tracking-wider">
                             Active

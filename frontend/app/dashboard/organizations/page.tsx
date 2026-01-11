@@ -54,7 +54,6 @@ export default function OrganizationsPage() {
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false)
   const { state: sidebarState } = useSidebar()
 
-
   const activeFilterCount =
     selectedYears.length +
     selectedCategories.length +
@@ -72,17 +71,19 @@ export default function OrganizationsPage() {
       <div className="hidden lg:block w-80 border-r border-zinc-800 bg-black/50 backdrop-blur-xl h-[calc(100vh-4rem)] sticky top-16 overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-800 scrollbar-track-transparent">
         <div className="p-6">
           <FilterSidebar
-            filterOptions={filterOptions || {
-              programs: [],
-              years: [],
-              categories: [],
-              technologies: [],
-              topics: [],
-              contribution_types: [],
-              difficulties: [],
-              eligibility: [],
-              communication_channels: []
-            }}
+            filterOptions={
+              filterOptions || {
+                programs: [],
+                years: [],
+                categories: [],
+                technologies: [],
+                topics: [],
+                contribution_types: [],
+                difficulties: [],
+                eligibility: [],
+                communication_channels: [],
+              }
+            }
             selectedPrograms={selectedPrograms}
             selectedYears={selectedYears}
             selectedCategories={selectedCategories}
@@ -105,7 +106,6 @@ export default function OrganizationsPage() {
             onMinScoreChange={onMinScoreChange}
             onClearAll={handleClearAll}
             totalResults={totalResults}
-
           />
         </div>
       </div>
@@ -120,17 +120,19 @@ export default function OrganizationsPage() {
                 open={isMobileFiltersOpen}
                 onOpenChange={setIsMobileFiltersOpen}
                 activeFilterCount={activeFilterCount}
-                filterOptions={filterOptions || {
-                  programs: [],
-                  years: [],
-                  categories: [],
-                  technologies: [],
-                  topics: [],
-                  contribution_types: [],
-                  difficulties: [],
-                  eligibility: [],
-                  communication_channels: []
-                }}
+                filterOptions={
+                  filterOptions || {
+                    programs: [],
+                    years: [],
+                    categories: [],
+                    technologies: [],
+                    topics: [],
+                    contribution_types: [],
+                    difficulties: [],
+                    eligibility: [],
+                    communication_channels: [],
+                  }
+                }
                 selectedPrograms={selectedPrograms}
                 selectedYears={selectedYears}
                 selectedCategories={selectedCategories}
@@ -153,14 +155,12 @@ export default function OrganizationsPage() {
                 onMinScoreChange={onMinScoreChange}
                 onClearAll={handleClearAll}
                 totalResults={totalResults}
-
               />
             </div>
 
             <OrganizationsHeader
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
-
               viewMode={viewMode}
               onViewModeChange={setViewMode}
               onMobileFilterOpen={() => setIsMobileFiltersOpen(true)}
@@ -203,8 +203,6 @@ export default function OrganizationsPage() {
                     </button>
                   </div>
                 )}
-
-
               </>
             )}
           </div>

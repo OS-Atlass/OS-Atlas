@@ -138,7 +138,8 @@ export default function DashboardPage() {
       href: "/dashboard/organizations",
       icon: Building2,
       description: "Explore and discover organizations",
-      gradientClass: "bg-gradient-to-br from-blue-500/[0.15] via-black to-black",
+      gradientClass:
+        "bg-gradient-to-br from-blue-500/[0.15] via-black to-black",
       borderClass: "hover:border-blue-500/30",
       shadowClass: "hover:shadow-blue-500/10",
       iconBgClass: "bg-blue-500/5 group-hover:bg-blue-500/10",
@@ -152,7 +153,8 @@ export default function DashboardPage() {
       href: "/dashboard/programs",
       icon: GitCompare,
       description: "Compare different programs",
-      gradientClass: "bg-gradient-to-br from-purple-500/[0.15] via-black to-black",
+      gradientClass:
+        "bg-gradient-to-br from-purple-500/[0.15] via-black to-black",
       borderClass: "hover:border-purple-500/30",
       shadowClass: "hover:shadow-purple-500/10",
       iconBgClass: "bg-purple-500/5 group-hover:bg-purple-500/10",
@@ -166,7 +168,8 @@ export default function DashboardPage() {
       href: "/dashboard/timeline",
       icon: Calendar,
       description: "View program timelines",
-      gradientClass: "bg-gradient-to-br from-green-500/[0.15] via-black to-black",
+      gradientClass:
+        "bg-gradient-to-br from-green-500/[0.15] via-black to-black",
       borderClass: "hover:border-green-500/30",
       shadowClass: "hover:shadow-green-500/10",
       iconBgClass: "bg-green-500/5 group-hover:bg-green-500/10",
@@ -180,7 +183,8 @@ export default function DashboardPage() {
       href: "/dashboard/analytics",
       icon: TrendingUp,
       description: "View your analytics",
-      gradientClass: "bg-gradient-to-br from-orange-500/[0.15] via-black to-black",
+      gradientClass:
+        "bg-gradient-to-br from-orange-500/[0.15] via-black to-black",
       borderClass: "hover:border-orange-500/30",
       shadowClass: "hover:shadow-orange-500/10",
       iconBgClass: "bg-orange-500/5 group-hover:bg-orange-500/10",
@@ -194,7 +198,8 @@ export default function DashboardPage() {
       href: "/dashboard/wishlist",
       icon: Heart,
       description: "Manage your saved organizations",
-      gradientClass: "bg-gradient-to-br from-pink-500/[0.15] via-black to-black",
+      gradientClass:
+        "bg-gradient-to-br from-pink-500/[0.15] via-black to-black",
       borderClass: "hover:border-pink-500/30",
       shadowClass: "hover:shadow-pink-500/10",
       iconBgClass: "bg-pink-500/5 group-hover:bg-pink-500/10",
@@ -208,7 +213,8 @@ export default function DashboardPage() {
       href: "/dashboard/showcase",
       icon: Award,
       description: "Browse showcase projects",
-      gradientClass: "bg-gradient-to-br from-yellow-500/[0.15] via-black to-black",
+      gradientClass:
+        "bg-gradient-to-br from-yellow-500/[0.15] via-black to-black",
       borderClass: "hover:border-yellow-500/30",
       shadowClass: "hover:shadow-yellow-500/10",
       iconBgClass: "bg-yellow-500/5 group-hover:bg-yellow-500/10",
@@ -222,7 +228,8 @@ export default function DashboardPage() {
       href: "/dashboard/mentors",
       icon: Users,
       description: "Find and book mentoring sessions",
-      gradientClass: "bg-gradient-to-br from-indigo-500/[0.15] via-black to-black",
+      gradientClass:
+        "bg-gradient-to-br from-indigo-500/[0.15] via-black to-black",
       borderClass: "hover:border-indigo-500/30",
       shadowClass: "hover:shadow-indigo-500/10",
       iconBgClass: "bg-indigo-500/5 group-hover:bg-indigo-500/10",
@@ -270,7 +277,7 @@ export default function DashboardPage() {
             <h1 className="flex flex-col md:flex-row md:items-end gap-3 md:gap-4 mb-3">
               <span className="font-[family-name:var(--font-montserrat)] text-xl md:text-2xl text-zinc-500 font-bold tracking-[0.3em] uppercase mb-1 md:mb-2">
                 {user &&
-                  (new Date().getTime() - new Date(user.createdAt).getTime()) /
+                (new Date().getTime() - new Date(user.createdAt).getTime()) /
                   1000 <
                   300
                   ? "Welcome"
@@ -343,7 +350,9 @@ export default function DashboardPage() {
                   <p className="text-3xl font-bold text-zinc-200 group-hover:text-white transition-colors">
                     {stats.alertsCount}
                   </p>
-                  <p className="text-zinc-600 text-[10px] mt-1 uppercase tracking-wide">Active alerts</p>
+                  <p className="text-zinc-600 text-[10px] mt-1 uppercase tracking-wide">
+                    Active alerts
+                  </p>
                 </div>
               </Link>
 
@@ -359,12 +368,13 @@ export default function DashboardPage() {
                     Your Progress
                   </h3>
                   <p className="text-3xl font-bold text-zinc-200">Active</p>
-                  <p className="text-zinc-600 text-[10px] mt-1 uppercase tracking-wide">Keep exploring!</p>
+                  <p className="text-zinc-600 text-[10px] mt-1 uppercase tracking-wide">
+                    Keep exploring!
+                  </p>
                 </div>
               </div>
-            </div >
-          )
-          }
+            </div>
+          )}
 
           {/* Quick Links */}
           <div className="mb-8">
@@ -381,18 +391,28 @@ export default function DashboardPage() {
                     href={link.href}
                     className={`group relative overflow-hidden ${link.gradientClass} backdrop-blur-xl border border-white/5 rounded-2xl p-5 transition-all duration-300 hover:shadow-lg ${link.shadowClass} ${link.borderClass} hover:-translate-y-1`}
                   >
-                    <div className={`absolute inset-0 bg-gradient-to-br ${link.glowClass} via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
+                    <div
+                      className={`absolute inset-0 bg-gradient-to-br ${link.glowClass} via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300`}
+                    />
                     <div className="relative z-10">
                       <div className="flex items-start justify-between mb-3">
-                        <div className={`p-2.5 rounded-lg ${link.iconBgClass} border ${link.iconBorderClass} transition-colors`}>
-                          <Icon className={`w-5 h-5 ${link.iconColorClass} transition-colors`} />
+                        <div
+                          className={`p-2.5 rounded-lg ${link.iconBgClass} border ${link.iconBorderClass} transition-colors`}
+                        >
+                          <Icon
+                            className={`w-5 h-5 ${link.iconColorClass} transition-colors`}
+                          />
                         </div>
-                        <ArrowRight className={`w-4 h-4 ${link.arrowColorClass} transition-all group-hover:translate-x-1`} />
+                        <ArrowRight
+                          className={`w-4 h-4 ${link.arrowColorClass} transition-all group-hover:translate-x-1`}
+                        />
                       </div>
                       <h3 className="text-zinc-200 font-medium text-base mb-1 group-hover:text-white transition-colors">
                         {link.name}
                       </h3>
-                      <p className="text-zinc-500 text-xs group-hover:text-zinc-400 transition-colors">{link.description}</p>
+                      <p className="text-zinc-500 text-xs group-hover:text-zinc-400 transition-colors">
+                        {link.description}
+                      </p>
                     </div>
                   </Link>
                 )
@@ -417,26 +437,40 @@ export default function DashboardPage() {
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div className="flex items-center gap-3 p-3 rounded-lg bg-white/5 border border-white/5">
-                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-bold">1</span>
-                    <span className="text-sm text-zinc-400">Explore organizations</span>
+                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-bold">
+                      1
+                    </span>
+                    <span className="text-sm text-zinc-400">
+                      Explore organizations
+                    </span>
                   </div>
                   <div className="flex items-center gap-3 p-3 rounded-lg bg-white/5 border border-white/5">
-                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-bold">2</span>
-                    <span className="text-sm text-zinc-400">Add to wishlist</span>
+                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-bold">
+                      2
+                    </span>
+                    <span className="text-sm text-zinc-400">
+                      Add to wishlist
+                    </span>
                   </div>
                   <div className="flex items-center gap-3 p-3 rounded-lg bg-white/5 border border-white/5">
-                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-bold">3</span>
+                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-bold">
+                      3
+                    </span>
                     <span className="text-sm text-zinc-400">Set up alerts</span>
                   </div>
                   <div className="flex items-center gap-3 p-3 rounded-lg bg-white/5 border border-white/5">
-                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-bold">4</span>
-                    <span className="text-sm text-zinc-400">Compare programs</span>
+                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-bold">
+                      4
+                    </span>
+                    <span className="text-sm text-zinc-400">
+                      Compare programs
+                    </span>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-        </div >
+        </div>
       )}
     </>
   )

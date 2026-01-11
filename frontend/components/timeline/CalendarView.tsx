@@ -242,7 +242,8 @@ export function CalendarView({ timelines }: CalendarViewProps) {
                   <div key={idx} className="group">
                     <div className="flex items-center gap-2 mb-1">
                       <div
-                        className={`w-2 h-2 rounded-full ${program.program === "GSoC"
+                        className={`w-2 h-2 rounded-full ${
+                          program.program === "GSoC"
                             ? "bg-cyan-500"
                             : program.program === "LFX"
                               ? "bg-blue-500"
@@ -251,7 +252,7 @@ export function CalendarView({ timelines }: CalendarViewProps) {
                                 : program.program === "ESoC"
                                   ? "bg-pink-500"
                                   : "bg-cyan-500"
-                          }`}
+                        }`}
                       />
                       <span className="text-sm font-medium text-white">
                         {program.program}
@@ -361,15 +362,16 @@ export function CalendarView({ timelines }: CalendarViewProps) {
                             key={i}
                             className={`
                               px-2 py-1 rounded-md text-[10px] font-bold tracking-wide truncate border transition-all duration-200 hover:scale-105
-                              ${item.program === "GSoC"
-                                ? "bg-gradient-to-r from-cyan-500/90 to-cyan-400/90 text-white border-cyan-400/30 shadow-sm shadow-cyan-500/20"
-                                : item.program === "LFX"
-                                  ? "bg-gradient-to-r from-blue-500/90 to-blue-400/90 text-white border-blue-400/30 shadow-sm shadow-blue-500/20"
-                                  : item.program === "SoB"
-                                    ? "bg-gradient-to-r from-purple-500/90 to-purple-400/90 text-white border-purple-400/30 shadow-sm shadow-purple-500/20"
-                                    : item.program === "ESoC"
-                                      ? "bg-gradient-to-r from-pink-500/90 to-pink-400/90 text-white border-pink-400/30 shadow-sm shadow-pink-500/20"
-                                      : "bg-gradient-to-r from-cyan-500/90 to-purple-500/90 text-white border-cyan-400/30 shadow-sm shadow-cyan-500/20"
+                              ${
+                                item.program === "GSoC"
+                                  ? "bg-gradient-to-r from-cyan-500/90 to-cyan-400/90 text-white border-cyan-400/30 shadow-sm shadow-cyan-500/20"
+                                  : item.program === "LFX"
+                                    ? "bg-gradient-to-r from-blue-500/90 to-blue-400/90 text-white border-blue-400/30 shadow-sm shadow-blue-500/20"
+                                    : item.program === "SoB"
+                                      ? "bg-gradient-to-r from-purple-500/90 to-purple-400/90 text-white border-purple-400/30 shadow-sm shadow-purple-500/20"
+                                      : item.program === "ESoC"
+                                        ? "bg-gradient-to-r from-pink-500/90 to-pink-400/90 text-white border-pink-400/30 shadow-sm shadow-pink-500/20"
+                                        : "bg-gradient-to-r from-cyan-500/90 to-purple-500/90 text-white border-cyan-400/30 shadow-sm shadow-cyan-500/20"
                               }
                             `}
                             title={`${item.program}: ${item.phase.name}`}

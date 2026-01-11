@@ -9,13 +9,17 @@ import Link from "next/link"
 import {
   Eye,
   EyeOff,
-  Loader2,
+  Loader2, // Keeping for buttons
   Lock,
   Mail,
   ArrowRight,
   CheckCircle2,
+  AlertCircle,
 } from "lucide-react"
+import { CompassLoader } from "@/components/ui/compass-loader"
 import { motion, AnimatePresence } from "framer-motion"
+import Squares from "@/components/Squares"
+import TextType from "@/components/TextType"
 
 type Step = "email" | "otp" | "password"
 
@@ -307,78 +311,69 @@ export function ForgotPasswordForm({
   }
 
   return (
-    <div className="w-full lg:grid lg:min-h-[600px] lg:grid-cols-2 xl:min-h-[800px] rounded-xl overflow-hidden border border-gray-200 shadow-2xl bg-white">
-      {/* Left Side - Cosmic Visual */}
-      <div className="hidden bg-gradient-to-br from-purple-50 to-indigo-50 lg:block relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-100/40 via-white to-white" />
-        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-10 mix-blend-soft-light" />
+    <div className="w-full flex flex-col lg:grid lg:min-h-[700px] lg:grid-cols-2 xl:min-h-[900px] rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-2xl bg-white dark:bg-zinc-950">
+      {/* Left Side - New Design (Matching Login) */}
+      <div className="relative overflow-hidden bg-black flex flex-col items-center justify-center min-h-[300px] lg:min-h-auto">
+        {/* Background Effects */}
+        <div className="absolute inset-0 w-full h-full bg-[#060606]">
+          <Squares
+            direction="diagonal"
+            speed={0.5}
+            squareSize={40}
+            borderColor="#333"
+            hoverFillColor="#222"
+          />
+        </div>
 
-        {/* Animated Orbs */}
-        <motion.div
-          animate={{
-            scale: [1, 1.2, 1],
-            opacity: [0.3, 0.5, 0.3],
-          }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          className="absolute top-1/4 left-1/4 h-96 w-96 rounded-full bg-purple-200/30 blur-3xl"
-        />
-        <motion.div
-          animate={{
-            scale: [1, 1.5, 1],
-            opacity: [0.2, 0.4, 0.2],
-          }}
-          transition={{
-            duration: 10,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 1,
-          }}
-          className="absolute bottom-1/4 right-1/4 h-64 w-64 rounded-full bg-indigo-200/30 blur-3xl"
-        />
+        <div className="relative z-10 flex flex-col items-center justify-center p-8 lg:p-12 text-center">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5 }}
+            className="mb-6 lg:mb-8"
+          >
+            <Image
+              src="/Logo_Light.png"
+              alt="OS Atlas Logo"
+              width={280}
+              height={280}
+              className="w-48 lg:w-64 h-auto object-contain drop-shadow-[0_0_15px_rgba(255,255,255,0.1)]"
+            />
+          </motion.div>
 
-        <div className="relative z-10 flex h-full flex-col items-center justify-center p-10 text-gray-900">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-center"
+            transition={{ delay: 0.3, duration: 0.5 }}
           >
-            <div className="mb-8 flex justify-center">
-              <Image
-                src="/logo.png"
-                alt="OS Atlas Logo"
-                width={240}
-                height={240}
-                className="h-56 w-56 object-contain drop-shadow-2xl"
+            <h1 className="text-2xl lg:text-4xl font-bold tracking-tight text-white mb-3 lg:mb-4">
+              <TextType
+                text="Recover Account"
+                typingSpeed={100}
+                cursorCharacter="|"
+                loop={false}
               />
-            </div>
-            <h1 className="mb-4 text-4xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-gray-900 to-gray-700">
-              Reset Your Password
             </h1>
-            <p className="max-w-md text-lg text-purple-600">
-              Follow the steps to securely reset your password and regain access
-              to your account.
+            <p className="text-zinc-400 text-sm lg:text-lg max-w-md mx-auto leading-relaxed">
+              Securely reset your password and regain access to your personal
+              command center.
             </p>
           </motion.div>
         </div>
       </div>
 
       {/* Right Side - Form */}
-      <div className="flex items-center justify-center py-12 bg-white">
+      <div className="flex items-center justify-center py-8 lg:py-12 px-4 sm:px-6 lg:px-8 bg-white dark:bg-zinc-950">
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
-          className="mx-auto grid w-[350px] gap-6"
+          className="mx-auto grid w-full max-w-[450px] gap-6"
         >
           <div className="grid gap-2 text-center">
-            <h1 className="text-3xl font-bold text-gray-900">
+            <h1 className="text-3xl font-bold text-zinc-950 dark:text-white">
               {getStepTitle()}
             </h1>
-            <p className="text-balance text-gray-600">{getStepDescription()}</p>
+            <p className="text-balance text-zinc-500">{getStepDescription()}</p>
           </div>
 
           <AnimatePresence mode="wait">
@@ -387,9 +382,10 @@ export function ForgotPasswordForm({
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-md whitespace-pre-line"
+                className="p-3 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 rounded-md flex items-center gap-2"
               >
-                {error}
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{error}</span>
               </motion.div>
             )}
             {success && (
@@ -397,9 +393,10 @@ export function ForgotPasswordForm({
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="p-3 text-sm text-green-600 bg-green-50 border border-green-200 rounded-md whitespace-pre-line"
+                className="p-3 text-sm text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-900 rounded-md flex items-center gap-2"
               >
-                {success}
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <span>{success}</span>
               </motion.div>
             )}
           </AnimatePresence>
@@ -418,11 +415,14 @@ export function ForgotPasswordForm({
                 {!initialEmail || (initialEmail && !loading) ? (
                   <>
                     <div className="grid gap-2">
-                      <Label htmlFor="email" className="text-gray-700">
+                      <Label
+                        htmlFor="email"
+                        className="text-zinc-700 dark:text-zinc-300"
+                      >
                         Email
                       </Label>
                       <div className="relative">
-                        <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                        <Mail className="absolute left-3 top-3 h-4 w-4 text-zinc-400" />
                         <Input
                           id="email"
                           type="email"
@@ -434,11 +434,11 @@ export function ForgotPasswordForm({
                           }}
                           disabled={loading}
                           placeholder="Enter your email"
-                          className="pl-10 bg-gray-50 border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-purple-500 focus:ring-purple-500/20"
+                          className="pl-10 bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-zinc-400/20 py-6"
                         />
                       </div>
                       {initialEmail && (
-                        <p className="text-xs text-gray-500 mt-1">
+                        <p className="text-xs text-zinc-500 mt-1">
                           Email pre-filled from login form. You can edit it if
                           needed.
                         </p>
@@ -447,22 +447,24 @@ export function ForgotPasswordForm({
 
                     <Button
                       type="submit"
-                      className="w-full bg-purple-600 hover:bg-purple-700 text-white shadow-lg shadow-purple-500/20 transition-all hover:scale-[1.02]"
+                      variant="outline" // Using outline variant to match login style but with different content if needed, or stick to solid
+                      className="w-full bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 py-6"
                       disabled={loading || !email.trim()}
                     >
                       {loading ? (
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       ) : (
                         <>
-                          Send OTP <ArrowRight className="ml-2 h-4 w-4" />
+                          <span className="text-lg font-medium">Send OTP</span>{" "}
+                          <ArrowRight className="ml-2 h-4 w-4" />
                         </>
                       )}
                     </Button>
                   </>
                 ) : (
-                  <div className="text-center py-8">
-                    <Loader2 className="inline-block h-8 w-8 animate-spin text-gray-600 mb-4" />
-                    <p className="text-gray-600">
+                  <div className="flex flex-col items-center justify-center py-8">
+                    <CompassLoader size={60} />
+                    <p className="text-zinc-600 dark:text-zinc-400 mt-4">
                       Sending OTP to {initialEmail}...
                     </p>
                   </div>
@@ -481,11 +483,14 @@ export function ForgotPasswordForm({
                 className="grid gap-4"
               >
                 <div className="grid gap-2">
-                  <Label htmlFor="otp" className="text-gray-700">
+                  <Label
+                    htmlFor="otp"
+                    className="text-zinc-700 dark:text-zinc-300"
+                  >
                     Verification Code
                   </Label>
                   <div className="relative">
-                    <CheckCircle2 className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                    <CheckCircle2 className="absolute left-3 top-3 h-4 w-4 text-zinc-400" />
                     <Input
                       id="otp"
                       type="text"
@@ -501,32 +506,33 @@ export function ForgotPasswordForm({
                       maxLength={6}
                       disabled={loading}
                       placeholder="Enter 6-digit OTP"
-                      className="pl-10 bg-gray-50 border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-purple-500 focus:ring-purple-500/20 tracking-widest text-lg text-center"
+                      className="pl-10 bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-zinc-400/20 tracking-widest text-lg text-center py-6"
                     />
                   </div>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-zinc-500">
                     Enter the 6-digit code sent to {email}
                   </p>
                 </div>
 
                 <Button
                   type="submit"
-                  className="w-full bg-purple-600 hover:bg-purple-700 text-white shadow-lg shadow-purple-500/20 transition-all hover:scale-[1.02]"
+                  className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 py-6"
                   disabled={loading || otp.length !== 6}
                 >
                   {loading ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   ) : (
                     <>
-                      Verify OTP <ArrowRight className="ml-2 h-4 w-4" />
+                      <span className="text-lg font-medium">Verify OTP</span>{" "}
+                      <ArrowRight className="ml-2 h-4 w-4" />
                     </>
                   )}
                 </Button>
 
                 <Button
                   type="button"
-                  variant="outline"
-                  className="bg-white border-gray-300 text-gray-700 hover:bg-gray-50 hover:text-gray-900"
+                  variant="ghost"
+                  className="text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300"
                   onClick={() => {
                     if (initialEmail) {
                       router.push("/forgot-password")
@@ -555,11 +561,14 @@ export function ForgotPasswordForm({
                 className="grid gap-4"
               >
                 <div className="grid gap-2">
-                  <Label htmlFor="newPassword" className="text-gray-700">
+                  <Label
+                    htmlFor="newPassword"
+                    className="text-zinc-700 dark:text-zinc-300"
+                  >
                     New Password
                   </Label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                    <Lock className="absolute left-3 top-3 h-4 w-4 text-zinc-400" />
                     <Input
                       id="newPassword"
                       type={showPassword ? "text" : "password"}
@@ -571,13 +580,13 @@ export function ForgotPasswordForm({
                       }}
                       disabled={loading}
                       placeholder="Enter new password"
-                      className="pl-10 pr-10 bg-gray-50 border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-purple-500 focus:ring-purple-500/20"
+                      className="pl-10 pr-10 bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-zinc-400/20 py-6"
                     />
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-gray-400 hover:text-gray-600"
+                      className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-zinc-400 hover:text-zinc-600"
                       onClick={() => setShowPassword(!showPassword)}
                     >
                       {showPassword ? (
@@ -590,11 +599,14 @@ export function ForgotPasswordForm({
                 </div>
 
                 <div className="grid gap-2">
-                  <Label htmlFor="confirmPassword" className="text-gray-700">
+                  <Label
+                    htmlFor="confirmPassword"
+                    className="text-zinc-700 dark:text-zinc-300"
+                  >
                     Confirm Password
                   </Label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                    <Lock className="absolute left-3 top-3 h-4 w-4 text-zinc-400" />
                     <Input
                       id="confirmPassword"
                       type="password"
@@ -606,29 +618,32 @@ export function ForgotPasswordForm({
                       }}
                       disabled={loading}
                       placeholder="Confirm new password"
-                      className="pl-10 bg-gray-50 border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-purple-500 focus:ring-purple-500/20"
+                      className="pl-10 bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-zinc-400/20 py-6"
                     />
                   </div>
                 </div>
 
                 <Button
                   type="submit"
-                  className="w-full bg-purple-600 hover:bg-purple-700 text-white shadow-lg shadow-purple-500/20 transition-all hover:scale-[1.02]"
+                  className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 py-6"
                   disabled={loading || !newPassword || !confirmPassword}
                 >
                   {loading ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   ) : (
                     <>
-                      Reset Password <ArrowRight className="ml-2 h-4 w-4" />
+                      <span className="text-lg font-medium">
+                        Reset Password
+                      </span>{" "}
+                      <ArrowRight className="ml-2 h-4 w-4" />
                     </>
                   )}
                 </Button>
 
                 <Button
                   type="button"
-                  variant="outline"
-                  className="bg-white border-gray-300 text-gray-700 hover:bg-gray-50 hover:text-gray-900"
+                  variant="ghost"
+                  className="text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300"
                   onClick={() => {
                     setStep("otp")
                     setNewPassword("")
@@ -644,11 +659,11 @@ export function ForgotPasswordForm({
             )}
           </AnimatePresence>
 
-          <div className="mt-4 text-center text-sm text-gray-600">
+          <div className="mt-4 text-center text-sm text-zinc-500">
             Remember your password?{" "}
             <Link
               href="/login"
-              className="underline hover:text-purple-600 transition-colors"
+              className="underline hover:text-zinc-900 dark:hover:text-white transition-colors"
             >
               Sign in
             </Link>

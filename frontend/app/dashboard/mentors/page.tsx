@@ -2,7 +2,14 @@
 
 import { useEffect, useState } from "react"
 import { getToken } from "@/lib/auth"
-import { getAvailableSlots, getMentors, bookSlot, type Slot, type MentorProfile, API_BASE_URL } from "@/lib/api"
+import {
+  getAvailableSlots,
+  getMentors,
+  bookSlot,
+  type Slot,
+  type MentorProfile,
+  API_BASE_URL,
+} from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -14,20 +21,37 @@ import {
 } from "@/components/ui/dialog"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { toast } from "sonner"
-import { Calendar, Clock, Search, BookOpen, Users, Star, GraduationCap, Github, Linkedin, FileText, Briefcase, Code2 } from "lucide-react"
+import {
+  Calendar,
+  Clock,
+  Search,
+  BookOpen,
+  Users,
+  Star,
+  GraduationCap,
+  Github,
+  Linkedin,
+  FileText,
+  Briefcase,
+  Code2,
+} from "lucide-react"
 import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
-
+import { CompassLoader } from "@/components/ui/compass-loader"
 
 export default function MentorsPage() {
-  const [mentors, setMentors] = useState<(MentorProfile & { availableSlots: number })[]>([])
+  const [mentors, setMentors] = useState<
+    (MentorProfile & { availableSlots: number })[]
+  >([])
   const [slots, setSlots] = useState<Slot[]>([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
   const [bookingDialogOpen, setBookingDialogOpen] = useState(false)
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null)
   const [bookingProcessing, setBookingProcessing] = useState(false)
-  const [selectedMentor, setSelectedMentor] = useState<(MentorProfile & { availableSlots: number }) | null>(null)
+  const [selectedMentor, setSelectedMentor] = useState<
+    (MentorProfile & { availableSlots: number }) | null
+  >(null)
   const [profileDialogOpen, setProfileDialogOpen] = useState(false)
 
   useEffect(() => {
@@ -38,7 +62,7 @@ export default function MentorsPage() {
     try {
       const [mentorsResponse, slotsResponse] = await Promise.all([
         getMentors(),
-        getAvailableSlots()
+        getAvailableSlots(),
       ])
       console.log("Mentors response:", mentorsResponse)
       console.log("Slots response:", slotsResponse)
@@ -46,9 +70,7 @@ export default function MentorsPage() {
       setSlots(slotsResponse.slots)
     } catch (error: unknown) {
       const errorMessage =
-        error instanceof Error
-          ? error.message
-          : "Failed to fetch data"
+        error instanceof Error ? error.message : "Failed to fetch data"
       toast.error(errorMessage)
     } finally {
       setLoading(false)
@@ -79,7 +101,9 @@ export default function MentorsPage() {
     }
   }
 
-  const handleViewProfile = (mentor: MentorProfile & { availableSlots: number }) => {
+  const handleViewProfile = (
+    mentor: MentorProfile & { availableSlots: number }
+  ) => {
     setSelectedMentor(mentor)
     setProfileDialogOpen(true)
   }
@@ -118,7 +142,7 @@ export default function MentorsPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center">
-        <div className="w-16 h-16 border-4 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin" />
+        <CompassLoader size={64} />
         <p className="mt-4 text-zinc-500 font-medium animate-pulse">
           Finding mentors...
         </p>
@@ -150,7 +174,8 @@ export default function MentorsPage() {
               </div>
               <p className="text-zinc-400 text-sm font-medium">
                 Connect with experienced contributors, get code reviews, and
-                Let&apos;s connect! I&apos;m happy to help with your open source journey.
+                Let&apos;s connect! I&apos;m happy to help with your open source
+                journey.
               </p>
             </div>
 
@@ -201,7 +226,7 @@ export default function MentorsPage() {
           ) : (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {filteredMentors.map((mentor, index) => {
-                const details = mentor.mentorApplicationId;
+                const details = mentor.mentorApplicationId
 
                 return (
                   <motion.div
@@ -232,7 +257,9 @@ export default function MentorsPage() {
                             {details?.fullName || mentor.username || "Mentor"}
                           </h3>
                           <p className="text-zinc-500 text-xs font-medium uppercase tracking-wider mb-2">
-                            {details?.experience ? "Experienced Mentor" : "Mentor"}
+                            {details?.experience
+                              ? "Experienced Mentor"
+                              : "Mentor"}
                           </p>
 
                           <div className="flex gap-2">
@@ -266,10 +293,14 @@ export default function MentorsPage() {
                           <Code2 className="w-3 h-3" /> Areas of Expertise
                         </h4>
                         <div className="flex flex-wrap gap-2">
-                          {details?.techStack && details.techStack.length > 0 ? (
+                          {details?.techStack &&
+                          details.techStack.length > 0 ? (
                             <>
                               {details.techStack.slice(0, 6).map((tech, i) => (
-                                <span key={i} className="px-2 py-0.5 rounded-md bg-cyan-500/5 border border-cyan-500/20 text-cyan-400 text-[10px] uppercase tracking-wider font-semibold">
+                                <span
+                                  key={i}
+                                  className="px-2 py-0.5 rounded-md bg-cyan-500/5 border border-cyan-500/20 text-cyan-400 text-[10px] uppercase tracking-wider font-semibold"
+                                >
                                   {tech}
                                 </span>
                               ))}
@@ -280,7 +311,9 @@ export default function MentorsPage() {
                               )}
                             </>
                           ) : (
-                            <span className="text-zinc-500 text-xs italic">No specific areas listed</span>
+                            <span className="text-zinc-500 text-xs italic">
+                              No specific areas listed
+                            </span>
                           )}
                         </div>
                       </div>
@@ -297,7 +330,6 @@ export default function MentorsPage() {
                             </p>
                           </div>
                         )}
-
 
                         {details?.openSourceContributions && (
                           <div className="space-y-1.5">
@@ -316,9 +348,13 @@ export default function MentorsPage() {
                         {details?.weeklyAvailability ? (
                           <div className="flex items-center gap-2 text-xs bg-purple-500/5 rounded-lg px-2 py-1.5 border border-purple-500/10">
                             <Clock className="w-3.5 h-3.5 text-purple-400" />
-                            <span className="text-purple-300 font-medium">{details.weeklyAvailability} / week</span>
+                            <span className="text-purple-300 font-medium">
+                              {details.weeklyAvailability} / week
+                            </span>
                           </div>
-                        ) : <div />}
+                        ) : (
+                          <div />
+                        )}
 
                         {/* Socials moved to bottom if preferred, or keep in header. User asked for Image/Name/TechStack/OS/Exp. I'll keep socials in header as they are standard. */}
                       </div>
@@ -340,7 +376,9 @@ export default function MentorsPage() {
           <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/10 to-transparent pointer-events-none h-32" />
 
           <DialogHeader className="p-6 relative z-10 pb-2">
-            <DialogTitle className="text-2xl font-bold">Book Session</DialogTitle>
+            <DialogTitle className="text-2xl font-bold">
+              Book Session
+            </DialogTitle>
             <DialogDescription className="text-zinc-400">
               Let&apos;s clean up your resume and make it stand out!ails below.
             </DialogDescription>
@@ -360,8 +398,8 @@ export default function MentorsPage() {
                   <AvatarFallback className="bg-zinc-800 text-zinc-400">
                     {typeof selectedSlot.mentorId === "object"
                       ? selectedSlot.mentorId.username
-                        ?.charAt(0)
-                        .toUpperCase() || "M"
+                          ?.charAt(0)
+                          .toUpperCase() || "M"
                       : "M"}
                   </AvatarFallback>
                 </Avatar>
@@ -383,21 +421,28 @@ export default function MentorsPage() {
                 <div className="p-4 bg-zinc-900/50 border border-white/5 rounded-2xl">
                   <div className="flex items-center gap-2 text-cyan-400 mb-2">
                     <Calendar className="h-4 w-4" />
-                    <span className="text-xs font-bold uppercase tracking-wider">Date</span>
+                    <span className="text-xs font-bold uppercase tracking-wider">
+                      Date
+                    </span>
                   </div>
                   <p className="font-medium text-white">
-                    {new Date(selectedSlot.startTime).toLocaleDateString(undefined, {
-                      weekday: 'long',
-                      month: 'long',
-                      day: 'numeric'
-                    })}
+                    {new Date(selectedSlot.startTime).toLocaleDateString(
+                      undefined,
+                      {
+                        weekday: "long",
+                        month: "long",
+                        day: "numeric",
+                      }
+                    )}
                   </p>
                 </div>
 
                 <div className="p-4 bg-zinc-900/50 border border-white/5 rounded-2xl">
                   <div className="flex items-center gap-2 text-purple-400 mb-2">
                     <Clock className="h-4 w-4" />
-                    <span className="text-xs font-bold uppercase tracking-wider">Time</span>
+                    <span className="text-xs font-bold uppercase tracking-wider">
+                      Time
+                    </span>
                   </div>
                   <p className="font-medium text-white">
                     {new Date(selectedSlot.startTime).toLocaleTimeString([], {
@@ -412,7 +457,8 @@ export default function MentorsPage() {
                 <div className="flex gap-3">
                   <Star className="w-5 h-5 text-blue-400 shrink-0 mt-0.5" />
                   <p className="text-sm text-blue-200/80 leading-relaxed">
-                    Once booked, the mentor will review your request. You&apos;ll receive a notification upon acceptance.
+                    Once booked, the mentor will review your request.
+                    You&apos;ll receive a notification upon acceptance.
                   </p>
                 </div>
               </div>
@@ -443,7 +489,8 @@ export default function MentorsPage() {
           <DialogHeader className="sr-only">
             <DialogTitle>Mentor Profile</DialogTitle>
             <DialogDescription>
-              Detailed view of the mentor&apos;s profile including bio, background, and available slots.
+              Detailed view of the mentor&apos;s profile including bio,
+              background, and available slots.
             </DialogDescription>
           </DialogHeader>
 
@@ -460,11 +507,14 @@ export default function MentorsPage() {
 
                 <div className="flex-1 min-w-0">
                   <h2 className="text-2xl font-bold text-white mb-1">
-                    {selectedMentor?.mentorApplicationId?.fullName || selectedMentor?.username}
+                    {selectedMentor?.mentorApplicationId?.fullName ||
+                      selectedMentor?.username}
                   </h2>
                   <p className="text-cyan-400 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 mb-3">
                     <Star className="w-3 h-3 fill-cyan-400" />
-                    {selectedMentor?.mentorApplicationId?.experience ? "Experienced Mentor" : "Mentor"}
+                    {selectedMentor?.mentorApplicationId?.experience
+                      ? "Experienced Mentor"
+                      : "Mentor"}
                   </p>
 
                   {selectedMentor?.mentorApplicationId?.bio && (
@@ -496,10 +546,17 @@ export default function MentorsPage() {
                         LinkedIn
                       </a>
                     )}
-                    {selectedMentor?.mentorApplicationId?.weeklyAvailability && (
+                    {selectedMentor?.mentorApplicationId
+                      ?.weeklyAvailability && (
                       <div className="px-3 py-1.5 bg-cyan-500/10 rounded-lg border border-cyan-500/30 text-xs flex items-center gap-1.5">
                         <Clock className="w-3.5 h-3.5 text-cyan-400" />
-                        <span className="text-cyan-300 font-semibold">{selectedMentor.mentorApplicationId.weeklyAvailability} / week</span>
+                        <span className="text-cyan-300 font-semibold">
+                          {
+                            selectedMentor.mentorApplicationId
+                              .weeklyAvailability
+                          }{" "}
+                          / week
+                        </span>
                       </div>
                     )}
                   </div>
@@ -511,36 +568,52 @@ export default function MentorsPage() {
             <div className="p-6 space-y-4">
               {/* Areas of Expertise */}
               {/* Areas of Expertise */}
-              {selectedMentor?.mentorApplicationId?.techStack && selectedMentor.mentorApplicationId.techStack.length > 0 && (
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Code2 className="w-4 h-4 text-cyan-400" />
-                    <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Areas of Expertise</h3>
+              {selectedMentor?.mentorApplicationId?.techStack &&
+                selectedMentor.mentorApplicationId.techStack.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Code2 className="w-4 h-4 text-cyan-400" />
+                      <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
+                        Areas of Expertise
+                      </h3>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedMentor.mentorApplicationId.techStack.map(
+                        (tech: string, i: number) => (
+                          <span
+                            key={i}
+                            className="px-2.5 py-1 rounded-md bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-medium"
+                          >
+                            {tech}
+                          </span>
+                        )
+                      )}
+                    </div>
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedMentor.mentorApplicationId.techStack.map((tech: string, i: number) => (
-                      <span key={i} className="px-2.5 py-1 rounded-md bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-medium">
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
+                )}
 
               {/* Education */}
               {selectedMentor?.mentorApplicationId?.details?.college && (
                 <div className="p-4 rounded-xl bg-zinc-900/50 border border-white/5">
                   <div className="flex items-center gap-2 mb-2">
                     <GraduationCap className="w-4 h-4 text-cyan-400" />
-                    <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Education</h3>
+                    <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
+                      Education
+                    </h3>
                   </div>
-                  <p className="text-white font-semibold text-sm">{selectedMentor.mentorApplicationId.details.college}</p>
+                  <p className="text-white font-semibold text-sm">
+                    {selectedMentor.mentorApplicationId.details.college}
+                  </p>
                   <p className="text-zinc-400 text-xs mt-0.5">
                     {selectedMentor.mentorApplicationId.details.degree}
-                    {selectedMentor.mentorApplicationId.details.major ? ` in ${selectedMentor.mentorApplicationId.details.major}` : ""}
+                    {selectedMentor.mentorApplicationId.details.major
+                      ? ` in ${selectedMentor.mentorApplicationId.details.major}`
+                      : ""}
                   </p>
                   {selectedMentor.mentorApplicationId.details.year && (
-                    <p className="text-zinc-500 text-xs mt-1">Class of {selectedMentor.mentorApplicationId.details.year}</p>
+                    <p className="text-zinc-500 text-xs mt-1">
+                      Class of {selectedMentor.mentorApplicationId.details.year}
+                    </p>
                   )}
                 </div>
               )}
@@ -550,7 +623,9 @@ export default function MentorsPage() {
                 <div className="p-4 rounded-xl bg-zinc-900/50 border border-white/5">
                   <div className="flex items-center gap-2 mb-2">
                     <Briefcase className="w-4 h-4 text-cyan-400" />
-                    <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Experience</h3>
+                    <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
+                      Experience
+                    </h3>
                   </div>
                   <p className="text-zinc-300 text-xs leading-relaxed whitespace-pre-wrap">
                     {selectedMentor.mentorApplicationId.experience}
@@ -563,7 +638,9 @@ export default function MentorsPage() {
                 <div className="p-4 rounded-xl bg-zinc-900/50 border border-white/5">
                   <div className="flex items-center gap-2 mb-2">
                     <Github className="w-4 h-4 text-cyan-400" />
-                    <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Open Source Contributions</h3>
+                    <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
+                      Open Source Contributions
+                    </h3>
                   </div>
                   <p className="text-zinc-300 text-xs leading-relaxed whitespace-pre-wrap">
                     {selectedMentor.mentorApplicationId.openSourceContributions}
@@ -576,7 +653,9 @@ export default function MentorsPage() {
                 <div className="p-4 rounded-xl bg-zinc-900/50 border border-white/5">
                   <div className="flex items-center gap-2 mb-2">
                     <FileText className="w-4 h-4 text-cyan-400" />
-                    <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Additional Information</h3>
+                    <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
+                      Additional Information
+                    </h3>
                   </div>
                   <p className="text-zinc-300 text-xs leading-relaxed whitespace-pre-wrap">
                     {selectedMentor.mentorApplicationId.additionalInfo}
@@ -588,52 +667,63 @@ export default function MentorsPage() {
               <div className="space-y-3 pt-2">
                 <div className="flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-cyan-400" />
-                  <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Available Sessions</h3>
+                  <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
+                    Available Sessions
+                  </h3>
                 </div>
 
-                {selectedMentor && slotsByMentor[selectedMentor._id]?.length > 0 ? (
+                {selectedMentor &&
+                slotsByMentor[selectedMentor._id]?.length > 0 ? (
                   <div className="space-y-2">
-                    {slotsByMentor[selectedMentor._id].slice(0, 3).map((slot) => (
-                      <div
-                        key={slot._id}
-                        className="flex items-center justify-between p-3 rounded-lg bg-zinc-900/50 border border-white/5 hover:border-cyan-500/30 transition-all group"
-                      >
-                        <div className="flex-1 min-w-0">
-                          <p className="text-white text-xs font-semibold">
-                            {new Date(slot.startTime).toLocaleDateString(undefined, {
-                              month: "short",
-                              day: "numeric",
-                              weekday: "short",
-                            })}
-                          </p>
-                          <p className="text-zinc-500 text-xs flex items-center gap-1 mt-0.5">
-                            <Clock className="h-3 w-3" />
-                            {new Date(slot.startTime).toLocaleTimeString([], {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })} - {new Date(slot.endTime).toLocaleTimeString([], {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
-                          </p>
-                        </div>
-                        <Button
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedSlot(slot);
-                            setProfileDialogOpen(false);
-                            setBookingDialogOpen(true);
-                          }}
-                          className="bg-cyan-500 hover:bg-cyan-400 text-black text-xs font-bold px-4 py-1.5 h-auto rounded-md"
+                    {slotsByMentor[selectedMentor._id]
+                      .slice(0, 3)
+                      .map((slot) => (
+                        <div
+                          key={slot._id}
+                          className="flex items-center justify-between p-3 rounded-lg bg-zinc-900/50 border border-white/5 hover:border-cyan-500/30 transition-all group"
                         >
-                          Book
-                        </Button>
-                      </div>
-                    ))}
+                          <div className="flex-1 min-w-0">
+                            <p className="text-white text-xs font-semibold">
+                              {new Date(slot.startTime).toLocaleDateString(
+                                undefined,
+                                {
+                                  month: "short",
+                                  day: "numeric",
+                                  weekday: "short",
+                                }
+                              )}
+                            </p>
+                            <p className="text-zinc-500 text-xs flex items-center gap-1 mt-0.5">
+                              <Clock className="h-3 w-3" />
+                              {new Date(slot.startTime).toLocaleTimeString([], {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })}{" "}
+                              -{" "}
+                              {new Date(slot.endTime).toLocaleTimeString([], {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })}
+                            </p>
+                          </div>
+                          <Button
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setSelectedSlot(slot)
+                              setProfileDialogOpen(false)
+                              setBookingDialogOpen(true)
+                            }}
+                            className="bg-cyan-500 hover:bg-cyan-400 text-black text-xs font-bold px-4 py-1.5 h-auto rounded-md"
+                          >
+                            Book
+                          </Button>
+                        </div>
+                      ))}
                     {slotsByMentor[selectedMentor._id].length > 3 && (
                       <p className="text-zinc-500 text-xs text-center">
-                        +{slotsByMentor[selectedMentor._id].length - 3} more sessions
+                        +{slotsByMentor[selectedMentor._id].length - 3} more
+                        sessions
                       </p>
                     )}
                   </div>
@@ -648,13 +738,21 @@ export default function MentorsPage() {
               {/* Resume Download */}
               {selectedMentor?.mentorApplicationId?.resumeUrl && (
                 <a
-                  href={selectedMentor.mentorApplicationId.resumeUrl.startsWith('http') ? selectedMentor.mentorApplicationId.resumeUrl : `${API_BASE_URL}${selectedMentor.mentorApplicationId.resumeUrl}`}
+                  href={
+                    selectedMentor.mentorApplicationId.resumeUrl.startsWith(
+                      "http"
+                    )
+                      ? selectedMentor.mentorApplicationId.resumeUrl
+                      : `${API_BASE_URL}${selectedMentor.mentorApplicationId.resumeUrl}`
+                  }
                   target="_blank"
                   rel="noreferrer"
                   className="flex items-center justify-center gap-2 p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/20 hover:bg-cyan-500/20 hover:border-cyan-500/40 transition-all group"
                 >
                   <FileText className="w-4 h-4 text-cyan-400" />
-                  <span className="text-xs font-bold text-cyan-300">Download Resume</span>
+                  <span className="text-xs font-bold text-cyan-300">
+                    Download Resume
+                  </span>
                 </a>
               )}
             </div>

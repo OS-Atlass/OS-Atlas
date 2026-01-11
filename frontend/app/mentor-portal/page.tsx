@@ -14,6 +14,7 @@ import {
 import { Calendar, Clock, CheckCircle, AlertCircle } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { logger } from "@/lib/logger"
+import { CompassLoader } from "@/components/ui/compass-loader"
 
 export default function MentorPortalPage() {
   const { user, loading: loadingAuth } = useAuth()
@@ -26,7 +27,11 @@ export default function MentorPortalPage() {
     // Wait for auth to load
     if (loadingAuth) return
 
-    console.log("MentorPortal Debug:", { user, isMentor: user?.isMentor, loadingAuth })
+    console.log("MentorPortal Debug:", {
+      user,
+      isMentor: user?.isMentor,
+      loadingAuth,
+    })
 
     const fetchData = async () => {
       // If not authenticated, redirect to login
@@ -67,14 +72,20 @@ export default function MentorPortalPage() {
       } catch (error: unknown) {
         logger.error("Error fetching mentor data", error)
 
-        const errorMessage = error instanceof Error ? error.message : String(error)
+        const errorMessage =
+          error instanceof Error ? error.message : String(error)
 
         // Check for 403 or specific error message to handle authorization mismatch
-        if (errorMessage.includes("Only mentors") || errorMessage.includes("403")) {
+        if (
+          errorMessage.includes("Only mentors") ||
+          errorMessage.includes("403")
+        ) {
           // Do NOT redirect to dashboard, as dashboard redirects back to mentor-portal
           // This causes an infinite loop / flickering
           // Instead, just log it and show empty state or handle UI error
-          console.error("Authorization mismatch: User is mentor in frontend but backend rejected request")
+          console.error(
+            "Authorization mismatch: User is mentor in frontend but backend rejected request"
+          )
           // We could set an error state here to show "Access Denied" to user
         }
 
@@ -97,7 +108,7 @@ export default function MentorPortalPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="text-lg">Loading...</div>
+        <CompassLoader size={64} />
       </div>
     )
   }
@@ -190,12 +201,13 @@ export default function MentorPortalPage() {
                       </p>
                     </div>
                     <span
-                      className={`text-xs px-2 py-1 rounded ${session.status === "ACCEPTED"
-                        ? "bg-green-100 text-green-800"
-                        : session.status === "PENDING"
-                          ? "bg-yellow-100 text-yellow-800"
-                          : "bg-gray-100 text-gray-800"
-                        }`}
+                      className={`text-xs px-2 py-1 rounded ${
+                        session.status === "ACCEPTED"
+                          ? "bg-green-100 text-green-800"
+                          : session.status === "PENDING"
+                            ? "bg-yellow-100 text-yellow-800"
+                            : "bg-gray-100 text-gray-800"
+                      }`}
                     >
                       {session.status}
                     </span>

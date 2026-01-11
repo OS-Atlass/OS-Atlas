@@ -27,6 +27,7 @@ import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { CompassLoader } from "@/components/ui/compass-loader"
 
 export default function StudentSessionsPage() {
   const [sessions, setSessions] = useState<Session[]>([])
@@ -125,7 +126,7 @@ export default function StudentSessionsPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center">
-        <div className="w-16 h-16 border-4 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin" />
+        <CompassLoader size={64} />
         <p className="mt-4 text-zinc-500 font-medium animate-pulse">
           Loading sessions...
         </p>
@@ -156,7 +157,8 @@ export default function StudentSessionsPage() {
                 <VideoIcon className="w-5 h-5 text-cyan-500" />
               </div>
               <p className="text-zinc-400 text-sm font-medium">
-                Manage your mentoring journey, track upcoming sessions and bookings.
+                Manage your mentoring journey, track upcoming sessions and
+                bookings.
               </p>
             </div>
 
@@ -195,12 +197,18 @@ export default function StudentSessionsPage() {
                   <div className="w-16 h-16 bg-zinc-900 rounded-full flex items-center justify-center mx-auto mb-4 border border-white/10">
                     <Calendar className="w-8 h-8 text-zinc-500" />
                   </div>
-                  <h3 className="text-xl font-bold text-white mb-2">No sessions yet</h3>
+                  <h3 className="text-xl font-bold text-white mb-2">
+                    No sessions yet
+                  </h3>
                   <p className="text-zinc-400 mb-6">
-                    You haven&apos;t booked any mentoring sessions. Start your journey by finding a mentor.
+                    You haven&apos;t booked any mentoring sessions. Start your
+                    journey by finding a mentor.
                   </p>
                   <Link href="/dashboard/mentors">
-                    <Button variant="outline" className="border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10">
+                    <Button
+                      variant="outline"
+                      className="border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10"
+                    >
                       Browse Mentors
                     </Button>
                   </Link>
@@ -208,7 +216,10 @@ export default function StudentSessionsPage() {
               ) : (
                 <div className="space-y-4">
                   {sessions.map((session, index) => {
-                    const mentor = typeof session.mentorId === "object" ? session.mentorId : null
+                    const mentor =
+                      typeof session.mentorId === "object"
+                        ? session.mentorId
+                        : null
                     return (
                       <motion.div
                         key={session._id}
@@ -229,10 +240,17 @@ export default function StudentSessionsPage() {
                               <h3 className="font-bold text-white text-lg">
                                 {mentor?.username || "Mentor"}
                               </h3>
-                              <p className="text-sm text-zinc-500">{mentor?.email}</p>
+                              <p className="text-sm text-zinc-500">
+                                {mentor?.email}
+                              </p>
                             </div>
                           </div>
-                          <span className={cn("px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider h-fit w-fit border", getStatusColor(session.status))}>
+                          <span
+                            className={cn(
+                              "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider h-fit w-fit border",
+                              getStatusColor(session.status)
+                            )}
+                          >
                             {session.status}
                           </span>
                         </div>
@@ -241,42 +259,62 @@ export default function StudentSessionsPage() {
                           <div className="flex items-center gap-3 text-zinc-400 bg-white/5 p-3 rounded-xl border border-white/5">
                             <Calendar className="w-4 h-4 text-cyan-400" />
                             <span className="text-sm font-medium">
-                              {new Date(session.startTime).toLocaleDateString(undefined, {
-                                weekday: 'short', month: 'short', day: 'numeric'
-                              })} • {new Date(session.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                              {new Date(session.startTime).toLocaleDateString(
+                                undefined,
+                                {
+                                  weekday: "short",
+                                  month: "short",
+                                  day: "numeric",
+                                }
+                              )}{" "}
+                              •{" "}
+                              {new Date(session.startTime).toLocaleTimeString(
+                                [],
+                                { hour: "2-digit", minute: "2-digit" }
+                              )}
                             </span>
                           </div>
                           <div className="flex items-center gap-3 text-zinc-400 bg-white/5 p-3 rounded-xl border border-white/5">
                             <Clock className="w-4 h-4 text-purple-400" />
                             <span className="text-sm font-medium">
-                              {Math.round((new Date(session.endTime).getTime() - new Date(session.startTime).getTime()) / 60000)} minutes
+                              {Math.round(
+                                (new Date(session.endTime).getTime() -
+                                  new Date(session.startTime).getTime()) /
+                                  60000
+                              )}{" "}
+                              minutes
                             </span>
                           </div>
                         </div>
 
-                        {session.meetingLink && session.status === "ACCEPTED" && (
-                          <div className="mb-4">
-                            <a
-                              href={session.meetingLink}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="flex items-center justify-center gap-2 w-full p-3 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 hover:bg-cyan-500/20 transition-all font-bold text-sm"
-                            >
-                              <VideoIcon className="w-4 h-4" />
-                              Join Meeting
-                            </a>
-                          </div>
-                        )}
+                        {session.meetingLink &&
+                          session.status === "ACCEPTED" && (
+                            <div className="mb-4">
+                              <a
+                                href={session.meetingLink}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center justify-center gap-2 w-full p-3 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 hover:bg-cyan-500/20 transition-all font-bold text-sm"
+                              >
+                                <VideoIcon className="w-4 h-4" />
+                                Join Meeting
+                              </a>
+                            </div>
+                          )}
 
                         {session.rejectionReason && (
                           <div className="mb-4 p-4 rounded-xl bg-rose-500/10 border border-rose-500/20">
                             <p className="text-sm text-rose-300">
-                              <span className="font-bold">Rejection Reason:</span> {session.rejectionReason}
+                              <span className="font-bold">
+                                Rejection Reason:
+                              </span>{" "}
+                              {session.rejectionReason}
                             </p>
                           </div>
                         )}
 
-                        {(session.status === "PENDING" || session.status === "ACCEPTED") && (
+                        {(session.status === "PENDING" ||
+                          session.status === "ACCEPTED") && (
                           <div className="flex justify-end">
                             <Button
                               variant="ghost"
@@ -321,21 +359,25 @@ export default function StudentSessionsPage() {
                   <div className="w-16 h-16 bg-zinc-900 rounded-full flex items-center justify-center mx-auto mb-4 border border-white/10">
                     <Clock className="w-8 h-8 text-zinc-500" />
                   </div>
-                  <h3 className="text-xl font-bold text-white mb-2">No slots available</h3>
+                  <h3 className="text-xl font-bold text-white mb-2">
+                    No slots available
+                  </h3>
                   <p className="text-zinc-400">
-                    Check back later or browse other mentors to find available times.
+                    Check back later or browse other mentors to find available
+                    times.
                   </p>
                 </motion.div>
               ) : (
                 <div className="space-y-4">
                   {availableSlots.map((slot, index) => {
-                    const mentor = typeof slot.mentorId === "object" ? slot.mentorId : null
+                    const mentor =
+                      typeof slot.mentorId === "object" ? slot.mentorId : null
                     return (
                       <motion.div
                         key={slot._id}
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.2 + (index * 0.1) }}
+                        transition={{ delay: 0.2 + index * 0.1 }}
                         className="group flex flex-col sm:flex-row items-center justify-between p-5 rounded-3xl border border-white/5 bg-zinc-900/40 backdrop-blur-xl hover:border-purple-500/30 hover:bg-zinc-900/60 transition-all duration-300"
                       >
                         <div className="flex items-start gap-4 mb-4 sm:mb-0 w-full sm:w-auto">
@@ -346,14 +388,37 @@ export default function StudentSessionsPage() {
                             </AvatarFallback>
                           </Avatar>
                           <div>
-                            <h4 className="font-bold text-white">{mentor?.username || "Mentor"}</h4>
+                            <h4 className="font-bold text-white">
+                              {mentor?.username || "Mentor"}
+                            </h4>
                             <div className="flex items-center gap-2 mt-1 text-sm text-zinc-400">
                               <Calendar className="w-3 h-3" />
-                              <span>{new Date(slot.startTime).toLocaleDateString(undefined, { month: 'short', day: 'numeric', weekday: 'short' })}</span>
+                              <span>
+                                {new Date(slot.startTime).toLocaleDateString(
+                                  undefined,
+                                  {
+                                    month: "short",
+                                    day: "numeric",
+                                    weekday: "short",
+                                  }
+                                )}
+                              </span>
                             </div>
                             <div className="flex items-center gap-2 mt-1 text-sm text-purple-400">
                               <Clock className="w-3 h-3" />
-                              <span>{new Date(slot.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} ({Math.round((new Date(slot.endTime).getTime() - new Date(slot.startTime).getTime()) / 60000)}m)</span>
+                              <span>
+                                {new Date(slot.startTime).toLocaleTimeString(
+                                  [],
+                                  { hour: "2-digit", minute: "2-digit" }
+                                )}{" "}
+                                (
+                                {Math.round(
+                                  (new Date(slot.endTime).getTime() -
+                                    new Date(slot.startTime).getTime()) /
+                                    60000
+                                )}
+                                m)
+                              </span>
                             </div>
                           </div>
                         </div>
@@ -383,7 +448,9 @@ export default function StudentSessionsPage() {
           <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/10 to-transparent pointer-events-none h-32" />
 
           <DialogHeader className="p-6 relative z-10 pb-2">
-            <DialogTitle className="text-2xl font-bold">Confirm Booking</DialogTitle>
+            <DialogTitle className="text-2xl font-bold">
+              Confirm Booking
+            </DialogTitle>
             <DialogDescription className="text-zinc-400">
               Review the session details before confirming.
             </DialogDescription>
@@ -393,12 +460,24 @@ export default function StudentSessionsPage() {
             <div className="p-6 pt-2 space-y-6 relative z-10">
               <div className="flex items-center gap-4 p-4 bg-white/5 border border-white/10 rounded-2xl">
                 <Avatar className="w-12 h-12 border border-white/10">
-                  <AvatarImage src={typeof selectedSlot.mentorId === "object" ? selectedSlot.mentorId.avatar : undefined} />
-                  <AvatarFallback className="bg-zinc-800 text-zinc-400 font-bold">M</AvatarFallback>
+                  <AvatarImage
+                    src={
+                      typeof selectedSlot.mentorId === "object"
+                        ? selectedSlot.mentorId.avatar
+                        : undefined
+                    }
+                  />
+                  <AvatarFallback className="bg-zinc-800 text-zinc-400 font-bold">
+                    M
+                  </AvatarFallback>
                 </Avatar>
                 <div>
                   <div className="text-sm text-zinc-500 mb-1">Mentor</div>
-                  <div className="font-bold text-white text-lg">{typeof selectedSlot.mentorId === "object" ? selectedSlot.mentorId.username : "Mentor"}</div>
+                  <div className="font-bold text-white text-lg">
+                    {typeof selectedSlot.mentorId === "object"
+                      ? selectedSlot.mentorId.username
+                      : "Mentor"}
+                  </div>
                 </div>
               </div>
 
@@ -408,13 +487,23 @@ export default function StudentSessionsPage() {
                   <div className="font-medium text-white">
                     {new Date(selectedSlot.startTime).toLocaleDateString()}
                     <br />
-                    <span className="text-sm text-zinc-400">{new Date(selectedSlot.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                    <span className="text-sm text-zinc-400">
+                      {new Date(selectedSlot.startTime).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
                   </div>
                 </div>
                 <div className="p-4 rounded-2xl bg-zinc-900 border border-white/5">
                   <div className="text-sm text-zinc-500 mb-2">Duration</div>
                   <div className="font-medium text-white">
-                    {Math.round((new Date(selectedSlot.endTime).getTime() - new Date(selectedSlot.startTime).getTime()) / 60000)} minutes
+                    {Math.round(
+                      (new Date(selectedSlot.endTime).getTime() -
+                        new Date(selectedSlot.startTime).getTime()) /
+                        60000
+                    )}{" "}
+                    minutes
                   </div>
                 </div>
               </div>
@@ -447,14 +536,22 @@ export default function StudentSessionsPage() {
             <div className="w-12 h-12 rounded-full bg-rose-500/10 flex items-center justify-center mb-4 border border-rose-500/20">
               <XCircle className="w-6 h-6 text-rose-500" />
             </div>
-            <DialogTitle className="text-xl font-bold">Cancel Session</DialogTitle>
+            <DialogTitle className="text-xl font-bold">
+              Cancel Session
+            </DialogTitle>
             <DialogDescription className="text-zinc-400">
-              Are you sure you want to cancel this session? This action cannot be undone.
+              Are you sure you want to cancel this session? This action cannot
+              be undone.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div>
-              <Label htmlFor="cancelReason" className="text-zinc-300 mb-2 block">Reason (Optional)</Label>
+              <Label
+                htmlFor="cancelReason"
+                className="text-zinc-300 mb-2 block"
+              >
+                Reason (Optional)
+              </Label>
               <Textarea
                 id="cancelReason"
                 value={cancellationReason}

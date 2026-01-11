@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation"
 import { LoginForm } from "@/app/login/components/login-form"
 import { toast } from "sonner"
 import { AlertCircle } from "lucide-react"
+import { CompassLoader } from "@/components/ui/compass-loader"
 
 function LoginPageContent() {
   const searchParams = useSearchParams()
@@ -84,7 +85,7 @@ export default function Page() {
         <div className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden p-6 md:p-10">
           <div className="absolute inset-0 bg-zinc-50 dark:bg-zinc-950"></div>
           <div className="relative z-10 flex w-full max-w-sm flex-col items-center gap-6">
-            <div className="inline-block h-8 w-8 animate-spin rounded-full border-2 border-zinc-200 dark:border-zinc-800 border-t-zinc-900 dark:border-t-zinc-50"></div>
+            <CompassLoader size={48} />
           </div>
         </div>
       }

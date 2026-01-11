@@ -17,6 +17,7 @@ import { EmployeeDistributionChart } from "@/components/dashboard/EmployeeDistri
 import { RecentActivityTable } from "@/components/dashboard/RecentActivityTable"
 import { Settings } from "lucide-react"
 import { AdminSidebar } from "@/components/admin/AdminSidebar"
+import { CompassLoader } from "@/components/ui/compass-loader"
 
 interface Activity {
   type: string
@@ -181,7 +182,7 @@ export default function AdminDashboard() {
         {loading ? (
           <div className="min-h-screen flex items-center justify-center">
             <div className="text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#b026ff] mx-auto mb-4"></div>
+              <CompassLoader size={48} className="mb-4" />
               <p className="text-white/60">Loading admin dashboard...</p>
             </div>
           </div>

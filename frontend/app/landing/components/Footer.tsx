@@ -12,7 +12,7 @@ export function Footer() {
       title: "Quick Links",
       links: [
         { label: "Organizations", href: "/landing/organizations" },
-        { label: "Pricing", href: "/pricing" },
+        { label: "Pricing", href: "/landing/pricing" },
         { label: "Blog", href: "/landing/blog" },
         { label: "Sign Up", href: "/signup" },
       ],
@@ -138,12 +138,7 @@ export function Footer() {
           <p className="text-gray-500 text-[10px] font-black uppercase tracking-widest">
             &copy; {currentYear} OS ATLAS. ALL RIGHTS RESERVED.
           </p>
-          <div className="flex items-center gap-6">
-            <p className="text-gray-500 text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
-              Built with <span className="text-white">❤️</span> for the Open
-              Source Community
-            </p>
-          </div>
+          <div className="flex items-center gap-6"></div>
         </div>
       </div>
     </footer>

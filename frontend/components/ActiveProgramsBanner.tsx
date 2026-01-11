@@ -16,14 +16,22 @@ export default function ActiveProgramsBanner() {
         const data = await fetchTimelines() // Get all timelines
 
         // Select latest timeline per program
-        const latestTimelines = data.timelines ? Object.values(
-          data.timelines.reduce((acc, curr) => {
-            if (!acc[curr.program] || curr.year > acc[curr.program].year) {
-              acc[curr.program] = curr
-            }
-            return acc
-          }, {} as Record<string, ProgramTimeline>)
-        ) : []
+        const latestTimelines = data.timelines
+          ? Object.values(
+              data.timelines.reduce(
+                (acc, curr) => {
+                  if (
+                    !acc[curr.program] ||
+                    curr.year > acc[curr.program].year
+                  ) {
+                    acc[curr.program] = curr
+                  }
+                  return acc
+                },
+                {} as Record<string, ProgramTimeline>
+              )
+            )
+          : []
 
         setTimelines(latestTimelines)
       } catch (error) {

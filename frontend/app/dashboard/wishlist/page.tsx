@@ -9,11 +9,11 @@ import {
   saveWishlistCache,
   loadWishlistCache,
 } from "@/lib/wishlistPrefetch"
-import { Heart, Sparkles, ArrowRight, Loader2 } from "lucide-react"
+import { Heart, Sparkles, ArrowRight } from "lucide-react"
+import { CompassLoader } from "@/components/ui/compass-loader"
 import { Organization } from "@/lib/api"
 import OrganizationCard from "@/components/OrganizationCard"
 import { motion } from "framer-motion"
-
 
 interface WishlistItem {
   organization_id: Organization
@@ -125,7 +125,8 @@ export default function WishlistPage() {
                 <Heart className="w-5 h-5 text-cyan-500" />
               </div>
               <p className="text-zinc-400 text-sm font-medium">
-                Keep track of organizations you&apos;re interested in contributing to.
+                Keep track of organizations you&apos;re interested in
+                contributing to.
               </p>
             </div>
 
@@ -152,8 +153,8 @@ export default function WishlistPage() {
               Sign in to view your wishlist
             </h2>
             <p className="text-zinc-400 mb-8 max-w-md">
-              Create an account or log in to save your favorite organizations and
-              access them from any device.
+              Create an account or log in to save your favorite organizations
+              and access them from any device.
             </p>
             <div className="flex gap-4">
               <Link
@@ -172,8 +173,10 @@ export default function WishlistPage() {
           </motion.div>
         ) : loading ? (
           <div className="flex flex-col items-center justify-center py-32">
-            <Loader2 className="w-12 h-12 text-cyan-500 animate-spin mb-4" />
-            <p className="text-zinc-500 font-medium">Loading your favorites...</p>
+            <CompassLoader size={80} />
+            <p className="text-zinc-500 font-medium">
+              Loading your favorites...
+            </p>
           </div>
         ) : error ? (
           <motion.div

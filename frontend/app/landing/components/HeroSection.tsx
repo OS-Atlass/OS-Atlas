@@ -88,7 +88,7 @@ export const HeroSection = () => {
                   mainClassName="overflow-visible inline-flex"
                   style={{ perspective: "1000px" }}
                   splitLevelClassName="overflow-visible"
-                  elementLevelClassName="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-white to-purple-400 py-1"
+                  elementLevelClassName="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-500 to-cyan-400 py-1"
                   staggerDuration={0}
                   splitBy="words"
                   rotationInterval={3000}
@@ -120,7 +120,7 @@ export const HeroSection = () => {
               className="flex flex-col sm:flex-row items-center justify-center gap-4 py-4"
             >
               <Link href="/login">
-                <button className="group relative w-full sm:w-auto overflow-hidden rounded-[20px] bg-gradient-to-br from-cyan-500 via-purple-500 to-cyan-500 p-[1px] transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_-5px_rgba(6,182,212,0.6)] active:scale-95">
+                <button className="group relative w-full sm:w-auto overflow-hidden rounded-[20px] bg-cyan-500 p-[1px] transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_-5px_rgba(6,182,212,0.6)] active:scale-95">
                   <span className="absolute inset-[1px] rounded-[19px] bg-black/95 transition-colors duration-300 group-hover:bg-black/80" />
                   <span className="relative flex items-center gap-2 px-8 py-4 text-white font-bold text-lg">
                     <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
@@ -131,9 +131,9 @@ export const HeroSection = () => {
               </Link>
 
               <Link href="/landing/organizations">
-                <button className="group relative px-8 py-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-[20px] transition-all duration-300">
-                  <span className="flex items-center gap-2 text-white font-bold text-lg">
-                    <IconSparkles className="w-5 h-5 text-purple-400" />
+                <button className="group relative px-8 py-4 bg-white hover:bg-gray-100 border border-white rounded-[20px] transition-all duration-300 hover:scale-105 hover:shadow-[0_0_20px_rgba(255,255,255,0.3)] active:scale-95">
+                  <span className="flex items-center gap-2 text-black font-bold text-lg">
+                    <IconSparkles className="w-5 h-5 text-black transition-transform duration-300 group-hover:rotate-12" />
                     Explore Organizations
                   </span>
                 </button>
@@ -159,16 +159,16 @@ export const HeroSection = () => {
                   count: 4,
                   suffix: "",
                   label: "Open Programs",
-                  color: "text-purple-400",
-                  border: "group-hover:border-purple-500/50",
+                  color: "text-cyan-400",
+                  border: "group-hover:border-cyan-500/50",
                 },
                 {
                   icon: IconUsers,
                   count: stats.contributorsCount,
                   suffix: stats.contributorsCount >= 1000 ? "+" : "",
                   label: "Contributors",
-                  color: "text-green-400",
-                  border: "group-hover:border-green-500/50",
+                  color: "text-cyan-400",
+                  border: "group-hover:border-cyan-500/50",
                 },
               ].map((stat, index) => (
                 <div
@@ -203,7 +203,7 @@ export const HeroSection = () => {
                     </span>
                   </div>
 
-                  <div className="absolute top-4 right-4 w-2 h-2 rounded-full bg-white/10 group-hover:bg-green-500 group-hover:shadow-[0_0_12px_rgba(34,197,94,0.8)] transition-all duration-300" />
+                  <div className="absolute top-4 right-4 w-2 h-2 rounded-full bg-white/10 group-hover:bg-cyan-500 group-hover:shadow-[0_0_12px_rgba(6,182,212,0.8)] transition-all duration-300" />
                 </div>
               ))}
             </motion.div>
