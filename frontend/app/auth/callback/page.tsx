@@ -12,6 +12,7 @@ import { backgroundPrefetchAnalytics } from "@/lib/analyticsPrefetch"
 import { backgroundPrefetchAlerts } from "@/lib/alertsPrefetch"
 import { backgroundPrefetchComparisons } from "@/lib/comparisonPrefetch"
 import { backgroundPrefetchDashboardStats } from "@/lib/dashboardPrefetch"
+import { CompassLoader } from "@/components/ui/compass-loader"
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
@@ -480,7 +481,7 @@ function AuthCallbackContent() {
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
       <div className="text-center">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600"></div>
+        <CompassLoader size={48} />
         <p className="mt-4 text-gray-600">Completing authentication...</p>
       </div>
     </div>
@@ -493,7 +494,7 @@ export default function AuthCallbackPage() {
       fallback={
         <div className="min-h-screen bg-gray-50 flex items-center justify-center">
           <div className="text-center">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600"></div>
+            <CompassLoader size={48} />
             <p className="mt-4 text-gray-600">Loading...</p>
           </div>
         </div>

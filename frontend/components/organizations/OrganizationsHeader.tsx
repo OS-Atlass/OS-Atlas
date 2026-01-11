@@ -3,6 +3,9 @@
 import { Search, Grid, List, SlidersHorizontal } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+import { useAuth } from "@/contexts/AuthContext"
+import { useRouter } from "next/navigation"
 
 interface OrganizationsHeaderProps {
   searchQuery: string
@@ -12,6 +15,7 @@ interface OrganizationsHeaderProps {
   onViewModeChange: (mode: "grid" | "list") => void
   onMobileFilterOpen: () => void
   activeFilterCount: number
+  className?: string
 }
 
 export default function OrganizationsHeader({
@@ -26,6 +30,7 @@ export default function OrganizationsHeader({
   onProgramToggle,
   selectedForCompare = new Set(),
   totalResults = 0,
+  className,
 }: OrganizationsHeaderProps & {
   selectedPrograms?: string[]
   onProgramToggle?: (program: "GSoC" | "LFX" | "SoB" | "ESoC") => void
@@ -33,9 +38,22 @@ export default function OrganizationsHeader({
   totalResults?: number
 }) {
   const programs = ["GSoC", "LFX", "SoB", "ESoC"] as const
+  const { isAuthenticated } = useAuth()
+  const router = useRouter()
+
+  const handleCompareClick = () => {
+    const compareUrl = `/dashboard/compare?orgs=${Array.from(selectedForCompare).join(",")}`
+    const token =
+      typeof window !== "undefined" ? localStorage.getItem("auth_token") : null
+    if (!isAuthenticated && !token) {
+      router.push("/login")
+    } else {
+      router.push(compareUrl)
+    }
+  }
 
   return (
-    <div className="sticky top-16 z-40 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-3 bg-black mb-2 transition-all duration-200">
+    <div className={cn("w-full transition-all duration-200", className)}>
       <div className="w-full max-w-none">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           {/* Left: Program Tabs */}
@@ -46,17 +64,17 @@ export default function OrganizationsHeader({
                 <button
                   key={program}
                   onClick={() => onProgramToggle?.(program)}
-                  className={`px-4 py-2 rounded-xl text-sm font-bold transition-all whitespace-nowrap border ${
-                    isSelected
+                  className={`px-4 py-2 rounded-xl text-sm font-bold transition-all whitespace-nowrap border ${isSelected
                       ? "bg-cyan-500/10 border-cyan-500/50 text-cyan-400 shadow-[0_0_10px_-5px_rgba(6,182,212,0.3)]"
                       : "bg-zinc-900/50 border-white/5 text-zinc-400 hover:text-white hover:bg-zinc-900 hover:border-white/10"
-                  }`}
+                    }`}
                 >
                   {program}
                 </button>
               )
             })}
           </div>
+
 
           {/* Right: Search & View Toggle */}
           <div className="flex items-center gap-3 flex-1 md:flex-none w-full md:w-auto">
@@ -68,9 +86,7 @@ export default function OrganizationsHeader({
                     ? "Select at least 2 organizations to compare"
                     : ""
                 }
-                onClick={() =>
-                  (window.location.href = `/dashboard/compare?orgs=${Array.from(selectedForCompare).join(",")}`)
-                }
+                onClick={handleCompareClick}
                 className="bg-cyan-500 text-black hover:bg-cyan-400 font-bold rounded-xl animate-in fade-in slide-in-from-right-4 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Compare ({selectedForCompare.size})
@@ -80,10 +96,10 @@ export default function OrganizationsHeader({
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 group-focus-within:text-cyan-400 transition-colors z-10" />
               <Input
                 type="text"
-                placeholder="Search..."
+                placeholder="Search organizations..."
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                className="pl-10 pr-4 bg-zinc-900/30 border-white/10 text-white placeholder:text-zinc-600 focus:border-cyan-500/50 focus:bg-zinc-900/80 focus:ring-1 focus:ring-cyan-500/20 h-10 rounded-xl w-full transition-all shadow-inner backdrop-blur-sm text-sm"
+                className="pl-10 pr-4 bg-zinc-900/20 border-white/5 text-white placeholder:text-zinc-600 focus:border-cyan-500/30 focus:bg-zinc-900/40 focus:ring-1 focus:ring-cyan-500/10 h-11 rounded-xl w-full transition-all backdrop-blur-md text-sm"
               />
             </div>
 
@@ -102,22 +118,20 @@ export default function OrganizationsHeader({
               <div className="hidden md:flex bg-zinc-900/50 border border-zinc-800 rounded-xl p-1 gap-1">
                 <button
                   onClick={() => onViewModeChange("grid")}
-                  className={`p-2 rounded-lg transition-all ${
-                    viewMode === "grid"
+                  className={`p-2 rounded-lg transition-all ${viewMode === "grid"
                       ? "bg-zinc-800 text-cyan-400 shadow-sm"
                       : "text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800/50"
-                  }`}
+                    }`}
                   title="Grid view"
                 >
                   <Grid className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => onViewModeChange("list")}
-                  className={`p-2 rounded-lg transition-all ${
-                    viewMode === "list"
+                  className={`p-2 rounded-lg transition-all ${viewMode === "list"
                       ? "bg-zinc-800 text-cyan-400 shadow-sm"
                       : "text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800/50"
-                  }`}
+                    }`}
                   title="List view"
                 >
                   <List className="w-4 h-4" />

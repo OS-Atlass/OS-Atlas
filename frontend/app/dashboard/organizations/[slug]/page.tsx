@@ -458,7 +458,8 @@ export default function OrganizationDetailPage() {
   const displayedProjects = useMemo(() => {
     if (!organization) return []
     const projects: {
-      project: Project
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      project: any
       year: number
       program: "GSoC" | "LFX" | "SoB" | "ESoC"
     }[] = []

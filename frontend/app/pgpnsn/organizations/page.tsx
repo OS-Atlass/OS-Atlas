@@ -24,6 +24,7 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Search, ChevronLeft, ChevronRight } from "lucide-react"
 import Image from "next/image"
+import { CompassLoader } from "@/components/ui/compass-loader"
 
 export default function AdminOrganizationsPage() {
   const router = useRouter()
@@ -86,7 +87,7 @@ export default function AdminOrganizationsPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-[#0A0416] via-[#1A0B2E] to-[#0A0416]">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto mb-4"></div>
+          <CompassLoader size={48} className="mb-4" />
           <p className="text-gray-400">Loading organizations...</p>
         </div>
       </div>

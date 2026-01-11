@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { Bell, X, Plus, Mail } from "lucide-react"
+import { CompassLoader } from "@/components/ui/compass-loader"
 import {
   fetchEmailAlerts,
   createEmailAlert,
@@ -184,9 +185,8 @@ export default function EmailAlertsPage() {
         </div>
 
         <div className="relative z-10 text-center space-y-4">
-          <div className="inline-flex relative">
-            <div className="w-12 h-12 border-2 border-white/10 rounded-full"></div>
-            <div className="absolute top-0 left-0 w-12 h-12 border-2 border-cyan-500/50 border-t-transparent rounded-full animate-spin"></div>
+          <div className="inline-flex relative justify-center">
+            <CompassLoader size={48} />
           </div>
           <p className="text-zinc-500 font-medium">Loading alerts...</p>
         </div>

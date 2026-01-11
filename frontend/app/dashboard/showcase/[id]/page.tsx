@@ -16,9 +16,9 @@ import {
   CheckCircle2,
   XCircle,
   AlertCircle,
-  Loader2,
   Building2,
 } from "lucide-react"
+import { CompassLoader } from "@/components/ui/compass-loader"
 import {
   fetchShowcaseProjectById,
   updateShowcaseProject,
@@ -116,7 +116,7 @@ export default function ProposalDetailsPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center">
-        <Loader2 className="w-12 h-12 text-cyan-500 animate-spin mb-4" />
+        <CompassLoader size={80} />
         <p className="text-zinc-500 font-medium">Loading proposal details...</p>
       </div>
     )

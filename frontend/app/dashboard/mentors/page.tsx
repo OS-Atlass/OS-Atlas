@@ -37,6 +37,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
+import { CompassLoader } from "@/components/ui/compass-loader"
 
 export default function MentorsPage() {
   const [mentors, setMentors] = useState<
@@ -141,7 +142,7 @@ export default function MentorsPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center">
-        <div className="w-16 h-16 border-4 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin" />
+        <CompassLoader size={64} />
         <p className="mt-4 text-zinc-500 font-medium animate-pulse">
           Finding mentors...
         </p>
@@ -293,7 +294,7 @@ export default function MentorsPage() {
                         </h4>
                         <div className="flex flex-wrap gap-2">
                           {details?.techStack &&
-                          details.techStack.length > 0 ? (
+                            details.techStack.length > 0 ? (
                             <>
                               {details.techStack.slice(0, 6).map((tech, i) => (
                                 <span
@@ -397,8 +398,8 @@ export default function MentorsPage() {
                   <AvatarFallback className="bg-zinc-800 text-zinc-400">
                     {typeof selectedSlot.mentorId === "object"
                       ? selectedSlot.mentorId.username
-                          ?.charAt(0)
-                          .toUpperCase() || "M"
+                        ?.charAt(0)
+                        .toUpperCase() || "M"
                       : "M"}
                   </AvatarFallback>
                 </Avatar>
@@ -547,17 +548,17 @@ export default function MentorsPage() {
                     )}
                     {selectedMentor?.mentorApplicationId
                       ?.weeklyAvailability && (
-                      <div className="px-3 py-1.5 bg-cyan-500/10 rounded-lg border border-cyan-500/30 text-xs flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-cyan-400" />
-                        <span className="text-cyan-300 font-semibold">
-                          {
-                            selectedMentor.mentorApplicationId
-                              .weeklyAvailability
-                          }{" "}
-                          / week
-                        </span>
-                      </div>
-                    )}
+                        <div className="px-3 py-1.5 bg-cyan-500/10 rounded-lg border border-cyan-500/30 text-xs flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5 text-cyan-400" />
+                          <span className="text-cyan-300 font-semibold">
+                            {
+                              selectedMentor.mentorApplicationId
+                                .weeklyAvailability
+                            }{" "}
+                            / week
+                          </span>
+                        </div>
+                      )}
                   </div>
                 </div>
               </div>
@@ -672,7 +673,7 @@ export default function MentorsPage() {
                 </div>
 
                 {selectedMentor &&
-                slotsByMentor[selectedMentor._id]?.length > 0 ? (
+                  slotsByMentor[selectedMentor._id]?.length > 0 ? (
                   <div className="space-y-2">
                     {slotsByMentor[selectedMentor._id]
                       .slice(0, 3)

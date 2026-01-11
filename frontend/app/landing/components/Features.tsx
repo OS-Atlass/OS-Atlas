@@ -13,10 +13,24 @@ import {
   Video,
   FileText,
   CheckCircle2,
+  BarChart3,
+  Globe,
+  List,
+  Users,
+  Bell,
 } from "lucide-react"
 
 export const Features = () => {
   const [activeFilter, setActiveFilter] = React.useState("GSoC")
+  const scrollContainerRef = React.useRef<HTMLDivElement>(null)
+  const [showLeftGradient, setShowLeftGradient] = React.useState(false)
+  const [showRightGradient, setShowRightGradient] = React.useState(true)
+
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const { scrollLeft, scrollWidth, clientWidth } = e.currentTarget
+    setShowLeftGradient(scrollLeft > 10) // Threshold of 10px
+    setShowRightGradient(Math.ceil(scrollLeft + clientWidth) < scrollWidth - 10)
+  }
 
   React.useEffect(() => {
     const filters = ["GSoC", "LFX", "SoB", "ESoC"]
@@ -77,95 +91,101 @@ export const Features = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Card 1: Track Your Contribution and Performance (Large) */}
-            <div className="md:col-span-1 bg-neutral-900/50 rounded-3xl border border-white/10 p-6 flex flex-col justify-between overflow-hidden group hover:border-blue-500/30 transition-colors">
-              <div className="relative h-64 w-full mb-6 rounded-xl bg-neutral-950 border border-white/5 overflow-hidden flex items-center justify-center">
-                <span className="text-neutral-600 text-sm">
-                  Image Placeholder
-                </span>
-              </div>
-              <div>
-                <h4 className="text-xl font-bold text-white mb-2">
-                  Track Your Contribution and Performance
-                </h4>
-                <p className="text-sm text-neutral-400 leading-relaxed">
-                  Deep insights into your coding activity and impact over time.
-                </p>
-              </div>
-            </div>
+          {/* Horizontal Scrollable Cards */}
+          <div className="relative w-full group">
+            {/* Left Gradient Fade - Hidden initially, appears on scroll */}
+            <div
+              className={`absolute left-0 top-0 bottom-8 w-12 md:w-24 bg-gradient-to-r from-black to-transparent z-20 pointer-events-none transition-opacity duration-300 ${
+                showLeftGradient ? "opacity-100" : "opacity-0"
+              }`}
+            />
+            {/* Right Gradient Fade - Hidden when scrolled to end */}
+            <div
+              className={`absolute right-0 top-0 bottom-8 w-12 md:w-24 bg-gradient-to-l from-black to-transparent z-20 pointer-events-none transition-opacity duration-300 ${
+                showRightGradient ? "opacity-100" : "opacity-0"
+              }`}
+            />
 
-            {/* Card 2: Get Statistical data of all programs (Center) */}
-            <div className="md:col-span-1 bg-neutral-900/50 rounded-3xl border border-white/10 p-6 flex flex-col justify-between overflow-hidden group hover:border-purple-500/30 transition-colors">
-              <div className="relative h-64 w-full mb-6 rounded-xl bg-neutral-950 border border-white/5 overflow-hidden flex items-center justify-center">
-                <span className="text-neutral-600 text-sm">
-                  Image Placeholder
-                </span>
-              </div>
-              <div>
-                <h4 className="text-xl font-bold text-white mb-2">
-                  Global Program Statistics
-                </h4>
-                <p className="text-sm text-neutral-400 leading-relaxed">
-                  Access comprehensive data and trends from all major open
-                  source programs.
-                </p>
-              </div>
-            </div>
+            <div
+              ref={scrollContainerRef}
+              onScroll={handleScroll}
+              className="flex overflow-x-auto pb-8 gap-6 snap-x snap-mandatory scrollbar-hide px-4 md:px-0"
+            >
+              {[
+                {
+                  id: 1,
+                  title: "Analytics",
+                  heading: "Track Your Contribution and Performance",
+                  description:
+                    "Deep insights into your coding activity and impact over time.",
+                  icon: <BarChart3 className="w-5 h-5 text-blue-400" />,
+                  borderColor: "hover:border-blue-500/30",
+                },
+                {
+                  id: 2,
+                  title: "Statistics",
+                  heading: "Global Program Statistics",
+                  description:
+                    "Access comprehensive data and trends from all major open source programs.",
+                  icon: <Globe className="w-5 h-5 text-purple-400" />,
+                  borderColor: "hover:border-purple-500/30",
+                },
+                {
+                  id: 3,
+                  title: "Wishlists",
+                  heading: "Smart Wishlists",
+                  description:
+                    "Curate and organize the projects and issues you care about most.",
+                  icon: <List className="w-5 h-5 text-green-400" />,
+                  borderColor: "hover:border-green-500/30",
+                },
+                {
+                  id: 4,
+                  title: "Mentorship",
+                  heading: "Mentor Access & Proposal Reviews",
+                  description:
+                    "Get direct access to industry veterans for guidance and detailed feedback.",
+                  icon: <Users className="w-5 h-5 text-pink-400" />,
+                  borderColor: "hover:border-pink-500/30",
+                },
+                {
+                  id: 5,
+                  title: "Alerts",
+                  heading: "Real-time Alerts",
+                  description:
+                    "Set custom notifications for deadlines, issue updates, and program announcements.",
+                  icon: <Bell className="w-5 h-5 text-orange-400" />,
+                  borderColor: "hover:border-orange-500/30",
+                },
+              ].map((feature) => (
+                <div
+                  key={feature.id}
+                  className={`min-w-[85vw] md:min-w-[400px] bg-neutral-900/50 rounded-3xl border border-white/10 p-8 flex flex-col snap-center group/card transition-colors duration-300 ${feature.borderColor}`}
+                >
+                  <div className="flex items-center justify-between mb-8">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 rounded-lg bg-white/5 border border-white/5">
+                        {feature.icon}
+                      </div>
+                      <span className="text-sm font-mono uppercase tracking-wider text-neutral-400 font-semibold">
+                        {feature.title}
+                      </span>
+                    </div>
+                    <div className="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center group-hover/card:bg-white group-hover/card:text-black transition-all duration-300">
+                      <ArrowRight className="w-4 h-4 -rotate-45 group-hover/card:rotate-0 transition-transform duration-300" />
+                    </div>
+                  </div>
 
-            {/* Card 3: Wishlists (Right) */}
-            <div className="md:col-span-1 bg-neutral-900/50 rounded-3xl border border-white/10 p-6 flex flex-col justify-between overflow-hidden group hover:border-red-500/30 transition-colors">
-              <div className="relative h-64 w-full mb-6 rounded-xl bg-neutral-950 border border-white/5 overflow-hidden flex items-center justify-center">
-                <span className="text-neutral-600 text-sm">
-                  Image Placeholder
-                </span>
-              </div>
-              <div>
-                <h4 className="text-xl font-bold text-white mb-2">
-                  Smart Wishlists
-                </h4>
-                <p className="text-sm text-neutral-400 leading-relaxed">
-                  Curate and organize the projects and issues you care about
-                  most.
-                </p>
-              </div>
-            </div>
-
-            {/* Row 2 */}
-            {/* Card 4: Mentor Access (Wide Left) - NOW Card 4 from list */}
-            <div className="md:col-span-2 bg-neutral-900/50 rounded-3xl border border-white/10 p-6 flex flex-col justify-between overflow-hidden group hover:border-green-500/30 transition-colors">
-              <div className="relative h-full min-h-[256px] w-full mb-6 rounded-xl bg-neutral-950 border border-white/5 overflow-hidden flex items-center justify-center">
-                <span className="text-neutral-600 text-sm">
-                  Image Placeholder
-                </span>
-              </div>
-              <div>
-                <h4 className="text-xl font-bold text-white mb-2">
-                  Mentor Access & Proposal Reviews
-                </h4>
-                <p className="text-sm text-neutral-400 leading-relaxed">
-                  Get direct access to industry veterans for guidance and
-                  detailed feedback on your GSOC/LFX proposals.
-                </p>
-              </div>
-            </div>
-
-            {/* Card 5: Set Alerts (Right) */}
-            <div className="md:col-span-1 bg-neutral-900/50 rounded-3xl border border-white/10 p-6 flex flex-col justify-between overflow-hidden group hover:border-orange-500/30 transition-colors">
-              <div className="relative h-64 w-full mb-6 rounded-xl bg-neutral-950 border border-white/5 overflow-hidden flex items-center justify-center">
-                <span className="text-neutral-600 text-sm">
-                  Image Placeholder
-                </span>
-              </div>
-              <div>
-                <h4 className="text-xl font-bold text-white mb-2">
-                  Real-time Alerts
-                </h4>
-                <p className="text-sm text-neutral-400 leading-relaxed">
-                  Set custom notifications for deadlines, issue updates, and
-                  program announcements.
-                </p>
-              </div>
+                  <div>
+                    <h4 className="text-3xl font-bold text-white mb-6 leading-tight">
+                      {feature.heading}
+                    </h4>
+                    <p className="text-sm text-neutral-400 leading-relaxed max-w-xs">
+                      {feature.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -345,79 +365,79 @@ export const Features = () => {
                         GSoC: [
                           {
                             name: "TensorFlow",
-                            logo: "https://upload.wikimedia.org/wikipedia/commons/2/2d/Tensorflow_logo.svg",
+                            logo: "/images/GSoC_Tensorflow_logo.svg",
                           },
                           {
                             name: "React",
-                            logo: "https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg",
+                            logo: "/images/GSoC_React.svg",
                           },
                           {
                             name: "Python",
-                            logo: "https://upload.wikimedia.org/wikipedia/commons/c/c3/Python-logo-notext.svg",
+                            logo: "/images/GSoC_Python.svg",
                           },
                           {
                             name: "Chromium",
-                            logo: "https://upload.wikimedia.org/wikipedia/commons/2/28/Chromium_Logo.svg",
+                            logo: "/images/GSoC_Chromium.svg",
                           },
                           {
                             name: "Blender",
-                            logo: "https://upload.wikimedia.org/wikipedia/commons/0/0c/Blender_logo_no_text.svg",
+                            logo: "/images/GSoC_Blender.svg",
                           },
                           {
                             name: "Electron",
-                            logo: "https://upload.wikimedia.org/wikipedia/commons/9/91/Electron_Software_Framework_Logo.svg",
+                            logo: "/images/GSoC_Electron.svg",
                           },
                         ],
                         LFX: [
                           {
                             name: "Linux",
-                            logo: "https://upload.wikimedia.org/wikipedia/commons/3/35/Tux.svg",
+                            logo: "/images/LFX_Linux.svg",
                           },
                           {
                             name: "Kubernetes",
-                            logo: "https://upload.wikimedia.org/wikipedia/commons/3/39/Kubernetes_logo_without_workmark.svg",
+                            logo: "/images/LFX_Kubernetes.svg",
                           },
                           {
                             name: "Hyperledger",
-                            logo: "https://products.containerize.com/blockchain-platforms/hyperledger-fabric/menu_image.png",
+                            logo: "/images/LFX_Hyperledger.png",
                           },
                           {
                             name: "CNCF",
-                            logo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSTAH72vcg--P_4d7merteZ_c80JyGbn0XlFg&s",
+                            logo: "/images/LFX_CNCF.png",
                           },
                           {
                             name: "Prometheus",
-                            logo: "https://upload.wikimedia.org/wikipedia/commons/3/38/Prometheus_software_logo.svg",
+                            logo: "/images/LFX_Prometheus.svg",
                           },
                           {
                             name: "GraphQL",
-                            logo: "https://upload.wikimedia.org/wikipedia/commons/1/17/GraphQL_Logo.svg",
+                            logo: "/images/LFX_GraphQL.svg",
                           },
                         ],
                         SoB: [
                           {
                             name: "BDK",
-                            logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767729600000/d0JAKbVCS5y-6lNGYXIRQA/mvUmLa8AGx8D7hLV-khkzSfe8krRTW1eXVu99lrNpNoK8Hiq9WgzOihx6FKPReqPwGjGfQQPxPc5B9cXTxTEiEuCWfPaqlbj4vt4zBuEIrTek-JcYK0EsNxZK7zYzPW2rcSWoBb832gkWI7Kcbze5g/mpZi-lmc2WtRfJVFpkWmNBZc8iZHxA8aLdTKeB8qcVg",
+                            logo: "/images/SoB_BDK.png",
                           },
                           {
                             name: "Bitcoin Core",
-                            logo: "https://upload.wikimedia.org/wikipedia/commons/4/46/Bitcoin.svg",
+                            logo: "/images/SoB_BitcoinCore.png",
                           },
                           {
                             name: "Ark",
-                            logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767715200000/Bvv4QgA6Z4qrP6CBtxso2g/J0yabdTIlSlcXuiJ61zJulVKFwtE-Efeou7Bcxk8-2SX3cul1xBnIxL-cMwakVS2acqvkH1SYG1AR2OknLqhPkVHmk05jeHVeiOMdYbxwRrA73Ea9ZCC4gFfyuA0gbqyI1vvTTclkNuWdcWbRXz_kg/HTQc_QSoqQDw3O-R4H3kyh23tWj5fDn5zCLKJsLExwo",
+                            logo: "/images/SoB_Ark.png",
                           },
                           {
                             name: "Angor",
-                            logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767715200000/BYQCASkBMG1einNPUUhjAw/JaUkkN5E_vq4Ef3tJasgLgkLyROA_63_gfYYPQVdrRRCLhmLoBkO6qm1nCk6YR8pb0YtTGYPqkNS28dDFJJ7aRbc0t6Za48jtSf9fAXQjcoeVe31U-7Qh34YEqMpUQUE9wc9MknqNaD8ouslnUB1zw/ZkFh-hgTRtcpTt5hdaRP78boTiHcaMRkw1lalPNDBJk",
+                            logo: "/images/SoB_Angor.png",
                           },
                           {
                             name: "Alby",
-                            logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767715200000/gLdmbMfXd2RkRAbL36-Bhw/PJqIK-xs0qWG17J77decedZHG9lCG5WINSeZQwIYK_6Mk277HiTRTGPczwUSg1F6N5ry5RsMJzJTP7hjp1fIVqLT39AqQl9LMJUev_DSU0C50DMWytkV9Mp4S7ilDRcj6-YI4sqVpVr21kYVnDGeKZ6HrO20K-h7hsEq-hiWFdNltvC3X8TadPJ_Fx0h91zR/AC9729KHDsb_bP_CW1nYO0zZO326fYL6QjSa1N0MFtE",
+                            logo: "/images/SoB_Alby.png",
                           },
                           {
                             name: "Breez",
-                            logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767715200000/nTXNMgGqvfWMJx_4ld_TIw/HmluGIfqJup4JoXNs_OV1ldrNbyiHNEepzLQvYdar2hKcHCwpPJ-bMr__sNRBekyJsBqsNOM-MJ43jB73BJ7vvn7QGQ9sblQ6utgtEKC9xpRtnRWNUB9CD7StPBIynnfQK-zJTkIIcy3IhLf4rTVgg/zUZOgAaLpqJAiI1HrGvIQE5uHqZgDPcF3v6f1CApRf4",
+                            logo: "/images/SoB_breez.png",
                           },
                         ],
                         ESoC: [
@@ -463,8 +483,11 @@ export const Features = () => {
                         const y = []
                         for (let i = 0; i <= steps; i++) {
                           const angle = startAngle + (i / steps) * 2 * Math.PI
-                          x.push(Math.cos(angle) * radius)
-                          y.push(Math.sin(angle) * radius)
+                          const valX = Math.cos(angle) * radius
+                          const valY = Math.sin(angle) * radius
+                          // Round to 3 decimals to avoid SSR hydration mismatches
+                          x.push(Math.round(valX * 1000) / 1000)
+                          y.push(Math.round(valY * 1000) / 1000)
                         }
                         return { x, y }
                       }

@@ -14,6 +14,7 @@ import { getTechnologyLogo } from "@/lib/technologyLogos"
 interface OrganizationListItemProps {
   organization: Organization
   onCompareToggle?: (orgId: string, checked: boolean) => void
+  onOrgClick?: (slug: string) => void
   isSelected?: boolean
   showWishlist?: boolean
   initialWishlistState?: boolean
@@ -34,6 +35,7 @@ const limitCategoryWords = (text: string, maxWords: number = 2): string => {
 const OrganizationListItem = memo(function OrganizationListItem({
   organization,
   onCompareToggle,
+  onOrgClick,
   isSelected = false,
   showWishlist = true,
   initialWishlistState,
@@ -54,11 +56,20 @@ const OrganizationListItem = memo(function OrganizationListItem({
   const handleCompareClick = (e: React.MouseEvent) => {
     e.stopPropagation()
     e.preventDefault()
-    if (!isAuthenticated) {
+    const token =
+      typeof window !== "undefined" ? localStorage.getItem("auth_token") : null
+    if (!isAuthenticated && !token) {
       router.push("/login")
       return
     }
     onCompareToggle?.(organization.slug, !isSelected)
+  }
+
+  const handleMainClick = (e: React.MouseEvent) => {
+    if (onOrgClick) {
+      e.preventDefault()
+      onOrgClick(organization.slug)
+    }
   }
 
   return (
@@ -73,6 +84,7 @@ const OrganizationListItem = memo(function OrganizationListItem({
 
         <a
           href={getOrganizationHref(organization.slug)}
+          onClick={handleMainClick}
           className="flex-1 flex items-center gap-6 relative z-10 min-w-0"
         >
           {/* Logo */}
@@ -96,6 +108,7 @@ const OrganizationListItem = memo(function OrganizationListItem({
               </div>
             )}
           </div>
+
 
           {/* Info */}
           <div className="flex-1 min-w-0 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
@@ -185,11 +198,10 @@ const OrganizationListItem = memo(function OrganizationListItem({
           {onCompareToggle && (
             <button
               onClick={handleCompareClick}
-              className={`p-2 rounded-lg backdrop-blur-md border transition-all duration-300 ${
-                isSelected
+              className={`p-2 rounded-lg backdrop-blur-md border transition-all duration-300 ${isSelected
                   ? "bg-cyan-500/20 border-cyan-500/50 text-cyan-400"
                   : "bg-black/20 border-white/5 text-zinc-500 hover:text-cyan-400 hover:border-cyan-500/30"
-              }`}
+                }`}
               title={isSelected ? "Remove from compare" : "Add to compare"}
             >
               <GitCompare className="h-4 w-4" />

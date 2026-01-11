@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { ChevronLeft, ChevronRight, Calendar, Clock } from "lucide-react"
+import { CompassLoader } from "@/components/ui/compass-loader"
 
 interface Session {
   _id: string
@@ -156,7 +157,7 @@ export default function AdminSessionsPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-[#0A0416] via-[#1A0B2E] to-[#0A0416]">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto mb-4"></div>
+          <CompassLoader size={48} className="mb-4" />
           <p className="text-gray-400">Loading sessions...</p>
         </div>
       </div>
