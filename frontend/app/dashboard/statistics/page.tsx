@@ -15,6 +15,7 @@ import {
   Sparkles,
   Info,
 } from "lucide-react"
+import { CompassLoader } from "@/components/ui/compass-loader"
 import { motion } from "framer-motion"
 import {
   LineChart,
@@ -656,7 +657,7 @@ export default function StatisticsPage() {
 
         {loading && !stats ? (
           <div className="flex flex-col items-center justify-center py-20">
-            <div className="w-12 h-12 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin mb-4" />
+            <CompassLoader size={48} className="mb-4" />
             <p className="text-white/60">Loading statistics...</p>
           </div>
         ) : stats ? (

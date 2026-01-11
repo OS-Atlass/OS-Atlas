@@ -8,6 +8,7 @@ import { fetchTimelines, ProgramTimeline } from "@/lib/api"
 
 import { CalendarView } from "@/components/timeline/CalendarView"
 import { GanttView } from "@/components/timeline/GanttView"
+import { CompassLoader } from "@/components/ui/compass-loader"
 
 // Cache for timeline data
 let allTimelinesCache: {
@@ -382,7 +383,7 @@ function TimelinePageContent() {
             animate={{ opacity: 1 }}
             className="flex flex-col items-center justify-center py-32"
           >
-            <div className="w-16 h-16 border-4 border-white/10 border-t-cyan-500 rounded-full animate-spin mb-4 shadow-lg shadow-cyan-500/20" />
+            <CompassLoader size={64} className="mb-4" />
             <p className="text-white/60 text-lg font-medium">
               Loading timelines...
             </p>
@@ -402,7 +403,7 @@ export default function TimelinePage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-black flex items-center justify-center">
-          <div className="w-12 h-12 border-2 border-white/20 border-t-white/40 rounded-full animate-spin" />
+          <CompassLoader size={48} />
         </div>
       }
     >

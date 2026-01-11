@@ -42,6 +42,7 @@ import {
 } from "lucide-react"
 import Image from "next/image"
 import { AdminSidebar } from "@/components/admin/AdminSidebar"
+import { CompassLoader } from "@/components/ui/compass-loader"
 
 export default function AdminUsersPage() {
   const router = useRouter()
@@ -285,7 +286,7 @@ export default function AdminUsersPage() {
       <div className="flex-1 overflow-auto ml-64">
         {loading && users.length === 0 ? (
           <div className="min-h-screen flex items-center justify-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#b026ff]"></div>
+            <CompassLoader size={48} />
           </div>
         ) : (
           <div className="max-w-[1600px] mx-auto px-6 py-8">

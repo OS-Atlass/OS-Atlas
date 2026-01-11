@@ -11,10 +11,10 @@ import {
   BarChart3,
   Search,
   UserPlus,
-  Loader2,
   ExternalLink,
   Clock,
 } from "lucide-react"
+import { CompassLoader } from "@/components/ui/compass-loader"
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import {
@@ -914,7 +914,7 @@ export default function AnalyticsPage() {
         {/* Content */}
         {loading ? (
           <div className="flex flex-col items-center justify-center py-32">
-            <Loader2 className="w-12 h-12 text-cyan-500 animate-spin mb-4" />
+            <CompassLoader size={80} />
             <p className="text-zinc-500 font-medium animate-pulse">
               Analyzing contributor data...
             </p>

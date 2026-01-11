@@ -37,6 +37,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
+import { CompassLoader } from "@/components/ui/compass-loader"
 
 export default function MentorsPage() {
   const [mentors, setMentors] = useState<
@@ -141,7 +142,7 @@ export default function MentorsPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center">
-        <div className="w-16 h-16 border-4 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin" />
+        <CompassLoader size={64} />
         <p className="mt-4 text-zinc-500 font-medium animate-pulse">
           Finding mentors...
         </p>

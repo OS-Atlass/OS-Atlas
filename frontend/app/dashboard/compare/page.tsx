@@ -22,6 +22,7 @@ import {
   CheckCircle2,
   XCircle,
 } from "lucide-react"
+import { CompassLoader } from "@/components/ui/compass-loader"
 import { Organization } from "@/lib/api"
 import {
   getCachedComparison,
@@ -181,7 +182,7 @@ function CompareContent() {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-2 border-zinc-800 border-t-cyan-500 rounded-full animate-spin" />
+          <CompassLoader size={48} />
         </div>
       </div>
     )
@@ -563,7 +564,7 @@ export default function ComparePage() {
       fallback={
         <div className="min-h-screen bg-black flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
-            <div className="w-12 h-12 border-2 border-zinc-800 border-t-cyan-500 rounded-full animate-spin" />
+            <CompassLoader size={48} />
           </div>
         </div>
       }

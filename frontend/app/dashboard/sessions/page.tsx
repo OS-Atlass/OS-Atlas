@@ -27,6 +27,7 @@ import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { CompassLoader } from "@/components/ui/compass-loader"
 
 export default function StudentSessionsPage() {
   const [sessions, setSessions] = useState<Session[]>([])
@@ -125,7 +126,7 @@ export default function StudentSessionsPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center">
-        <div className="w-16 h-16 border-4 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin" />
+        <CompassLoader size={64} />
         <p className="mt-4 text-zinc-500 font-medium animate-pulse">
           Loading sessions...
         </p>

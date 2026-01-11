@@ -14,6 +14,7 @@ import {
 import { Calendar, Clock, CheckCircle, AlertCircle } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { logger } from "@/lib/logger"
+import { CompassLoader } from "@/components/ui/compass-loader"
 
 export default function MentorPortalPage() {
   const { user, loading: loadingAuth } = useAuth()
@@ -107,7 +108,7 @@ export default function MentorPortalPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="text-lg">Loading...</div>
+        <CompassLoader size={64} />
       </div>
     )
   }

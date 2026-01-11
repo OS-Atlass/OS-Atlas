@@ -33,6 +33,7 @@ import {
 } from "lucide-react"
 import { AdminSidebar } from "@/components/admin/AdminSidebar"
 import { toast } from "sonner"
+import { CompassLoader } from "@/components/ui/compass-loader"
 
 export default function AdminMentorsPage() {
   const router = useRouter()
@@ -222,7 +223,7 @@ export default function AdminMentorsPage() {
           {/* Applications List */}
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#b026ff]"></div>
+              <CompassLoader size={32} />
             </div>
           ) : filteredApplications.length === 0 ? (
             <div className="backdrop-blur-xl bg-[#1A1528]/60 border border-white/10 p-8 rounded-2xl text-center">

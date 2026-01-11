@@ -9,7 +9,8 @@ import {
   saveWishlistCache,
   loadWishlistCache,
 } from "@/lib/wishlistPrefetch"
-import { Heart, Sparkles, ArrowRight, Loader2 } from "lucide-react"
+import { Heart, Sparkles, ArrowRight } from "lucide-react"
+import { CompassLoader } from "@/components/ui/compass-loader"
 import { Organization } from "@/lib/api"
 import OrganizationCard from "@/components/OrganizationCard"
 import { motion } from "framer-motion"
@@ -172,7 +173,7 @@ export default function WishlistPage() {
           </motion.div>
         ) : loading ? (
           <div className="flex flex-col items-center justify-center py-32">
-            <Loader2 className="w-12 h-12 text-cyan-500 animate-spin mb-4" />
+            <CompassLoader size={80} />
             <p className="text-zinc-500 font-medium">
               Loading your favorites...
             </p>

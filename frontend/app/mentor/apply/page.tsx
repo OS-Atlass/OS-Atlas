@@ -30,6 +30,7 @@ import {
   Github,
   Linkedin,
 } from "lucide-react"
+import { CompassLoader } from "@/components/ui/compass-loader"
 
 export default function MentorApplyPage() {
   const { isAuthenticated } = useAuth()
@@ -113,7 +114,7 @@ export default function MentorApplyPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-zinc-50 dark:bg-zinc-950">
-        <div className="text-lg text-zinc-500">Loading...</div>
+        <CompassLoader size={64} />
       </div>
     )
   }
