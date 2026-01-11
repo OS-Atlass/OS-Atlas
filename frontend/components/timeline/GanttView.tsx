@@ -68,7 +68,7 @@ const getProgramStyles = (program: string) => {
         text: "text-cyan-400",
         bg: "bg-cyan-500/10",
         dot: "bg-cyan-500",
-        shadow: "shadow-cyan-500/20"
+        shadow: "shadow-cyan-500/20",
       }
     case "LFX": // Blue
       return {
@@ -77,7 +77,7 @@ const getProgramStyles = (program: string) => {
         text: "text-blue-400",
         bg: "bg-blue-500/10",
         dot: "bg-blue-500",
-        shadow: "shadow-blue-500/20"
+        shadow: "shadow-blue-500/20",
       }
     case "SoB": // Purple
       return {
@@ -86,7 +86,7 @@ const getProgramStyles = (program: string) => {
         text: "text-purple-400",
         bg: "bg-purple-500/10",
         dot: "bg-purple-500",
-        shadow: "shadow-purple-500/20"
+        shadow: "shadow-purple-500/20",
       }
     case "ESoC": // Pink
       return {
@@ -95,7 +95,7 @@ const getProgramStyles = (program: string) => {
         text: "text-pink-400",
         bg: "bg-pink-500/10",
         dot: "bg-pink-500",
-        shadow: "shadow-pink-500/20"
+        shadow: "shadow-pink-500/20",
       }
     default:
       return {
@@ -104,7 +104,7 @@ const getProgramStyles = (program: string) => {
         text: "text-white/60",
         bg: "bg-white/5",
         dot: "bg-white/40",
-        shadow: "shadow-white/10"
+        shadow: "shadow-white/10",
       }
   }
 }
@@ -311,7 +311,7 @@ export const GanttView = memo(function GanttView({
                   type: "tween",
                   ease: "linear",
                   duration: 0.4,
-                  delay: index * 0.05
+                  delay: index * 0.05,
                 }}
                 className="group bg-zinc-900/40 backdrop-blur-3xl rounded-2xl md:rounded-3xl border border-white/10 overflow-hidden transition-colors duration-300 hover:border-white/20 hover:bg-zinc-900/60 hover:shadow-2xl shadow-xl"
               >
@@ -341,12 +341,18 @@ export const GanttView = memo(function GanttView({
                           </span>
                         </div>
                         {isActive && (
-                          <div className={`absolute -top-1 -right-1 w-3 h-3 rounded-full animate-pulse border-2 border-white/20 ${getProgramStyles(timeline.program).dot}`}></div>
+                          <div
+                            className={`absolute -top-1 -right-1 w-3 h-3 rounded-full animate-pulse border-2 border-white/20 ${getProgramStyles(timeline.program).dot}`}
+                          ></div>
                         )}
                       </div>
                       {isActive && (
-                        <div className={`flex items-center gap-2 px-3 md:px-4 py-1.5 text-xs rounded-lg font-semibold border ${getProgramStyles(timeline.program).bg} ${getProgramStyles(timeline.program).text} ${getProgramStyles(timeline.program).border}`}>
-                          <div className={`w-2 h-2 rounded-full animate-pulse ${getProgramStyles(timeline.program).dot}`}></div>
+                        <div
+                          className={`flex items-center gap-2 px-3 md:px-4 py-1.5 text-xs rounded-lg font-semibold border ${getProgramStyles(timeline.program).bg} ${getProgramStyles(timeline.program).text} ${getProgramStyles(timeline.program).border}`}
+                        >
+                          <div
+                            className={`w-2 h-2 rounded-full animate-pulse ${getProgramStyles(timeline.program).dot}`}
+                          ></div>
                           <span>Active</span>
                         </div>
                       )}
@@ -427,10 +433,9 @@ export const GanttView = memo(function GanttView({
                                 >
                                   {/* Month block background */}
                                   <div
-                                    className={`absolute top-0 bottom-0 w-full ${isEven
-                                      ? "bg-white/5"
-                                      : "bg-black/20"
-                                      } border-r border-cyan-500/10`}
+                                    className={`absolute top-0 bottom-0 w-full ${
+                                      isEven ? "bg-white/5" : "bg-black/20"
+                                    } border-r border-cyan-500/10`}
                                   />
 
                                   {/* Month label */}
@@ -542,12 +547,13 @@ export const GanttView = memo(function GanttView({
                             <div className="w-72 flex-shrink-0 border-r border-white/5 bg-black/60 px-4 py-2 h-full flex items-center sticky left-0 z-10">
                               <div className="flex items-center gap-3 w-full">
                                 <div
-                                  className={`w-3 h-10 rounded-full flex-shrink-0 ${isActive
-                                    ? styles.dot
-                                    : isPast
-                                      ? "bg-white/10"
-                                      : "bg-white/5"
-                                    }`}
+                                  className={`w-3 h-10 rounded-full flex-shrink-0 ${
+                                    isActive
+                                      ? styles.dot
+                                      : isPast
+                                        ? "bg-white/10"
+                                        : "bg-white/5"
+                                  }`}
                                 ></div>
                                 <div className="flex-1 min-w-0">
                                   <div className="font-semibold text-xs md:text-sm text-white leading-tight flex items-center gap-2">
@@ -555,7 +561,9 @@ export const GanttView = memo(function GanttView({
                                       {phase.name}
                                     </span>
                                     {isActive && (
-                                      <span className={`w-2 h-2 rounded-full animate-pulse flex-shrink-0 ${styles.dot}`}></span>
+                                      <span
+                                        className={`w-2 h-2 rounded-full animate-pulse flex-shrink-0 ${styles.dot}`}
+                                      ></span>
                                     )}
                                   </div>
                                   <div className="text-[10px] md:text-xs text-white/50 mt-1 flex items-center gap-1.5">
@@ -590,10 +598,9 @@ export const GanttView = memo(function GanttView({
                                     }}
                                   >
                                     <div
-                                      className={`absolute top-0 bottom-0 w-full ${isEven
-                                        ? "bg-white/5"
-                                        : "bg-black/10"
-                                        } border-r border-cyan-500/10`}
+                                      className={`absolute top-0 bottom-0 w-full ${
+                                        isEven ? "bg-white/5" : "bg-black/10"
+                                      } border-r border-cyan-500/10`}
                                     />
                                   </div>
                                 )
@@ -616,12 +623,13 @@ export const GanttView = memo(function GanttView({
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <div
-                                    className={`absolute top-2 bottom-2 rounded-lg flex items-center justify-center px-2 text-[9px] md:text-[10px] font-semibold text-white transition-all duration-200 cursor-pointer border shadow-lg ${isActive
-                                      ? `${barColor} ${styles.border} z-10 ${styles.shadow}`
-                                      : isPast
-                                        ? `${barColor} border-white/5 hover:border-white/10 grayscale opacity-40 hover:opacity-100 transition-opacity`
-                                        : `${barColor} border-white/5 hover:border-white/10 opacity-70 hover:opacity-100`
-                                      }`}
+                                    className={`absolute top-2 bottom-2 rounded-lg flex items-center justify-center px-2 text-[9px] md:text-[10px] font-semibold text-white transition-all duration-200 cursor-pointer border shadow-lg ${
+                                      isActive
+                                        ? `${barColor} ${styles.border} z-10 ${styles.shadow}`
+                                        : isPast
+                                          ? `${barColor} border-white/5 hover:border-white/10 grayscale opacity-40 hover:opacity-100 transition-opacity`
+                                          : `${barColor} border-white/5 hover:border-white/10 opacity-70 hover:opacity-100`
+                                    }`}
                                     style={{
                                       left: style.left,
                                       width: `${displayWidth}%`,
@@ -685,18 +693,23 @@ export const GanttView = memo(function GanttView({
                         return (
                           <div
                             key={phaseIdx}
-                            className={`p-4 md:p-5 rounded-lg border transition-all duration-200 hover:bg-white/5 group/card ${isActive
-                              ? `bg-black ${getProgramStyles(timeline.program).border}`
-                              : "bg-black/20 border-white/5 hover:border-white/10"
-                              }`}
+                            className={`p-4 md:p-5 rounded-lg border transition-all duration-200 hover:bg-white/5 group/card ${
+                              isActive
+                                ? `bg-black ${getProgramStyles(timeline.program).border}`
+                                : "bg-black/20 border-white/5 hover:border-white/10"
+                            }`}
                           >
                             <div className="flex items-start justify-between mb-3">
                               <div className="font-semibold text-white text-sm flex-1 pr-2">
                                 {phase.name}
                               </div>
                               {isActive && (
-                                <div className={`flex items-center gap-1.5 px-2 py-1 text-xs rounded border flex-shrink-0 ${getProgramStyles(timeline.program).bg} ${getProgramStyles(timeline.program).text} ${getProgramStyles(timeline.program).border}`}>
-                                  <div className={`w-1.5 h-1.5 rounded-full animate-pulse ${getProgramStyles(timeline.program).dot}`}></div>
+                                <div
+                                  className={`flex items-center gap-1.5 px-2 py-1 text-xs rounded border flex-shrink-0 ${getProgramStyles(timeline.program).bg} ${getProgramStyles(timeline.program).text} ${getProgramStyles(timeline.program).border}`}
+                                >
+                                  <div
+                                    className={`w-1.5 h-1.5 rounded-full animate-pulse ${getProgramStyles(timeline.program).dot}`}
+                                  ></div>
                                   <span>Active</span>
                                 </div>
                               )}

@@ -35,11 +35,16 @@ export function SiteHeader() {
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink href="/" className="text-white hover:text-white/80">
+                <BreadcrumbLink
+                  href="/"
+                  className="text-white hover:text-white/80"
+                >
                   OS Atlas
                 </BreadcrumbLink>
               </BreadcrumbItem>
-              {segments.length > 0 && <BreadcrumbSeparator className="text-white/50" />}
+              {segments.length > 0 && (
+                <BreadcrumbSeparator className="text-white/50" />
+              )}
               {segments.map((segment, index) => {
                 const isLast = index === segments.length - 1
                 const href = `/${segments.slice(0, index + 1).join("/")}`
@@ -60,7 +65,9 @@ export function SiteHeader() {
                         </BreadcrumbLink>
                       )}
                     </BreadcrumbItem>
-                    {!isLast && <BreadcrumbSeparator className="text-white/50" />}
+                    {!isLast && (
+                      <BreadcrumbSeparator className="text-white/50" />
+                    )}
                   </Fragment>
                 )
               })}

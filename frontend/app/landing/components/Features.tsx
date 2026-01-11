@@ -95,13 +95,15 @@ export const Features = () => {
           <div className="relative w-full group">
             {/* Left Gradient Fade - Hidden initially, appears on scroll */}
             <div
-              className={`absolute left-0 top-0 bottom-8 w-12 md:w-24 bg-gradient-to-r from-black to-transparent z-20 pointer-events-none transition-opacity duration-300 ${showLeftGradient ? 'opacity-100' : 'opacity-0'
-                }`}
+              className={`absolute left-0 top-0 bottom-8 w-12 md:w-24 bg-gradient-to-r from-black to-transparent z-20 pointer-events-none transition-opacity duration-300 ${
+                showLeftGradient ? "opacity-100" : "opacity-0"
+              }`}
             />
             {/* Right Gradient Fade - Hidden when scrolled to end */}
             <div
-              className={`absolute right-0 top-0 bottom-8 w-12 md:w-24 bg-gradient-to-l from-black to-transparent z-20 pointer-events-none transition-opacity duration-300 ${showRightGradient ? 'opacity-100' : 'opacity-0'
-                }`}
+              className={`absolute right-0 top-0 bottom-8 w-12 md:w-24 bg-gradient-to-l from-black to-transparent z-20 pointer-events-none transition-opacity duration-300 ${
+                showRightGradient ? "opacity-100" : "opacity-0"
+              }`}
             />
 
             <div
@@ -114,42 +116,47 @@ export const Features = () => {
                   id: 1,
                   title: "Analytics",
                   heading: "Track Your Contribution and Performance",
-                  description: "Deep insights into your coding activity and impact over time.",
+                  description:
+                    "Deep insights into your coding activity and impact over time.",
                   icon: <BarChart3 className="w-5 h-5 text-blue-400" />,
                   borderColor: "hover:border-blue-500/30",
-                  image: "/images/AnalysticsDash.png"
+                  image: "/images/AnalysticsDash.png",
                 },
                 {
                   id: 2,
                   title: "Statistics",
                   heading: "Global Program Statistics",
-                  description: "Access comprehensive data and trends from all major open source programs.",
+                  description:
+                    "Access comprehensive data and trends from all major open source programs.",
                   icon: <Globe className="w-5 h-5 text-purple-400" />,
-                  borderColor: "hover:border-purple-500/30"
+                  borderColor: "hover:border-purple-500/30",
                 },
                 {
                   id: 3,
                   title: "Wishlists",
                   heading: "Smart Wishlists",
-                  description: "Curate and organize the projects and issues you care about most.",
+                  description:
+                    "Curate and organize the projects and issues you care about most.",
                   icon: <List className="w-5 h-5 text-green-400" />,
-                  borderColor: "hover:border-green-500/30"
+                  borderColor: "hover:border-green-500/30",
                 },
                 {
                   id: 4,
                   title: "Mentorship",
                   heading: "Mentor Access & Proposal Reviews",
-                  description: "Get direct access to industry veterans for guidance and detailed feedback.",
+                  description:
+                    "Get direct access to industry veterans for guidance and detailed feedback.",
                   icon: <Users className="w-5 h-5 text-pink-400" />,
-                  borderColor: "hover:border-pink-500/30"
+                  borderColor: "hover:border-pink-500/30",
                 },
                 {
                   id: 5,
                   title: "Alerts",
                   heading: "Real-time Alerts",
-                  description: "Set custom notifications for deadlines, issue updates, and program announcements.",
+                  description:
+                    "Set custom notifications for deadlines, issue updates, and program announcements.",
                   icon: <Bell className="w-5 h-5 text-orange-400" />,
-                  borderColor: "hover:border-orange-500/30"
+                  borderColor: "hover:border-orange-500/30",
                 },
               ].map((feature) => (
                 <div
@@ -333,32 +340,35 @@ export const Features = () => {
                           }
                           alt={activeFilter}
                           fill
-                          className={`object-contain drop-shadow-[0_0_10px_rgba(255,255,255,0.2)] ${activeFilter === "LFX" ? "brightness-0 invert" : ""
-                            }`}
+                          className={`object-contain drop-shadow-[0_0_10px_rgba(255,255,255,0.2)] ${
+                            activeFilter === "LFX" ? "brightness-0 invert" : ""
+                          }`}
                           unoptimized
                         />
                       </div>
 
                       {/* Ripple Effect (Dynamic Color) */}
                       <div
-                        className={`absolute inset-0 rounded-full border animate-[ping_3s_linear_infinite] opacity-20 ${activeFilter === "GSoC"
-                          ? "border-orange-500 bg-orange-500/5 shadow-[0_0_30px_rgba(249,115,22,0.3)]"
-                          : activeFilter === "LFX"
-                            ? "border-blue-500 bg-blue-500/5 shadow-[0_0_30px_rgba(59,130,246,0.3)]"
-                            : activeFilter === "SoB"
-                              ? "border-orange-600 bg-orange-600/5 shadow-[0_0_30px_rgba(234,88,12,0.3)]"
-                              : "border-blue-400 bg-blue-400/5 shadow-[0_0_30px_rgba(96,165,250,0.3)]"
-                          }`}
+                        className={`absolute inset-0 rounded-full border animate-[ping_3s_linear_infinite] opacity-20 ${
+                          activeFilter === "GSoC"
+                            ? "border-orange-500 bg-orange-500/5 shadow-[0_0_30px_rgba(249,115,22,0.3)]"
+                            : activeFilter === "LFX"
+                              ? "border-blue-500 bg-blue-500/5 shadow-[0_0_30px_rgba(59,130,246,0.3)]"
+                              : activeFilter === "SoB"
+                                ? "border-orange-600 bg-orange-600/5 shadow-[0_0_30px_rgba(234,88,12,0.3)]"
+                                : "border-blue-400 bg-blue-400/5 shadow-[0_0_30px_rgba(96,165,250,0.3)]"
+                        }`}
                       />
                       <div
-                        className={`absolute inset-0 rounded-full border animate-[ping_3s_linear_infinite_1.5s] opacity-10 ${activeFilter === "GSoC"
-                          ? "border-yellow-500"
-                          : activeFilter === "LFX"
-                            ? "border-cyan-500"
-                            : activeFilter === "SoB"
-                              ? "border-red-500"
-                              : "border-indigo-500"
-                          }`}
+                        className={`absolute inset-0 rounded-full border animate-[ping_3s_linear_infinite_1.5s] opacity-10 ${
+                          activeFilter === "GSoC"
+                            ? "border-yellow-500"
+                            : activeFilter === "LFX"
+                              ? "border-cyan-500"
+                              : activeFilter === "SoB"
+                                ? "border-red-500"
+                                : "border-indigo-500"
+                        }`}
                       />
                     </div>
 
@@ -475,7 +485,7 @@ export const Features = () => {
 
                       const currentOrgs =
                         PROGRAM_ORGS[
-                        activeFilter as keyof typeof PROGRAM_ORGS
+                          activeFilter as keyof typeof PROGRAM_ORGS
                         ] || PROGRAM_ORGS["GSoC"]
 
                       // Helper to generate circular orbital keyframes

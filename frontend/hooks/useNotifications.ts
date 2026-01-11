@@ -19,12 +19,12 @@ interface NotificationData {
 export interface Notification {
   _id: string
   type:
-  | "pr_merged"
-  | "pr_closed"
-  | "issue_assigned"
-  | "message"
-  | "program_update"
-  | "organization_update"
+    | "pr_merged"
+    | "pr_closed"
+    | "issue_assigned"
+    | "message"
+    | "program_update"
+    | "organization_update"
   title: string
   message: string
   data?: NotificationData

@@ -79,18 +79,22 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   const userData = user
     ? {
-      name: user.username,
-      email: user.email || "",
-      avatar: user.avatar || "/Logo_Light.png",
-    }
+        name: user.username,
+        email: user.email || "",
+        avatar: user.avatar || "/Logo_Light.png",
+      }
     : {
-      name: "Guest",
-      email: "",
-      avatar: "/Logo_Light.png",
-    }
+        name: "Guest",
+        email: "",
+        avatar: "/Logo_Light.png",
+      }
 
   return (
-    <Sidebar collapsible="icon" {...props} className="border-r border-white/5 bg-black/60 backdrop-blur-2xl">
+    <Sidebar
+      collapsible="icon"
+      {...props}
+      className="border-r border-white/5 bg-black/60 backdrop-blur-2xl"
+    >
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
@@ -114,7 +118,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     <span className="text-xl font-bold bg-gradient-to-r from-white via-cyan-100 to-cyan-400 bg-clip-text text-transparent tracking-tight group-hover/logo:from-white group-hover/logo:via-white group-hover/logo:to-cyan-200 transition-all duration-300">
                       OS Atlas
                     </span>
-                    <span className="text-[10px] font-medium text-cyan-500/70 tracking-widest uppercase">Dashboard</span>
+                    <span className="text-[10px] font-medium text-cyan-500/70 tracking-widest uppercase">
+                      Dashboard
+                    </span>
                   </div>
                 </div>
               </Link>

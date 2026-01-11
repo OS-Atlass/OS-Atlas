@@ -166,8 +166,9 @@ const FilterSection = memo(function FilterSection<T extends string | number>({
           )}
         </div>
         <ChevronDown
-          className={`w-4 h-4 text-white/60 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""
-            }`}
+          className={`w-4 h-4 text-white/60 transition-transform duration-200 ${
+            isExpanded ? "rotate-180" : ""
+          }`}
         />
       </button>
 
@@ -198,10 +199,11 @@ const FilterSection = memo(function FilterSection<T extends string | number>({
                   return (
                     <label
                       key={item}
-                      className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer ${isSelected
-                        ? "bg-cyan-950/20 border border-cyan-500/30"
-                        : "hover:bg-zinc-900/30 border border-transparent"
-                        }`}
+                      className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer ${
+                        isSelected
+                          ? "bg-cyan-950/20 border border-cyan-500/30"
+                          : "hover:bg-zinc-900/30 border border-transparent"
+                      }`}
                     >
                       <Checkbox
                         checked={isSelected}
@@ -236,10 +238,11 @@ const FilterSection = memo(function FilterSection<T extends string | number>({
                 return (
                   <label
                     key={item}
-                    className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer ${isSelected
-                      ? "bg-cyan-950/20 border border-cyan-500/30"
-                      : "hover:bg-zinc-900/30 border border-transparent"
-                      }`}
+                    className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer ${
+                      isSelected
+                        ? "bg-cyan-950/20 border border-cyan-500/30"
+                        : "hover:bg-zinc-900/30 border border-transparent"
+                    }`}
                   >
                     <Checkbox
                       checked={isSelected}
@@ -323,12 +326,7 @@ export default function FilterSidebar({
     if (selectedTechnologies.length > 0) count++
     if (selectedTopics.length > 0) count++
     return count
-  }, [
-    selectedYears,
-    selectedCategories,
-    selectedTechnologies,
-    selectedTopics,
-  ])
+  }, [selectedYears, selectedCategories, selectedTechnologies, selectedTopics])
 
   return (
     <div className="bg-zinc-950/90 backdrop-blur-2xl rounded-[1.75rem] border border-white/10 p-6 shadow-2xl flex flex-col w-full h-full relative overflow-hidden">
@@ -341,7 +339,9 @@ export default function FilterSidebar({
             <div className="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 shadow-[0_0_15px_-5px_rgba(6,182,212,0.3)]">
               <Filter className="w-5 h-5 text-cyan-400" />
             </div>
-            <h2 className="text-xl font-bold text-white tracking-tight">FILTERS</h2>
+            <h2 className="text-xl font-bold text-white tracking-tight">
+              FILTERS
+            </h2>
           </div>
           {activeFilterCount > 0 && (
             <Badge
@@ -354,8 +354,6 @@ export default function FilterSidebar({
         </div>
         <div className="h-px w-full bg-gradient-to-r from-white/10 to-transparent" />
       </div>
-
-
 
       {/* Clear all button */}
       {hasActiveFilters && (

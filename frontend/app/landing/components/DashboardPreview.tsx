@@ -1,7 +1,12 @@
 "use client"
 
 import React, { useRef } from "react"
-import { motion, useScroll, useTransform, useMotionValueEvent } from "framer-motion"
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useMotionValueEvent,
+} from "framer-motion"
 
 export const DashboardPreview = () => {
   const containerRef = useRef<HTMLDivElement>(null)

@@ -58,12 +58,13 @@ export function RecentActivityTable({ data = [] }: RecentActivityTableProps) {
               </div>
               <div className="text-right">
                 <p
-                  className={`text-sm font-medium ${activity.amount.startsWith("+")
-                    ? "text-emerald-400"
-                    : activity.amount.startsWith("-")
-                      ? "text-rose-400"
-                      : "text-white"
-                    }`}
+                  className={`text-sm font-medium ${
+                    activity.amount.startsWith("+")
+                      ? "text-emerald-400"
+                      : activity.amount.startsWith("-")
+                        ? "text-rose-400"
+                        : "text-white"
+                  }`}
                 >
                   {activity.amount}
                 </p>

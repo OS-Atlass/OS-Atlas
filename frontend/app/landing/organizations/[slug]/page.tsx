@@ -50,7 +50,7 @@ function extractGitHubUrl(url: string): string | null {
 function OrganizationLogo({
   url,
   name,
-  size = "sm"
+  size = "sm",
 }: {
   url?: string | null
   name: string
@@ -72,10 +72,12 @@ function OrganizationLogo({
   }
 
   return (
-    <span className={cn(
-      "font-black text-zinc-700",
-      size === "lg" ? "text-2xl" : "text-[10px]"
-    )}>
+    <span
+      className={cn(
+        "font-black text-zinc-700",
+        size === "lg" ? "text-2xl" : "text-[10px]"
+      )}
+    >
       {name.substring(0, 2).toUpperCase()}
     </span>
   )
@@ -119,9 +121,7 @@ function ProjectsChart({ organization }: { organization: Organization }) {
   return (
     <div className="space-y-6 h-full flex flex-col">
       <div className="flex items-center justify-between shrink-0">
-        <h3 className="text-lg font-bold text-white">
-          Completed Projects
-        </h3>
+        <h3 className="text-lg font-bold text-white">Completed Projects</h3>
         <div className="flex bg-zinc-900/50 rounded-lg p-1 border border-zinc-800">
           <button
             onClick={() => setChartType("bar")}
@@ -360,7 +360,10 @@ function ProjectCard({
           </span>
         )}
         {project.skills?.slice(0, 3).map((skill, i) => (
-          <span key={i} className="text-[10px] px-2 py-0.5 bg-zinc-900 text-zinc-400 rounded border border-zinc-800">
+          <span
+            key={i}
+            className="text-[10px] px-2 py-0.5 bg-zinc-900 text-zinc-400 rounded border border-zinc-800"
+          >
             {skill}
           </span>
         ))}
@@ -391,7 +394,9 @@ export default function OrganizationDetailPage() {
           setOrganization(cached.organization)
           if (cached.relatedOrgs) setRelatedOrgs(cached.relatedOrgs)
           if (cached.organization.participation.length > 0) {
-            const allYears = cached.organization.participation.flatMap(p => p.years)
+            const allYears = cached.organization.participation.flatMap(
+              (p) => p.years
+            )
             if (allYears.length > 0) setSelectedYear(Math.max(...allYears))
           }
           setLoading(false)
@@ -404,11 +409,11 @@ export default function OrganizationDetailPage() {
         setOrganization(data)
 
         if (data.participation.length > 0) {
-          const allYears = data.participation.flatMap(p => p.years)
+          const allYears = data.participation.flatMap((p) => p.years)
           // Only update selected year if not already set (preserve user selection if they clicked around while loading)
           if (allYears.length > 0) {
             const maxYear = Math.max(...allYears)
-            setSelectedYear(prev => prev || maxYear)
+            setSelectedYear((prev) => prev || maxYear)
           }
         }
 
@@ -416,8 +421,8 @@ export default function OrganizationDetailPage() {
         // Use cached related orgs if available and we haven't fetched them yet, otherwise fetch
         if (cached?.relatedOrgs && cached.relatedOrgs.length > 0) {
           fetchedRelatedOrgs = cached.relatedOrgs
-          // We still might want to re-fetch if we suspect they changed, but usually related orgs change less often. 
-          // For simplicity/performance, we can stick to cached related orgs or re-fetch. 
+          // We still might want to re-fetch if we suspect they changed, but usually related orgs change less often.
+          // For simplicity/performance, we can stick to cached related orgs or re-fetch.
           // Let's re-fetch to be safe and consistent.
         }
 
@@ -426,7 +431,9 @@ export default function OrganizationDetailPage() {
             category: data.category,
             limit: 6,
           })
-          fetchedRelatedOrgs = relatedResponse.organizations.filter(org => org.slug !== data.slug).slice(0, 5)
+          fetchedRelatedOrgs = relatedResponse.organizations
+            .filter((org) => org.slug !== data.slug)
+            .slice(0, 5)
           setRelatedOrgs(fetchedRelatedOrgs)
         } catch (err) {
           console.error("Failed to load related organizations:", err)
@@ -434,7 +441,9 @@ export default function OrganizationDetailPage() {
 
         saveIndividualOrgCache(slug, data, fetchedRelatedOrgs)
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load organization")
+        setError(
+          err instanceof Error ? err.message : "Failed to load organization"
+        )
       } finally {
         setLoading(false)
       }
@@ -445,8 +454,12 @@ export default function OrganizationDetailPage() {
 
   const displayedProjects = useMemo(() => {
     if (!organization) return []
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const projects: { project: any; year: number; program: "GSoC" | "LFX" | "SoB" | "ESoC" }[] = []
+    const projects: {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      project: any
+      year: number
+      program: "GSoC" | "LFX" | "SoB" | "ESoC"
+    }[] = []
     organization.participation.forEach((participation) => {
       if (participation.yearData) {
         Object.entries(participation.yearData).forEach(([year, data]) => {
@@ -456,7 +469,11 @@ export default function OrganizationDetailPage() {
               projects.push({
                 project,
                 year: yearNum,
-                program: participation.program as "GSoC" | "LFX" | "SoB" | "ESoC",
+                program: participation.program as
+                  | "GSoC"
+                  | "LFX"
+                  | "SoB"
+                  | "ESoC",
               })
             })
           }
@@ -469,7 +486,9 @@ export default function OrganizationDetailPage() {
   const allYears = useMemo(() => {
     if (!organization) return []
     const years = new Set<number>()
-    organization.participation.forEach((p) => p.years.forEach((y) => years.add(y)))
+    organization.participation.forEach((p) =>
+      p.years.forEach((y) => years.add(y))
+    )
     return Array.from(years).sort((a, b) => b - a)
   }, [organization])
 
@@ -484,7 +503,9 @@ export default function OrganizationDetailPage() {
       <div className="min-h-screen bg-black flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 border-2 border-zinc-800 border-t-cyan-500 rounded-full animate-spin" />
-          <p className="text-zinc-500 font-medium animate-pulse">Loading organization...</p>
+          <p className="text-zinc-500 font-medium animate-pulse">
+            Loading organization...
+          </p>
         </div>
       </div>
     )
@@ -494,9 +515,16 @@ export default function OrganizationDetailPage() {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center">
         <div className="text-center space-y-4">
-          <h1 className="text-4xl font-black text-white tracking-tight">Organization Not Found</h1>
-          <p className="text-zinc-500">The organization you&apos;re looking for doesn&apos;t exist.</p>
-          <Button onClick={() => router.push("/dashboard/organizations")} className="bg-cyan-500 text-black hover:bg-cyan-400">
+          <h1 className="text-4xl font-black text-white tracking-tight">
+            Organization Not Found
+          </h1>
+          <p className="text-zinc-500">
+            The organization you&apos;re looking for doesn&apos;t exist.
+          </p>
+          <Button
+            onClick={() => router.push("/dashboard/organizations")}
+            className="bg-cyan-500 text-black hover:bg-cyan-400"
+          >
             Back to Organizations
           </Button>
         </div>
@@ -514,8 +542,6 @@ export default function OrganizationDetailPage() {
       </div>
 
       <div className="relative z-10 w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Block 1: Organization Info (Top Left) */}
           <motion.div
@@ -524,13 +550,20 @@ export default function OrganizationDetailPage() {
             className="lg:col-span-2 relative p-6 rounded-3xl border border-zinc-800 bg-black/40 backdrop-blur-xl overflow-hidden flex flex-col justify-between"
           >
             <div className="absolute top-0 right-0 p-6 flex gap-3">
-              <WishlistButton organizationId={organization._id} organizationName={organization.name} />
+              <WishlistButton
+                organizationId={organization._id}
+                organizationName={organization.name}
+              />
               <SuggestEditButton organization={organization} />
             </div>
 
             <div className="flex flex-col sm:flex-row gap-6 items-start">
               <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border border-zinc-800 p-3 flex items-center justify-center shrink-0 shadow-2xl">
-                <OrganizationLogo url={organization.image_url} name={organization.name} size="lg" />
+                <OrganizationLogo
+                  url={organization.image_url}
+                  name={organization.name}
+                  size="lg"
+                />
               </div>
 
               <div className="flex-1 pt-1">
@@ -572,7 +605,10 @@ export default function OrganizationDetailPage() {
                 {organization.category}
               </span>
               {organization.topics.map((topic, i) => (
-                <span key={i} className="px-2.5 py-1 rounded-lg bg-zinc-900/50 border border-zinc-800/50 text-[10px] font-medium text-zinc-500">
+                <span
+                  key={i}
+                  className="px-2.5 py-1 rounded-lg bg-zinc-900/50 border border-zinc-800/50 text-[10px] font-medium text-zinc-500"
+                >
                   {topic}
                 </span>
               ))}
@@ -611,26 +647,37 @@ export default function OrganizationDetailPage() {
               <div className="flex items-center justify-between text-sm">
                 <span className="text-zinc-400 text-xs">Programs</span>
                 <div className="flex gap-1.5">
-                  {[...new Set(organization.participation.map(p => p.program))].map(prog => (
-                    <span key={prog} className="px-1.5 py-0.5 rounded bg-zinc-800 text-[10px] font-bold text-white">
+                  {[
+                    ...new Set(
+                      organization.participation.map((p) => p.program)
+                    ),
+                  ].map((prog) => (
+                    <span
+                      key={prog}
+                      className="px-1.5 py-0.5 rounded bg-zinc-800 text-[10px] font-bold text-white"
+                    >
                       {prog}
                     </span>
                   ))}
                 </div>
               </div>
 
-              {organization.technologies && organization.technologies.length > 0 && (
-                <div className="space-y-2">
-                  <span className="text-xs text-zinc-400">Technologies</span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {organization.technologies.map((tech) => (
-                      <span key={tech} className="px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-[10px] text-zinc-300">
-                        {tech}
-                      </span>
-                    ))}
+              {organization.technologies &&
+                organization.technologies.length > 0 && (
+                  <div className="space-y-2">
+                    <span className="text-xs text-zinc-400">Technologies</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {organization.technologies.map((tech) => (
+                        <span
+                          key={tech}
+                          className="px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-[10px] text-zinc-300"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
             </div>
           </motion.div>
 
@@ -652,7 +699,9 @@ export default function OrganizationDetailPage() {
               transition={{ delay: 0.3 }}
               className="lg:col-span-1 p-5 rounded-3xl border border-zinc-800 bg-black/40 backdrop-blur-xl flex flex-col"
             >
-              <h3 className="text-lg font-bold text-white mb-3">Similar Organizations</h3>
+              <h3 className="text-lg font-bold text-white mb-3">
+                Similar Organizations
+              </h3>
               <div className="space-y-3 flex-1 overflow-y-auto max-h-[300px] scrollbar-hide">
                 {relatedOrgs.map((org) => (
                   <Link
@@ -661,7 +710,11 @@ export default function OrganizationDetailPage() {
                     className="flex items-center gap-3 p-2 rounded-xl hover:bg-zinc-900/50 transition-colors group"
                   >
                     <div className="relative w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0">
-                      <OrganizationLogo url={org.image_url} name={org.name} size="sm" />
+                      <OrganizationLogo
+                        url={org.image_url}
+                        name={org.name}
+                        size="sm"
+                      />
                     </div>
                     <div className="min-w-0">
                       <h4 className="text-sm font-bold text-white truncate group-hover:text-cyan-400 transition-colors">
@@ -712,12 +765,14 @@ export default function OrganizationDetailPage() {
               </div>
             </div>
 
-            <div className={cn(
-              "grid grid-cols-1 gap-4 transition-all duration-300 ease-in-out",
-              isSidebarOpen
-                ? "md:grid-cols-2 lg:grid-cols-3"
-                : "md:grid-cols-2 lg:grid-cols-4"
-            )}>
+            <div
+              className={cn(
+                "grid grid-cols-1 gap-4 transition-all duration-300 ease-in-out",
+                isSidebarOpen
+                  ? "md:grid-cols-2 lg:grid-cols-3"
+                  : "md:grid-cols-2 lg:grid-cols-4"
+              )}
+            >
               {displayedProjects.map((item, index) => (
                 <ProjectCard
                   key={`${item.project.title}-${index}`}

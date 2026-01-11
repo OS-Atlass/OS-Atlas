@@ -7,7 +7,6 @@ import OrganizationGrid from "@/components/OrganizationGrid"
 import OrganizationsHeader from "@/components/organizations/OrganizationsHeader"
 import MobileFilterDrawer from "@/components/MobileFilterDrawer"
 
-
 export default function OrganizationsPage() {
   const {
     // Data
@@ -53,8 +52,6 @@ export default function OrganizationsPage() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false)
 
-
-
   const activeFilterCount =
     selectedYears.length +
     selectedCategories.length +
@@ -92,17 +89,19 @@ export default function OrganizationsPage() {
           <div className="sticky top-40 h-[calc(100vh-10rem)] overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-800 scrollbar-track-transparent rounded-2xl border border-zinc-800 bg-black/50 backdrop-blur-xl">
             <div className="p-4">
               <FilterSidebar
-                filterOptions={filterOptions || {
-                  programs: [],
-                  years: [],
-                  categories: [],
-                  technologies: [],
-                  topics: [],
-                  contribution_types: [],
-                  difficulties: [],
-                  eligibility: [],
-                  communication_channels: []
-                }}
+                filterOptions={
+                  filterOptions || {
+                    programs: [],
+                    years: [],
+                    categories: [],
+                    technologies: [],
+                    topics: [],
+                    contribution_types: [],
+                    difficulties: [],
+                    eligibility: [],
+                    communication_channels: [],
+                  }
+                }
                 selectedPrograms={selectedPrograms}
                 selectedYears={selectedYears}
                 selectedCategories={selectedCategories}
@@ -138,17 +137,19 @@ export default function OrganizationsPage() {
                 open={isMobileFiltersOpen}
                 onOpenChange={setIsMobileFiltersOpen}
                 activeFilterCount={activeFilterCount}
-                filterOptions={filterOptions || {
-                  programs: [],
-                  years: [],
-                  categories: [],
-                  technologies: [],
-                  topics: [],
-                  contribution_types: [],
-                  difficulties: [],
-                  eligibility: [],
-                  communication_channels: []
-                }}
+                filterOptions={
+                  filterOptions || {
+                    programs: [],
+                    years: [],
+                    categories: [],
+                    technologies: [],
+                    topics: [],
+                    contribution_types: [],
+                    difficulties: [],
+                    eligibility: [],
+                    communication_channels: [],
+                  }
+                }
                 selectedPrograms={selectedPrograms}
                 selectedYears={selectedYears}
                 selectedCategories={selectedCategories}

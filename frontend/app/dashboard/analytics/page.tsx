@@ -10,7 +10,6 @@ import {
   Activity,
   BarChart3,
   Search,
-
   UserPlus,
   Loader2,
   ExternalLink,
@@ -26,7 +25,6 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-
 } from "recharts"
 import {
   fetchProgramAnalytics,
@@ -100,7 +98,6 @@ export default function AnalyticsPage() {
 
   const [searchQuery, setSearchQuery] = useState("")
   const [isSearchOpen, setIsSearchOpen] = useState(false)
-
 
   const loadData = useCallback(
     async (showRefreshing = false, programToLoad?: Program) => {
@@ -241,17 +238,11 @@ export default function AnalyticsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, token, selectedProgram]) // Re-run when these change
 
-
-
   useEffect(() => {
     setActiveMainTab("prs")
     setActivePRTab("open")
     setActiveIssueTab("open")
   }, [selectedProgram])
-
-
-
-
 
   const getTimeAgo = (dateString: string) => {
     const date = new Date(dateString)
@@ -370,8 +361,8 @@ export default function AnalyticsPage() {
     const dailyMergedPRChange =
       mergedPRsYesterday > 0
         ? Math.round(
-          ((mergedPRsToday - mergedPRsYesterday) / mergedPRsYesterday) * 100
-        )
+            ((mergedPRsToday - mergedPRsYesterday) / mergedPRsYesterday) * 100
+          )
         : mergedPRsToday > 0
           ? 100
           : 0
@@ -516,7 +507,11 @@ export default function AnalyticsPage() {
     ).length
     const assignedIssuesChange =
       assignedIssuesYesterday > 0
-        ? Math.round(((assignedIssuesToday - assignedIssuesYesterday) / assignedIssuesYesterday) * 100)
+        ? Math.round(
+            ((assignedIssuesToday - assignedIssuesYesterday) /
+              assignedIssuesYesterday) *
+              100
+          )
         : assignedIssuesToday > 0
           ? 100
           : 0
@@ -564,8 +559,6 @@ export default function AnalyticsPage() {
     }
   }, [programAnalytics])
 
-
-
   const filterPRs = useCallback(
     (prs: ProgramPR[], query: string): ProgramPR[] => {
       let filtered = prs
@@ -590,12 +583,12 @@ export default function AnalyticsPage() {
     (issues: ProgramIssue[], query: string): ProgramIssue[] => {
       let filtered = issues
 
-    // Apply search query filter
+      // Apply search query filter
       if (query.trim()) {
         const lowerQuery = query.toLowerCase()
         filtered = filtered.filter(
           (issue) =>
-             issue.title.toLowerCase().includes(lowerQuery) ||
+            issue.title.toLowerCase().includes(lowerQuery) ||
             issue.orgName.toLowerCase().includes(lowerQuery) ||
             issue.repoName.toLowerCase().includes(lowerQuery)
         )
@@ -733,12 +726,13 @@ export default function AnalyticsPage() {
               </div>
               <div className="flex flex-col items-end gap-2">
                 <span
-                  className={`px-3 py-1 rounded-full text-xs font-semibold border ${category === "open"
-                    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                    : category === "merged"
-                      ? "bg-violet-500/10 text-violet-400 border-violet-500/20"
-                      : "bg-red-600/10 text-red-500 border-red-600/20"
-                    }`}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold border ${
+                    category === "open"
+                      ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                      : category === "merged"
+                        ? "bg-violet-500/10 text-violet-400 border-violet-500/20"
+                        : "bg-red-600/10 text-red-500 border-red-600/20"
+                  }`}
                 >
                   {category === "open"
                     ? "Open"
@@ -833,10 +827,11 @@ export default function AnalyticsPage() {
               </div>
               <div className="flex flex-col items-end gap-2">
                 <span
-                  className={`px-3 py-1 rounded-full text-xs font-semibold border ${category === "closed"
-                    ? "bg-red-500/10 text-red-400 border-red-500/20"
-                    : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                    }`}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold border ${
+                    category === "closed"
+                      ? "bg-red-500/10 text-red-400 border-red-500/20"
+                      : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                  }`}
                 >
                   {category === "closed" ? "Closed" : "Open"}
                 </span>
@@ -882,15 +877,18 @@ export default function AnalyticsPage() {
                   <button
                     key={prog}
                     onClick={() => {
-                      const params = new URLSearchParams(searchParams.toString())
+                      const params = new URLSearchParams(
+                        searchParams.toString()
+                      )
                       params.set("program", prog)
                       router.push(`?${params.toString()}`)
                     }}
                     className={`
                       px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-300
-                      ${selectedProgram === prog
-                        ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/20"
-                        : "text-zinc-400 hover:text-white hover:bg-white/5"
+                      ${
+                        selectedProgram === prog
+                          ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/20"
+                          : "text-zinc-400 hover:text-white hover:bg-white/5"
                       }
                     `}
                   >
@@ -949,9 +947,9 @@ export default function AnalyticsPage() {
                 opacity: 1,
                 transition: {
                   staggerChildren: 0.1,
-                  delayChildren: 0.2
-                }
-              }
+                  delayChildren: 0.2,
+                },
+              },
             }}
             initial="hidden"
             animate="show"
@@ -961,7 +959,7 @@ export default function AnalyticsPage() {
             <motion.div
               variants={{
                 hidden: { opacity: 0, y: 20 },
-                show: { opacity: 1, y: 0, transition: { duration: 0.5 } }
+                show: { opacity: 1, y: 0, transition: { duration: 0.5 } },
               }}
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 lg:gap-6"
             >
@@ -969,7 +967,14 @@ export default function AnalyticsPage() {
                 title="Total Pull Requests"
                 value={stats.totalPRs.toString()}
                 change={stats.dailyPRChange}
-                data={[{ value: 10 }, { value: 15 }, { value: 12 }, { value: 20 }, { value: 25 }, { value: stats.totalPRs }]}
+                data={[
+                  { value: 10 },
+                  { value: 15 },
+                  { value: 12 },
+                  { value: 20 },
+                  { value: 25 },
+                  { value: stats.totalPRs },
+                ]}
                 color={CHART_COLORS.prs}
                 icon={GitPullRequest}
                 loading={loading}
@@ -978,7 +983,13 @@ export default function AnalyticsPage() {
                 title="Merged PRs"
                 value={stats.mergedPRs.toString()}
                 change={stats.dailyMergedPRChange}
-                data={[{ value: 2 }, { value: 5 }, { value: 8 }, { value: 12 }, { value: stats.mergedPRs }]}
+                data={[
+                  { value: 2 },
+                  { value: 5 },
+                  { value: 8 },
+                  { value: 12 },
+                  { value: stats.mergedPRs },
+                ]}
                 color="#22c55e"
                 icon={CheckCircle2}
                 loading={loading}
@@ -987,7 +998,13 @@ export default function AnalyticsPage() {
                 title="Total Issues"
                 value={stats.uniqueTotalIssues.toString()}
                 change={stats.dailyIssueChange}
-                data={[{ value: 5 }, { value: 10 }, { value: 8 }, { value: 15 }, { value: stats.uniqueTotalIssues }]}
+                data={[
+                  { value: 5 },
+                  { value: 10 },
+                  { value: 8 },
+                  { value: 15 },
+                  { value: stats.uniqueTotalIssues },
+                ]}
                 color={CHART_COLORS.issues}
                 icon={AlertCircle}
                 loading={loading}
@@ -996,7 +1013,13 @@ export default function AnalyticsPage() {
                 title="Assigned Issues"
                 value={stats.totalAssignedIssues.toString()}
                 change={stats.assignedIssuesChange}
-                data={[{ value: 3 }, { value: 6 }, { value: 4 }, { value: 8 }, { value: stats.totalAssignedIssues }]}
+                data={[
+                  { value: 3 },
+                  { value: 6 },
+                  { value: 4 },
+                  { value: 8 },
+                  { value: stats.totalAssignedIssues },
+                ]}
                 color="#e11d48" // Rose-600 logic
                 icon={UserPlus}
                 loading={loading}
@@ -1005,7 +1028,13 @@ export default function AnalyticsPage() {
                 title="Active Orgs (30d)"
                 value={stats.activeOrgs30d.toString()}
                 change={stats.activeOrgsChange}
-                data={[{ value: 1 }, { value: 3 }, { value: 2 }, { value: 4 }, { value: stats.activeOrgs30d }]}
+                data={[
+                  { value: 1 },
+                  { value: 3 },
+                  { value: 2 },
+                  { value: 4 },
+                  { value: stats.activeOrgs30d },
+                ]}
                 color="#f59e0b" // Amber-500 logic
                 icon={Activity}
                 loading={loading}
@@ -1016,7 +1045,7 @@ export default function AnalyticsPage() {
             <motion.div
               variants={{
                 hidden: { opacity: 0, y: 20 },
-                show: { opacity: 1, y: 0, transition: { duration: 0.5 } }
+                show: { opacity: 1, y: 0, transition: { duration: 0.5 } },
               }}
               className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8"
             >
@@ -1024,7 +1053,7 @@ export default function AnalyticsPage() {
               <motion.div
                 variants={{
                   hidden: { opacity: 0, y: 20 },
-                  show: { opacity: 1, y: 0, transition: { duration: 0.5 } }
+                  show: { opacity: 1, y: 0, transition: { duration: 0.5 } },
                 }}
                 className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 rounded-3xl p-6 md:p-8 lg:col-span-1"
               >
@@ -1033,26 +1062,26 @@ export default function AnalyticsPage() {
                     <h3 className="text-xl font-bold text-white mb-1">
                       Distribution
                     </h3>
-                    <p className="text-sm text-zinc-400">
-                      Breakdown by status
-                    </p>
+                    <p className="text-sm text-zinc-400">Breakdown by status</p>
                   </div>
                   <div className="flex p-1 bg-white/5 rounded-lg">
                     <button
                       onClick={() => setPieChartType("prs")}
-                      className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${pieChartType === "prs"
-                        ? "bg-purple-500 text-white"
-                        : "text-zinc-500 hover:text-white"
-                        }`}
+                      className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${
+                        pieChartType === "prs"
+                          ? "bg-purple-500 text-white"
+                          : "text-zinc-500 hover:text-white"
+                      }`}
                     >
                       PRs
                     </button>
                     <button
                       onClick={() => setPieChartType("issues")}
-                      className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${pieChartType === "issues"
-                        ? "bg-cyan-500 text-white"
-                        : "text-zinc-500 hover:text-white"
-                        }`}
+                      className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${
+                        pieChartType === "issues"
+                          ? "bg-cyan-500 text-white"
+                          : "text-zinc-500 hover:text-white"
+                      }`}
                     >
                       Issues
                     </button>
@@ -1062,24 +1091,56 @@ export default function AnalyticsPage() {
                   <ResponsiveContainer width="100%" height="100%">
                     <DistributionPieChart
                       title=""
-                      totalLabel={pieChartType === "prs" ? "Total PRs" : "Total Issues"}
-                      totalCount={pieChartType === "prs" ? stats.totalPRs : stats.uniqueTotalIssues}
-                      emptyStateIcon={pieChartType === "prs" ? GitPullRequest : AlertCircle}
+                      totalLabel={
+                        pieChartType === "prs" ? "Total PRs" : "Total Issues"
+                      }
+                      totalCount={
+                        pieChartType === "prs"
+                          ? stats.totalPRs
+                          : stats.uniqueTotalIssues
+                      }
+                      emptyStateIcon={
+                        pieChartType === "prs" ? GitPullRequest : AlertCircle
+                      }
                       tooltipLabel={pieChartType === "prs" ? "PRs" : "Issues"}
                       hideHeader={true}
                       emptyStateMessage=""
                       data={
                         pieChartType === "prs"
                           ? [
-                            { name: "Merged", value: stats.mergedPRs, color: COLORS.merged },
-                            { name: "Open", value: stats.openPRs, color: COLORS.open },
-                            { name: "Closed", value: stats.closedPRs, color: COLORS.closed },
-                          ]
+                              {
+                                name: "Merged",
+                                value: stats.mergedPRs,
+                                color: COLORS.merged,
+                              },
+                              {
+                                name: "Open",
+                                value: stats.openPRs,
+                                color: COLORS.open,
+                              },
+                              {
+                                name: "Closed",
+                                value: stats.closedPRs,
+                                color: COLORS.closed,
+                              },
+                            ]
                           : [
-                            { name: "Open", value: stats.openOpenedIssues, color: COLORS.open },
-                            { name: "Assigned", value: stats.totalAssignedIssues, color: COLORS.assigned },
-                            { name: "Closed", value: stats.closedIssues, color: COLORS.closed },
-                          ]
+                              {
+                                name: "Open",
+                                value: stats.openOpenedIssues,
+                                color: COLORS.open,
+                              },
+                              {
+                                name: "Assigned",
+                                value: stats.totalAssignedIssues,
+                                color: COLORS.assigned,
+                              },
+                              {
+                                name: "Closed",
+                                value: stats.closedIssues,
+                                color: COLORS.closed,
+                              },
+                            ]
                       }
                     />
                   </ResponsiveContainer>
@@ -1090,7 +1151,7 @@ export default function AnalyticsPage() {
               <motion.div
                 variants={{
                   hidden: { opacity: 0, y: 20 },
-                  show: { opacity: 1, y: 0, transition: { duration: 0.5 } }
+                  show: { opacity: 1, y: 0, transition: { duration: 0.5 } },
                 }}
                 className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 rounded-3xl p-6 md:p-8 lg:col-span-2"
               >
@@ -1111,8 +1172,18 @@ export default function AnalyticsPage() {
                     </div>
                   ) : (
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={stats.orgBreakdown} layout="vertical" margin={{ left: 20 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#333" horizontal={true} vertical={false} opacity={0.5} />
+                      <BarChart
+                        data={stats.orgBreakdown}
+                        layout="vertical"
+                        margin={{ left: 20 }}
+                      >
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          stroke="#333"
+                          horizontal={true}
+                          vertical={false}
+                          opacity={0.5}
+                        />
                         <XAxis type="number" hide />
                         <YAxis
                           dataKey="name"
@@ -1127,12 +1198,24 @@ export default function AnalyticsPage() {
                             backgroundColor: "#18181b",
                             borderColor: "#27272a",
                             borderRadius: "12px",
-                            color: "#fff"
+                            color: "#fff",
                           }}
                           cursor={{ fill: "rgba(255,255,255,0.05)" }}
                         />
-                        <Bar dataKey="prs" name="PRs" fill={CHART_COLORS.prs} radius={[0, 4, 4, 0]} barSize={20} />
-                        <Bar dataKey="issues" name="Issues" fill={CHART_COLORS.issues} radius={[0, 4, 4, 0]} barSize={20} />
+                        <Bar
+                          dataKey="prs"
+                          name="PRs"
+                          fill={CHART_COLORS.prs}
+                          radius={[0, 4, 4, 0]}
+                          barSize={20}
+                        />
+                        <Bar
+                          dataKey="issues"
+                          name="Issues"
+                          fill={CHART_COLORS.issues}
+                          radius={[0, 4, 4, 0]}
+                          barSize={20}
+                        />
                       </BarChart>
                     </ResponsiveContainer>
                   )}
@@ -1144,7 +1227,7 @@ export default function AnalyticsPage() {
             <motion.div
               variants={{
                 hidden: { opacity: 0, y: 20 },
-                show: { opacity: 1, y: 0, transition: { duration: 0.5 } }
+                show: { opacity: 1, y: 0, transition: { duration: 0.5 } },
               }}
               className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 rounded-3xl p-6 md:p-8 min-h-[600px]"
             >
@@ -1153,14 +1236,20 @@ export default function AnalyticsPage() {
                 <div className="flex items-center gap-1 p-1 bg-white/5 rounded-xl self-start w-full md:w-auto">
                   <button
                     onClick={() => setActiveMainTab("prs")}
-                    className={`flex-1 md:flex-none px-6 py-2.5 rounded-lg text-sm font-bold transition-all duration-300 relative ${activeMainTab === "prs"
-                      ? "text-white bg-white/10 shadow-lg"
-                      : "text-zinc-500 hover:text-white hover:bg-white/5"
-                      }`}
+                    className={`flex-1 md:flex-none px-6 py-2.5 rounded-lg text-sm font-bold transition-all duration-300 relative ${
+                      activeMainTab === "prs"
+                        ? "text-white bg-white/10 shadow-lg"
+                        : "text-zinc-500 hover:text-white hover:bg-white/5"
+                    }`}
                   >
                     Pull Requests
-                    <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${activeMainTab === "prs" ? "bg-cyan-500/20 text-cyan-400" : "bg-white/10 text-zinc-400"
-                      }`}>
+                    <span
+                      className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
+                        activeMainTab === "prs"
+                          ? "bg-cyan-500/20 text-cyan-400"
+                          : "bg-white/10 text-zinc-400"
+                      }`}
+                    >
                       {stats.totalPRs}
                     </span>
                     {activeMainTab === "prs" && (
@@ -1172,14 +1261,20 @@ export default function AnalyticsPage() {
                   </button>
                   <button
                     onClick={() => setActiveMainTab("issues")}
-                    className={`flex-1 md:flex-none px-6 py-2.5 rounded-lg text-sm font-bold transition-all duration-300 relative ${activeMainTab === "issues"
-                      ? "text-white bg-white/10 shadow-lg"
-                      : "text-zinc-500 hover:text-white hover:bg-white/5"
-                      }`}
+                    className={`flex-1 md:flex-none px-6 py-2.5 rounded-lg text-sm font-bold transition-all duration-300 relative ${
+                      activeMainTab === "issues"
+                        ? "text-white bg-white/10 shadow-lg"
+                        : "text-zinc-500 hover:text-white hover:bg-white/5"
+                    }`}
                   >
                     Issues
-                    <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${activeMainTab === "issues" ? "bg-cyan-500/20 text-cyan-400" : "bg-white/10 text-zinc-400"
-                      }`}>
+                    <span
+                      className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
+                        activeMainTab === "issues"
+                          ? "bg-cyan-500/20 text-cyan-400"
+                          : "bg-white/10 text-zinc-400"
+                      }`}
+                    >
                       {stats.uniqueTotalIssues}
                     </span>
                     {activeMainTab === "issues" && (
@@ -1192,7 +1287,9 @@ export default function AnalyticsPage() {
                 </div>
 
                 <div className="flex items-center gap-3 w-full md:w-auto">
-                  <div className={`relative group flex-1 md:w-64 transition-all duration-300 ${isSearchOpen ? "w-full" : ""}`}>
+                  <div
+                    className={`relative group flex-1 md:w-64 transition-all duration-300 ${isSearchOpen ? "w-full" : ""}`}
+                  >
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 group-focus-within:text-cyan-400 transition-colors" />
                     <input
                       type="text"
@@ -1215,16 +1312,19 @@ export default function AnalyticsPage() {
                       <button
                         key={tab}
                         onClick={() => setActivePRTab(tab)}
-                        className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide border transition-all duration-300 ${activePRTab === tab
-                          ? "bg-white/10 border-white/20 text-white shadow-lg"
-                          : "bg-transparent border-transparent text-zinc-500 hover:bg-white/5 hover:text-zinc-300"
-                          }`}
+                        className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide border transition-all duration-300 ${
+                          activePRTab === tab
+                            ? "bg-white/10 border-white/20 text-white shadow-lg"
+                            : "bg-transparent border-transparent text-zinc-500 hover:bg-white/5 hover:text-zinc-300"
+                        }`}
                       >
-                        {tab} ({
-                          tab === "open" ? filteredCounts.openPRs :
-                            tab === "merged" ? filteredCounts.mergedPRs :
-                              filteredCounts.closedPRs
-                        })
+                        {tab} (
+                        {tab === "open"
+                          ? filteredCounts.openPRs
+                          : tab === "merged"
+                            ? filteredCounts.mergedPRs
+                            : filteredCounts.closedPRs}
+                        )
                       </button>
                     ))}
                   </>
@@ -1234,16 +1334,19 @@ export default function AnalyticsPage() {
                       <button
                         key={tab}
                         onClick={() => setActiveIssueTab(tab)}
-                        className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide border transition-all duration-300 ${activeIssueTab === tab
-                          ? "bg-white/10 border-white/20 text-white shadow-lg"
-                          : "bg-transparent border-transparent text-zinc-500 hover:bg-white/5 hover:text-zinc-300"
-                          }`}
+                        className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide border transition-all duration-300 ${
+                          activeIssueTab === tab
+                            ? "bg-white/10 border-white/20 text-white shadow-lg"
+                            : "bg-transparent border-transparent text-zinc-500 hover:bg-white/5 hover:text-zinc-300"
+                        }`}
                       >
-                        {tab} ({
-                          tab === "open" ? filteredCounts.openIssues :
-                            tab === "assigned" ? filteredCounts.assignedIssues :
-                              filteredCounts.closedIssues
-                        })
+                        {tab} (
+                        {tab === "open"
+                          ? filteredCounts.openIssues
+                          : tab === "assigned"
+                            ? filteredCounts.assignedIssues
+                            : filteredCounts.closedIssues}
+                        )
                       </button>
                     ))}
                   </>
@@ -1260,26 +1363,26 @@ export default function AnalyticsPage() {
                 >
                   {activeMainTab === "prs"
                     ? renderProgramPRs(
-                      activePRTab === "open"
-                        ? programAnalytics.pr.open
-                        : activePRTab === "merged"
-                          ? programAnalytics.pr.merged
-                          : programAnalytics.pr.closed,
-                      activePRTab
-                    )
+                        activePRTab === "open"
+                          ? programAnalytics.pr.open
+                          : activePRTab === "merged"
+                            ? programAnalytics.pr.merged
+                            : programAnalytics.pr.closed,
+                        activePRTab
+                      )
                     : renderProgramIssues(
-                      activeIssueTab === "open"
-                        ? programAnalytics.issues.open
-                        : activeIssueTab === "assigned"
-                          ? programAnalytics.issues.assignedOpen
-                          : programAnalytics.issues.closed,
-                      activeIssueTab === "assigned" ? "assignedOpen" : activeIssueTab
-                    )}
+                        activeIssueTab === "open"
+                          ? programAnalytics.issues.open
+                          : activeIssueTab === "assigned"
+                            ? programAnalytics.issues.assignedOpen
+                            : programAnalytics.issues.closed,
+                        activeIssueTab === "assigned"
+                          ? "assignedOpen"
+                          : activeIssueTab
+                      )}
                 </motion.div>
               </div>
             </motion.div>
-
-
           </motion.div>
         )}
       </div>

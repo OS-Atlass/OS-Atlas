@@ -19,7 +19,12 @@ export type MobileFilterDrawerProps = FilterSidebarProps & {
 }
 
 export default function MobileFilterDrawer(props: MobileFilterDrawerProps) {
-  const { activeFilterCount, open: controlledOpen, onOpenChange: controlledOnOpenChange, ...filterProps } = props
+  const {
+    activeFilterCount,
+    open: controlledOpen,
+    onOpenChange: controlledOnOpenChange,
+    ...filterProps
+  } = props
   const [internalOpen, setInternalOpen] = useState(false)
 
   const isControlled = controlledOpen !== undefined
