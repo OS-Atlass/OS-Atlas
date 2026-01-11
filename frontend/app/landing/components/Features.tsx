@@ -365,79 +365,79 @@ export const Features = () => {
                         GSoC: [
                           {
                             name: "TensorFlow",
-                            logo: "https://upload.wikimedia.org/wikipedia/commons/2/2d/Tensorflow_logo.svg",
+                            logo: "/images/GSoC_Tensorflow_logo.svg",
                           },
                           {
                             name: "React",
-                            logo: "https://upload.wikimedia.org/wikipedia/commons/a/a7/React-icon.svg",
+                            logo: "/images/GSoC_React.svg",
                           },
                           {
                             name: "Python",
-                            logo: "https://upload.wikimedia.org/wikipedia/commons/c/c3/Python-logo-notext.svg",
+                            logo: "/images/GSoC_Python.svg",
                           },
                           {
                             name: "Chromium",
-                            logo: "https://upload.wikimedia.org/wikipedia/commons/2/28/Chromium_Logo.svg",
+                            logo: "/images/GSoC_Chromium.svg",
                           },
                           {
                             name: "Blender",
-                            logo: "https://upload.wikimedia.org/wikipedia/commons/0/0c/Blender_logo_no_text.svg",
+                            logo: "/images/GSoC_Blender.svg",
                           },
                           {
                             name: "Electron",
-                            logo: "https://upload.wikimedia.org/wikipedia/commons/9/91/Electron_Software_Framework_Logo.svg",
+                            logo: "/images/GSoC_Electron.svg",
                           },
                         ],
                         LFX: [
                           {
                             name: "Linux",
-                            logo: "https://upload.wikimedia.org/wikipedia/commons/3/35/Tux.svg",
+                            logo: "/images/LFX_Linux.svg",
                           },
                           {
                             name: "Kubernetes",
-                            logo: "https://upload.wikimedia.org/wikipedia/commons/3/39/Kubernetes_logo_without_workmark.svg",
+                            logo: "/images/LFX_Kubernetes.svg",
                           },
                           {
                             name: "Hyperledger",
-                            logo: "https://products.containerize.com/blockchain-platforms/hyperledger-fabric/menu_image.png",
+                            logo: "/images/LFX_Hyperledger.png",
                           },
                           {
                             name: "CNCF",
-                            logo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSTAH72vcg--P_4d7merteZ_c80JyGbn0XlFg&s",
+                            logo: "/images/LFX_CNCF.png",
                           },
                           {
                             name: "Prometheus",
-                            logo: "https://upload.wikimedia.org/wikipedia/commons/3/38/Prometheus_software_logo.svg",
+                            logo: "/images/LFX_Prometheus.svg",
                           },
                           {
                             name: "GraphQL",
-                            logo: "https://upload.wikimedia.org/wikipedia/commons/1/17/GraphQL_Logo.svg",
+                            logo: "/images/LFX_GraphQL.svg",
                           },
                         ],
                         SoB: [
                           {
                             name: "BDK",
-                            logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767729600000/d0JAKbVCS5y-6lNGYXIRQA/mvUmLa8AGx8D7hLV-khkzSfe8krRTW1eXVu99lrNpNoK8Hiq9WgzOihx6FKPReqPwGjGfQQPxPc5B9cXTxTEiEuCWfPaqlbj4vt4zBuEIrTek-JcYK0EsNxZK7zYzPW2rcSWoBb832gkWI7Kcbze5g/mpZi-lmc2WtRfJVFpkWmNBZc8iZHxA8aLdTKeB8qcVg",
+                            logo: "/images/SoB_BDK.png",
                           },
                           {
                             name: "Bitcoin Core",
-                            logo: "https://upload.wikimedia.org/wikipedia/commons/4/46/Bitcoin.svg",
+                            logo: "/images/SoB_BitcoinCore.png",
                           },
                           {
                             name: "Ark",
-                            logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767715200000/Bvv4QgA6Z4qrP6CBtxso2g/J0yabdTIlSlcXuiJ61zJulVKFwtE-Efeou7Bcxk8-2SX3cul1xBnIxL-cMwakVS2acqvkH1SYG1AR2OknLqhPkVHmk05jeHVeiOMdYbxwRrA73Ea9ZCC4gFfyuA0gbqyI1vvTTclkNuWdcWbRXz_kg/HTQc_QSoqQDw3O-R4H3kyh23tWj5fDn5zCLKJsLExwo",
+                            logo: "/images/SoB_Ark.png",
                           },
                           {
                             name: "Angor",
-                            logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767715200000/BYQCASkBMG1einNPUUhjAw/JaUkkN5E_vq4Ef3tJasgLgkLyROA_63_gfYYPQVdrRRCLhmLoBkO6qm1nCk6YR8pb0YtTGYPqkNS28dDFJJ7aRbc0t6Za48jtSf9fAXQjcoeVe31U-7Qh34YEqMpUQUE9wc9MknqNaD8ouslnUB1zw/ZkFh-hgTRtcpTt5hdaRP78boTiHcaMRkw1lalPNDBJk",
+                            logo: "/images/SoB_Angor.png",
                           },
                           {
                             name: "Alby",
-                            logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767715200000/gLdmbMfXd2RkRAbL36-Bhw/PJqIK-xs0qWG17J77decedZHG9lCG5WINSeZQwIYK_6Mk277HiTRTGPczwUSg1F6N5ry5RsMJzJTP7hjp1fIVqLT39AqQl9LMJUev_DSU0C50DMWytkV9Mp4S7ilDRcj6-YI4sqVpVr21kYVnDGeKZ6HrO20K-h7hsEq-hiWFdNltvC3X8TadPJ_Fx0h91zR/AC9729KHDsb_bP_CW1nYO0zZO326fYL6QjSa1N0MFtE",
+                            logo: "/images/SoB_Alby.png",
                           },
                           {
                             name: "Breez",
-                            logo: "https://v5.airtableusercontent.com/v3/u/49/49/1767715200000/nTXNMgGqvfWMJx_4ld_TIw/HmluGIfqJup4JoXNs_OV1ldrNbyiHNEepzLQvYdar2hKcHCwpPJ-bMr__sNRBekyJsBqsNOM-MJ43jB73BJ7vvn7QGQ9sblQ6utgtEKC9xpRtnRWNUB9CD7StPBIynnfQK-zJTkIIcy3IhLf4rTVgg/zUZOgAaLpqJAiI1HrGvIQE5uHqZgDPcF3v6f1CApRf4",
+                            logo: "/images/SoB_breez.png",
                           },
                         ],
                         ESoC: [
