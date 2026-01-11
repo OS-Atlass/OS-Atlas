@@ -120,7 +120,6 @@ export const Features = () => {
                     "Deep insights into your coding activity and impact over time.",
                   icon: <BarChart3 className="w-5 h-5 text-blue-400" />,
                   borderColor: "hover:border-blue-500/30",
-                  image: "/images/AnalysticsDash.png",
                 },
                 {
                   id: 2,
@@ -161,7 +160,7 @@ export const Features = () => {
               ].map((feature) => (
                 <div
                   key={feature.id}
-                  className={`min-w-[85vw] md:min-w-[400px] bg-neutral-900/50 rounded-3xl border border-white/10 p-8 flex flex-col justify-between snap-center group/card transition-colors duration-300 ${feature.borderColor}`}
+                  className={`min-w-[85vw] md:min-w-[400px] bg-neutral-900/50 rounded-3xl border border-white/10 p-8 flex flex-col snap-center group/card transition-colors duration-300 ${feature.borderColor}`}
                 >
                   <div className="flex items-center justify-between mb-8">
                     <div className="flex items-center gap-3">
@@ -176,20 +175,6 @@ export const Features = () => {
                       <ArrowRight className="w-4 h-4 -rotate-45 group-hover/card:rotate-0 transition-transform duration-300" />
                     </div>
                   </div>
-
-                  {/* Image Placeholder or Actual Image */}
-                  {feature.image ? (
-                    <div className="relative w-full h-32 mb-8 rounded-lg overflow-hidden group-hover/card:shadow-lg transition-all duration-300">
-                      <Image
-                        src={feature.image}
-                        alt={feature.title}
-                        fill
-                        className="object-cover opacity-80 group-hover/card:opacity-100 transition-opacity duration-300"
-                      />
-                    </div>
-                  ) : (
-                    <div className="w-full h-32 bg-gradient-to-br from-white/5 to-white/0 rounded-lg mb-8" />
-                  )}
 
                   <div>
                     <h4 className="text-3xl font-bold text-white mb-6 leading-tight">
