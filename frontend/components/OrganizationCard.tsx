@@ -11,6 +11,7 @@ import { useAuth } from "@/contexts/AuthContext"
 interface OrganizationCardProps {
   organization: Organization
   onCompareToggle?: (orgId: string, checked: boolean) => void
+  onOrgClick?: (slug: string) => void
   isSelected?: boolean
   showWishlist?: boolean
   priority?: boolean // For above-the-fold images
@@ -38,6 +39,7 @@ const limitCategoryWords = (text: string, maxWords: number = 2): string => {
 const OrganizationCard = memo(function OrganizationCard({
   organization,
   onCompareToggle,
+  onOrgClick,
   isSelected = false,
   showWishlist = true,
   priority = false,
@@ -59,12 +61,20 @@ const OrganizationCard = memo(function OrganizationCard({
   const handleCompareClick = (e: React.MouseEvent) => {
     e.stopPropagation()
     e.preventDefault()
-    if (!isAuthenticated) {
-      // Redirect to login page
+    const token =
+      typeof window !== "undefined" ? localStorage.getItem("auth_token") : null
+    if (!isAuthenticated && !token) {
       router.push("/login")
       return
     }
     onCompareToggle?.(organization.slug, !isSelected)
+  }
+
+  const handleMainClick = (e: React.MouseEvent) => {
+    if (onOrgClick) {
+      e.preventDefault()
+      onOrgClick(organization.slug)
+    }
   }
 
   return (
@@ -105,6 +115,7 @@ const OrganizationCard = memo(function OrganizationCard({
 
         <a
           href={getOrganizationHref(organization.slug)}
+          onClick={handleMainClick}
           className="flex-1 flex flex-col relative z-10"
         >
           {/* Header Section */}

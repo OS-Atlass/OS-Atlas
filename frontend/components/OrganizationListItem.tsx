@@ -14,6 +14,7 @@ import { getTechnologyLogo } from "@/lib/technologyLogos"
 interface OrganizationListItemProps {
   organization: Organization
   onCompareToggle?: (orgId: string, checked: boolean) => void
+  onOrgClick?: (slug: string) => void
   isSelected?: boolean
   showWishlist?: boolean
   initialWishlistState?: boolean
@@ -34,6 +35,7 @@ const limitCategoryWords = (text: string, maxWords: number = 2): string => {
 const OrganizationListItem = memo(function OrganizationListItem({
   organization,
   onCompareToggle,
+  onOrgClick,
   isSelected = false,
   showWishlist = true,
   initialWishlistState,
@@ -54,11 +56,20 @@ const OrganizationListItem = memo(function OrganizationListItem({
   const handleCompareClick = (e: React.MouseEvent) => {
     e.stopPropagation()
     e.preventDefault()
-    if (!isAuthenticated) {
+    const token =
+      typeof window !== "undefined" ? localStorage.getItem("auth_token") : null
+    if (!isAuthenticated && !token) {
       router.push("/login")
       return
     }
     onCompareToggle?.(organization.slug, !isSelected)
+  }
+
+  const handleMainClick = (e: React.MouseEvent) => {
+    if (onOrgClick) {
+      e.preventDefault()
+      onOrgClick(organization.slug)
+    }
   }
 
   return (
@@ -73,6 +84,7 @@ const OrganizationListItem = memo(function OrganizationListItem({
 
         <a
           href={getOrganizationHref(organization.slug)}
+          onClick={handleMainClick}
           className="flex-1 flex items-center gap-6 relative z-10 min-w-0"
         >
           {/* Logo */}

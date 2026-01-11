@@ -31,7 +31,8 @@ import SuggestEditButton from "@/components/SuggestEditButton"
 import WishlistButton from "@/components/WishlistButton"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { useSidebar } from "@/components/ui/sidebar"
+import { Navbar } from "../../components/Navbar"
+import { Footer } from "../../components/Footer"
 
 // Helper function to extract GitHub URL
 function extractGitHubUrl(url: string): string | null {
@@ -376,8 +377,6 @@ export default function OrganizationDetailPage() {
   const params = useParams()
   const router = useRouter()
   const slug = params.slug as string
-  const { state } = useSidebar()
-  const isSidebarOpen = state === "expanded"
 
   const [organization, setOrganization] = useState<Organization | null>(null)
   const [relatedOrgs, setRelatedOrgs] = useState<Organization[]>([])
@@ -533,257 +532,259 @@ export default function OrganizationDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-black relative overflow-hidden selection:bg-cyan-500/30">
+    <div className="min-h-screen bg-black relative selection:bg-cyan-500/30 font-sans">
       {/* Background Elements */}
-      <div className="absolute inset-0 z-0 pointer-events-none fixed">
+      <div className="fixed inset-0 z-0 pointer-events-none">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]" />
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-cyan-500/10 blur-[120px] rounded-full opacity-50" />
         <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-purple-500/5 blur-[100px] rounded-full opacity-30" />
       </div>
 
-      <div className="relative z-10 w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Block 1: Organization Info (Top Left) */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="lg:col-span-2 relative p-6 rounded-3xl border border-zinc-800 bg-black/40 backdrop-blur-xl overflow-hidden flex flex-col justify-between"
-          >
-            <div className="absolute top-0 right-0 p-6 flex gap-3">
-              <WishlistButton
-                organizationId={organization._id}
-                organizationName={organization.name}
-              />
-              <SuggestEditButton organization={organization} />
-            </div>
+      {/* Content */}
+      <div className="relative z-10 flex flex-col min-h-screen">
+        <Navbar />
 
-            <div className="flex flex-col sm:flex-row gap-6 items-start">
-              <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border border-zinc-800 p-3 flex items-center justify-center shrink-0 shadow-2xl">
-                <OrganizationLogo
-                  url={organization.image_url}
-                  name={organization.name}
-                  size="lg"
+        <main className="flex-1 w-full px-4 md:px-6 lg:px-8 xl:px-12 pt-32 pb-20">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Block 1: Organization Info (Top Left) */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="lg:col-span-2 relative p-6 rounded-3xl border border-zinc-800 bg-black/40 backdrop-blur-xl overflow-hidden flex flex-col justify-between"
+            >
+              <div className="absolute top-0 right-0 p-6 flex gap-3">
+                <WishlistButton
+                  organizationId={organization._id}
+                  organizationName={organization.name}
                 />
+                <SuggestEditButton organization={organization} />
               </div>
 
-              <div className="flex-1 pt-1">
-                <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight mb-3 leading-tight">
-                  {organization.name}
-                </h1>
-                <p className="text-base text-zinc-400 leading-relaxed max-w-2xl mb-5">
-                  {organization.description}
-                </p>
+              <div className="flex flex-col sm:flex-row gap-6 items-start">
+                <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border border-zinc-800 p-3 flex items-center justify-center shrink-0 shadow-2xl">
+                  <OrganizationLogo
+                    url={organization.image_url}
+                    name={organization.name}
+                    size="lg"
+                  />
+                </div>
 
-                <div className="flex flex-wrap gap-3">
-                  <a
-                    href={organization.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 text-black font-bold hover:bg-cyan-400 transition-all hover:shadow-[0_0_20px_rgba(6,182,212,0.4)] text-sm"
-                  >
-                    Visit Website
-                    <ExternalLink className="w-4 h-4" />
-                  </a>
-                  {githubUrl && (
+                <div className="flex-1 pt-1">
+                  <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight mb-3 leading-tight">
+                    {organization.name}
+                  </h1>
+                  <p className="text-base text-zinc-400 leading-relaxed max-w-2xl mb-5">
+                    {organization.description}
+                  </p>
+
+                  <div className="flex flex-wrap gap-3">
                     <a
-                      href={githubUrl}
+                      href={organization.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-900 text-white font-bold border border-zinc-800 hover:bg-zinc-800 transition-all text-sm"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 text-black font-bold hover:bg-cyan-400 transition-all hover:shadow-[0_0_20px_rgba(6,182,212,0.4)] text-sm"
                     >
-                      <Github className="w-4 h-4" />
-                      GitHub
+                      Visit Website
+                      <ExternalLink className="w-4 h-4" />
                     </a>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Tags */}
-            <div className="mt-6 flex flex-wrap gap-2">
-              <span className="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
-                {organization.category}
-              </span>
-              {organization.topics.map((topic, i) => (
-                <span
-                  key={i}
-                  className="px-2.5 py-1 rounded-lg bg-zinc-900/50 border border-zinc-800/50 text-[10px] font-medium text-zinc-500"
-                >
-                  {topic}
-                </span>
-              ))}
-            </div>
-          </motion.div>
-
-          {/* Block 2: Overview Stats (Top Right) */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.1 }}
-            className="lg:col-span-1 p-5 rounded-3xl border border-zinc-800 bg-black/40 backdrop-blur-xl space-y-5 flex flex-col"
-          >
-            <h3 className="text-lg font-bold text-white">Overview</h3>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 rounded-2xl bg-zinc-900/50 border border-zinc-800">
-                <div className="text-xl font-black text-white mb-1">
-                  {allYears.length}
-                </div>
-                <div className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">
-                  Years Active
-                </div>
-              </div>
-              <div className="p-3 rounded-2xl bg-zinc-900/50 border border-zinc-800">
-                <div className="text-xl font-black text-cyan-400 mb-1">
-                  {displayedProjects.length}
-                </div>
-                <div className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">
-                  Total Projects
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-3 pt-3 border-t border-zinc-800 flex-1">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-zinc-400 text-xs">Programs</span>
-                <div className="flex gap-1.5">
-                  {[
-                    ...new Set(
-                      organization.participation.map((p) => p.program)
-                    ),
-                  ].map((prog) => (
-                    <span
-                      key={prog}
-                      className="px-1.5 py-0.5 rounded bg-zinc-800 text-[10px] font-bold text-white"
-                    >
-                      {prog}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {organization.technologies &&
-                organization.technologies.length > 0 && (
-                  <div className="space-y-2">
-                    <span className="text-xs text-zinc-400">Technologies</span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {organization.technologies.map((tech) => (
-                        <span
-                          key={tech}
-                          className="px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-[10px] text-zinc-300"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
+                    {githubUrl && (
+                      <a
+                        href={githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-900 text-white font-bold border border-zinc-800 hover:bg-zinc-800 transition-all text-sm"
+                      >
+                        <Github className="w-4 h-4" />
+                        GitHub
+                      </a>
+                    )}
                   </div>
-                )}
-            </div>
-          </motion.div>
+                </div>
+              </div>
 
-          {/* Block 3: Projects Chart (Middle Left) */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="lg:col-span-2 p-6 rounded-3xl border border-zinc-800 bg-black/40 backdrop-blur-xl"
-          >
-            <ProjectsChart organization={organization} />
-          </motion.div>
-
-          {/* Block 4: Similar Organizations (Middle Right) */}
-          {relatedOrgs.length > 0 ? (
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.3 }}
-              className="lg:col-span-1 p-5 rounded-3xl border border-zinc-800 bg-black/40 backdrop-blur-xl flex flex-col"
-            >
-              <h3 className="text-lg font-bold text-white mb-3">
-                Similar Organizations
-              </h3>
-              <div className="space-y-3 flex-1 overflow-y-auto max-h-[300px] scrollbar-hide">
-                {relatedOrgs.map((org) => (
-                  <Link
-                    key={org.slug}
-                    href={`/dashboard/organizations/${org.slug}`}
-                    className="flex items-center gap-3 p-2 rounded-xl hover:bg-zinc-900/50 transition-colors group"
+              {/* Tags */}
+              <div className="mt-6 flex flex-wrap gap-2">
+                <span className="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
+                  {organization.category}
+                </span>
+                {organization.topics.map((topic, i) => (
+                  <span
+                    key={i}
+                    className="px-2.5 py-1 rounded-lg bg-zinc-900/50 border border-zinc-800/50 text-[10px] font-medium text-zinc-500"
                   >
-                    <div className="relative w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0">
-                      <OrganizationLogo
-                        url={org.image_url}
-                        name={org.name}
-                        size="sm"
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <h4 className="text-sm font-bold text-white truncate group-hover:text-cyan-400 transition-colors">
-                        {org.name}
-                      </h4>
-                      <p className="text-[10px] text-zinc-500 truncate">
-                        {org.category}
-                      </p>
-                    </div>
-                  </Link>
+                    {topic}
+                  </span>
                 ))}
               </div>
             </motion.div>
-          ) : (
-            <div className="lg:col-span-1" />
-          )}
 
-          {/* Block 5: Projects Grid (Bottom Full Width) */}
-          <div className="lg:col-span-3 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-white">Projects</h2>
-              <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-                <button
-                  onClick={() => setSelectedYear(null)}
-                  className={cn(
-                    "px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap",
-                    selectedYear === null
-                      ? "bg-white text-black"
-                      : "bg-zinc-900 text-zinc-400 hover:text-white"
+            {/* Block 2: Overview Stats (Top Right) */}
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.1 }}
+              className="lg:col-span-1 p-5 rounded-3xl border border-zinc-800 bg-black/40 backdrop-blur-xl space-y-5 flex flex-col"
+            >
+              <h3 className="text-lg font-bold text-white">Overview</h3>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-3 rounded-2xl bg-zinc-900/50 border border-zinc-800">
+                  <div className="text-xl font-black text-white mb-1">
+                    {allYears.length}
+                  </div>
+                  <div className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">
+                    Years Active
+                  </div>
+                </div>
+                <div className="p-3 rounded-2xl bg-zinc-900/50 border border-zinc-800">
+                  <div className="text-xl font-black text-cyan-400 mb-1">
+                    {displayedProjects.length}
+                  </div>
+                  <div className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">
+                    Total Projects
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3 pt-3 border-t border-zinc-800 flex-1">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-zinc-400 text-xs">Programs</span>
+                  <div className="flex gap-1.5">
+                    {[
+                      ...new Set(
+                        organization.participation.map((p) => p.program)
+                      ),
+                    ].map((prog) => (
+                      <span
+                        key={prog}
+                        className="px-1.5 py-0.5 rounded bg-zinc-800 text-[10px] font-bold text-white"
+                      >
+                        {prog}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {organization.technologies &&
+                  organization.technologies.length > 0 && (
+                    <div className="space-y-2">
+                      <span className="text-xs text-zinc-400">
+                        Technologies
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {organization.technologies.map((tech) => (
+                          <span
+                            key={tech}
+                            className="px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-[10px] text-zinc-300"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
                   )}
-                >
-                  All Years
-                </button>
-                {allYears.map((year) => (
+              </div>
+            </motion.div>
+
+            {/* Block 3: Projects Chart (Middle Left) */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="lg:col-span-2 p-6 rounded-3xl border border-zinc-800 bg-black/40 backdrop-blur-xl"
+            >
+              <ProjectsChart organization={organization} />
+            </motion.div>
+
+            {/* Block 4: Similar Organizations (Middle Right) */}
+            {relatedOrgs.length > 0 ? (
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.3 }}
+                className="lg:col-span-1 p-5 rounded-3xl border border-zinc-800 bg-black/40 backdrop-blur-xl flex flex-col"
+              >
+                <h3 className="text-lg font-bold text-white mb-3">
+                  Similar Organizations
+                </h3>
+                <div className="space-y-3 flex-1 overflow-y-auto max-h-[300px] scrollbar-hide">
+                  {relatedOrgs.map((org) => (
+                    <Link
+                      key={org.slug}
+                      href={`/dashboard/organizations/${org.slug}`}
+                      className="flex items-center gap-3 p-2 rounded-xl hover:bg-zinc-900/50 transition-colors group"
+                    >
+                      <div className="relative w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0">
+                        <OrganizationLogo
+                          url={org.image_url}
+                          name={org.name}
+                          size="sm"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="text-sm font-bold text-white truncate group-hover:text-cyan-400 transition-colors">
+                          {org.name}
+                        </h4>
+                        <p className="text-[10px] text-zinc-500 truncate">
+                          {org.category}
+                        </p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </motion.div>
+            ) : (
+              <div className="lg:col-span-1" />
+            )}
+
+            {/* Block 5: Projects Grid (Bottom Full Width) */}
+            <div className="lg:col-span-3 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-bold text-white">Projects</h2>
+                <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
                   <button
-                    key={year}
-                    onClick={() => setSelectedYear(year)}
+                    onClick={() => setSelectedYear(null)}
                     className={cn(
                       "px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap",
-                      selectedYear === year
+                      selectedYear === null
                         ? "bg-white text-black"
                         : "bg-zinc-900 text-zinc-400 hover:text-white"
                     )}
                   >
-                    {year}
+                    All Years
                   </button>
+                  {allYears.map((year) => (
+                    <button
+                      key={year}
+                      onClick={() => setSelectedYear(year)}
+                      className={cn(
+                        "px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap",
+                        selectedYear === year
+                          ? "bg-white text-black"
+                          : "bg-zinc-900 text-zinc-400 hover:text-white"
+                      )}
+                    >
+                      {year}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                {displayedProjects.map((item, index) => (
+                  <ProjectCard
+                    key={`${item.project.title}-${index}`}
+                    project={item.project}
+                    program={item.program}
+                    organization={organization}
+                  />
                 ))}
               </div>
             </div>
-
-            <div
-              className={cn(
-                "grid grid-cols-1 gap-4 transition-all duration-300 ease-in-out",
-                isSidebarOpen
-                  ? "md:grid-cols-2 lg:grid-cols-3"
-                  : "md:grid-cols-2 lg:grid-cols-4"
-              )}
-            >
-              {displayedProjects.map((item, index) => (
-                <ProjectCard
-                  key={`${item.project.title}-${index}`}
-                  project={item.project}
-                  program={item.program}
-                  organization={organization}
-                />
-              ))}
-            </div>
           </div>
-        </div>
+        </main>
+
+        <Footer />
       </div>
     </div>
   )
