@@ -51,8 +51,8 @@ const OrganizationGrid = memo(function OrganizationGrid({
   // Show 3 columns when sidebar is expanded, 4 when collapsed
   // Show 3 columns when sidebar is expanded, 4 when collapsed
   const gridCols = sidebarCollapsed
-    ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5"
-    : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
+    ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-4"
+    : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
 
   return (
     <div className={`grid ${gridCols} gap-3 sm:gap-4`}>

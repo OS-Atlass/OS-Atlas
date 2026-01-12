@@ -25,6 +25,7 @@ import {
   Zap,
 } from "lucide-react"
 import { logger } from "@/lib/logger"
+import { motion } from "framer-motion"
 
 interface DashboardStats {
   wishlistCount: number
@@ -81,8 +82,6 @@ export default function DashboardPage() {
       }
 
       // If no cache, don't show loading - fetch in background
-      // This prevents the loading spinner and shows UI immediately
-
       const freshStats = await fetchDashboardStats(token)
       setStats(freshStats)
     } catch (error) {
@@ -115,16 +114,13 @@ export default function DashboardPage() {
       // Minimal prefetching - let AuthContext handle the rest
       const token = localStorage.getItem("auth_token")
       if (token && !cachedStats) {
-        // Only prefetch if we don't have cached data
-        // Use requestIdleCallback for truly non-blocking prefetch
         if ("requestIdleCallback" in window) {
           requestIdleCallback(
             () => {
-              // Only prefetch the most critical data
               backgroundPrefetchStatistics()
               backgroundPrefetchOrganizations()
             },
-            { timeout: 5000 } // Longer timeout to avoid blocking
+            { timeout: 5000 }
           )
         }
       }
@@ -139,365 +135,252 @@ export default function DashboardPage() {
       href: "/dashboard/organizations",
       icon: Building2,
       description: "Explore and discover organizations",
-      gradientClass:
-        "bg-gradient-to-br from-blue-500/[0.15] via-black to-black",
-      borderClass: "hover:border-blue-500/30",
-      shadowClass: "hover:shadow-blue-500/10",
-      iconBgClass: "bg-blue-500/5 group-hover:bg-blue-500/10",
-      iconBorderClass: "border-white/5 group-hover:border-blue-500/20",
-      iconColorClass: "text-zinc-400 group-hover:text-blue-400",
-      arrowColorClass: "text-zinc-700 group-hover:text-blue-400/50",
-      glowClass: "from-blue-500/[0.1]",
+      color: "blue",
     },
     {
       name: "Programs",
       href: "/dashboard/programs",
       icon: GitCompare,
       description: "Compare different programs",
-      gradientClass:
-        "bg-gradient-to-br from-purple-500/[0.15] via-black to-black",
-      borderClass: "hover:border-purple-500/30",
-      shadowClass: "hover:shadow-purple-500/10",
-      iconBgClass: "bg-purple-500/5 group-hover:bg-purple-500/10",
-      iconBorderClass: "border-white/5 group-hover:border-purple-500/20",
-      iconColorClass: "text-zinc-400 group-hover:text-purple-400",
-      arrowColorClass: "text-zinc-700 group-hover:text-purple-400/50",
-      glowClass: "from-purple-500/[0.1]",
+      color: "purple",
     },
     {
       name: "Timeline",
       href: "/dashboard/timeline",
       icon: Calendar,
       description: "View program timelines",
-      gradientClass:
-        "bg-gradient-to-br from-green-500/[0.15] via-black to-black",
-      borderClass: "hover:border-green-500/30",
-      shadowClass: "hover:shadow-green-500/10",
-      iconBgClass: "bg-green-500/5 group-hover:bg-green-500/10",
-      iconBorderClass: "border-white/5 group-hover:border-green-500/20",
-      iconColorClass: "text-zinc-400 group-hover:text-green-400",
-      arrowColorClass: "text-zinc-700 group-hover:text-green-400/50",
-      glowClass: "from-green-500/[0.1]",
+      color: "green",
     },
     {
       name: "Analytics",
       href: "/dashboard/analytics",
       icon: TrendingUp,
       description: "View your analytics",
-      gradientClass:
-        "bg-gradient-to-br from-orange-500/[0.15] via-black to-black",
-      borderClass: "hover:border-orange-500/30",
-      shadowClass: "hover:shadow-orange-500/10",
-      iconBgClass: "bg-orange-500/5 group-hover:bg-orange-500/10",
-      iconBorderClass: "border-white/5 group-hover:border-orange-500/20",
-      iconColorClass: "text-zinc-400 group-hover:text-orange-400",
-      arrowColorClass: "text-zinc-700 group-hover:text-orange-400/50",
-      glowClass: "from-orange-500/[0.1]",
+      color: "orange",
     },
     {
       name: "Wishlist",
       href: "/dashboard/wishlist",
       icon: Heart,
       description: "Manage your saved organizations",
-      gradientClass:
-        "bg-gradient-to-br from-pink-500/[0.15] via-black to-black",
-      borderClass: "hover:border-pink-500/30",
-      shadowClass: "hover:shadow-pink-500/10",
-      iconBgClass: "bg-pink-500/5 group-hover:bg-pink-500/10",
-      iconBorderClass: "border-white/5 group-hover:border-pink-500/20",
-      iconColorClass: "text-zinc-400 group-hover:text-pink-400",
-      arrowColorClass: "text-zinc-700 group-hover:text-pink-400/50",
-      glowClass: "from-pink-500/[0.1]",
+      color: "pink",
     },
     {
       name: "Showcase",
       href: "/dashboard/showcase",
       icon: Award,
       description: "Browse showcase projects",
-      gradientClass:
-        "bg-gradient-to-br from-yellow-500/[0.15] via-black to-black",
-      borderClass: "hover:border-yellow-500/30",
-      shadowClass: "hover:shadow-yellow-500/10",
-      iconBgClass: "bg-yellow-500/5 group-hover:bg-yellow-500/10",
-      iconBorderClass: "border-white/5 group-hover:border-yellow-500/20",
-      iconColorClass: "text-zinc-400 group-hover:text-yellow-400",
-      arrowColorClass: "text-zinc-700 group-hover:text-yellow-400/50",
-      glowClass: "from-yellow-500/[0.1]",
+      color: "yellow",
     },
     {
       name: "Mentors",
       href: "/dashboard/mentors",
       icon: Users,
       description: "Find and book mentoring sessions",
-      gradientClass:
-        "bg-gradient-to-br from-indigo-500/[0.15] via-black to-black",
-      borderClass: "hover:border-indigo-500/30",
-      shadowClass: "hover:shadow-indigo-500/10",
-      iconBgClass: "bg-indigo-500/5 group-hover:bg-indigo-500/10",
-      iconBorderClass: "border-white/5 group-hover:border-indigo-500/20",
-      iconColorClass: "text-zinc-400 group-hover:text-indigo-400",
-      arrowColorClass: "text-zinc-700 group-hover:text-indigo-400/50",
-      glowClass: "from-indigo-500/[0.1]",
+      color: "indigo",
     },
   ]
 
   return (
-    <>
-      {/* Main Content */}
-      {!authLoading && !isAuthenticated ? (
-        <div className="flex items-center justify-center min-h-[calc(100vh-120px)]">
-          <div className="text-center max-w-md w-full">
-            <div className="text-6xl mb-6">🔒</div>
-            <h2 className="text-3xl font-bold text-white mb-4">
-              Please log in to access your dashboard
-            </h2>
-            <p className="text-white/70 mb-8 text-base">
-              Sign in to view your personalized dashboard and manage your open
-              source journey
-            </p>
-            <div className="flex items-center justify-center gap-4">
-              <Link
-                href="/login?redirect=/dashboard"
-                className="px-6 py-2.5 bg-[#8A6FA0] hover:bg-[#8A6FA0]/90 text-white rounded-lg font-medium transition-all"
-              >
-                Log In
-              </Link>
-              <Link
-                href="/signup?redirect=/dashboard"
-                className="px-6 py-2.5 bg-white hover:bg-white/90 text-[#533F67] rounded-lg font-medium transition-all"
-              >
-                Sign Up
-              </Link>
+    <div className="min-h-screen bg-black relative overflow-hidden font-sans text-white">
+      {/* Background Elements */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]" />
+        <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-blue-500/10 blur-[120px] rounded-full opacity-30" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-purple-500/10 blur-[120px] rounded-full opacity-30" />
+      </div>
+
+      <div className="relative z-10 w-full px-6 lg:px-12 py-10">
+        {!authLoading && !isAuthenticated ? (
+          <div className="flex items-center justify-center min-h-[60vh]">
+            <div className="text-center max-w-md w-full bg-neutral-900/50 backdrop-blur-xl border border-white/10 p-8 rounded-3xl">
+              <div className="text-6xl mb-6">🔒</div>
+              <h2 className="text-3xl font-bold text-white mb-4">
+                Access Restricted
+              </h2>
+              <p className="text-zinc-400 mb-8 text-base">
+                Please sign in to view your dashboard and track your progress.
+              </p>
+              <div className="flex items-center justify-center gap-4">
+                <Link
+                  href="/login?redirect=/dashboard"
+                  className="px-6 py-2.5 bg-white text-black hover:bg-zinc-200 rounded-full font-medium transition-all"
+                >
+                  Log In
+                </Link>
+                <Link
+                  href="/signup?redirect=/dashboard"
+                  className="px-6 py-2.5 bg-transparent border border-white/20 hover:bg-white/5 text-white rounded-full font-medium transition-all"
+                >
+                  Sign Up
+                </Link>
+              </div>
             </div>
           </div>
-        </div>
-      ) : (
-        <div className="w-full px-6 lg:px-12 py-8">
-          {/* Welcome Section */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
-            <div>
-              <h1 className="flex flex-col md:flex-row md:items-end gap-3 md:gap-4 mb-3">
-                <span className="font-[family-name:var(--font-montserrat)] text-xl md:text-2xl text-zinc-500 font-bold tracking-[0.3em] uppercase mb-1 md:mb-2">
-                  {user &&
-                  (new Date().getTime() - new Date(user.createdAt).getTime()) /
-                    1000 <
-                    300
-                    ? "Welcome"
-                    : "Welcome back"}
-                </span>
-                <span className="hidden md:inline-block h-[2px] w-8 md:w-16 bg-cyan-500 mb-2.5 animate-pulse shadow-[0_0_10px_rgba(6,182,212,0.5)]"></span>
-                <span className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-white via-cyan-100 to-cyan-400 bg-clip-text text-transparent tracking-tight">
-                  {user ? user.username : ""}!
-                </span>
-              </h1>
-              <p className="text-lg text-zinc-400">
-                Manage your open source journey and track your progress
-              </p>
-            </div>
+        ) : (
+          <>
+            {/* Header Section */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+              <div>
+                <p className="text-sm font-medium text-cyan-400 mb-2 uppercase tracking-wider">
+                  Overview
+                </p>
+                <h1 className="text-4xl md:text-5xl font-bold text-white mb-2">
+                  Welcome back,{" "}
+                  <span className="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                    {user?.username}!
+                  </span>
+                </h1>
+                <p className="text-zinc-400 max-w-xl">
+                  Track your open source journey, manage alerts, and explore new opportunities.
+                </p>
+              </div>
 
-            {user?.subscriptionPlan && user.subscriptionPlan !== "free" && (
-              <div className="flex items-center gap-3 px-4 py-2 bg-cyan-500/10 border border-cyan-500/20 rounded-xl backdrop-blur-md animate-in fade-in slide-in-from-right-4 duration-500">
-                <div className="p-1.5 bg-cyan-500/20 rounded-lg">
+              {user?.subscriptionPlan && user.subscriptionPlan !== "free" && (
+                <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-blue-500/10 to-cyan-500/10 border border-blue-500/20 rounded-full backdrop-blur-md">
                   <Zap className="w-4 h-4 text-cyan-400" />
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-xs font-bold text-cyan-400 uppercase tracking-widest">
+                  <span className="text-sm font-bold text-cyan-300 uppercase tracking-wide">
                     {user.subscriptionPlan} Plan
                   </span>
-                  <span className="text-[10px] text-zinc-500">
-                    {user.subscriptionExpiry ? (
-                      <>
-                        Expires:{" "}
-                        {new Date(user.subscriptionExpiry).toLocaleDateString()}
-                      </>
-                    ) : (
-                      "Active"
-                    )}
-                  </span>
                 </div>
-              </div>
-            )}
-          </div>
-
-          {/* Stats Cards */}
-          {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-              {[1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className="bg-gradient-to-b from-zinc-800/10 to-zinc-950/50 backdrop-blur-md border border-white/5 rounded-xl p-6 animate-pulse"
-                >
-                  <div className="h-4 bg-white/5 rounded w-1/2 mb-4"></div>
-                  <div className="h-8 bg-white/5 rounded w-1/3"></div>
-                </div>
-              ))}
+              )}
             </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+
+            {/* Stats Overview */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+              {/* Wishlist Card */}
               <Link
                 href="/dashboard/wishlist"
-                className="relative overflow-hidden bg-gradient-to-br from-pink-500/[0.15] via-black to-black backdrop-blur-xl border border-white/5 rounded-2xl p-6 hover:border-pink-500/20 hover:shadow-lg hover:shadow-pink-500/5 transition-all duration-300 group"
+                className="group relative overflow-hidden bg-neutral-900/50 backdrop-blur-xl border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:border-pink-500/30 hover:bg-neutral-900/80"
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-pink-500/[0.1] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <div className="relative z-10">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="p-3 bg-pink-500/5 rounded-lg group-hover:bg-pink-500/10 transition-colors border border-white/5 group-hover:border-pink-500/10">
-                      <Heart className="w-5 h-5 text-zinc-400 group-hover:text-pink-400 transition-colors" />
+                <div className="absolute top-0 right-0 p-20 bg-pink-500/5 blur-[60px] rounded-full group-hover:bg-pink-500/10 transition-colors" />
+                <div className="relative z-10 flex flex-col h-full">
+                  <div className="flex justify-between items-start mb-4">
+                    <div className="p-3 rounded-xl bg-pink-500/10 border border-pink-500/20 text-pink-400">
+                      <Heart className="w-6 h-6" />
                     </div>
-                    <ArrowRight className="w-4 h-4 text-zinc-700 group-hover:text-pink-400/50 group-hover:translate-x-1 transition-all" />
+                    <ArrowRight className="w-5 h-5 text-zinc-600 group-hover:text-pink-400 group-hover:translate-x-1 transition-all" />
                   </div>
-                  <h3 className="text-zinc-500 text-xs font-semibold mb-1 uppercase tracking-wider">
-                    Wishlist
-                  </h3>
-                  <p className="text-3xl font-bold text-zinc-200 group-hover:text-white transition-colors">
-                    {stats.wishlistCount}
-                  </p>
-                  <p className="text-zinc-600 text-[10px] mt-1 uppercase tracking-wide">
-                    Saved organizations
-                  </p>
+                  <div className="mt-auto">
+                    <p className="text-4xl font-bold text-white mb-1">{stats.wishlistCount}</p>
+                    <p className="text-sm text-zinc-400 font-medium">Saved Organizations</p>
+                  </div>
                 </div>
               </Link>
 
+              {/* Alerts Card */}
               <Link
                 href="/dashboard/settings/alerts"
-                className="relative overflow-hidden bg-gradient-to-br from-cyan-500/[0.15] via-black to-black backdrop-blur-xl border border-white/5 rounded-2xl p-6 hover:border-cyan-500/20 hover:shadow-lg hover:shadow-cyan-500/5 transition-all duration-300 group"
+                className="group relative overflow-hidden bg-neutral-900/50 backdrop-blur-xl border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:border-cyan-500/30 hover:bg-neutral-900/80"
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/[0.1] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <div className="relative z-10">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="p-3 bg-cyan-500/5 rounded-lg group-hover:bg-cyan-500/10 transition-colors border border-white/5 group-hover:border-cyan-500/10">
-                      <Bell className="w-5 h-5 text-zinc-400 group-hover:text-cyan-400 transition-colors" />
+                <div className="absolute top-0 right-0 p-20 bg-cyan-500/5 blur-[60px] rounded-full group-hover:bg-cyan-500/10 transition-colors" />
+                <div className="relative z-10 flex flex-col h-full">
+                  <div className="flex justify-between items-start mb-4">
+                    <div className="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400">
+                      <Bell className="w-6 h-6" />
                     </div>
-                    <ArrowRight className="w-4 h-4 text-zinc-700 group-hover:text-cyan-400/50 group-hover:translate-x-1 transition-all" />
+                    <ArrowRight className="w-5 h-5 text-zinc-600 group-hover:text-cyan-400 group-hover:translate-x-1 transition-all" />
                   </div>
-                  <h3 className="text-zinc-500 text-xs font-semibold mb-1 uppercase tracking-wider">
-                    Email Alerts
-                  </h3>
-                  <p className="text-3xl font-bold text-zinc-200 group-hover:text-white transition-colors">
-                    {stats.alertsCount}
-                  </p>
-                  <p className="text-zinc-600 text-[10px] mt-1 uppercase tracking-wide">
-                    Active alerts
-                  </p>
+                  <div className="mt-auto">
+                    <p className="text-4xl font-bold text-white mb-1">{stats.alertsCount}</p>
+                    <p className="text-sm text-zinc-400 font-medium">Active Alerts</p>
+                  </div>
                 </div>
               </Link>
 
-              <div className="relative overflow-hidden bg-gradient-to-br from-fuchsia-500/[0.15] via-black to-black backdrop-blur-xl border border-white/5 rounded-2xl p-6 hover:border-fuchsia-500/20 hover:shadow-lg hover:shadow-fuchsia-500/5 transition-all duration-300">
-                <div className="absolute inset-0 bg-gradient-to-br from-fuchsia-500/[0.1] via-transparent to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300" />
-                <div className="relative z-10">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="p-3 bg-fuchsia-500/5 rounded-lg border border-white/5 group-hover:bg-fuchsia-500/10 group-hover:border-fuchsia-500/10 transition-colors">
-                      <Target className="w-5 h-5 text-zinc-400 group-hover:text-fuchsia-400 transition-colors" />
+              {/* Progress Card */}
+              <div className="group relative overflow-hidden bg-neutral-900/50 backdrop-blur-xl border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:border-fuchsia-500/30 hover:bg-neutral-900/80">
+                <div className="absolute top-0 right-0 p-20 bg-fuchsia-500/5 blur-[60px] rounded-full group-hover:bg-fuchsia-500/10 transition-colors" />
+                <div className="relative z-10 flex flex-col h-full">
+                  <div className="flex justify-between items-start mb-4">
+                    <div className="p-3 rounded-xl bg-fuchsia-500/10 border border-fuchsia-500/20 text-fuchsia-400">
+                      <Target className="w-6 h-6" />
                     </div>
                   </div>
-                  <h3 className="text-zinc-500 text-xs font-semibold mb-1 uppercase tracking-wider">
-                    Your Progress
-                  </h3>
-                  <p className="text-3xl font-bold text-zinc-200">Active</p>
-                  <p className="text-zinc-600 text-[10px] mt-1 uppercase tracking-wide">
-                    Keep exploring!
-                  </p>
+                  <div className="mt-auto">
+                    <div className="flex items-center gap-2 mb-1">
+                      <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                      <p className="text-lg font-bold text-white">Active</p>
+                    </div>
+                    <p className="text-sm text-zinc-400 font-medium">Status Check</p>
+                  </div>
                 </div>
               </div>
             </div>
-          )}
 
-          {/* Quick Links */}
-          <div className="mb-8">
-            <h2 className="text-xl font-semibold text-zinc-100 mb-6 flex items-center gap-2">
-              <span className="w-1 h-6 bg-cyan-500/50 rounded-full"></span>
-              Quick Access
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {quickLinks.map((link) => {
-                const Icon = link.icon
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className={`group relative overflow-hidden ${link.gradientClass} backdrop-blur-xl border border-white/5 rounded-2xl p-5 transition-all duration-300 hover:shadow-lg ${link.shadowClass} ${link.borderClass} hover:-translate-y-1`}
-                  >
-                    <div
-                      className={`absolute inset-0 bg-gradient-to-br ${link.glowClass} via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300`}
-                    />
-                    <div className="relative z-10">
-                      <div className="flex items-start justify-between mb-3">
-                        <div
-                          className={`p-2.5 rounded-lg ${link.iconBgClass} border ${link.iconBorderClass} transition-colors`}
-                        >
-                          <Icon
-                            className={`w-5 h-5 ${link.iconColorClass} transition-colors`}
-                          />
+            {/* Quick Access */}
+            <div className="mb-12">
+              <h2 className="text-xl font-bold text-white mb-6">Quick Actions</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                {quickLinks.map((link) => {
+                  const Icon = link.icon
+                  // Map colors to tailwind classes dynamically
+                  const colorMap: Record<string, { bg: string, text: string, border: string, hoverBorder: string }> = {
+                    blue: { bg: 'bg-blue-500/10', text: 'text-blue-400', border: 'border-blue-500/20', hoverBorder: 'hover:border-blue-500/40' },
+                    purple: { bg: 'bg-purple-500/10', text: 'text-purple-400', border: 'border-purple-500/20', hoverBorder: 'hover:border-purple-500/40' },
+                    green: { bg: 'bg-green-500/10', text: 'text-green-400', border: 'border-green-500/20', hoverBorder: 'hover:border-green-500/40' },
+                    orange: { bg: 'bg-orange-500/10', text: 'text-orange-400', border: 'border-orange-500/20', hoverBorder: 'hover:border-orange-500/40' },
+                    pink: { bg: 'bg-pink-500/10', text: 'text-pink-400', border: 'border-pink-500/20', hoverBorder: 'hover:border-pink-500/40' },
+                    yellow: { bg: 'bg-yellow-500/10', text: 'text-yellow-400', border: 'border-yellow-500/20', hoverBorder: 'hover:border-yellow-500/40' },
+                    indigo: { bg: 'bg-indigo-500/10', text: 'text-indigo-400', border: 'border-indigo-500/20', hoverBorder: 'hover:border-indigo-500/40' },
+                  }
+                  const colors = colorMap[link.color] || colorMap.blue
+
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className={`group bg-neutral-900/30 border border-white/5 rounded-xl p-4 transition-all duration-300 hover:bg-neutral-900/60 ${colors.hoverBorder} hover:shadow-lg`}
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className={`p-2.5 rounded-lg ${colors.bg} ${colors.text} border ${colors.border}`}>
+                          <Icon className="w-5 h-5" />
                         </div>
-                        <ArrowRight
-                          className={`w-4 h-4 ${link.arrowColorClass} transition-all group-hover:translate-x-1`}
-                        />
+                        <div>
+                          <h3 className="text-base font-semibold text-zinc-200 group-hover:text-white transition-colors">
+                            {link.name}
+                          </h3>
+                          <p className="text-xs text-zinc-500 group-hover:text-zinc-400 line-clamp-1">
+                            {link.description}
+                          </p>
+                        </div>
                       </div>
-                      <h3 className="text-zinc-200 font-medium text-base mb-1 group-hover:text-white transition-colors">
-                        {link.name}
-                      </h3>
-                      <p className="text-zinc-500 text-xs group-hover:text-zinc-400 transition-colors">
-                        {link.description}
-                      </p>
-                    </div>
-                  </Link>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* Getting Started Section */}
-          <div className="relative overflow-hidden bg-gradient-to-br from-teal-500/[0.15] via-black to-black backdrop-blur-xl border border-white/5 rounded-2xl p-8 group transition-all duration-300 hover:border-teal-500/20">
-            <div className="absolute inset-0 bg-gradient-to-br from-teal-500/[0.05] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <div className="absolute top-0 right-0 w-64 h-64 bg-teal-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
-            <div className="flex items-start gap-5 relative z-10">
-              <div className="p-3 bg-teal-500/10 rounded-xl flex-shrink-0 border border-white/5">
-                <BookOpen className="w-6 h-6 text-teal-400/80" />
+                    </Link>
+                  )
+                })}
               </div>
-              <div className="flex-1">
-                <h3 className="text-lg font-semibold text-zinc-200 mb-2">
-                  Getting Started
+            </div>
+
+            {/* Getting Started / Footer Area */}
+            <div className="relative overflow-hidden bg-gradient-to-r from-teal-900/20 to-emerald-900/20 border border-teal-500/20 rounded-3xl p-8 md:p-12">
+              <div className="absolute top-0 right-0 -mt-10 -mr-10 w-64 h-64 bg-teal-500/10 blur-[80px] rounded-full" />
+
+              <div className="relative z-10 max-w-2xl">
+                <div className="flex items-center gap-2 mb-4">
+                  <BookOpen className="w-5 h-5 text-teal-400" />
+                  <span className="text-sm font-bold text-teal-400 uppercase tracking-widest">Getting Started</span>
+                </div>
+                <h3 className="text-2xl md:text-3xl font-bold text-white mb-4">
+                  Ready to start your journey?
                 </h3>
-                <p className="text-zinc-400 text-sm mb-6 max-w-2xl">
-                  New to OS Atlas? Here are some steps to get you started:
+                <p className="text-zinc-400 mb-8 leading-relaxed">
+                  Explore organizations, save your favorites, and begin contributing to open source projects that match your skills.
                 </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div className="flex items-center gap-3 p-3 rounded-lg bg-white/5 border border-white/5">
-                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-bold">
-                      1
-                    </span>
-                    <span className="text-sm text-zinc-400">
-                      Explore organizations
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3 p-3 rounded-lg bg-white/5 border border-white/5">
-                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-bold">
-                      2
-                    </span>
-                    <span className="text-sm text-zinc-400">
-                      Add to wishlist
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3 p-3 rounded-lg bg-white/5 border border-white/5">
-                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-bold">
-                      3
-                    </span>
-                    <span className="text-sm text-zinc-400">Set up alerts</span>
-                  </div>
-                  <div className="flex items-center gap-3 p-3 rounded-lg bg-white/5 border border-white/5">
-                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-bold">
-                      4
-                    </span>
-                    <span className="text-sm text-zinc-400">
-                      Compare programs
-                    </span>
-                  </div>
+
+                <div className="flex flex-wrap gap-3">
+                  {["Explore Organizations", "Add to Wishlist", "Compare Programs", "Track Progress"].map((step, i) => (
+                    <div key={i} className="flex items-center gap-2 px-4 py-2 bg-black/40 border border-white/5 rounded-full text-sm text-zinc-300">
+                      <span className="flex items-center justify-center w-5 h-5 rounded-full bg-teal-500/20 text-teal-400 text-xs font-bold">{i + 1}</span>
+                      {step}
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
-    </>
+          </>
+        )}
+      </div>
+    </div>
   )
 }
+
