@@ -42,6 +42,7 @@ export interface IUser extends Document {
   subscriptionExpiry?: Date;
   razorpayCustomerId?: string;
   firstLogin?: boolean;
+  trialUsed?: boolean;
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -168,6 +169,10 @@ const userSchema = new Schema<IUser>(
         "authenticated",
       ],
       default: "inactive",
+    },
+    trialUsed: {
+      type: Boolean,
+      default: false,
     },
     subscriptionExpiry: { type: Date },
     razorpayCustomerId: { type: String },

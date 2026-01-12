@@ -164,12 +164,8 @@ async function importGSoCData() {
     await mongoose.connect(process.env.MONGO_URI!);
     console.log("✅ Connected to MongoDB");
 
-    // Clear existing organizations
-    await Organization.deleteMany({ "participation.program": "GSoC" });
-    console.log("🗑️  Cleared existing GSoC organizations");
-
     // Use local data folder in backend directory
-    const gsocDataPath = path.join(process.cwd(), "data");
+    const gsocDataPath = path.join(process.cwd(), "data", "gsoc");
 
     // Verify data folder exists
     if (!fs.existsSync(gsocDataPath)) {
@@ -239,12 +235,12 @@ async function importGSoCData() {
     }
 
     // Combine organizations and create MongoDB documents
-    const organizationsToInsert = [];
+    const organizationsToUpsert = [];
     const usedSlugs = new Set<string>();
 
     for (const orgList of orgMap.values()) {
       // Sort by year
-      orgList.sort((a, b) => (a.year as number) - (b.year as number));
+      orgList.sort((a: OrgJson, b: OrgJson) => (a.year as number) - (b.year as number));
 
       const firstOrg = orgList[0];
       // Generate unique slug
@@ -265,15 +261,15 @@ async function importGSoCData() {
         image_background_color: firstOrg.image_background_color,
         description: firstOrg.description,
         category: firstOrg.category,
-        topics: [...new Set(orgList.flatMap((o) => o.topics))],
-        technologies: [...new Set(orgList.flatMap((o) => o.technologies))],
-        participation: [
-          {
-            program: "GSoC" as const,
-            years: orgList.map((o) => o.year as number).sort((a, b) => b - a),
-            yearData: {},
-          },
-        ],
+        topics: [...new Set(orgList.flatMap((o: OrgJson) => o.topics))],
+        technologies: [...new Set(orgList.flatMap((o: OrgJson) => o.technologies))],
+        participation: {
+          program: "GSoC" as const,
+          years: orgList
+            .map((o: OrgJson) => o.year as number)
+            .sort((a: number, b: number) => b - a),
+          yearData: {} as Record<number, any>,
+        },
         irc_channel: firstOrg.irc_channel,
         contact_email: firstOrg.contact_email,
         mailing_list: firstOrg.mailing_list,
@@ -287,20 +283,90 @@ async function importGSoCData() {
       // Add year data
       for (const org of orgList) {
         const year = org.year as number;
-        combinedOrg.participation[0].yearData![year] = {
+        combinedOrg.participation.yearData[year] = {
           projects_url: org.projects_url,
           num_projects: org.num_projects || 0,
           projects: org.projects || [],
         };
       }
 
-      organizationsToInsert.push(combinedOrg);
+      organizationsToUpsert.push(combinedOrg);
     }
 
-    // Insert into MongoDB
-    console.log(`💾 Inserting ${organizationsToInsert.length} organizations...`);
-    await Organization.insertMany(organizationsToInsert);
-    console.log("✅ Successfully imported GSoC data!");
+    // Upsert into MongoDB
+    console.log(`💾 Upserting ${organizationsToUpsert.length} organizations...`);
+    let createdCount = 0;
+    let updatedCount = 0;
+
+    for (const orgData of organizationsToUpsert) {
+      // Check if organization exists by slug or name
+      let existingOrg = await Organization.findOne({
+        $or: [
+          { slug: orgData.slug },
+          {
+            name: {
+              $regex: new RegExp(`^${orgData.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i"),
+            },
+          },
+        ],
+      });
+
+      if (existingOrg) {
+        // Update existing organization
+        // Filter out GSoC from participation and replace with new one
+        const otherParticipation = existingOrg.participation.filter((p) => p.program !== "GSoC");
+        existingOrg.participation = [...otherParticipation, orgData.participation] as any;
+
+        // Update basic info if missing
+        if (!existingOrg.url) existingOrg.url = orgData.url;
+        if (!existingOrg.image_url) existingOrg.image_url = orgData.image_url;
+        if (!existingOrg.description) existingOrg.description = orgData.description;
+
+        // Merge topics and technologies
+        existingOrg.topics = [...new Set([...existingOrg.topics, ...orgData.topics])];
+        existingOrg.technologies = [
+          ...new Set([...existingOrg.technologies, ...orgData.technologies]),
+        ];
+
+        // Update extra links if missing
+        const linkFields = [
+          "irc_channel",
+          "contact_email",
+          "mailing_list",
+          "twitter_url",
+          "blog_url",
+          "facebook_url",
+          "ideas_url",
+          "guide_url",
+        ];
+        for (const field of linkFields) {
+          if (!existingOrg[field as keyof typeof existingOrg]) {
+            (existingOrg as any)[field] = (orgData as any)[field];
+          }
+        }
+
+        await existingOrg.save();
+        updatedCount++;
+      } else {
+        // Create new organization
+        const newOrg = new Organization({
+          ...orgData,
+          participation: [orgData.participation],
+        });
+        await newOrg.save();
+        createdCount++;
+      }
+
+      if ((createdCount + updatedCount) % 50 === 0) {
+        console.log(
+          `⏳ Processed ${createdCount + updatedCount}/${organizationsToUpsert.length} organizations...`
+        );
+      }
+    }
+
+    console.log(
+      `✅ Successfully processed GSoC data! (Created: ${createdCount}, Updated: ${updatedCount})`
+    );
 
     process.exit(0);
   } catch (error) {

@@ -1,4 +1,5 @@
 "use client"
+import { toast } from "sonner"
 
 import {
   createContext,
@@ -234,6 +235,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               setAuthStatus("valid")
               // Store user for persistence
               localStorage.setItem("user", JSON.stringify(response.user))
+
+              // Show congratulatory message for trial
+              if (response.trialJustGranted) {
+                toast.success("Congratulations!", {
+                  description:
+                    "You've been granted 7 days of Pro trial for free! Enjoy professional features.",
+                  duration: 6000,
+                })
+              }
+
               hasVerifiedOnce.current = true
               verificationCount.current = 0 // Reset on successful verification
             } else if (response.cached) {

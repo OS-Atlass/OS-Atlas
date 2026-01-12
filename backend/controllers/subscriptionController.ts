@@ -30,8 +30,7 @@ export const createSubscription = async (req: Request, res: Response) => {
       plan_id: planId,
       customer_notify: 1,
       total_count: 120, // Approx 10 years (indefinite enough for auto-renew)
-      // quantity: 1, // Default
-      // addons: [],
+      trial_days: 7, // 7-day trial period
       notes: {
         userId: userId.toString(),
         planKey: planKey,
