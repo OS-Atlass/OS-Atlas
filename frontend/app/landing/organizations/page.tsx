@@ -248,7 +248,7 @@ export default function OrganizationsPage() {
                         (org) => org.name && org.name !== "Unnamed Organization"
                       )}
                       onOrgClick={handleOrgClick}
-                      sidebarCollapsed={false}
+                      sidebarCollapsed={true}
                       viewMode={viewMode}
                     />
 

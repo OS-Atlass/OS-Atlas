@@ -662,7 +662,7 @@ export default function AnalyticsPage() {
       <div className="grid gap-4">
         {filteredPRs.map((pr) => (
           <div
-            key={pr.id}
+            key={pr.url}
             className="group bg-[#0b0e0f] border border-white/5 rounded-xl p-4 transition-all duration-300 hover:-translate-y-0.5"
             style={{
               borderColor: "rgba(255,255,255,0.05)",
