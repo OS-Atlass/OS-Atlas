@@ -109,7 +109,6 @@ const OrganizationListItem = memo(function OrganizationListItem({
             )}
           </div>
 
-
           {/* Info */}
           <div className="flex-1 min-w-0 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
             {/* Name & Category - Col 4 */}
@@ -198,10 +197,11 @@ const OrganizationListItem = memo(function OrganizationListItem({
           {onCompareToggle && (
             <button
               onClick={handleCompareClick}
-              className={`p-2 rounded-lg backdrop-blur-md border transition-all duration-300 ${isSelected
+              className={`p-2 rounded-lg backdrop-blur-md border transition-all duration-300 ${
+                isSelected
                   ? "bg-cyan-500/20 border-cyan-500/50 text-cyan-400"
                   : "bg-black/20 border-white/5 text-zinc-500 hover:text-cyan-400 hover:border-cyan-500/30"
-                }`}
+              }`}
               title={isSelected ? "Remove from compare" : "Add to compare"}
             >
               <GitCompare className="h-4 w-4" />
