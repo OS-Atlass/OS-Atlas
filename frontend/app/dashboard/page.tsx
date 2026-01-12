@@ -279,7 +279,7 @@ export default function DashboardPage() {
               <h1 className="flex flex-col md:flex-row md:items-end gap-3 md:gap-4 mb-3">
                 <span className="font-[family-name:var(--font-montserrat)] text-xl md:text-2xl text-zinc-500 font-bold tracking-[0.3em] uppercase mb-1 md:mb-2">
                   {user &&
-                    (new Date().getTime() - new Date(user.createdAt).getTime()) /
+                  (new Date().getTime() - new Date(user.createdAt).getTime()) /
                     1000 <
                     300
                     ? "Welcome"
