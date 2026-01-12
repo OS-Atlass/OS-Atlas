@@ -31,15 +31,17 @@ export function Navbar() {
   return (
     <>
       <nav
-        className={`fixed top-4 left-4 right-4 z-50 transition-all duration-500 ease-out ${isScrolled ? "top-3" : "top-4"
-          }`}
+        className={`fixed top-4 left-4 right-4 z-50 transition-all duration-500 ease-out ${
+          isScrolled ? "top-3" : "top-4"
+        }`}
       >
         <div className="max-w-6xl mx-auto">
           <div
-            className={`relative backdrop-blur-xl bg-zinc-900/70 border border-zinc-800/50 rounded-2xl shadow-2xl shadow-black/20 transition-all duration-500 ${isScrolled
-              ? "shadow-xl shadow-black/30"
-              : "shadow-2xl shadow-black/20"
-              }`}
+            className={`relative backdrop-blur-xl bg-zinc-900/70 border border-zinc-800/50 rounded-2xl shadow-2xl shadow-black/20 transition-all duration-500 ${
+              isScrolled
+                ? "shadow-xl shadow-black/30"
+                : "shadow-2xl shadow-black/20"
+            }`}
           >
             <div className="flex items-center justify-between px-6 h-16">
               {/* Logo and Brand */}
@@ -120,8 +122,9 @@ export function Navbar() {
 
             {/* Mobile Menu */}
             <div
-              className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${isMenuOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
-                }`}
+              className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${
+                isMenuOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+              }`}
             >
               <div className="px-6 pt-2 pb-6 space-y-2 border-t border-zinc-800/50 mt-2">
                 {navLinks.map((link) => (

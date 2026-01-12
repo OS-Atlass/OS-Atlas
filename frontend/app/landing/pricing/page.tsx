@@ -160,20 +160,20 @@ const pricingData: Record<
 }
 
 const teamPricingData: Record<BillingPeriod, { pro: number; premium: number }> =
-{
-  monthly: {
-    pro: 449,
-    premium: 1399,
-  },
-  quarterly: {
-    pro: 1199,
-    premium: 2999,
-  },
-  halfYearly: {
-    pro: 1899,
-    premium: 5499,
-  },
-}
+  {
+    monthly: {
+      pro: 449,
+      premium: 1399,
+    },
+    quarterly: {
+      pro: 1199,
+      premium: 2999,
+    },
+    halfYearly: {
+      pro: 1899,
+      premium: 5499,
+    },
+  }
 
 function PricingPageContent() {
   const router = useRouter()
@@ -248,14 +248,17 @@ function PricingPageContent() {
 
     setIsLoading(true)
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL || "https://os-atlas-backend-689708011722.us-central1.run.app"}/api/subscription/create`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({ planKey })
-      })
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_BASE_URL || "https://os-atlas-backend-689708011722.us-central1.run.app"}/api/subscription/create`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ planKey }),
+        }
+      )
 
       const data = await response.json()
 
@@ -268,9 +271,9 @@ function PricingPageContent() {
       } else {
         toast.error("Subscription created but no redirect URL found.")
       }
-
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Something went wrong"
+      const message =
+        error instanceof Error ? error.message : "Something went wrong"
       toast.error(message)
     } finally {
       setIsLoading(false)
@@ -571,7 +574,7 @@ function PricingPageContent() {
                           className={cn(
                             "w-6 h-6 transition-all duration-300",
                             i < teamSize &&
-                            "drop-shadow-[0_0_6px_rgba(6,182,212,0.5)]"
+                              "drop-shadow-[0_0_6px_rgba(6,182,212,0.5)]"
                           )}
                         />
                       </motion.div>

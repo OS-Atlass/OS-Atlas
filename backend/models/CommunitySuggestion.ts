@@ -4,13 +4,13 @@ export interface ICommunitySuggestion extends Document {
   organization: mongoose.Types.ObjectId | string; // Organization slug or ObjectId
   organizationName: string;
   suggestionType:
-  | "add_technology"
-  | "add_mentor_link"
-  | "add_community_chat"
-  | "update_description"
-  | "add_logo"
-  | "update_github_link"
-  | "add_other";
+    | "add_technology"
+    | "add_mentor_link"
+    | "add_community_chat"
+    | "update_description"
+    | "add_logo"
+    | "update_github_link"
+    | "add_other";
   field?: string; // Which field to update
   currentValue?: string; // Current value (if updating)
   suggestedValue: string; // New suggested value

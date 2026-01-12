@@ -63,6 +63,18 @@ interface GitHubProfileData {
   createdAt: string
 }
 
+interface SubscriptionDetails {
+  id: string
+  status: string
+  current_start: number
+  current_end: number
+  charge_at: number | null
+  total_count: number
+  paid_count: number
+  cancellationScheduled: boolean
+  short_url?: string
+}
+
 export default function AccountSettingsPage() {
   const { token } = useAuth()
   const [accountData, setAccountData] = useState<UserAccountData | null>(null)
@@ -75,8 +87,10 @@ export default function AccountSettingsPage() {
 
   // Subscription Details State
   const [showSubscriptionDialog, setShowSubscriptionDialog] = useState(false)
-  const [subscriptionDetails, setSubscriptionDetails] = useState<any>(null)
-  const [loadingSubscriptionDetails, setLoadingSubscriptionDetails] = useState(false)
+  const [subscriptionDetails, setSubscriptionDetails] =
+    useState<SubscriptionDetails | null>(null)
+  const [loadingSubscriptionDetails, setLoadingSubscriptionDetails] =
+    useState(false)
 
   // Form state
   const [formData, setFormData] = useState({
@@ -247,7 +261,7 @@ export default function AccountSettingsPage() {
         const data = await response.json()
         setSubscriptionDetails({
           ...data.subscription,
-          cancellationScheduled: data.cancellationScheduled
+          cancellationScheduled: data.cancellationScheduled,
         })
         // Refresh account data to ensure plan name is synced locally
         await fetchAccountData()
@@ -268,7 +282,9 @@ export default function AccountSettingsPage() {
   const handleCancelSubscription = async () => {
     if (!token || !subscriptionDetails) return
 
-    const confirmCancel = window.confirm("Are you sure you want to cancel your subscription? You will still battle access until the end of the current billing cycle.")
+    const confirmCancel = window.confirm(
+      "Are you sure you want to cancel your subscription? You will still battle access until the end of the current billing cycle."
+    )
     if (!confirmCancel) return
 
     setLoadingSubscriptionDetails(true)
@@ -282,7 +298,7 @@ export default function AccountSettingsPage() {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ subscriptionId: subscriptionDetails.id })
+          body: JSON.stringify({ subscriptionId: subscriptionDetails.id }),
         }
       )
 
@@ -717,12 +733,19 @@ export default function AccountSettingsPage() {
               </span>
               <div className="flex items-center gap-2 mt-1">
                 <span className="text-white font-semibold">Active</span>
-                <div className={cn("w-2 h-2 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.5)]",
-                  accountData['subscriptionStatus'] === 'active' ? "bg-emerald-500" :
-                    accountData['subscriptionStatus'] === 'halted' || accountData['subscriptionStatus'] === 'pending' ? "bg-red-500 shadow-red-500/50" :
-                      accountData['subscriptionStatus'] === 'authenticated' ? "bg-amber-500 shadow-amber-500/50" :
-                        "bg-emerald-500"
-                )}></div>
+                <div
+                  className={cn(
+                    "w-2 h-2 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.5)]",
+                    accountData["subscriptionStatus"] === "active"
+                      ? "bg-emerald-500"
+                      : accountData["subscriptionStatus"] === "halted" ||
+                          accountData["subscriptionStatus"] === "pending"
+                        ? "bg-red-500 shadow-red-500/50"
+                        : accountData["subscriptionStatus"] === "authenticated"
+                          ? "bg-amber-500 shadow-amber-500/50"
+                          : "bg-emerald-500"
+                  )}
+                ></div>
               </div>
             </div>
           </div>
@@ -760,27 +783,43 @@ export default function AccountSettingsPage() {
               <BadgeCheck className="w-5 h-5 text-cyan-400" />
             </div>
             <div>
-              <span className="text-xs text-zinc-500 uppercase tracking-wider font-bold group-hover/sub:text-cyan-400 transition-colors">Subscription</span>
+              <span className="text-xs text-zinc-500 uppercase tracking-wider font-bold group-hover/sub:text-cyan-400 transition-colors">
+                Subscription
+              </span>
               <div className="flex items-center gap-2 mt-1">
                 <p className="text-white font-semibold capitalize">
-                  {accountData['subscriptionPlan'] || "Free"} Plan
+                  {accountData["subscriptionPlan"] || "Free"} Plan
                 </p>
-                <Badge variant="outline" className={cn("text-[10px] h-5 capitalize",
-                  accountData['subscriptionStatus'] === 'active' ? "border-cyan-500/20 text-cyan-400" :
-                    accountData['subscriptionStatus'] === 'halted' || accountData['subscriptionStatus'] === 'pending' ? "border-red-500/20 text-red-400" :
-                      accountData['subscriptionStatus'] === 'authenticated' ? "border-amber-500/20 text-amber-400" :
-                        "border-cyan-500/20 text-cyan-400"
-                )}>
-                  {accountData['subscriptionStatus'] === 'halted' ? 'Payment Failed' :
-                    accountData['subscriptionStatus'] === 'pending' ? 'Payment Retry' :
-                      accountData['subscriptionStatus'] === 'authenticated' ? 'Processing' :
-                        accountData['subscriptionStatus'] || 'Free'}
+                <Badge
+                  variant="outline"
+                  className={cn(
+                    "text-[10px] h-5 capitalize",
+                    accountData["subscriptionStatus"] === "active"
+                      ? "border-cyan-500/20 text-cyan-400"
+                      : accountData["subscriptionStatus"] === "halted" ||
+                          accountData["subscriptionStatus"] === "pending"
+                        ? "border-red-500/20 text-red-400"
+                        : accountData["subscriptionStatus"] === "authenticated"
+                          ? "border-amber-500/20 text-amber-400"
+                          : "border-cyan-500/20 text-cyan-400"
+                  )}
+                >
+                  {accountData["subscriptionStatus"] === "halted"
+                    ? "Payment Failed"
+                    : accountData["subscriptionStatus"] === "pending"
+                      ? "Payment Retry"
+                      : accountData["subscriptionStatus"] === "authenticated"
+                        ? "Processing"
+                        : accountData["subscriptionStatus"] || "Free"}
                 </Badge>
               </div>
             </div>
           </div>
 
-          <Dialog open={showSubscriptionDialog} onOpenChange={setShowSubscriptionDialog}>
+          <Dialog
+            open={showSubscriptionDialog}
+            onOpenChange={setShowSubscriptionDialog}
+          >
             <DialogContent className="sm:max-w-md bg-zinc-950 border-white/10 text-white">
               <DialogHeader>
                 <DialogTitle>Subscription Details</DialogTitle>
@@ -792,46 +831,74 @@ export default function AccountSettingsPage() {
               {loadingSubscriptionDetails ? (
                 <div className="flex flex-col items-center justify-center py-12">
                   <Loader2 className="w-8 h-8 text-cyan-400 animate-spin mb-4" />
-                  <p className="text-zinc-500 text-sm">Fetching latest details from Razorpay...</p>
+                  <p className="text-zinc-500 text-sm">
+                    Fetching latest details from Razorpay...
+                  </p>
                 </div>
               ) : subscriptionDetails ? (
                 <div className="space-y-6 py-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="p-4 rounded-xl bg-white/5 border border-white/5">
-                      <span className="text-xs text-zinc-500 uppercase tracking-wider font-bold block mb-1">Status</span>
-                      <span className="text-xs text-zinc-500 uppercase tracking-wider font-bold block mb-1">Status</span>
-                      <Badge variant="outline" className={cn("border-emerald-500/20 text-emerald-400 bg-emerald-500/10 capitalize",
-                        subscriptionDetails.status === 'halted' || subscriptionDetails.status === 'pending' ? "border-red-500/20 text-red-400 bg-red-500/10" :
-                          subscriptionDetails.status === 'authenticated' ? "border-amber-500/20 text-amber-400 bg-amber-500/10" : ""
-                      )}>
+                      <span className="text-xs text-zinc-500 uppercase tracking-wider font-bold block mb-1">
+                        Status
+                      </span>
+                      <span className="text-xs text-zinc-500 uppercase tracking-wider font-bold block mb-1">
+                        Status
+                      </span>
+                      <Badge
+                        variant="outline"
+                        className={cn(
+                          "border-emerald-500/20 text-emerald-400 bg-emerald-500/10 capitalize",
+                          subscriptionDetails.status === "halted" ||
+                            subscriptionDetails.status === "pending"
+                            ? "border-red-500/20 text-red-400 bg-red-500/10"
+                            : subscriptionDetails.status === "authenticated"
+                              ? "border-amber-500/20 text-amber-400 bg-amber-500/10"
+                              : ""
+                        )}
+                      >
                         {subscriptionDetails.status}
                       </Badge>
                     </div>
                     <div className="p-4 rounded-xl bg-white/5 border border-white/5">
-                      <span className="text-xs text-zinc-500 uppercase tracking-wider font-bold block mb-1">Plan Name</span>
+                      <span className="text-xs text-zinc-500 uppercase tracking-wider font-bold block mb-1">
+                        Plan Name
+                      </span>
                       <p className="text-sm font-medium text-white capitalize">
-                        {accountData?.subscriptionPlan || 'Free'} Plan
+                        {accountData?.subscriptionPlan || "Free"} Plan
                       </p>
                     </div>
                   </div>
 
                   <div className="space-y-4">
                     <div className="flex justify-between items-center py-2 border-b border-white/5">
-                      <span className="text-sm text-zinc-400">Current Start</span>
+                      <span className="text-sm text-zinc-400">
+                        Current Start
+                      </span>
                       <span className="text-sm font-medium text-white">
-                        {new Date(subscriptionDetails.current_start * 1000).toLocaleDateString()}
+                        {new Date(
+                          subscriptionDetails.current_start * 1000
+                        ).toLocaleDateString()}
                       </span>
                     </div>
                     <div className="flex justify-between items-center py-2 border-b border-white/5">
                       <span className="text-sm text-zinc-400">Current End</span>
                       <span className="text-sm font-medium text-white">
-                        {new Date(subscriptionDetails.current_end * 1000).toLocaleDateString()}
+                        {new Date(
+                          subscriptionDetails.current_end * 1000
+                        ).toLocaleDateString()}
                       </span>
                     </div>
                     <div className="flex justify-between items-center py-2 border-b border-white/5">
-                      <span className="text-sm text-zinc-400">Next Charge At</span>
+                      <span className="text-sm text-zinc-400">
+                        Next Charge At
+                      </span>
                       <span className="text-sm font-medium text-white">
-                        {subscriptionDetails.charge_at ? new Date(subscriptionDetails.charge_at * 1000).toLocaleDateString() : 'N/A'}
+                        {subscriptionDetails.charge_at
+                          ? new Date(
+                              subscriptionDetails.charge_at * 1000
+                            ).toLocaleDateString()
+                          : "N/A"}
                       </span>
                     </div>
                     <div className="flex justify-between items-center py-2 border-b border-white/5">
@@ -848,26 +915,42 @@ export default function AccountSettingsPage() {
                     </div>
                   </div>
 
-                  {(subscriptionDetails.status === 'halted' || subscriptionDetails.status === 'pending' || subscriptionDetails.status === 'authenticated') && subscriptionDetails.short_url && (
-                    <div className="pt-4 border-t border-white/5 space-y-2">
-                      <p className="text-sm text-center font-medium text-white">
-                        {subscriptionDetails.status === 'authenticated' ? "Complete your payment setup" : "Payment failed or action required"}
-                      </p>
-                      <Button
-                        className={cn("w-full border",
-                          subscriptionDetails.status === 'authenticated' ? "bg-amber-500 hover:bg-amber-600 text-black border-amber-600" : "bg-red-500 hover:bg-red-600 text-white border-red-600"
-                        )}
-                        onClick={() => window.open(subscriptionDetails.short_url, '_blank')}
-                      >
-                        {subscriptionDetails.status === 'authenticated' ? "Complete Setup" : "Fix Payment Issue"}
-                      </Button>
-                      <p className="text-xs text-zinc-500 text-center">
-                        This links to Razorpay secure payment page.
-                      </p>
-                    </div>
-                  )}
+                  {(subscriptionDetails.status === "halted" ||
+                    subscriptionDetails.status === "pending" ||
+                    subscriptionDetails.status === "authenticated") &&
+                    subscriptionDetails.short_url && (
+                      <div className="pt-4 border-t border-white/5 space-y-2">
+                        <p className="text-sm text-center font-medium text-white">
+                          {subscriptionDetails.status === "authenticated"
+                            ? "Complete your payment setup"
+                            : "Payment failed or action required"}
+                        </p>
+                        <Button
+                          className={cn(
+                            "w-full border",
+                            subscriptionDetails.status === "authenticated"
+                              ? "bg-amber-500 hover:bg-amber-600 text-black border-amber-600"
+                              : "bg-red-500 hover:bg-red-600 text-white border-red-600"
+                          )}
+                          onClick={() =>
+                            window.open(subscriptionDetails.short_url, "_blank")
+                          }
+                        >
+                          {subscriptionDetails.status === "authenticated"
+                            ? "Complete Setup"
+                            : "Fix Payment Issue"}
+                        </Button>
+                        <p className="text-xs text-zinc-500 text-center">
+                          This links to Razorpay secure payment page.
+                        </p>
+                      </div>
+                    )}
 
-                  {subscriptionDetails.status !== 'cancelled' && subscriptionDetails.status !== 'expired' && !subscriptionDetails.cancellationScheduled && subscriptionDetails.status !== 'halted' && subscriptionDetails.status !== 'pending' ? (
+                  {subscriptionDetails.status !== "cancelled" &&
+                  subscriptionDetails.status !== "expired" &&
+                  !subscriptionDetails.cancellationScheduled &&
+                  subscriptionDetails.status !== "halted" &&
+                  subscriptionDetails.status !== "pending" ? (
                     <div className="pt-4 border-t border-white/5">
                       <Button
                         variant="destructive"
@@ -878,22 +961,28 @@ export default function AccountSettingsPage() {
                         Cancel Subscription
                       </Button>
                       <p className="text-xs text-zinc-500 text-center mt-2">
-                        Cancellation will be effective at the end of the current billing cycle.
+                        Cancellation will be effective at the end of the current
+                        billing cycle.
                       </p>
                     </div>
-                  ) : (
-                    (subscriptionDetails.status === 'active' && subscriptionDetails.cancellationScheduled) || (subscriptionDetails.status === 'active' && !subscriptionDetails.charge_at) ? (
-                      <div className="pt-4 border-t border-white/5 text-center">
-                        <p className="text-amber-400 text-sm font-medium flex items-center justify-center gap-2">
-                          <AlertTriangle className="w-4 h-4" />
-                          Cancellation Scheduled
-                        </p>
-                        <p className="text-zinc-500 text-xs mt-1">
-                          Your subscription will automatically cancel on {new Date(subscriptionDetails.current_end * 1000).toLocaleDateString()}.
-                        </p>
-                      </div>
-                    ) : null
-                  )}
+                  ) : (subscriptionDetails.status === "active" &&
+                      subscriptionDetails.cancellationScheduled) ||
+                    (subscriptionDetails.status === "active" &&
+                      !subscriptionDetails.charge_at) ? (
+                    <div className="pt-4 border-t border-white/5 text-center">
+                      <p className="text-amber-400 text-sm font-medium flex items-center justify-center gap-2">
+                        <AlertTriangle className="w-4 h-4" />
+                        Cancellation Scheduled
+                      </p>
+                      <p className="text-zinc-500 text-xs mt-1">
+                        Your subscription will automatically cancel on{" "}
+                        {new Date(
+                          subscriptionDetails.current_end * 1000
+                        ).toLocaleDateString()}
+                        .
+                      </p>
+                    </div>
+                  ) : null}
                 </div>
               ) : (
                 <div className="text-center py-8 text-zinc-500">

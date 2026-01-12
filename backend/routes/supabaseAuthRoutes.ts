@@ -757,9 +757,9 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
       refreshToken,
       supabaseSession: authData.session
         ? {
-          access_token: authData.session.access_token,
-          refresh_token: authData.session.refresh_token,
-        }
+            access_token: authData.session.access_token,
+            refresh_token: authData.session.refresh_token,
+          }
         : undefined,
     });
   } catch (error: any) {
@@ -779,7 +779,11 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
   try {
     const { access_token, isLogin, provider_token, provider_refresh_token } = req.body; // isLogin indicates if this is a login attempt (true) or signup (false)
 
-    logger.debug("verify-session called", { isLogin, type: typeof isLogin, hasProviderToken: !!provider_token });
+    logger.debug("verify-session called", {
+      isLogin,
+      type: typeof isLogin,
+      hasProviderToken: !!provider_token,
+    });
 
     if (!access_token) {
       return res.status(400).json({
@@ -905,11 +909,7 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
         }
       }
 
-      user = await syncSupabaseUserToMongoDB(
-        supabaseUser,
-        provider_token,
-        provider_refresh_token
-      );
+      user = await syncSupabaseUserToMongoDB(supabaseUser, provider_token, provider_refresh_token);
     } catch (syncError: any) {
       console.error("Error syncing user to MongoDB:", syncError);
       return res.status(500).json({

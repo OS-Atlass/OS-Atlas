@@ -387,7 +387,17 @@ router.post("/", authMiddleware, async (req: Request, res: Response) => {
     } = req.body;
 
     // Validate required fields
-    if (!projectName || !studentName || !organizationName || !program || !year || !description || !proposalUrl || !projectUrl || !codeUrl) {
+    if (
+      !projectName ||
+      !studentName ||
+      !organizationName ||
+      !program ||
+      !year ||
+      !description ||
+      !proposalUrl ||
+      !projectUrl ||
+      !codeUrl
+    ) {
       return res.status(400).json({
         error: "Missing required fields",
         details: {

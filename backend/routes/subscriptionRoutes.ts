@@ -1,9 +1,9 @@
 import express from "express";
 import {
-    createSubscription,
-    cancelSubscription,
-    getSubscriptionStatus,
-    getSubscriptionDetails,
+  createSubscription,
+  cancelSubscription,
+  getSubscriptionStatus,
+  getSubscriptionDetails,
 } from "../controllers/subscriptionController";
 import { authMiddleware as protect } from "../middleware/authMiddleware";
 

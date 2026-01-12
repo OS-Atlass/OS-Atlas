@@ -107,7 +107,9 @@ interface GitHubIssue {
 async function refreshGitHubToken(user: any): Promise<string | null> {
   try {
     // Decrypt refresh token
-    const refreshToken = user.decryptGitHubRefreshToken ? user.decryptGitHubRefreshToken() : user.githubRefreshToken;
+    const refreshToken = user.decryptGitHubRefreshToken
+      ? user.decryptGitHubRefreshToken()
+      : user.githubRefreshToken;
 
     if (!refreshToken) {
       console.log(`No refresh token available for user ${user._id}`);
@@ -279,7 +281,9 @@ async function githubRequest(
       // If we're here, it means we got 401 but we weren't using a user token (or user=null)
       // This implies GITHUB_TOKEN (server token) might be invalid
       if (GITHUB_TOKEN && !userAccessToken) {
-        console.warn("[GitHub] Server GITHUB_TOKEN appears invalid (got 401). Falling back to unauthenticated request.");
+        console.warn(
+          "[GitHub] Server GITHUB_TOKEN appears invalid (got 401). Falling back to unauthenticated request."
+        );
         // Retry without any Authorization header
         // We do this by calling axios directly to avoid infinite recursion or complex logic
         try {
@@ -550,12 +554,7 @@ router.get("/issues/opened", authMiddleware, async (req: AuthRequest, res: Respo
 
     if (userAccessToken) {
       try {
-        const userInfo = await githubRequest(
-          `${GITHUB_API_BASE}/user`,
-          user,
-          false,
-          forceRefresh
-        );
+        const userInfo = await githubRequest(`${GITHUB_API_BASE}/user`, user, false, forceRefresh);
         if (userInfo && userInfo.login) {
           verifiedUsername = userInfo.login;
           tokenIsValid = true;
@@ -593,12 +592,7 @@ router.get("/issues/opened", authMiddleware, async (req: AuthRequest, res: Respo
 
     if (tokenIsValid && userAccessToken) {
       try {
-        issuesData = await githubRequest(
-          issuesUrl,
-          user,
-          false,
-          forceRefresh
-        );
+        issuesData = await githubRequest(issuesUrl, user, false, forceRefresh);
       } catch (error: any) {
         // If token fails, clear it and retry without authentication
         if (error.message?.includes("authentication failed") || error.message?.includes("401")) {
@@ -720,12 +714,7 @@ router.get("/issues/assigned", authMiddleware, async (req: AuthRequest, res: Res
 
     if (userAccessToken) {
       try {
-        const userInfo = await githubRequest(
-          `${GITHUB_API_BASE}/user`,
-          user,
-          false,
-          forceRefresh
-        );
+        const userInfo = await githubRequest(`${GITHUB_API_BASE}/user`, user, false, forceRefresh);
         if (userInfo && userInfo.login) {
           verifiedUsername = userInfo.login;
           tokenIsValid = true;
@@ -763,12 +752,7 @@ router.get("/issues/assigned", authMiddleware, async (req: AuthRequest, res: Res
 
     if (tokenIsValid && userAccessToken) {
       try {
-        issuesData = await githubRequest(
-          issuesUrl,
-          user,
-          false,
-          forceRefresh
-        );
+        issuesData = await githubRequest(issuesUrl, user, false, forceRefresh);
       } catch (error: any) {
         // If token fails, clear it and retry without authentication
         if (error.message?.includes("authentication failed") || error.message?.includes("401")) {

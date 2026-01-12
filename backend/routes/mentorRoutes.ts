@@ -135,9 +135,9 @@ router.post("/register", upload.single("resume"), async (req: Request, res: Resp
         ? expertise
         : expertise
           ? expertise
-            .split(",")
-            .map((e: string) => e.trim())
-            .filter(Boolean)
+              .split(",")
+              .map((e: string) => e.trim())
+              .filter(Boolean)
           : [],
       whyMentor,
       weeklyAvailability,
@@ -343,9 +343,9 @@ router.patch(
             // Handle expertise as comma-separated string mapping to techStack
             application.techStack = req.body[field]
               ? req.body[field]
-                .split(",")
-                .map((e: string) => e.trim())
-                .filter(Boolean)
+                  .split(",")
+                  .map((e: string) => e.trim())
+                  .filter(Boolean)
               : [];
           } else {
             (application as any)[field] = req.body[field] || undefined;
@@ -745,40 +745,46 @@ router.get("/slots/available", async (req: Request, res: Response) => {
     const slots = await Slot.find(query)
       .populate({
         path: "mentorId",
-        select: "username email avatar mentorApplicationId"
+        select: "username email avatar mentorApplicationId",
       })
       .sort({ startTime: 1 });
 
     // Manually fetch and attach mentor applications to ensure robust data availability
     // This handles cases where User.mentorApplicationId might be missing/broken
-    const slotsWithProfile = await Promise.all(slots.map(async (slot) => {
-      const mentor = slot.mentorId as any;
-      if (!mentor) return slot;
+    const slotsWithProfile = await Promise.all(
+      slots.map(async (slot) => {
+        const mentor = slot.mentorId as any;
+        if (!mentor) return slot;
 
-      // If populated successfully via ref, use it
-      // But we need to verify if the nested population actually worked (which it didn't in debug)
-      // So we'll fetch explicitly if we need the full profile
-      let applicationData = null;
+        // If populated successfully via ref, use it
+        // But we need to verify if the nested population actually worked (which it didn't in debug)
+        // So we'll fetch explicitly if we need the full profile
+        let applicationData = null;
 
-      if (mentor._id) {
-        // Try finding by userId first
-        applicationData = await MentorApplication.findOne({ userId: mentor._id })
-          .select("fullName details techStack experience openSourceContributions githubUrl linkedinUrl bio whyMentor additionalInfo weeklyAvailability resumeUrl");
+        if (mentor._id) {
+          // Try finding by userId first
+          applicationData = await MentorApplication.findOne({ userId: mentor._id }).select(
+            "fullName details techStack experience openSourceContributions githubUrl linkedinUrl bio whyMentor additionalInfo weeklyAvailability resumeUrl"
+          );
 
-        // Fallback: Try finding by email
-        if (!applicationData && mentor.email) {
-          applicationData = await MentorApplication.findOne({ email: mentor.email.toLowerCase() })
-            .select("fullName details techStack experience openSourceContributions githubUrl linkedinUrl bio whyMentor additionalInfo weeklyAvailability resumeUrl");
+          // Fallback: Try finding by email
+          if (!applicationData && mentor.email) {
+            applicationData = await MentorApplication.findOne({
+              email: mentor.email.toLowerCase(),
+            }).select(
+              "fullName details techStack experience openSourceContributions githubUrl linkedinUrl bio whyMentor additionalInfo weeklyAvailability resumeUrl"
+            );
+          }
         }
-      }
 
-      // Clone the slot to avoid mutability issues with Mongoose docs
-      const slotObj = slot.toObject();
-      if (mentor && applicationData) {
-        (slotObj.mentorId as any).mentorApplicationId = applicationData;
-      }
-      return slotObj;
-    }));
+        // Clone the slot to avoid mutability issues with Mongoose docs
+        const slotObj = slot.toObject();
+        if (mentor && applicationData) {
+          (slotObj.mentorId as any).mentorApplicationId = applicationData;
+        }
+        return slotObj;
+      })
+    );
 
     res.json({ slots: slotsWithProfile });
   } catch (error: any) {
@@ -794,7 +800,6 @@ router.get("/slots/available", async (req: Request, res: Response) => {
  * DELETE /api/mentor/slots/:id
  * Delete a slot (only if not booked)
  */
-
 
 /**
  * GET /api/mentor/all
@@ -821,20 +826,25 @@ router.get("/all", async (req: Request, res: Response) => {
 
         // Fetch application data
         if (mentor.mentorApplicationId) {
-          applicationData = await MentorApplication.findById(mentor.mentorApplicationId)
-            .select("fullName details techStack collegeName degree year major experience openSourceContributions githubUrl linkedinUrl bio whyMentor additionalInfo weeklyAvailability resumeUrl");
+          applicationData = await MentorApplication.findById(mentor.mentorApplicationId).select(
+            "fullName details techStack collegeName degree year major experience openSourceContributions githubUrl linkedinUrl bio whyMentor additionalInfo weeklyAvailability resumeUrl"
+          );
         }
 
         // Fallback fetch if not linked
         if (!applicationData && mentor._id) {
-          applicationData = await MentorApplication.findOne({ userId: mentor._id })
-            .select("fullName details techStack collegeName degree year major experience openSourceContributions githubUrl linkedinUrl bio whyMentor additionalInfo weeklyAvailability resumeUrl");
+          applicationData = await MentorApplication.findOne({ userId: mentor._id }).select(
+            "fullName details techStack collegeName degree year major experience openSourceContributions githubUrl linkedinUrl bio whyMentor additionalInfo weeklyAvailability resumeUrl"
+          );
         }
 
         // Final Fallback: try by email
         if (!applicationData && mentor.email) {
-          applicationData = await MentorApplication.findOne({ email: mentor.email.toLowerCase() })
-            .select("fullName details techStack collegeName degree year major experience openSourceContributions githubUrl linkedinUrl bio whyMentor additionalInfo weeklyAvailability resumeUrl");
+          applicationData = await MentorApplication.findOne({
+            email: mentor.email.toLowerCase(),
+          }).select(
+            "fullName details techStack collegeName degree year major experience openSourceContributions githubUrl linkedinUrl bio whyMentor additionalInfo weeklyAvailability resumeUrl"
+          );
         }
 
         // Count available slots
