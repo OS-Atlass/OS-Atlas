@@ -239,8 +239,12 @@ router.get("/", async (req: Request, res: Response) => {
 
     // Filter by program
     if (program) {
-      const programs = Array.isArray(program) ? program : [program];
-      query["participation.program"] = { $in: programs };
+      const programs = (Array.isArray(program) ? program : [program]).filter(
+        (p) => typeof p === "string" && p.trim().length > 0
+      );
+      if (programs.length > 0) {
+        query["participation.program"] = { $in: programs };
+      }
     }
 
     // Filter by year
