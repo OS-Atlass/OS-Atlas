@@ -20,6 +20,7 @@ import {
   type GitHubPullRequest,
   type GitHubIssue,
 } from "../utils/githubWebhookService.js";
+import { handleRazorpayWebhook } from "../controllers/webhookController";
 
 const router = express.Router();
 
@@ -428,6 +429,9 @@ router.post(
     }
   }
 );
+
+// Razorpay Webhook Endpoint
+router.post("/razorpay", handleRazorpayWebhook);
 
 // Generic GitHub webhook endpoint (handles multiple event types)
 router.post("/github", verifyGitHubSignature, async (req: Request, res: Response) => {

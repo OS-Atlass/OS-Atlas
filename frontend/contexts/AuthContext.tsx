@@ -434,7 +434,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Trigger data prefetch when user becomes authenticated
   useEffect(() => {
-    if (user && !loading && token) {
+    if (user && !loading && token && authStatus === "valid") {
       // Skip analytics prefetch for mentors (they don't need GitHub PR data)
       const isMentor = user.isMentor === true
 
@@ -474,7 +474,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       return () => clearTimeout(timeoutId)
     }
-  }, [user, loading, token])
+  }, [user, loading, token, authStatus])
 
   // Update token when it changes in storage
   useEffect(() => {
@@ -552,7 +552,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value: AuthContextType = {
     user,
-    token,
+    // Only expose token when validation is confirmed to prevent race conditions
+    // where components try to fetch data with a stale/invalid token
+    token: authStatus === "valid" ? token : null,
     loading,
     isAuthenticated: !!user,
     authStatus,

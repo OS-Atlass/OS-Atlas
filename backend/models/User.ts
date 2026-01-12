@@ -29,6 +29,10 @@ export interface IUser extends Document {
   googleCalendarAccessToken?: string; // Encrypted Google Calendar OAuth token
   googleCalendarRefreshToken?: string; // Encrypted Google Calendar refresh token
   googleCalendarConnected?: boolean;
+  subscriptionPlan?: "free" | "pro" | "premium";
+  subscriptionStatus?: "active" | "created" | "cancelled" | "expired" | "halted" | "pending" | "inactive" | "authenticated";
+  subscriptionExpiry?: Date;
+  razorpayCustomerId?: string;
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -136,6 +140,19 @@ const userSchema = new Schema<IUser>(
       type: Boolean,
       default: false,
     },
+    firstLogin: { type: Boolean, default: true },
+    subscriptionPlan: {
+      type: String,
+      enum: ["free", "pro", "premium"],
+      default: "free",
+    },
+    subscriptionStatus: {
+      type: String,
+      enum: ["active", "inactive", "cancelled", "expired", "halted", "pending", "created", "authenticated"],
+      default: "inactive",
+    },
+    subscriptionExpiry: { type: Date },
+    razorpayCustomerId: { type: String },
   },
   {
     timestamps: true,

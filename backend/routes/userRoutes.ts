@@ -189,7 +189,7 @@ router.get(
       }
 
       const user = await User.findById(authReq.user.id).select(
-        "username fullName email avatar provider isEmailVerified isMentor googleCalendarConnected createdAt updatedAt totalActiveTime"
+        "username fullName email avatar provider isEmailVerified isMentor googleCalendarConnected createdAt updatedAt totalActiveTime subscriptionPlan subscriptionStatus"
       );
 
       if (!user) {

@@ -6,10 +6,12 @@ import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 import { Menu, X } from "lucide-react"
+import { useAuth } from "@/contexts/AuthContext"
 
 export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false)
   const [isScrolled, setIsScrolled] = React.useState(false)
+  const { user } = useAuth()
 
   // Handle scroll effect
   React.useEffect(() => {
@@ -29,17 +31,15 @@ export function Navbar() {
   return (
     <>
       <nav
-        className={`fixed top-4 left-4 right-4 z-50 transition-all duration-500 ease-out ${
-          isScrolled ? "top-3" : "top-4"
-        }`}
+        className={`fixed top-4 left-4 right-4 z-50 transition-all duration-500 ease-out ${isScrolled ? "top-3" : "top-4"
+          }`}
       >
         <div className="max-w-6xl mx-auto">
           <div
-            className={`relative backdrop-blur-xl bg-zinc-900/70 border border-zinc-800/50 rounded-2xl shadow-2xl shadow-black/20 transition-all duration-500 ${
-              isScrolled
-                ? "shadow-xl shadow-black/30"
-                : "shadow-2xl shadow-black/20"
-            }`}
+            className={`relative backdrop-blur-xl bg-zinc-900/70 border border-zinc-800/50 rounded-2xl shadow-2xl shadow-black/20 transition-all duration-500 ${isScrolled
+              ? "shadow-xl shadow-black/30"
+              : "shadow-2xl shadow-black/20"
+              }`}
           >
             <div className="flex items-center justify-between px-6 h-16">
               {/* Logo and Brand */}
@@ -77,16 +77,26 @@ export function Navbar() {
               {/* Desktop Actions */}
               <div className="hidden md:flex items-center gap-3 z-10">
                 <ThemeSwitcher />
-                <Link href="/login">
-                  <Button className="rounded-md bg-zinc-900 border border-zinc-800 text-white hover:bg-zinc-800 hover:border-cyan-500/50 hover:text-cyan-400 transition-all duration-300 font-bold">
-                    Sign In
-                  </Button>
-                </Link>
-                <Link href="/signup">
-                  <Button className="bg-white text-black border border-transparent hover:bg-zinc-900 hover:text-white hover:border-white transition-all duration-300 rounded-md font-bold">
-                    Get Started
-                  </Button>
-                </Link>
+                {user ? (
+                  <Link href={user.isMentor ? "/mentor-portal" : "/dashboard"}>
+                    <Button className="rounded-md bg-zinc-900 border border-zinc-800 text-white hover:bg-zinc-800 hover:border-cyan-500/50 hover:text-cyan-400 transition-all duration-300 font-bold">
+                      Dashboard
+                    </Button>
+                  </Link>
+                ) : (
+                  <>
+                    <Link href="/login">
+                      <Button className="rounded-md bg-zinc-900 border border-zinc-800 text-white hover:bg-zinc-800 hover:border-cyan-500/50 hover:text-cyan-400 transition-all duration-300 font-bold">
+                        Sign In
+                      </Button>
+                    </Link>
+                    <Link href="/signup">
+                      <Button className="bg-white text-black border border-transparent hover:bg-zinc-900 hover:text-white hover:border-white transition-all duration-300 rounded-md font-bold">
+                        Get Started
+                      </Button>
+                    </Link>
+                  </>
+                )}
               </div>
 
               {/* Mobile Menu Button */}
@@ -110,9 +120,8 @@ export function Navbar() {
 
             {/* Mobile Menu */}
             <div
-              className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${
-                isMenuOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
-              }`}
+              className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${isMenuOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+                }`}
             >
               <div className="px-6 pt-2 pb-6 space-y-2 border-t border-zinc-800/50 mt-2">
                 {navLinks.map((link) => (
@@ -125,20 +134,32 @@ export function Navbar() {
                     {link.label}
                   </Link>
                 ))}
-                <Link
-                  href="/login"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="block w-full px-4 py-3 text-base font-bold text-center rounded-md bg-zinc-900 border border-zinc-800 text-white hover:bg-zinc-800 hover:border-cyan-500/50 hover:text-cyan-400 transition-all duration-300"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  href="/signup"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="block w-full px-4 py-3 mt-2 text-base font-bold text-center bg-white text-black border border-transparent hover:bg-zinc-900 hover:text-white hover:border-white rounded-md transition-all duration-300"
-                >
-                  Get Started
-                </Link>
+                {user ? (
+                  <Link
+                    href={user.isMentor ? "/mentor-portal" : "/dashboard"}
+                    onClick={() => setIsMenuOpen(false)}
+                    className="block w-full px-4 py-3 text-base font-bold text-center rounded-md bg-zinc-900 border border-zinc-800 text-white hover:bg-zinc-800 hover:border-cyan-500/50 hover:text-cyan-400 transition-all duration-300"
+                  >
+                    Dashboard
+                  </Link>
+                ) : (
+                  <>
+                    <Link
+                      href="/login"
+                      onClick={() => setIsMenuOpen(false)}
+                      className="block w-full px-4 py-3 text-base font-bold text-center rounded-md bg-zinc-900 border border-zinc-800 text-white hover:bg-zinc-800 hover:border-cyan-500/50 hover:text-cyan-400 transition-all duration-300"
+                    >
+                      Sign In
+                    </Link>
+                    <Link
+                      href="/signup"
+                      onClick={() => setIsMenuOpen(false)}
+                      className="block w-full px-4 py-3 mt-2 text-base font-bold text-center bg-white text-black border border-transparent hover:bg-zinc-900 hover:text-white hover:border-white rounded-md transition-all duration-300"
+                    >
+                      Get Started
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
           </div>

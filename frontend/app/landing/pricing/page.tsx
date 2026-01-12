@@ -10,6 +10,7 @@ import { toast } from "sonner"
 import { motion } from "framer-motion"
 import { Navbar } from "../components/Navbar"
 import { Footer } from "../components/Footer"
+import { usePayment } from "@/hooks/usePayment"
 
 type BillingPeriod = "monthly" | "quarterly" | "halfYearly"
 
@@ -159,25 +160,25 @@ const pricingData: Record<
 }
 
 const teamPricingData: Record<BillingPeriod, { pro: number; premium: number }> =
-  {
-    monthly: {
-      pro: 449,
-      premium: 1399,
-    },
-    quarterly: {
-      pro: 1199,
-      premium: 2999,
-    },
-    halfYearly: {
-      pro: 1899,
-      premium: 5499,
-    },
-  }
+{
+  monthly: {
+    pro: 449,
+    premium: 1399,
+  },
+  quarterly: {
+    pro: 1199,
+    premium: 2999,
+  },
+  halfYearly: {
+    pro: 1899,
+    premium: 5499,
+  },
+}
 
 function PricingPageContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated, token, authStatus } = useAuth()
   const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>("monthly")
   const [teamSize, setTeamSize] = useState(5)
 
@@ -211,15 +212,68 @@ function PricingPageContent() {
     halfYearly: "Half-Yearly",
   }
 
-  const handleGetStarted = (
+  // ... imports
+
+  const { isRazorpayLoaded } = usePayment()
+  const [isLoading, setIsLoading] = useState(false)
+
+  const handleGetStarted = async (
     planType: "pro" | "premium" | "proTeam" | "premiumTeam"
   ) => {
-    if (isAuthenticated) {
-      toast.info(`Payment for ${planType} will be available soon`)
-    } else {
+    if (!isAuthenticated) {
       localStorage.setItem("auth_redirect", "/pricing?fromLogin=true")
       localStorage.setItem("selected_plan", planType)
       router.push("/login")
+      return
+    }
+
+    if (!token) {
+      if (authStatus === "loading" || authStatus === "cached") {
+        toast.loading("Verifying session, please wait...")
+        return
+      }
+      toast.error("Authentication session invalid. Please log in again.")
+      router.push("/login")
+      return
+    }
+
+    if (planType === "proTeam" || planType === "premiumTeam") {
+      toast.info("Team plans are coming soon! Contact sales for early access.")
+      return
+    }
+
+    // Map planType to backend planKey
+    // Default to monthly for now as per UI state, or map properly
+    const planKey = `${planType}_${billingPeriod}` // e.g. pro_monthly
+
+    setIsLoading(true)
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL || "https://os-atlas-backend-689708011722.us-central1.run.app"}/api/subscription/create`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ planKey })
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to create subscription")
+      }
+
+      if (data.shortUrl) {
+        window.location.href = data.shortUrl
+      } else {
+        toast.error("Subscription created but no redirect URL found.")
+      }
+
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Something went wrong"
+      toast.error(message)
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -399,10 +453,11 @@ function PricingPageContent() {
                 </ul>
 
                 <Button
-                  className="w-full h-12 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold transition-all duration-300 hover:shadow-[0_0_20px_rgba(6,182,212,0.4)]"
+                  className="w-full h-12 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold transition-all duration-300 hover:shadow-[0_0_20px_rgba(6,182,212,0.4)] disabled:opacity-50 disabled:cursor-not-allowed"
                   onClick={() => handleGetStarted("pro")}
+                  disabled={isLoading || !isRazorpayLoaded}
                 >
-                  Start Pro Trial
+                  {isLoading ? "Processing..." : "Start Pro Trial"}
                 </Button>
               </div>
             </motion.div>
@@ -461,10 +516,11 @@ function PricingPageContent() {
                 </ul>
 
                 <Button
-                  className="w-full h-12 rounded-xl bg-zinc-900 border border-zinc-800 text-white hover:bg-zinc-800 hover:border-cyan-500 hover:text-cyan-400 font-bold transition-all duration-300 hover:shadow-[0_0_20px_rgba(6,182,212,0.1)]"
+                  className="w-full h-12 rounded-xl bg-zinc-900 border border-zinc-800 text-white hover:bg-zinc-800 hover:border-cyan-500 hover:text-cyan-400 font-bold transition-all duration-300 hover:shadow-[0_0_20px_rgba(6,182,212,0.1)] disabled:opacity-50 disabled:cursor-not-allowed"
                   onClick={() => handleGetStarted("premium")}
+                  disabled={isLoading || !isRazorpayLoaded}
                 >
-                  Get Premium
+                  {isLoading ? "Processing..." : "Get Premium"}
                 </Button>
               </div>
             </motion.div>
@@ -515,7 +571,7 @@ function PricingPageContent() {
                           className={cn(
                             "w-6 h-6 transition-all duration-300",
                             i < teamSize &&
-                              "drop-shadow-[0_0_6px_rgba(6,182,212,0.5)]"
+                            "drop-shadow-[0_0_6px_rgba(6,182,212,0.5)]"
                           )}
                         />
                       </motion.div>
