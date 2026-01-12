@@ -50,7 +50,7 @@ export function useOrganizations() {
 
   // Filter State
   const [selectedPrograms, setSelectedPrograms] = useState<ProgramName[]>(
-    programFromURL ? [programFromURL] : ["GSoC"]
+    programFromURL ? [programFromURL] : []
   )
   const [selectedYears, setSelectedYears] = useState<number[]>([])
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
@@ -80,7 +80,7 @@ export function useOrganizations() {
         if (savedFilters) {
           const parsed = JSON.parse(savedFilters) as SavedFilters
           if (!programFromURL) {
-            setSelectedPrograms(parsed.programs || ["GSoC"])
+            setSelectedPrograms(parsed.programs || [])
           }
           setSelectedYears(parsed.years || [])
           setSelectedCategories(parsed.categories || [])
@@ -324,7 +324,7 @@ export function useOrganizations() {
   }
 
   const handleClearAll = () => {
-    setSelectedPrograms(["GSoC"])
+    setSelectedPrograms([])
     setSelectedYears([])
     setSelectedCategories([])
     setSelectedTechnologies([])

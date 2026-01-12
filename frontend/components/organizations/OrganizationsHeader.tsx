@@ -58,6 +58,22 @@ export default function OrganizationsHeader({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           {/* Left: Program Tabs */}
           <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-hide">
+            <button
+              onClick={() => {
+                if (selectedPrograms.length > 0) {
+                  // Since handleProgramToggle currently only supports single selection or clearing,
+                  // Toggling the first selected item will clear the array in useOrganizations.
+                  onProgramToggle?.(selectedPrograms[0] as any)
+                }
+              }}
+              className={`px-4 py-2 rounded-xl text-sm font-bold transition-all whitespace-nowrap border ${
+                selectedPrograms.length === 0
+                  ? "bg-cyan-500/10 border-cyan-500/50 text-cyan-400 shadow-[0_0_10px_-5px_rgba(6,182,212,0.3)]"
+                  : "bg-zinc-900/50 border-white/5 text-zinc-400 hover:text-white hover:bg-zinc-900 hover:border-white/10"
+              }`}
+            >
+              All
+            </button>
             {programs.map((program) => {
               const isSelected = selectedPrograms.includes(program)
               return (

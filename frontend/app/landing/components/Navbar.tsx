@@ -4,7 +4,6 @@ import * as React from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { ThemeSwitcher } from "@/components/theme-switcher"
 import { Menu, X } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
 
@@ -78,7 +77,6 @@ export function Navbar() {
 
               {/* Desktop Actions */}
               <div className="hidden md:flex items-center gap-3 z-10">
-                <ThemeSwitcher />
                 {user ? (
                   <Link href={user.isMentor ? "/mentor-portal" : "/dashboard"}>
                     <Button className="rounded-md bg-zinc-900 border border-zinc-800 text-white hover:bg-zinc-800 hover:border-cyan-500/50 hover:text-cyan-400 transition-all duration-300 font-bold">
@@ -103,7 +101,6 @@ export function Navbar() {
 
               {/* Mobile Menu Button */}
               <div className="flex md:hidden items-center gap-2 z-10">
-                <ThemeSwitcher />
                 <Button
                   variant="ghost"
                   size="icon"
