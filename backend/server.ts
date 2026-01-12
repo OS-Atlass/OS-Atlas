@@ -100,15 +100,13 @@ app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 app.use(cookieParser());
 
 // Ensure SESSION_SECRET is set
-const sessionSecret = process.env.SESSION_SECRET || "default-secret-do-not-use-in-production";
-
 if (!process.env.SESSION_SECRET) {
-  console.warn("⚠️ SESSION_SECRET environment variable is not set! Using default (unsafe) secret.");
+  throw new Error("SESSION_SECRET environment variable is not set.");
 }
 
 app.use(
   session({
-    secret: sessionSecret,
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: true,
   })
@@ -116,39 +114,78 @@ app.use(
 app.use(passport.initialize());
 app.use(passport.session());
 
-// Connect to MongoDB
+// Connect to MongoDB before starting the server
 const connectToMongoDB = async () => {
   const mongoUri = process.env.MONGO_URI;
 
   if (!mongoUri) {
-    console.warn("⚠️ MONGO_URI environment variable is not set! Database features will not work.");
-    return;
+    console.error("❌ MONGO_URI environment variable is not set!");
+    console.error("Please set MONGO_URI in your .env file");
+    process.exit(1);
   }
 
   try {
     console.log("🔄 Attempting to connect to MongoDB...");
     await mongoose.connect(mongoUri, {
-      serverSelectionTimeoutMS: 5000,
+      serverSelectionTimeoutMS: 10000, // Increased timeout to 10 seconds
       socketTimeoutMS: 45000,
     });
     console.log("✅ MongoDB Connected Successfully");
   } catch (err: any) {
     console.error("❌ MongoDB Connection Failed:", err.message);
-    // Don't exit process here, let the server run so health checks pass
+    console.error("\n📋 Troubleshooting Steps:");
+    console.error("  1. Check your MongoDB URI in .env file");
+    console.error("  2. For MongoDB Atlas:");
+    console.error(
+      "     - Verify your IP address is whitelisted: https://www.mongodb.com/docs/atlas/security-whitelist/"
+    );
+    console.error("     - Check your database user credentials");
+    console.error("     - Ensure your cluster is running");
+    console.error("  3. For local MongoDB:");
+    console.error("     - Ensure MongoDB is running: brew services start mongodb-community (Mac)");
+    console.error("     - Use: mongodb://localhost:27017/your-database-name");
+    console.error("  4. Check your network connection");
+    console.error(
+      "\n💡 Tip: You can whitelist all IPs (0.0.0.0/0) in Atlas for development (not recommended for production)"
+    );
+    process.exit(1);
   }
 };
 
+await connectToMongoDB();
+
+// Routes
+app.use("/", healthRoutes);
+app.use("/api/auth", authRoutes); // Keep old routes for backward compatibility
+app.use("/api/supabase-auth", supabaseAuthRoutes); // New Supabase auth routes
+app.use("/user", userRoutes); // User routes (profile, heartbeat, activities)
+app.use("/api/user", userRoutes); // Also mount under /api/user for consistency
+app.use("/api/organizations", organizationRoutes);
+app.use("/api/wishlist", wishlistRoutes);
+app.use("/api/timeline", timelineRoutes);
+app.use("/api/statistics", statisticsRoutes);
+app.use("/api/email-alerts", emailAlertRoutes);
+app.use("/api/showcase", showcaseRoutes);
+app.use("/api/community-suggestions", communitySuggestionRoutes);
+app.use("/api/analytics", analyticsRoutes);
+app.use("/api/admin-auth", adminAuthRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/mentor", mentorRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/webhooks", webhookRoutes);
+app.use("/api/credit-cards", creditCardRoutes);
+app.use("/api/bug-reports", bugReportRoutes);
+app.use("/api/leads", leadRoutes);
+app.use("/api/subscription", subscriptionRoutes);
+
 const PORT = Number(process.env.PORT) || 4000;
 
-app.listen(PORT, "0.0.0.0", async () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`🚀 Server is running on port ${PORT}`);
   console.log(`   Environment: ${process.env.NODE_ENV || "development"}`);
   if (process.env.NODE_ENV !== "production") {
     console.log(`   Local URL: http://localhost:${PORT}`);
   }
-
-  // Connect to DB after server is listening
-  await connectToMongoDB();
 
   // Start keep-alive service only in non-production (Cloud Run handles this)
   if (process.env.NODE_ENV !== "production") {
