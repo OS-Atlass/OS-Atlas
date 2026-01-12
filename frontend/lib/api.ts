@@ -1304,155 +1304,30 @@ export async function fetchProgramAnalytics(
   refresh: boolean = false
 ): Promise<ProgramAnalyticsResponse> {
   try {
-    // Fetch all PRs and issues
-    const [prsResponse, openedIssuesResponse, assignedIssuesResponse] =
-      await Promise.all([
-        fetchUserPRs(token, refresh),
-        fetchUserOpenedIssues(token, refresh),
-        fetchUserAssignedIssues(token, refresh),
-      ])
-
-    // Fetch organizations for the selected program to filter repositories
-    const orgsResponse = await fetchOrganizations({
-      program,
-      limit: 1000, // Get all organizations for the program
-    })
-
-    // Create a set of organization GitHub URLs/names for quick lookup
-    const programOrgSet = new Set<string>()
-    orgsResponse.organizations.forEach((org) => {
-      if (org.github_url) {
-        // Extract org name from GitHub URL (e.g., "https://github.com/orgname" -> "orgname")
-        const match = org.github_url.match(/github\.com[/:]([^/]+)/i)
-        if (match) {
-          programOrgSet.add(match[1].toLowerCase())
-        }
-      }
-    })
-
-    // Helper function to check if a repository belongs to the program
-    const belongsToProgram = (repoFullName: string): boolean => {
-      if (!repoFullName) return false
-      const [orgName] = repoFullName.split("/")
-      return programOrgSet.has(orgName.toLowerCase())
-    }
-
-    // Helper function to extract org and repo names
-    const extractNames = (repoFullName: string) => {
-      const parts = repoFullName.split("/")
-      return {
-        orgName: parts[0] || "",
-        repoName: parts[1] || "",
-      }
-    }
-
-    // Filter and categorize PRs
-    const programPRs = prsResponse.prs.filter((pr) =>
-      belongsToProgram(pr.repository.fullName)
-    )
-
-    const openPRs: ProgramPR[] = []
-    const mergedPRs: ProgramPR[] = []
-    const closedPRs: ProgramPR[] = []
-
-    programPRs.forEach((pr) => {
-      const { orgName, repoName } = extractNames(pr.repository.fullName)
-      const programPR: ProgramPR = {
-        id: pr.id,
-        url: pr.url,
-        title: pr.title,
-        number: pr.number,
-        orgName,
-        repoName,
-        state: pr.state,
-        createdAt: pr.createdAt,
-        updatedAt: pr.updatedAt,
-        mergedAt: pr.mergedAt || null,
-      }
-
-      // Categorize PRs: merged PRs have mergedAt, open PRs have state="open", closed PRs have state="closed" but no mergedAt
-      if (pr.state === "open") {
-        openPRs.push(programPR)
-      } else if (pr.state === "closed") {
-        if (pr.mergedAt) {
-          mergedPRs.push(programPR)
-        } else {
-          closedPRs.push(programPR)
-        }
-      } else {
-        // Fallback: if state is unknown, check mergedAt
-        if (pr.mergedAt) {
-          mergedPRs.push(programPR)
-        } else {
-          closedPRs.push(programPR)
-        }
-      }
-    })
-
-    // Filter and categorize opened issues
-    const programOpenedIssues = openedIssuesResponse.issues.filter((issue) =>
-      belongsToProgram(issue.repository.fullName)
-    )
-
-    const openIssues: ProgramIssue[] = []
-    const closedIssues: ProgramIssue[] = []
-
-    programOpenedIssues.forEach((issue) => {
-      const { orgName, repoName } = extractNames(issue.repository.fullName)
-      const programIssue: ProgramIssue = {
-        id: issue.id,
-        url: issue.url,
-        title: issue.title,
-        number: issue.number,
-        orgName,
-        repoName,
-        state: issue.state,
-        createdAt: issue.createdAt,
-        updatedAt: issue.updatedAt,
-      }
-
-      if (issue.state === "open") {
-        openIssues.push(programIssue)
-      } else {
-        closedIssues.push(programIssue)
-      }
-    })
-
-    // Filter assigned issues
-    const programAssignedIssues = assignedIssuesResponse.issues.filter(
-      (issue) =>
-        belongsToProgram(issue.repository.fullName) && issue.state === "open"
-    )
-
-    const assignedOpenIssues: ProgramIssue[] = programAssignedIssues.map(
-      (issue) => {
-        const { orgName, repoName } = extractNames(issue.repository.fullName)
-        return {
-          id: issue.id,
-          url: issue.url,
-          title: issue.title,
-          number: issue.number,
-          orgName,
-          repoName,
-          state: issue.state,
-          createdAt: issue.createdAt,
-          updatedAt: issue.updatedAt,
-        }
-      }
-    )
-
-    return {
-      pr: {
-        open: openPRs,
-        merged: mergedPRs,
-        closed: closedPRs,
+    // Use the new backend endpoint that does server-side filtering
+    // This is much more efficient and accurate than client-side filtering
+    const programLower = program.toLowerCase()
+    const url = `${API_BASE_URL}/api/analytics/program/${programLower}${refresh ? "?refresh=true" : ""}`
+    
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
       },
-      issues: {
-        open: openIssues,
-        closed: closedIssues,
-        assignedOpen: assignedOpenIssues,
-      },
+    })
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}))
+      throw new Error(
+        errorData.message || `Failed to fetch ${program} analytics`
+      )
     }
+
+    const data = await response.json()
+    
+    // The backend returns the data in the correct format already
+    return data
   } catch (error) {
     if (error instanceof Error) {
       throw error

@@ -7,8 +7,10 @@ import {
 } from "@/lib/api"
 import { safeSetItem } from "@/lib/cacheManager"
 
-const ANALYTICS_CACHE_KEY = "analytics_cache"
-const USER_ACTIVITIES_CACHE_KEY = "user_activities_cache"
+// Increment this version when the API changes to invalidate old caches
+const CACHE_VERSION = "v2"
+const ANALYTICS_CACHE_KEY = `analytics_cache_${CACHE_VERSION}`
+const USER_ACTIVITIES_CACHE_KEY = `user_activities_cache_${CACHE_VERSION}`
 const ANALYTICS_CACHE_DURATION = 15 * 60 * 1000 // 15 minutes
 const USER_ACTIVITIES_CACHE_DURATION = 10 * 60 * 1000 // 10 minutes
 
