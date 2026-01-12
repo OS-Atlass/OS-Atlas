@@ -299,6 +299,27 @@ router.get("/", async (req: Request, res: Response) => {
       }
     }
 
+    // Filter by topic
+    // Topics are normalized for display in filter options
+    // Use case-insensitive matching to handle variations
+    if (topic) {
+      const topics = Array.isArray(topic) ? topic : [topic];
+      const topicStrings = topics.map((t) => String(t));
+
+      // For normalized topics, we need to match against all possible variations
+      // Since topics can have many variations, use case-insensitive regex matching
+      if (topicStrings.length === 1) {
+        const escaped = topicStrings[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        query.topics = { $regex: new RegExp(`^${escaped}$`, "i") };
+      } else {
+        // For multiple topics, collect in topicOrConditions
+        topicStrings.forEach((t) => {
+          const escaped = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          topicOrConditions.push({ topics: { $regex: new RegExp(`^${escaped}$`, "i") } });
+        });
+      }
+    }
+
     // Combine search, category, topic, and technology $or conditions properly
     const allOrConditions: any[] = [];
     if (searchOrConditions.length > 0) {
@@ -320,27 +341,6 @@ router.get("/", async (req: Request, res: Response) => {
     } else if (allOrConditions.length === 1) {
       // Single filter type: use $or directly
       query.$or = allOrConditions[0].$or;
-    }
-
-    // Filter by topic
-    // Topics are normalized for display in filter options
-    // Use case-insensitive matching to handle variations
-    if (topic) {
-      const topics = Array.isArray(topic) ? topic : [topic];
-      const topicStrings = topics.map((t) => String(t));
-
-      // For normalized topics, we need to match against all possible variations
-      // Since topics can have many variations, use case-insensitive regex matching
-      if (topicStrings.length === 1) {
-        const escaped = topicStrings[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        query.topics = { $regex: new RegExp(`^${escaped}$`, "i") };
-      } else {
-        // For multiple topics, collect in topicOrConditions
-        topicStrings.forEach((t) => {
-          const escaped = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-          topicOrConditions.push({ topics: { $regex: new RegExp(`^${escaped}$`, "i") } });
-        });
-      }
     }
 
     // Filter by contribution type
