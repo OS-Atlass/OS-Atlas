@@ -43,7 +43,7 @@ let globalIndividualOrgCache: IndividualOrgCache = {}
 let prefetchPromise: Promise<void> | null = null
 
 // Generate cache key for filter combination
-const generateCacheKey = (params: Record<string, unknown>): string => {
+export const generateCacheKey = (params: Record<string, unknown>): string => {
   const keys = [
     "search",
     "program",

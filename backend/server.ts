@@ -35,6 +35,7 @@ const webhookRoutes = (await import("./routes/webhookRoutes.js")).default;
 const creditCardRoutes = (await import("./routes/creditCardRoutes.js")).default;
 const bugReportRoutes = (await import("./routes/bugReportRoutes.js")).default;
 const leadRoutes = (await import("./routes/leadRoutes.js")).default;
+const subscriptionRoutes = (await import("./routes/subscriptionRoutes.js")).default;
 const { keepAliveService } = await import("./utils/keepAlive.js");
 
 const app: Express = express();
@@ -175,6 +176,7 @@ app.use("/api/webhooks", webhookRoutes);
 app.use("/api/credit-cards", creditCardRoutes);
 app.use("/api/bug-reports", bugReportRoutes);
 app.use("/api/leads", leadRoutes);
+app.use("/api/subscription", subscriptionRoutes);
 
 const PORT = Number(process.env.PORT) || 4000;
 

@@ -22,6 +22,7 @@ import {
   BookOpen,
   Target,
   Users,
+  Zap,
 } from "lucide-react"
 import { logger } from "@/lib/logger"
 
@@ -273,24 +274,49 @@ export default function DashboardPage() {
       ) : (
         <div className="w-full px-6 lg:px-12 py-8">
           {/* Welcome Section */}
-          <div className="mb-10">
-            <h1 className="flex flex-col md:flex-row md:items-end gap-3 md:gap-4 mb-3">
-              <span className="font-[family-name:var(--font-montserrat)] text-xl md:text-2xl text-zinc-500 font-bold tracking-[0.3em] uppercase mb-1 md:mb-2">
-                {user &&
-                (new Date().getTime() - new Date(user.createdAt).getTime()) /
-                  1000 <
-                  300
-                  ? "Welcome"
-                  : "Welcome back"}
-              </span>
-              <span className="hidden md:inline-block h-[2px] w-8 md:w-16 bg-cyan-500 mb-2.5 animate-pulse shadow-[0_0_10px_rgba(6,182,212,0.5)]"></span>
-              <span className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-white via-cyan-100 to-cyan-400 bg-clip-text text-transparent tracking-tight">
-                {user ? user.username : ""}!
-              </span>
-            </h1>
-            <p className="text-lg text-zinc-400">
-              Manage your open source journey and track your progress
-            </p>
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+            <div>
+              <h1 className="flex flex-col md:flex-row md:items-end gap-3 md:gap-4 mb-3">
+                <span className="font-[family-name:var(--font-montserrat)] text-xl md:text-2xl text-zinc-500 font-bold tracking-[0.3em] uppercase mb-1 md:mb-2">
+                  {user &&
+                  (new Date().getTime() - new Date(user.createdAt).getTime()) /
+                    1000 <
+                    300
+                    ? "Welcome"
+                    : "Welcome back"}
+                </span>
+                <span className="hidden md:inline-block h-[2px] w-8 md:w-16 bg-cyan-500 mb-2.5 animate-pulse shadow-[0_0_10px_rgba(6,182,212,0.5)]"></span>
+                <span className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-white via-cyan-100 to-cyan-400 bg-clip-text text-transparent tracking-tight">
+                  {user ? user.username : ""}!
+                </span>
+              </h1>
+              <p className="text-lg text-zinc-400">
+                Manage your open source journey and track your progress
+              </p>
+            </div>
+
+            {user?.subscriptionPlan && user.subscriptionPlan !== "free" && (
+              <div className="flex items-center gap-3 px-4 py-2 bg-cyan-500/10 border border-cyan-500/20 rounded-xl backdrop-blur-md animate-in fade-in slide-in-from-right-4 duration-500">
+                <div className="p-1.5 bg-cyan-500/20 rounded-lg">
+                  <Zap className="w-4 h-4 text-cyan-400" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-xs font-bold text-cyan-400 uppercase tracking-widest">
+                    {user.subscriptionPlan} Plan
+                  </span>
+                  <span className="text-[10px] text-zinc-500">
+                    {user.subscriptionExpiry ? (
+                      <>
+                        Expires:{" "}
+                        {new Date(user.subscriptionExpiry).toLocaleDateString()}
+                      </>
+                    ) : (
+                      "Active"
+                    )}
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Stats Cards */}

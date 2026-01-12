@@ -401,8 +401,12 @@ async function syncSupabaseUserToMongoDB(
           // If there's an approved mentor application, link it
           isMentor: !!mentorApp,
           mentorApplicationId: mentorApp?._id,
-          githubAccessToken: provider === "github" ? providerToken : undefined,
           githubRefreshToken: provider === "github" ? providerRefreshToken : undefined,
+          // Automagically give 7-day Pro trial to new users
+          subscriptionPlan: "pro",
+          subscriptionStatus: "active",
+          subscriptionExpiry: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+          trialUsed: true,
         });
 
         // Link the application to the user if it exists
@@ -451,7 +455,32 @@ async function syncSupabaseUserToMongoDB(
       }
     }
 
-    return user;
+    // Check if subscription has expired
+    if (
+      user &&
+      user.subscriptionStatus === "active" &&
+      user.subscriptionExpiry &&
+      new Date(user.subscriptionExpiry) < new Date()
+    ) {
+      user.subscriptionPlan = "free";
+      user.subscriptionStatus = "expired";
+      await user.save();
+      console.log(`⏰ Subscription expired for user ${user.email}, reverted to free.`);
+    }
+
+    // Check if existing user qualifies for a 7-day trial (if they haven't used it and have no plan)
+    let trialJustGranted = false;
+    if (user && !user.trialUsed && (!user.subscriptionPlan || user.subscriptionPlan === "free")) {
+      user.subscriptionPlan = "pro";
+      user.subscriptionStatus = "active";
+      user.subscriptionExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+      user.trialUsed = true;
+      trialJustGranted = true;
+      await user.save();
+      console.log(`🎁 Granted 7-day Pro trial to user ${user.email}`);
+    }
+
+    return { user, trialJustGranted };
   } catch (error: any) {
     console.error("Error syncing Supabase user to MongoDB:", error);
     console.error("Supabase user data:", JSON.stringify(supabaseUser, null, 2));
@@ -530,14 +559,19 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
         }
 
         // Sync to MongoDB
-        const user = await syncSupabaseUserToMongoDB(userData.user);
+        const syncResult = (await syncSupabaseUserToMongoDB(userData.user)) as {
+          user: any;
+          trialJustGranted: boolean;
+        };
+        const mongoUser = syncResult.user;
+        const trialJustGranted = syncResult.trialJustGranted;
 
         // Generate JWT tokens
-        const { accessToken, refreshToken } = generateTokenPair((user._id as any).toString());
-        user.refreshToken = refreshToken;
-        await user.save();
+        const { accessToken, refreshToken } = generateTokenPair((mongoUser._id as any).toString());
+        mongoUser.refreshToken = refreshToken;
+        await mongoUser.save();
 
-        const userResponse = user.toObject();
+        const userResponse = mongoUser.toObject();
         delete userResponse.password;
         delete userResponse.refreshToken;
 
@@ -546,6 +580,7 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
           user: userResponse,
           accessToken,
           refreshToken,
+          trialJustGranted,
         });
       } catch (syncError: any) {
         console.error("Error syncing user:", syncError);
@@ -596,14 +631,21 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
 
             if (existingSupabaseUser) {
               // User exists in Supabase, sync to MongoDB
-              const user = await syncSupabaseUserToMongoDB(existingSupabaseUser);
+              const syncResult = (await syncSupabaseUserToMongoDB(existingSupabaseUser)) as {
+                user: any;
+                trialJustGranted: boolean;
+              };
+              const mongoUser = syncResult.user;
+              const trialJustGranted = syncResult.trialJustGranted;
 
               // Generate JWT tokens
-              const { accessToken, refreshToken } = generateTokenPair((user._id as any).toString());
-              user.refreshToken = refreshToken;
-              await user.save();
+              const { accessToken, refreshToken } = generateTokenPair(
+                (mongoUser._id as any).toString()
+              );
+              mongoUser.refreshToken = refreshToken;
+              await mongoUser.save();
 
-              const userResponse = user.toObject();
+              const userResponse = mongoUser.toObject();
               delete userResponse.password;
               delete userResponse.refreshToken;
 
@@ -612,6 +654,7 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
                 user: userResponse,
                 accessToken,
                 refreshToken,
+                trialJustGranted,
               });
             }
           }
@@ -636,15 +679,20 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
     }
 
     // Sync to MongoDB
-    const user = await syncSupabaseUserToMongoDB(authData.user);
+    const syncResult = (await syncSupabaseUserToMongoDB(authData.user)) as {
+      user: any;
+      trialJustGranted: boolean;
+    };
+    const mongoUser = syncResult.user;
+    const trialJustGranted = syncResult.trialJustGranted;
 
     // Generate JWT tokens for our API
-    const { accessToken, refreshToken } = generateTokenPair((user._id as any).toString());
+    const { accessToken, refreshToken } = generateTokenPair((mongoUser._id as any).toString());
 
-    user.refreshToken = refreshToken;
-    await user.save();
+    mongoUser.refreshToken = refreshToken;
+    await mongoUser.save();
 
-    const userResponse = user.toObject();
+    const userResponse = mongoUser.toObject();
     delete userResponse.password;
     delete userResponse.refreshToken;
 
@@ -653,6 +701,7 @@ router.post("/signup", authLimiter, async (req: Request, res: Response) => {
       user: userResponse,
       accessToken,
       refreshToken,
+      trialJustGranted,
     });
   } catch (error: any) {
     console.error("Signup error:", error);
@@ -738,15 +787,21 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
     }
 
     // Sync to MongoDB
-    const user = await syncSupabaseUserToMongoDB(authData.user);
+    // Sync to MongoDB
+    const syncResult = (await syncSupabaseUserToMongoDB(authData.user)) as {
+      user: any;
+      trialJustGranted: boolean;
+    };
+    const mongoUser = syncResult.user;
+    const trialJustGranted = syncResult.trialJustGranted;
 
     // Generate JWT tokens for our API
-    const { accessToken, refreshToken } = generateTokenPair((user._id as any).toString());
+    const { accessToken, refreshToken } = generateTokenPair((mongoUser._id as any).toString());
 
-    user.refreshToken = refreshToken;
-    await user.save();
+    mongoUser.refreshToken = refreshToken;
+    await mongoUser.save();
 
-    const userResponse = user.toObject();
+    const userResponse = mongoUser.toObject();
     delete userResponse.password;
     delete userResponse.refreshToken;
 
@@ -755,11 +810,12 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
       user: userResponse,
       accessToken,
       refreshToken,
+      trialJustGranted,
       supabaseSession: authData.session
         ? {
-          access_token: authData.session.access_token,
-          refresh_token: authData.session.refresh_token,
-        }
+            access_token: authData.session.access_token,
+            refresh_token: authData.session.refresh_token,
+          }
         : undefined,
     });
   } catch (error: any) {
@@ -779,7 +835,11 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
   try {
     const { access_token, isLogin, provider_token, provider_refresh_token } = req.body; // isLogin indicates if this is a login attempt (true) or signup (false)
 
-    logger.debug("verify-session called", { isLogin, type: typeof isLogin, hasProviderToken: !!provider_token });
+    logger.debug("verify-session called", {
+      isLogin,
+      type: typeof isLogin,
+      hasProviderToken: !!provider_token,
+    });
 
     if (!access_token) {
       return res.status(400).json({
@@ -820,6 +880,7 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
     // Sync to MongoDB and get user
     let user;
     let isNewUser = true; // Default to true, will be set to false if user exists
+    let trialJustGranted = false;
     try {
       // Check if user exists before syncing
       let existingUser = null;
@@ -905,11 +966,13 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
         }
       }
 
-      user = await syncSupabaseUserToMongoDB(
+      const syncResult = (await syncSupabaseUserToMongoDB(
         supabaseUser,
         provider_token,
         provider_refresh_token
-      );
+      )) as { user: any; trialJustGranted: boolean };
+      user = syncResult.user;
+      trialJustGranted = syncResult.trialJustGranted;
     } catch (syncError: any) {
       console.error("Error syncing user to MongoDB:", syncError);
       return res.status(500).json({
@@ -937,6 +1000,7 @@ router.post("/verify-session", verifyLimiter, async (req: Request, res: Response
       accessToken,
       refreshToken,
       isNewUser, // Indicate if this is a new user or existing user
+      trialJustGranted,
       redirectPath, // Include redirect path for mentor users
     };
 

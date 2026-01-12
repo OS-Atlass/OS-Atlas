@@ -94,15 +94,13 @@ const seedTimelineData = async () => {
             name: "Final Evaluations (Standard)",
             start_date: new Date("2026-08-17T18:00:00Z"),
             end_date: new Date("2026-08-31T18:00:00Z"),
-            description:
-              "Final week: Contributors and Mentors submit final work and evaluations",
+            description: "Final week: Contributors and Mentors submit final work and evaluations",
           },
           {
             name: "Extended Projects Period",
             start_date: new Date("2026-08-24"),
             end_date: new Date("2026-11-02"),
-            description:
-              "GSoC contributors with extended timelines continue coding",
+            description: "GSoC contributors with extended timelines continue coding",
           },
           {
             name: "Final Deadline (Extended)",

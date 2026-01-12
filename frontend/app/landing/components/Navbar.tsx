@@ -4,12 +4,36 @@ import * as React from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { ThemeSwitcher } from "@/components/theme-switcher"
-import { Menu, X } from "lucide-react"
+import {
+  Menu,
+  X,
+  LogOut,
+  ChevronDown,
+  LayoutDashboard,
+  User as UserIcon,
+} from "lucide-react"
+import { useAuth } from "@/contexts/AuthContext"
 
 export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false)
   const [isScrolled, setIsScrolled] = React.useState(false)
+  const { user, logout } = useAuth()
+  const [isProfileOpen, setIsProfileOpen] = React.useState(false)
+  const profileRef = React.useRef<HTMLDivElement>(null)
+
+  // Close profile dropdown when clicking outside
+  React.useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(event.target as Node)
+      ) {
+        setIsProfileOpen(false)
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside)
+    return () => document.removeEventListener("mousedown", handleClickOutside)
+  }, [])
 
   // Handle scroll effect
   React.useEffect(() => {
@@ -76,22 +100,77 @@ export function Navbar() {
 
               {/* Desktop Actions */}
               <div className="hidden md:flex items-center gap-3 z-10">
-                <ThemeSwitcher />
-                <Link href="/login">
-                  <Button className="rounded-md bg-zinc-900 border border-zinc-800 text-white hover:bg-zinc-800 hover:border-cyan-500/50 hover:text-cyan-400 transition-all duration-300 font-bold">
-                    Sign In
-                  </Button>
-                </Link>
-                <Link href="/signup">
-                  <Button className="bg-white text-black border border-transparent hover:bg-zinc-900 hover:text-white hover:border-white transition-all duration-300 rounded-md font-bold">
-                    Get Started
-                  </Button>
-                </Link>
+                {user ? (
+                  <div className="relative" ref={profileRef}>
+                    <button
+                      onClick={() => setIsProfileOpen(!isProfileOpen)}
+                      className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-zinc-800 bg-zinc-900/50 hover:bg-zinc-800 hover:border-zinc-700 transition-all duration-200 group"
+                    >
+                      <div className="relative w-8 h-8 rounded-full overflow-hidden border border-zinc-700 group-hover:border-cyan-500/50 transition-colors flex items-center justify-center bg-zinc-800">
+                        {user.avatar ? (
+                          <Image
+                            src={user.avatar}
+                            alt={user.username}
+                            fill
+                            className="object-cover"
+                          />
+                        ) : (
+                          <UserIcon className="w-4 h-4 text-zinc-400" />
+                        )}
+                      </div>
+                      <div className="flex flex-col items-start">
+                        <span className="text-sm font-bold text-white group-hover:text-cyan-400 transition-colors max-w-[100px] truncate">
+                          {user.username}
+                        </span>
+                      </div>
+                      <ChevronDown
+                        className={`w-4 h-4 text-zinc-500 group-hover:text-cyan-400 transition-all duration-300 ${isProfileOpen ? "rotate-180" : ""}`}
+                      />
+                    </button>
+
+                    {/* Desktop Dropdown */}
+                    {isProfileOpen && (
+                      <div className="absolute right-0 mt-2 w-56 p-2 bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl animate-in fade-in zoom-in-95 duration-200 z-50">
+                        <Link
+                          href={user.isMentor ? "/mentor-portal" : "/dashboard"}
+                          onClick={() => setIsProfileOpen(false)}
+                          className="flex items-center gap-3 w-full px-4 py-3 text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-xl transition-all"
+                        >
+                          <LayoutDashboard className="w-4 h-4" />
+                          Dashboard
+                        </Link>
+                        <hr className="my-1 border-zinc-800" />
+                        <button
+                          onClick={() => {
+                            setIsProfileOpen(false)
+                            logout()
+                          }}
+                          className="flex items-center gap-3 w-full px-4 py-3 text-sm font-medium text-red-400 hover:text-red-300 hover:bg-red-400/10 rounded-xl transition-all"
+                        >
+                          <LogOut className="w-4 h-4" />
+                          Log Out
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <Link href="/login">
+                      <Button className="rounded-md bg-zinc-900 border border-zinc-800 text-white hover:bg-zinc-800 hover:border-cyan-500/50 hover:text-cyan-400 transition-all duration-300 font-bold">
+                        Sign In
+                      </Button>
+                    </Link>
+                    <Link href="/signup">
+                      <Button className="bg-white text-black border border-transparent hover:bg-zinc-900 hover:text-white hover:border-white transition-all duration-300 rounded-md font-bold">
+                        Get Started
+                      </Button>
+                    </Link>
+                  </>
+                )}
               </div>
 
               {/* Mobile Menu Button */}
               <div className="flex md:hidden items-center gap-2 z-10">
-                <ThemeSwitcher />
                 <Button
                   variant="ghost"
                   size="icon"
@@ -125,20 +204,67 @@ export function Navbar() {
                     {link.label}
                   </Link>
                 ))}
-                <Link
-                  href="/login"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="block w-full px-4 py-3 text-base font-bold text-center rounded-md bg-zinc-900 border border-zinc-800 text-white hover:bg-zinc-800 hover:border-cyan-500/50 hover:text-cyan-400 transition-all duration-300"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  href="/signup"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="block w-full px-4 py-3 mt-2 text-base font-bold text-center bg-white text-black border border-transparent hover:bg-zinc-900 hover:text-white hover:border-white rounded-md transition-all duration-300"
-                >
-                  Get Started
-                </Link>
+                {user ? (
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-3 px-4 py-3 bg-zinc-800/50 rounded-xl border border-zinc-700/50">
+                      <div className="relative w-10 h-10 rounded-full overflow-hidden border border-zinc-600 flex items-center justify-center bg-zinc-800">
+                        {user.avatar ? (
+                          <Image
+                            src={user.avatar}
+                            alt={user.username}
+                            fill
+                            className="object-cover"
+                          />
+                        ) : (
+                          <UserIcon className="w-5 h-5 text-zinc-400" />
+                        )}
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-sm font-bold text-white">
+                          {user.username}
+                        </span>
+                        <span className="text-xs text-zinc-400 truncate max-w-[150px]">
+                          {user.email}
+                        </span>
+                      </div>
+                    </div>
+                    <Link
+                      href={user.isMentor ? "/mentor-portal" : "/dashboard"}
+                      onClick={() => setIsMenuOpen(false)}
+                      className="flex items-center gap-3 w-full px-4 py-3 text-base font-bold rounded-md bg-zinc-900 border border-zinc-800 text-white hover:bg-zinc-800 hover:border-cyan-500/50 hover:text-cyan-400 transition-all duration-300"
+                    >
+                      <LayoutDashboard className="w-5 h-5" />
+                      Dashboard
+                    </Link>
+                    <button
+                      onClick={() => {
+                        setIsMenuOpen(false)
+                        logout()
+                      }}
+                      className="flex items-center gap-3 w-full px-4 py-3 text-base font-bold text-red-400 hover:text-red-300 hover:bg-red-400/10 border border-red-400/20 rounded-md transition-all duration-300"
+                    >
+                      <LogOut className="w-5 h-5" />
+                      Log Out
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <Link
+                      href="/login"
+                      onClick={() => setIsMenuOpen(false)}
+                      className="block w-full px-4 py-3 text-base font-bold text-center rounded-md bg-zinc-900 border border-zinc-800 text-white hover:bg-zinc-800 hover:border-cyan-500/50 hover:text-cyan-400 transition-all duration-300"
+                    >
+                      Sign In
+                    </Link>
+                    <Link
+                      href="/signup"
+                      onClick={() => setIsMenuOpen(false)}
+                      className="block w-full px-4 py-3 mt-2 text-base font-bold text-center bg-white text-black border border-transparent hover:bg-zinc-900 hover:text-white hover:border-white rounded-md transition-all duration-300"
+                    >
+                      Get Started
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
           </div>

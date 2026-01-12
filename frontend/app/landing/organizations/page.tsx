@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useOrganizations } from "@/hooks/useOrganizations"
 import FilterSidebar from "@/components/FilterSidebar"
@@ -50,8 +50,6 @@ export default function OrganizationsPage() {
     handleClearAll,
 
     // Compare
-    selectedForCompare,
-    handleCompareToggle,
   } = useOrganizations()
 
   const router = useRouter()

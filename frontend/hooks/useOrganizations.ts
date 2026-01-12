@@ -15,6 +15,7 @@ import {
   loadOrganizationsCache,
   loadFilterOptionsCache,
   saveFilterOptionsCache,
+  generateCacheKey,
 } from "@/lib/organizationsPrefetch"
 
 type ProgramName = "GSoC" | "LFX" | "SoB" | "ESoC"
@@ -50,7 +51,7 @@ export function useOrganizations() {
 
   // Filter State
   const [selectedPrograms, setSelectedPrograms] = useState<ProgramName[]>(
-    programFromURL ? [programFromURL] : ["GSoC"]
+    programFromURL ? [programFromURL] : []
   )
   const [selectedYears, setSelectedYears] = useState<number[]>([])
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
@@ -72,6 +73,19 @@ export function useOrganizations() {
   const filtersRestoredRef = useRef(false)
   const abortControllerRef = useRef<AbortController | null>(null)
 
+  // One-time cache clear for the new "All" default
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const cacheCleared = localStorage.getItem("os_atlas_cache_cleared_v2")
+      if (!cacheCleared) {
+        localStorage.removeItem("organizations_cache")
+        localStorage.removeItem("organizations_filters")
+        localStorage.setItem("os_atlas_cache_cleared_v2", "true")
+        window.location.reload()
+      }
+    }
+  }, [])
+
   // Load filters from localStorage
   useEffect(() => {
     if (typeof window !== "undefined" && !filtersRestoredRef.current) {
@@ -80,7 +94,9 @@ export function useOrganizations() {
         if (savedFilters) {
           const parsed = JSON.parse(savedFilters) as SavedFilters
           if (!programFromURL) {
-            setSelectedPrograms(parsed.programs || ["GSoC"])
+            // If the saved filters have GSoC as the ONLY program, we might want to clear it to "All"
+            // if the user is expecting a fresh start with all organizations.
+            setSelectedPrograms(parsed.programs || [])
           }
           setSelectedYears(parsed.years || [])
           setSelectedCategories(parsed.categories || [])
@@ -175,7 +191,7 @@ export function useOrganizations() {
           min_score: minScore || undefined,
           search: searchQuery,
           page: pageNum,
-          limit: 20,
+          limit: 50,
         }
 
         // Check cache for first page
@@ -208,10 +224,10 @@ export function useOrganizations() {
         )
         setPage(pageNum)
 
-        // Cache first page results
         if (pageNum === 1) {
+          const cacheKey = generateCacheKey(params)
           saveOrganizationsCache(
-            JSON.stringify(params), // Simple cache key generation
+            cacheKey,
             response.organizations,
             response.filters || ({} as FilterOptions),
             response.pagination.total
@@ -324,7 +340,7 @@ export function useOrganizations() {
   }
 
   const handleClearAll = () => {
-    setSelectedPrograms(["GSoC"])
+    setSelectedPrograms([])
     setSelectedYears([])
     setSelectedCategories([])
     setSelectedTechnologies([])

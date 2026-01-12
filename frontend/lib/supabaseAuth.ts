@@ -190,6 +190,8 @@ export interface User {
   provider: "github" | "google" | "local"
   createdAt: string
   updatedAt: string
+  subscriptionPlan?: "free" | "pro" | "premium"
+  subscriptionExpiry?: string | Date
 }
 
 export interface AuthResponse {
@@ -198,6 +200,7 @@ export interface AuthResponse {
   cached?: boolean // Indicates this is unverified cached data
   accessToken?: string
   refreshToken?: string
+  trialJustGranted?: boolean
 }
 
 // Get stored token

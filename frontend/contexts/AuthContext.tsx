@@ -1,4 +1,5 @@
 "use client"
+import { toast } from "sonner"
 
 import {
   createContext,
@@ -234,6 +235,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               setAuthStatus("valid")
               // Store user for persistence
               localStorage.setItem("user", JSON.stringify(response.user))
+
+              // Show congratulatory message for trial
+              if (response.trialJustGranted) {
+                toast.success("Congratulations!", {
+                  description:
+                    "You've been granted 7 days of Pro trial for free! Enjoy professional features.",
+                  duration: 6000,
+                })
+              }
+
               hasVerifiedOnce.current = true
               verificationCount.current = 0 // Reset on successful verification
             } else if (response.cached) {
@@ -434,7 +445,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Trigger data prefetch when user becomes authenticated
   useEffect(() => {
-    if (user && !loading && token) {
+    if (user && !loading && token && authStatus === "valid") {
       // Skip analytics prefetch for mentors (they don't need GitHub PR data)
       const isMentor = user.isMentor === true
 
@@ -474,7 +485,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       return () => clearTimeout(timeoutId)
     }
-  }, [user, loading, token])
+  }, [user, loading, token, authStatus])
 
   // Update token when it changes in storage
   useEffect(() => {
@@ -552,7 +563,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value: AuthContextType = {
     user,
-    token,
+    // Only expose token when validation is confirmed to prevent race conditions
+    // where components try to fetch data with a stale/invalid token
+    token: authStatus === "valid" ? token : null,
     loading,
     isAuthenticated: !!user,
     authStatus,

@@ -37,7 +37,10 @@ export default function WishlistPage() {
       // Try to load from cache first for instant loading
       const cached = loadWishlistCache()
       if (cached) {
-        setWishlist(cached.wishlist)
+        const validCachedWishlist = cached.wishlist.filter(
+          (item: WishlistItem) => item && item.organization_id
+        )
+        setWishlist(validCachedWishlist)
         setLoading(false)
         setError(null)
         console.log("✅ Instant load from cached wishlist data")
@@ -70,10 +73,15 @@ export default function WishlistPage() {
       }
 
       const wishlistData = await fetchWishlistData(token)
-      setWishlist(wishlistData)
+      // Filter out items with missing organization data
+      const validWishlistData = wishlistData.filter(
+        (item: WishlistItem) => item && item.organization_id
+      )
+
+      setWishlist(validWishlistData)
 
       // Save to cache for future instant loading
-      saveWishlistCache(wishlistData)
+      saveWishlistCache(validWishlistData)
 
       if (!isBackgroundRefresh) {
         console.log("✅ Wishlist data loaded and cached")
@@ -230,24 +238,26 @@ export default function WishlistPage() {
           </motion.div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {wishlist.map((item, index) => (
-              <motion.div
-                key={item.organization_id._id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
-              >
-                <OrganizationCard
-                  organization={item.organization_id}
-                  initialWishlistState={true}
-                  onWishlistChange={(isInWishlist) => {
-                    if (!isInWishlist) {
-                      removeItemFromState(item.organization_id._id)
-                    }
-                  }}
-                />
-              </motion.div>
-            ))}
+            {wishlist
+              .filter((item) => item && item.organization_id)
+              .map((item, index) => (
+                <motion.div
+                  key={item.organization_id._id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                >
+                  <OrganizationCard
+                    organization={item.organization_id}
+                    initialWishlistState={true}
+                    onWishlistChange={(isInWishlist) => {
+                      if (!isInWishlist) {
+                        removeItemFromState(item.organization_id._id)
+                      }
+                    }}
+                  />
+                </motion.div>
+              ))}
           </div>
         )}
       </div>

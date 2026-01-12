@@ -340,6 +340,17 @@ router.post("/verify-email", authLimiter, async (req: Request, res: Response) =>
     const { accessToken, refreshToken } = generateTokenPair((user._id as any).toString());
     user.refreshToken = refreshToken;
 
+    // Automagically give 7-day Pro trial to new users
+    let trialJustGranted = false;
+    if (!user.trialUsed && (!user.subscriptionPlan || user.subscriptionPlan === "free")) {
+      user.subscriptionPlan = "pro";
+      user.subscriptionStatus = "active";
+      user.subscriptionExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+      user.trialUsed = true;
+      trialJustGranted = true;
+      console.log(`🎁 Granted 7-day Pro trial to new user ${user.email}`);
+    }
+
     await user.save();
 
     const userResponse = user.toObject();
@@ -362,6 +373,7 @@ router.post("/verify-email", authLimiter, async (req: Request, res: Response) =>
     res.json({
       message: "Email verified successfully",
       user: userResponse,
+      trialJustGranted,
       // Tokens are now in HttpOnly cookies, not in response
     });
   } catch (error: any) {
@@ -428,6 +440,17 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
       console.log(`✅ Auto-updated user ${user.email} to mentor status`);
     }
 
+    // Check for trial eligibility
+    let trialJustGranted = false;
+    if (!user.trialUsed && (!user.subscriptionPlan || user.subscriptionPlan === "free")) {
+      user.subscriptionPlan = "pro";
+      user.subscriptionStatus = "active";
+      user.subscriptionExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+      user.trialUsed = true;
+      trialJustGranted = true;
+      console.log(`🎁 Granted 7-day Pro trial to user ${user.email}`);
+    }
+
     const { accessToken, refreshToken } = generateTokenPair((user._id as any).toString());
 
     user.refreshToken = refreshToken;
@@ -455,6 +478,7 @@ router.post("/login", authLimiter, async (req: Request, res: Response) => {
       message: "Login successful",
       user: userResponse,
       redirectPath,
+      trialJustGranted,
       // Tokens are now in HttpOnly cookies, not in response
     });
   } catch (error: any) {
@@ -717,11 +741,23 @@ router.get("/verify", verifyLimiter, async (req: Request, res: Response) => {
       return res.status(401).json({ error: "User not found" });
     }
 
+    // Check for trial eligibility during verify
+    let trialJustGranted = false;
+    if (!user.trialUsed && (!user.subscriptionPlan || user.subscriptionPlan === "free")) {
+      user.subscriptionPlan = "pro";
+      user.subscriptionStatus = "active";
+      user.subscriptionExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+      user.trialUsed = true;
+      trialJustGranted = true;
+      await user.save();
+      console.log(`🎁 Granted 7-day Pro trial to user ${user.email} during verify`);
+    }
+
     const userResponse = user.toObject();
     delete userResponse.password;
     delete userResponse.refreshToken;
 
-    res.json({ user: userResponse, valid: true });
+    res.json({ user: userResponse, valid: true, trialJustGranted });
   } catch (error: any) {
     res.status(401).json({ error: "Invalid token", message: error.message });
   }

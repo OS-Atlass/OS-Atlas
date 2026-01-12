@@ -193,17 +193,21 @@ export const Features = () => {
         {/* Feature 02: Mentor Dashboard */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center relative z-10 mt-32">
           {/* Left Side: Video Placeholder */}
-          <div className="relative order-2 lg:order-1 h-[400px] w-full bg-neutral-900/50 rounded-2xl border border-white/10 overflow-hidden group">
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-blue-500/10 opacity-50" />
-
-            {/* Grid Pattern in Video Placeholder */}
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:20px_20px]" />
-
-            <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-neutral-500 text-lg font-medium">
-                here will be video
-              </span>
-            </div>
+          <div className="relative order-2 lg:order-1 h-[400px] w-full bg-black rounded-2xl border border-white/10 overflow-hidden group shadow-2xl">
+            <video
+              src="/videos/MentorDashboard.mp4"
+              autoPlay
+              muted
+              playsInline
+              className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-[1.02]"
+              onTimeUpdate={(e) => {
+                const video = e.currentTarget
+                if (video.duration && video.currentTime >= video.duration - 2) {
+                  video.currentTime = 0
+                  video.play()
+                }
+              }}
+            />
           </div>
 
           {/* Right Side: Content */}
