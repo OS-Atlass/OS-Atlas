@@ -95,9 +95,9 @@ export function useOrganizations() {
           const parsed = JSON.parse(savedFilters) as SavedFilters
           if (!programFromURL) {
             // Default to GSoC if no saved preference or empty
-            const programs =
+            const programs: ProgramName[] =
               parsed.programs && parsed.programs.length > 0
-                ? (parsed.programs as ProgramName[])
+                ? (parsed.programs as unknown as ProgramName[])
                 : ["GSoC"]
             setSelectedPrograms(programs)
           }

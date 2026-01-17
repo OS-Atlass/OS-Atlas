@@ -228,8 +228,8 @@ export default function AdminShowcasePage() {
               <button
                 onClick={() => setActiveTab("pending")}
                 className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${activeTab === "pending"
-                    ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
-                    : "text-white/50 hover:text-white/80 hover:bg-white/5"
+                  ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
+                  : "text-white/50 hover:text-white/80 hover:bg-white/5"
                   }`}
               >
                 New Submissions
@@ -240,8 +240,8 @@ export default function AdminShowcasePage() {
               <button
                 onClick={() => setActiveTab("updated_submissions")}
                 className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${activeTab === "updated_submissions"
-                    ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
-                    : "text-white/50 hover:text-white/80 hover:bg-white/5"
+                  ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
+                  : "text-white/50 hover:text-white/80 hover:bg-white/5"
                   }`}
               >
                 Updated Submissions
@@ -252,8 +252,8 @@ export default function AdminShowcasePage() {
               <button
                 onClick={() => setActiveTab("changes_requested")}
                 className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${activeTab === "changes_requested"
-                    ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
-                    : "text-white/50 hover:text-white/80 hover:bg-white/5"
+                  ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
+                  : "text-white/50 hover:text-white/80 hover:bg-white/5"
                   }`}
               >
                 Changes Requested
@@ -264,8 +264,8 @@ export default function AdminShowcasePage() {
               <button
                 onClick={() => setActiveTab("approved")}
                 className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${activeTab === "approved"
-                    ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
-                    : "text-white/50 hover:text-white/80 hover:bg-white/5"
+                  ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
+                  : "text-white/50 hover:text-white/80 hover:bg-white/5"
                   }`}
               >
                 Approved
@@ -347,7 +347,7 @@ export default function AdminShowcasePage() {
                             {project.assignedMentor && (
                               <Badge className="bg-gradient-to-r from-purple-500/30 to-purple-600/30 text-purple-200 border border-purple-500/40 px-2.5 py-1 rounded-lg text-xs font-medium shadow-lg shadow-purple-500/10 flex items-center gap-1">
                                 <User className="w-3 h-3" />
-                                {typeof project.assignedMentor === 'object' ? (project.assignedMentor as any).username : 'Mentor Assigned'}
+                                {typeof project.assignedMentor === 'object' ? (project.assignedMentor as { username: string }).username : 'Mentor Assigned'}
                               </Badge>
                             )}
                           </div>
@@ -565,7 +565,7 @@ export default function AdminShowcasePage() {
                       <SelectContent className="bg-[#1A1528] border-white/10 text-white">
                         {mentors.map((mentor) => (
                           <SelectItem key={mentor._id} value={mentor._id}>
-                            {mentor.username} ({mentor.title})
+                            {mentor.username}
                           </SelectItem>
                         ))}
                       </SelectContent>

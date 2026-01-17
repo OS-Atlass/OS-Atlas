@@ -7,9 +7,6 @@ import { fetchAssignedShowcaseProjects, type ShowcaseProject } from "@/lib/api"
 import {
     Card,
     CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
 } from "@/components/ui/card"
 import { FileText, ArrowRight } from "lucide-react"
 import { useRouter } from "next/navigation"
@@ -81,7 +78,7 @@ export default function MentorReviewsPage() {
                             <div className="space-y-1">
                                 <h3 className="text-xl font-semibold">No Proposals Assigned</h3>
                                 <p className="text-muted-foreground">
-                                    You don't have any proposals waiting for your review.
+                                    You don&apos;t have any proposals waiting for your review.
                                 </p>
                             </div>
                         </CardContent>

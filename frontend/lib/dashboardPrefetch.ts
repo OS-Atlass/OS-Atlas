@@ -192,7 +192,7 @@ export const fetchDashboardStats = async (
         const sessionsData = await sessionsResponse.value.json()
         const now = new Date()
         upcomingSessionsCount = (sessionsData.sessions || []).filter(
-          (s: any) =>
+          (s: { status: string; startTime: string }) =>
             s.status === "ACCEPTED" &&
             s.startTime &&
             new Date(s.startTime) > now

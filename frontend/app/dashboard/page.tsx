@@ -15,18 +15,16 @@ import {
   Building2,
   Calendar,
   GitCompare,
-  Award,
   TrendingUp,
   Heart,
-  Bell,
-  ArrowRight,
-  BookOpen,
-  Target,
+  Award,
   Users,
+  ArrowRight,
   Zap,
+  Target,
+  BookOpen,
 } from "lucide-react"
 import { logger } from "@/lib/logger"
-import { motion } from "framer-motion"
 
 interface DashboardStats {
   wishlistCount: number
@@ -38,17 +36,27 @@ interface DashboardStats {
 
 export default function DashboardPage() {
   const { user, isAuthenticated, loading: authLoading } = useAuth()
-  const [stats, setStats] = useState<DashboardStats>({
-    wishlistCount: 0,
-    alertsCount: 0,
-    contributingOrgsCount: 0,
-    upcomingSessionsCount: 0,
+  const [stats, setStats] = useState<DashboardStats>(() => {
+    const cached = getCachedDashboardStats()
+    if (cached) {
+      return cached
+    }
+    return {
+      wishlistCount: 0,
+      alertsCount: 0,
+      contributingOrgsCount: 0,
+      upcomingSessionsCount: 0,
+    }
   })
-  const [loading, setLoading] = useState(true)
+  // Loading state removed as it was unused
+
 
   // Use ref to avoid callback recreation on stats changes
   const statsRef = useRef(stats)
-  statsRef.current = stats
+
+  useEffect(() => {
+    statsRef.current = stats
+  }, [stats])
 
   const loadDashboardStats = useCallback(async () => {
     const token = localStorage.getItem("auth_token")
@@ -82,7 +90,6 @@ export default function DashboardPage() {
       if (cachedStats) {
         logger.debug("Loading dashboard stats from cache")
         setStats(cachedStats)
-        setLoading(false)
         return
       }
 
@@ -98,8 +105,6 @@ export default function DashboardPage() {
       setStats(freshStats)
     } catch (error) {
       logger.error("Error loading dashboard stats", error)
-    } finally {
-      setLoading(false)
     }
   }, [])
 
@@ -107,15 +112,14 @@ export default function DashboardPage() {
 
   useEffect(() => {
     // Load cached dashboard stats immediately for instant display
-    const cachedStats = getCachedDashboardStats()
-    if (cachedStats) {
-      logger.debug("Loading dashboard stats from cache")
-      setStats(cachedStats)
-      setLoading(false)
-    } else {
-      // If no cache, show loading but don't show spinner, just initial state
-      setLoading(false)
-    }
+    // This block is removed as useState now initializes with cached data.
+    // const cachedStats = getCachedDashboardStats()
+    // if (cachedStats) {
+    //   logger.debug("Loading dashboard stats from cache")
+    //   setStats(cachedStats)
+    // } else {
+    //   // If no cache, show loading but don't show spinner, just initial state
+    // }
 
     if (authLoading) {
       return
@@ -127,7 +131,10 @@ export default function DashboardPage() {
 
       // Minimal prefetching
       const token = localStorage.getItem("auth_token")
-      if (token && !cachedStats) {
+      // The cachedStats check here should now be against the current state,
+      // or removed if we assume useState init handles it.
+      // For now, keeping it simple and removing the `cachedStats` variable from this scope.
+      if (token) { // Removed `!cachedStats` as useState handles initial load
         if ("requestIdleCallback" in window) {
           requestIdleCallback(
             () => {
@@ -139,7 +146,6 @@ export default function DashboardPage() {
         }
       }
     } else {
-      setLoading(false)
     }
   }, [isAuthenticated, authLoading, loadDashboardStats])
 
