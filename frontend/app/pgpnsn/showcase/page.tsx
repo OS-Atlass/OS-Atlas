@@ -8,6 +8,9 @@ import {
   updateShowcaseStatus,
   ShowcaseProject,
   fetchAdminSuggestions,
+  getMentors,
+  assignShowcaseMentor,
+  MentorProfile
 } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -19,6 +22,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Textarea } from "@/components/ui/textarea"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import {
   Check,
   X,
@@ -37,6 +47,12 @@ export default function AdminShowcasePage() {
   const [projects, setProjects] = useState<ShowcaseProject[]>([])
   const [loading, setLoading] = useState(true)
   const [adminToken, setAdminToken] = useState<string | null>(null)
+
+  // Mentor Assignment State
+  const [mentors, setMentors] = useState<(MentorProfile & { availableSlots: number })[]>([])
+  const [mentorDialogOpen, setMentorDialogOpen] = useState(false)
+  const [selectedMentor, setSelectedMentor] = useState<string>("")
+
   const [selectedProject, setSelectedProject] =
     useState<ShowcaseProject | null>(null)
   const [reviewDialogOpen, setReviewDialogOpen] = useState(false)
@@ -62,6 +78,7 @@ export default function AdminShowcasePage() {
     if (adminToken) {
       loadProjects()
       loadPendingCounts()
+      loadMentors()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adminToken])
@@ -89,6 +106,15 @@ export default function AdminShowcasePage() {
       console.error("Error loading showcase projects:", err)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const loadMentors = async () => {
+    try {
+      const data = await getMentors()
+      setMentors(data.mentors)
+    } catch (err) {
+      console.error("Error loading mentors:", err)
     }
   }
 
@@ -125,14 +151,31 @@ export default function AdminShowcasePage() {
     }
   }
 
+  const handleAssignMentorSubmit = async () => {
+    if (!adminToken || !selectedProject || !selectedMentor) return
+    try {
+      await assignShowcaseMentor(adminToken, selectedProject._id, selectedMentor)
+      setMentorDialogOpen(false)
+      setSelectedMentor("")
+      setSelectedProject(null)
+      await loadProjects()
+      // Optional: Show success toast
+    } catch (err) {
+      console.error("Error assigning mentor:", err)
+      alert("Failed to assign mentor")
+    }
+  }
+
   const openReviewDialog = (project: ShowcaseProject) => {
     setSelectedProject(project)
     setReviewNotes("")
     setReviewDialogOpen(true)
   }
 
-  const handleAssignMentor = () => {
-    alert("No mentor available at this time.")
+  const openMentorDialog = (project: ShowcaseProject) => {
+    setSelectedProject(project)
+    setSelectedMentor("")
+    setMentorDialogOpen(true)
   }
 
   // Calculate pending count for sidebar (only count new submissions, not revisions)
@@ -184,11 +227,10 @@ export default function AdminShowcasePage() {
             <div className="flex items-center gap-1 mt-8 mb-6 p-1 bg-white/5 rounded-xl border border-white/10 backdrop-blur-sm">
               <button
                 onClick={() => setActiveTab("pending")}
-                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${
-                  activeTab === "pending"
+                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${activeTab === "pending"
                     ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
                     : "text-white/50 hover:text-white/80 hover:bg-white/5"
-                }`}
+                  }`}
               >
                 New Submissions
                 {activeTab === "pending" && (
@@ -197,11 +239,10 @@ export default function AdminShowcasePage() {
               </button>
               <button
                 onClick={() => setActiveTab("updated_submissions")}
-                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${
-                  activeTab === "updated_submissions"
+                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${activeTab === "updated_submissions"
                     ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
                     : "text-white/50 hover:text-white/80 hover:bg-white/5"
-                }`}
+                  }`}
               >
                 Updated Submissions
                 {activeTab === "updated_submissions" && (
@@ -210,11 +251,10 @@ export default function AdminShowcasePage() {
               </button>
               <button
                 onClick={() => setActiveTab("changes_requested")}
-                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${
-                  activeTab === "changes_requested"
+                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${activeTab === "changes_requested"
                     ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
                     : "text-white/50 hover:text-white/80 hover:bg-white/5"
-                }`}
+                  }`}
               >
                 Changes Requested
                 {activeTab === "changes_requested" && (
@@ -223,11 +263,10 @@ export default function AdminShowcasePage() {
               </button>
               <button
                 onClick={() => setActiveTab("approved")}
-                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${
-                  activeTab === "approved"
+                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${activeTab === "approved"
                     ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
                     : "text-white/50 hover:text-white/80 hover:bg-white/5"
-                }`}
+                  }`}
               >
                 Approved
                 {activeTab === "approved" && (
@@ -303,6 +342,12 @@ export default function AdminShowcasePage() {
                             {project.status === "changes_requested" && (
                               <Badge className="bg-gradient-to-r from-yellow-500/30 to-yellow-600/30 text-yellow-200 border border-yellow-500/40 px-2.5 py-1 rounded-lg text-xs font-medium shadow-lg shadow-yellow-500/10">
                                 Changes Requested
+                              </Badge>
+                            )}
+                            {project.assignedMentor && (
+                              <Badge className="bg-gradient-to-r from-purple-500/30 to-purple-600/30 text-purple-200 border border-purple-500/40 px-2.5 py-1 rounded-lg text-xs font-medium shadow-lg shadow-purple-500/10 flex items-center gap-1">
+                                <User className="w-3 h-3" />
+                                {typeof project.assignedMentor === 'object' ? (project.assignedMentor as any).username : 'Mentor Assigned'}
                               </Badge>
                             )}
                           </div>
@@ -430,7 +475,7 @@ export default function AdminShowcasePage() {
                               Request Changes
                             </Button>
                             <Button
-                              onClick={() => handleAssignMentor()}
+                              onClick={() => openMentorDialog(project)}
                               className="h-9 px-4 text-xs font-semibold bg-gradient-to-r from-blue-500/20 to-blue-600/20 text-blue-300 hover:from-blue-500/30 hover:to-blue-600/30 border border-blue-500/30 rounded-xl shadow-lg shadow-blue-500/10 hover:shadow-blue-500/20 transition-all duration-200"
                             >
                               <User className="w-4 h-4 mr-1.5" />
@@ -493,6 +538,55 @@ export default function AdminShowcasePage() {
                     disabled={!reviewNotes.trim()}
                   >
                     Submit Request
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+
+            {/* Mentor Assignment Dialog */}
+            <Dialog open={mentorDialogOpen} onOpenChange={setMentorDialogOpen}>
+              <DialogContent className="bg-gradient-to-br from-[#1A1528]/95 to-[#1A1528]/90 backdrop-blur-2xl border-white/20 text-white sm:max-w-[400px] shadow-2xl shadow-[#b026ff]/10">
+                <DialogHeader>
+                  <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent">
+                    Assign Mentor
+                  </DialogTitle>
+                  <DialogDescription className="text-white/50 text-sm mt-2">
+                    Select a mentor to review this proposal.
+                  </DialogDescription>
+                </DialogHeader>
+
+                <div className="py-6 space-y-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-white/80">Select Mentor</label>
+                    <Select value={selectedMentor} onValueChange={setSelectedMentor}>
+                      <SelectTrigger className="bg-white/5 border-white/10 text-white">
+                        <SelectValue placeholder="Choose a mentor" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-[#1A1528] border-white/10 text-white">
+                        {mentors.map((mentor) => (
+                          <SelectItem key={mentor._id} value={mentor._id}>
+                            {mentor.username} ({mentor.title})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="flex gap-3 justify-end pt-4 border-t border-white/10">
+                  <Button
+                    variant="outline"
+                    onClick={() => setMentorDialogOpen(false)}
+                    className="border-white/20 text-white/80 hover:bg-white/10 hover:text-white bg-transparent rounded-xl px-6"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={handleAssignMentorSubmit}
+                    className="bg-gradient-to-r from-[#b026ff] to-[#26efff] hover:from-[#b026ff]/90 hover:to-[#26efff]/90 text-white font-semibold rounded-xl px-6"
+                    disabled={!selectedMentor}
+                  >
+                    Assign
                   </Button>
                 </div>
               </DialogContent>

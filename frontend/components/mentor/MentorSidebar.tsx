@@ -2,11 +2,14 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { LayoutDashboard, Calendar, Clock, Settings, Users } from "lucide-react"
+import { LayoutDashboard, Calendar, Clock, Settings, Users, FileText } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
 import { NavUser } from "@/components/nav-user"
 import { useAuth } from "@/contexts/AuthContext"
+import { useEffect, useState } from "react"
+import { getToken } from "@/lib/auth"
+import { fetchAssignedShowcaseProjects } from "@/lib/api"
 import {
   Sidebar,
   SidebarContent,
@@ -18,6 +21,34 @@ export function MentorSidebar({
   ...props
 }: React.ComponentProps<typeof Sidebar>) {
   const { user } = useAuth()
+  const [reviewCount, setReviewCount] = useState(0)
+
+  useEffect(() => {
+    const fetchCount = async () => {
+      if (!user?.isMentor) return
+      const token = getToken()
+      if (!token) return
+
+      try {
+        const { projects } = await fetchAssignedShowcaseProjects(token)
+        // Count all projects that are assigned (pending or changes_requested)
+        // Actually the API returns only active assignments, but let's double check if we want all of them
+        // Usually review count implies things WAITING for review.
+        // Assuming fetchAssignedShowcaseProjects returns what needs review.
+        // If it returns approved ones too, we might want to filter.
+        // But for now let's just use the length.
+        const pendingCount = projects?.filter(p => p.status === 'pending').length || 0
+        setReviewCount(pendingCount)
+      } catch (err) {
+        console.error("Failed to fetch review count", err)
+      }
+    }
+
+    fetchCount()
+    // Poll every 30s
+    const interval = setInterval(fetchCount, 30000)
+    return () => clearInterval(interval)
+  }, [user])
 
   const navMain = [
     {
@@ -40,19 +71,25 @@ export function MentorSidebar({
       url: "/mentor-portal/settings",
       icon: Settings,
     },
+    {
+      title: "Reviews",
+      url: "/mentor-portal/reviews",
+      icon: FileText,
+      badge: reviewCount > 0 ? reviewCount : undefined,
+    },
   ]
 
   const userData = user
     ? {
-        name: user.username,
-        email: user.email || "",
-        avatar: user.avatar || "/logo.png",
-      }
+      name: user.username,
+      email: user.email || "",
+      avatar: user.avatar || "/logo.png",
+    }
     : {
-        name: "Guest",
-        email: "",
-        avatar: "/logo.png",
-      }
+      name: "Guest",
+      email: "",
+      avatar: "/logo.png",
+    }
 
   return (
     <Sidebar collapsible="offcanvas" {...props}>

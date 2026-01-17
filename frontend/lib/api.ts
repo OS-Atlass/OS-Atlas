@@ -291,7 +291,7 @@ export async function fetchOrganizations(params: {
       if (errorMessage === "Failed to fetch") {
         throw new Error(
           "Network error: Unable to connect to backend server. Please check if the server is running at " +
-            API_BASE_URL
+          API_BASE_URL
         )
       }
       throw error instanceof Error ? error : new Error(String(error))
@@ -610,9 +610,9 @@ export async function createEmailAlert(
   token: string,
   alert: {
     alertType:
-      | "program_announcement"
-      | "new_mentorship"
-      | "application_reminder"
+    | "program_announcement"
+    | "new_mentorship"
+    | "application_reminder"
     program?: "GSoC" | "LFX" | "SoB" | "ESoC"
     technology?: string
     year?: number
@@ -678,6 +678,21 @@ export interface ShowcaseProject {
     username: string
     avatar: string
   }
+  assignedMentor?: {
+    _id: string
+    username: string
+    avatar: string
+  }
+  history?: Array<{
+    status: string
+    reviewNotes?: string
+    updatedBy?: {
+      _id: string
+      username: string
+      avatar: string
+    }
+    updatedAt: string
+  }>
   createdAt: string
 }
 
@@ -687,6 +702,7 @@ export async function fetchShowcaseProjects(params?: {
   organization?: string
   limit?: number
   token?: string
+  view?: "mine" | "public"
 }): Promise<{ projects: ShowcaseProject[]; pendingCount?: number }> {
   const queryParams = new URLSearchParams()
   if (params?.program) queryParams.append("program", params.program)
@@ -694,6 +710,7 @@ export async function fetchShowcaseProjects(params?: {
   if (params?.organization)
     queryParams.append("organization", params.organization)
   if (params?.limit) queryParams.append("limit", params.limit.toString())
+  if (params?.view) queryParams.append("view", params.view)
 
   const url = `${API_BASE_URL}/api/showcase${queryParams.toString() ? `?${queryParams.toString()}` : ""}`
 
@@ -787,12 +804,118 @@ export async function submitShowcaseProject(
 
     throw new Error(
       errorData.error ||
-        errorData.message ||
-        "Failed to submit showcase project"
+      errorData.message ||
+      "Failed to submit showcase project"
     )
   }
 
   return response.json()
+}
+
+export async function assignShowcaseMentor(
+  token: string,
+  projectId: string,
+  mentorId: string
+): Promise<{ project: ShowcaseProject; message: string }> {
+  if (!token) {
+    throw new Error("No authentication token provided");
+  }
+
+  const response = await fetch(
+    `${API_BASE_URL}/api/showcase/${projectId}/assign-mentor`,
+    {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ mentorId }),
+    }
+  );
+
+  if (!response.ok) {
+    const error = await response
+      .json()
+      .catch(() => ({ error: "Failed to assign mentor" }));
+    throw new Error(error.error || "Failed to assign mentor");
+  }
+
+  return response.json();
+}
+
+export async function fetchAssignedShowcaseProjects(
+  token: string
+): Promise<{ projects: ShowcaseProject[] }> {
+  if (!token) {
+    throw new Error("No authentication token provided");
+  }
+
+  const response = await fetch(`${API_BASE_URL}/api/showcase/mentor/assigned`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  });
+
+  if (!response.ok) {
+    const error = await response
+      .json()
+      .catch(() => ({ error: "Failed to fetch assigned projects" }));
+    throw new Error(error.error || "Failed to fetch assigned projects");
+  }
+
+  return response.json();
+}
+
+export async function fetchMentorShowcaseProject(
+  token: string,
+  projectId: string
+): Promise<{ project: ShowcaseProject }> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/showcase/mentor/project/${projectId}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  if (!response.ok) {
+    const error = await response
+      .json()
+      .catch(() => ({ error: "Failed to fetch project" }));
+    throw new Error(error.error || "Failed to fetch showcase project");
+  }
+
+  return response.json();
+}
+
+export async function updateMentorShowcaseStatus(
+  token: string,
+  projectId: string,
+  status: "approved" | "rejected" | "changes_requested",
+  reviewNotes?: string
+): Promise<{ project: ShowcaseProject; message: string }> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/showcase/mentor/project/${projectId}/status`,
+    {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ status, reviewNotes }),
+    }
+  );
+
+  if (!response.ok) {
+    const error = await response
+      .json()
+      .catch(() => ({ error: "Failed to update project status" }));
+    throw new Error(error.error || "Failed to update project status");
+  }
+
+  return response.json();
 }
 
 export interface CommunitySuggestion {
@@ -800,13 +923,13 @@ export interface CommunitySuggestion {
   organization: string
   organizationName: string
   suggestionType:
-    | "add_technology"
-    | "add_mentor_link"
-    | "add_community_chat"
-    | "update_description"
-    | "add_logo"
-    | "update_github_link"
-    | "add_other"
+  | "add_technology"
+  | "add_mentor_link"
+  | "add_community_chat"
+  | "update_description"
+  | "add_logo"
+  | "update_github_link"
+  | "add_other"
   field?: string
   currentValue?: string
   suggestedValue: string
@@ -841,13 +964,13 @@ export async function submitCommunitySuggestion(
     organization: string
     organizationName: string
     suggestionType:
-      | "add_technology"
-      | "add_mentor_link"
-      | "add_community_chat"
-      | "update_description"
-      | "add_logo"
-      | "update_github_link"
-      | "add_other"
+    | "add_technology"
+    | "add_mentor_link"
+    | "add_community_chat"
+    | "update_description"
+    | "add_logo"
+    | "update_github_link"
+    | "add_other"
     field?: string
     currentValue?: string
     suggestedValue: string
@@ -1308,7 +1431,7 @@ export async function fetchProgramAnalytics(
     // This is much more efficient and accurate than client-side filtering
     const programLower = program.toLowerCase()
     const url = `${API_BASE_URL}/api/analytics/program/${programLower}${refresh ? "?refresh=true" : ""}`
-    
+
     const response = await fetch(url, {
       method: "GET",
       headers: {
@@ -1325,7 +1448,7 @@ export async function fetchProgramAnalytics(
     }
 
     const data = await response.json()
-    
+
     // The backend returns the data in the correct format already
     return data
   } catch (error) {
@@ -1759,8 +1882,8 @@ export const fetchUserActivities = async (
       }
       throw new Error(
         error.message ||
-          error.error ||
-          `Failed to fetch user activities (${response.status})`
+        error.error ||
+        `Failed to fetch user activities (${response.status})`
       )
     }
 
@@ -1823,11 +1946,11 @@ export interface Slot {
 export interface Session {
   _id: string
   mentorId:
-    | string
-    | { _id: string; username: string; email: string; avatar?: string }
+  | string
+  | { _id: string; username: string; email: string; avatar?: string }
   menteeId:
-    | string
-    | { _id: string; username: string; email: string; avatar?: string }
+  | string
+  | { _id: string; username: string; email: string; avatar?: string }
   slotId: string | { startTime: string; endTime: string }
   startTime: string
   endTime: string
@@ -1979,10 +2102,10 @@ export async function createSlot(
     const errorObj = new Error(
       error.error || error.message || "Failed to create slot"
     )
-    // Attach response data for better error handling
-    ;(errorObj as Error & { response?: { data: unknown } }).response = {
-      data: error,
-    }
+      // Attach response data for better error handling
+      ; (errorObj as Error & { response?: { data: unknown } }).response = {
+        data: error,
+      }
     throw errorObj
   }
 

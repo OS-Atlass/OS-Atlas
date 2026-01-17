@@ -159,13 +159,13 @@ export default function MentorsPage() {
         <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-purple-500/5 rounded-full blur-[100px] pointer-events-none opacity-30" />
       </div>
 
-      <div className="w-full max-w-none px-4 sm:px-6 lg:px-8 py-12 relative z-10">
+      <div className="w-full max-w-none px-4 sm:px-6 lg:px-8 py-6 relative z-10">
         {/* Header Section */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="relative mb-12"
+          className="relative mb-6"
         >
           <div className="w-full bg-black/40 backdrop-blur-xl border border-white/10 rounded-2xl p-2 flex flex-col lg:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4 px-2">
@@ -294,7 +294,7 @@ export default function MentorsPage() {
                         </h4>
                         <div className="flex flex-wrap gap-2">
                           {details?.techStack &&
-                          details.techStack.length > 0 ? (
+                            details.techStack.length > 0 ? (
                             <>
                               {details.techStack.slice(0, 6).map((tech, i) => (
                                 <span
@@ -398,8 +398,8 @@ export default function MentorsPage() {
                   <AvatarFallback className="bg-zinc-800 text-zinc-400">
                     {typeof selectedSlot.mentorId === "object"
                       ? selectedSlot.mentorId.username
-                          ?.charAt(0)
-                          .toUpperCase() || "M"
+                        ?.charAt(0)
+                        .toUpperCase() || "M"
                       : "M"}
                   </AvatarFallback>
                 </Avatar>
@@ -548,17 +548,17 @@ export default function MentorsPage() {
                     )}
                     {selectedMentor?.mentorApplicationId
                       ?.weeklyAvailability && (
-                      <div className="px-3 py-1.5 bg-cyan-500/10 rounded-lg border border-cyan-500/30 text-xs flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-cyan-400" />
-                        <span className="text-cyan-300 font-semibold">
-                          {
-                            selectedMentor.mentorApplicationId
-                              .weeklyAvailability
-                          }{" "}
-                          / week
-                        </span>
-                      </div>
-                    )}
+                        <div className="px-3 py-1.5 bg-cyan-500/10 rounded-lg border border-cyan-500/30 text-xs flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5 text-cyan-400" />
+                          <span className="text-cyan-300 font-semibold">
+                            {
+                              selectedMentor.mentorApplicationId
+                                .weeklyAvailability
+                            }{" "}
+                            / week
+                          </span>
+                        </div>
+                      )}
                   </div>
                 </div>
               </div>
@@ -673,7 +673,7 @@ export default function MentorsPage() {
                 </div>
 
                 {selectedMentor &&
-                slotsByMentor[selectedMentor._id]?.length > 0 ? (
+                  slotsByMentor[selectedMentor._id]?.length > 0 ? (
                   <div className="space-y-2">
                     {slotsByMentor[selectedMentor._id]
                       .slice(0, 3)

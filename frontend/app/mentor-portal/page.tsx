@@ -3,7 +3,12 @@
 import { useEffect, useState } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { getToken } from "@/lib/auth"
-import { getSessions, getMentorSlots, type Session, type Slot } from "@/lib/api"
+import {
+  getSessions,
+  getMentorSlots,
+  type Session,
+  type Slot,
+} from "@/lib/api"
 import {
   Card,
   CardContent,
@@ -63,7 +68,10 @@ export default function MentorPortalPage() {
         )
 
         const [sessionsRes, slotsRes] = (await Promise.race([
-          Promise.all([getSessions(token, "mentor"), getMentorSlots(token)]),
+          Promise.all([
+            getSessions(token, "mentor"),
+            getMentorSlots(token),
+          ]),
           timeoutPromise,
         ])) as [{ sessions: Session[] }, { slots: Slot[] }]
 
@@ -201,13 +209,12 @@ export default function MentorPortalPage() {
                       </p>
                     </div>
                     <span
-                      className={`text-xs px-2 py-1 rounded ${
-                        session.status === "ACCEPTED"
-                          ? "bg-green-100 text-green-800"
-                          : session.status === "PENDING"
-                            ? "bg-yellow-100 text-yellow-800"
-                            : "bg-gray-100 text-gray-800"
-                      }`}
+                      className={`text-xs px-2 py-1 rounded ${session.status === "ACCEPTED"
+                        ? "bg-green-100 text-green-800"
+                        : session.status === "PENDING"
+                          ? "bg-yellow-100 text-yellow-800"
+                          : "bg-gray-100 text-gray-800"
+                        }`}
                     >
                       {session.status}
                     </span>

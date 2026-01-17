@@ -559,10 +559,10 @@ export default function StatisticsPage() {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="w-full max-w-none p-4 md:p-8 space-y-8 relative z-10"
+        className="w-full max-w-none p-4 md:p-6 space-y-8 relative z-10"
       >
         {/* Header Section */}
-        <motion.div variants={itemVariants} className="relative mb-8">
+        <motion.div variants={itemVariants} className="relative mb-6">
           <div className="w-full bg-black/40 backdrop-blur-xl border border-white/10 rounded-2xl p-2 flex flex-col lg:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4 px-2">
               <div className="h-10 w-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/5">

@@ -19,6 +19,14 @@ export interface IShowcaseProject extends Document {
   submittedBy?: mongoose.Types.ObjectId; // User who submitted
   approvedBy?: mongoose.Types.ObjectId; // Admin who approved
   approvedAt?: Date;
+  assignedMentor?: mongoose.Types.ObjectId; // Mentor assigned to review
+  assignedAt?: Date;
+  history?: {
+    status: string;
+    reviewNotes?: string;
+    updatedBy: mongoose.Types.ObjectId;
+    updatedAt: Date;
+  }[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -87,6 +95,19 @@ const showcaseProjectSchema = new Schema<IShowcaseProject>(
       ref: "User",
     },
     approvedAt: Date,
+    assignedMentor: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+    },
+    assignedAt: Date,
+    history: [
+      {
+        status: String,
+        reviewNotes: String,
+        updatedBy: { type: Schema.Types.ObjectId, ref: "User" },
+        updatedAt: { type: Date, default: Date.now },
+      },
+    ],
   },
   {
     timestamps: true,
@@ -98,5 +119,6 @@ showcaseProjectSchema.index({ status: 1, year: -1 });
 showcaseProjectSchema.index({ program: 1, year: -1 });
 showcaseProjectSchema.index({ organization: 1 });
 showcaseProjectSchema.index({ submittedBy: 1 });
+showcaseProjectSchema.index({ assignedMentor: 1 });
 
 export default mongoose.model<IShowcaseProject>("ShowcaseProject", showcaseProjectSchema);

@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { memo } from "react"
+import { memo, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { GitCompare } from "lucide-react"
 import { Organization } from "@/lib/api"
@@ -46,6 +46,7 @@ const OrganizationCard = memo(function OrganizationCard({
   initialWishlistState,
   onWishlistChange,
 }: OrganizationCardProps) {
+  const [imgError, setImgError] = useState(false)
   const pathname = usePathname()
   const router = useRouter()
   const { isAuthenticated } = useAuth()
@@ -101,11 +102,10 @@ const OrganizationCard = memo(function OrganizationCard({
           {onCompareToggle && (
             <button
               onClick={handleCompareClick}
-              className={`p-2.5 rounded-full backdrop-blur-md border transition-all duration-300 ${
-                isSelected
-                  ? "bg-cyan-500/20 border-cyan-500/50 text-cyan-400"
-                  : "bg-black/20 border-white/5 text-zinc-500 hover:text-cyan-400 hover:border-cyan-500/30"
-              }`}
+              className={`p-2.5 rounded-full backdrop-blur-md border transition-all duration-300 ${isSelected
+                ? "bg-cyan-500/20 border-cyan-500/50 text-cyan-400"
+                : "bg-black/20 border-white/5 text-zinc-500 hover:text-cyan-400 hover:border-cyan-500/30"
+                }`}
               title={isSelected ? "Remove from compare" : "Add to compare"}
             >
               <GitCompare className="h-4 w-4" />
@@ -122,7 +122,7 @@ const OrganizationCard = memo(function OrganizationCard({
           <div className="flex items-start gap-5 mb-5 pr-12">
             <div className="flex-shrink-0 relative group/logo">
               <div className="absolute inset-0 bg-cyan-500/20 blur-xl rounded-full opacity-0 group-hover/logo:opacity-100 transition-opacity duration-500" />
-              {organization.image_url ? (
+              {organization.image_url && !imgError ? (
                 <div className="w-16 h-16 relative rounded-2xl overflow-hidden bg-white border border-white/10 group-hover:border-cyan-500/50 transition-colors shadow-lg">
                   <Image
                     src={organization.image_url}
@@ -131,6 +131,8 @@ const OrganizationCard = memo(function OrganizationCard({
                     className="object-contain p-2.5"
                     loading={priority ? "eager" : "lazy"}
                     priority={priority}
+                    onError={() => setImgError(true)}
+                    unoptimized
                   />
                 </div>
               ) : (
@@ -177,18 +179,18 @@ const OrganizationCard = memo(function OrganizationCard({
               )}
               {organization.community_health.good_first_issues_count !==
                 undefined && (
-                <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-zinc-900/50 border border-white/5">
-                  <span className="text-sm">🎯</span>
-                  <div className="flex flex-col">
-                    <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">
-                      Issues
-                    </span>
-                    <span className="text-xs font-bold text-white">
-                      {organization.community_health.good_first_issues_count}
-                    </span>
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-zinc-900/50 border border-white/5">
+                    <span className="text-sm">🎯</span>
+                    <div className="flex flex-col">
+                      <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">
+                        Issues
+                      </span>
+                      <span className="text-xs font-bold text-white">
+                        {organization.community_health.good_first_issues_count}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
             </div>
           )}
 

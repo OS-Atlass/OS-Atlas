@@ -10,6 +10,7 @@ import {
   fetchDashboardStats,
   loadDashboardStatsCache,
 } from "@/lib/dashboardPrefetch"
+import { loadWishlistCache } from "@/lib/wishlistPrefetch"
 import {
   Building2,
   Calendar,
@@ -30,6 +31,8 @@ import { motion } from "framer-motion"
 interface DashboardStats {
   wishlistCount: number
   alertsCount: number
+  contributingOrgsCount: number
+  upcomingSessionsCount: number
   recentActivity?: unknown[]
 }
 
@@ -38,6 +41,8 @@ export default function DashboardPage() {
   const [stats, setStats] = useState<DashboardStats>({
     wishlistCount: 0,
     alertsCount: 0,
+    contributingOrgsCount: 0,
+    upcomingSessionsCount: 0,
   })
   const [loading, setLoading] = useState(true)
 
@@ -54,7 +59,7 @@ export default function DashboardPage() {
       const cachedStats = getCachedDashboardStats()
       if (
         cachedStats &&
-        (statsRef.current.wishlistCount > 0 || statsRef.current.alertsCount > 0)
+        (statsRef.current.wishlistCount > 0 || statsRef.current.contributingOrgsCount > 0)
       ) {
         // We already have cache loaded, just check if we need background refresh
         const cacheAge =
@@ -83,6 +88,13 @@ export default function DashboardPage() {
 
       // If no cache, don't show loading - fetch in background
       const freshStats = await fetchDashboardStats(token)
+
+      // Override/Sync with wishlist cache if available to ensure consistency
+      const wishlistCache = loadWishlistCache()
+      if (wishlistCache) {
+        freshStats.wishlistCount = wishlistCache.wishlist.length
+      }
+
       setStats(freshStats)
     } catch (error) {
       logger.error("Error loading dashboard stats", error)
@@ -90,6 +102,8 @@ export default function DashboardPage() {
       setLoading(false)
     }
   }, [])
+
+  // existing useEffect... (no change needed in hook logic itself, just re-renders)
 
   useEffect(() => {
     // Load cached dashboard stats immediately for instant display
@@ -99,8 +113,8 @@ export default function DashboardPage() {
       setStats(cachedStats)
       setLoading(false)
     } else {
-      // If no cache, show loading but don't block UI
-      setLoading(false) // Show UI immediately, load data in background
+      // If no cache, show loading but don't show spinner, just initial state
+      setLoading(false)
     }
 
     if (authLoading) {
@@ -111,7 +125,7 @@ export default function DashboardPage() {
       // Load dashboard stats in background (non-blocking)
       loadDashboardStats()
 
-      // Minimal prefetching - let AuthContext handle the rest
+      // Minimal prefetching
       const token = localStorage.getItem("auth_token")
       if (token && !cachedStats) {
         if ("requestIdleCallback" in window) {
@@ -130,6 +144,7 @@ export default function DashboardPage() {
   }, [isAuthenticated, authLoading, loadDashboardStats])
 
   const quickLinks = [
+    // ... kept same ...
     {
       name: "Organizations",
       href: "/dashboard/organizations",
@@ -192,6 +207,7 @@ export default function DashboardPage() {
 
       <div className="relative z-10 w-full px-6 lg:px-12 py-10">
         {!authLoading && !isAuthenticated ? (
+          // ... login/signup block ...
           <div className="flex items-center justify-center min-h-[60vh]">
             <div className="text-center max-w-md w-full bg-neutral-900/50 backdrop-blur-xl border border-white/10 p-8 rounded-3xl">
               <div className="text-6xl mb-6">🔒</div>
@@ -248,7 +264,7 @@ export default function DashboardPage() {
 
             {/* Stats Overview */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-              {/* Wishlist Card */}
+              {/* Card 1: Saved Organizations */}
               <Link
                 href="/dashboard/wishlist"
                 className="group relative overflow-hidden bg-neutral-900/50 backdrop-blur-xl border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:border-pink-500/30 hover:bg-neutral-900/80"
@@ -268,44 +284,45 @@ export default function DashboardPage() {
                 </div>
               </Link>
 
-              {/* Alerts Card */}
+              {/* Card 2: Active Contributing Orgs */}
               <Link
-                href="/dashboard/settings/alerts"
+                href="/dashboard/showcase"
                 className="group relative overflow-hidden bg-neutral-900/50 backdrop-blur-xl border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:border-cyan-500/30 hover:bg-neutral-900/80"
               >
                 <div className="absolute top-0 right-0 p-20 bg-cyan-500/5 blur-[60px] rounded-full group-hover:bg-cyan-500/10 transition-colors" />
                 <div className="relative z-10 flex flex-col h-full">
                   <div className="flex justify-between items-start mb-4">
                     <div className="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400">
-                      <Bell className="w-6 h-6" />
+                      <Target className="w-6 h-6" />
                     </div>
                     <ArrowRight className="w-5 h-5 text-zinc-600 group-hover:text-cyan-400 group-hover:translate-x-1 transition-all" />
                   </div>
                   <div className="mt-auto">
-                    <p className="text-4xl font-bold text-white mb-1">{stats.alertsCount}</p>
-                    <p className="text-sm text-zinc-400 font-medium">Active Alerts</p>
+                    <p className="text-4xl font-bold text-white mb-1">{stats.contributingOrgsCount}</p>
+                    <p className="text-sm text-zinc-400 font-medium">Active Contributing Orgs</p>
                   </div>
                 </div>
               </Link>
 
-              {/* Progress Card */}
-              <div className="group relative overflow-hidden bg-neutral-900/50 backdrop-blur-xl border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:border-fuchsia-500/30 hover:bg-neutral-900/80">
+              {/* Card 3: Upcoming Sessions */}
+              <Link
+                href="/dashboard/mentors"
+                className="group relative overflow-hidden bg-neutral-900/50 backdrop-blur-xl border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:border-fuchsia-500/30 hover:bg-neutral-900/80"
+              >
                 <div className="absolute top-0 right-0 p-20 bg-fuchsia-500/5 blur-[60px] rounded-full group-hover:bg-fuchsia-500/10 transition-colors" />
                 <div className="relative z-10 flex flex-col h-full">
                   <div className="flex justify-between items-start mb-4">
                     <div className="p-3 rounded-xl bg-fuchsia-500/10 border border-fuchsia-500/20 text-fuchsia-400">
-                      <Target className="w-6 h-6" />
+                      <Calendar className="w-6 h-6" />
                     </div>
+                    <ArrowRight className="w-5 h-5 text-zinc-600 group-hover:text-fuchsia-400 group-hover:translate-x-1 transition-all" />
                   </div>
                   <div className="mt-auto">
-                    <div className="flex items-center gap-2 mb-1">
-                      <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                      <p className="text-lg font-bold text-white">Active</p>
-                    </div>
-                    <p className="text-sm text-zinc-400 font-medium">Status Check</p>
+                    <p className="text-4xl font-bold text-white mb-1">{stats.upcomingSessionsCount}</p>
+                    <p className="text-sm text-zinc-400 font-medium">Upcoming Sessions</p>
                   </div>
                 </div>
-              </div>
+              </Link>
             </div>
 
             {/* Quick Access */}

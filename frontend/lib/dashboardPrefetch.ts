@@ -1,5 +1,7 @@
 // Dashboard stats prefetching utility
 import { safeSetItem } from "@/lib/cacheManager"
+import { fetchWishlistData, loadWishlistCache } from "./wishlistPrefetch"
+import { fetchShowcaseProjects } from "./api"
 
 const DASHBOARD_STATS_CACHE_KEY = "dashboard_stats_cache"
 const DASHBOARD_STATS_CACHE_DURATION = 5 * 60 * 1000 // 5 minutes
@@ -12,6 +14,8 @@ const API_BASE_URL =
 interface DashboardStats {
   wishlistCount: number
   alertsCount: number
+  contributingOrgsCount: number
+  upcomingSessionsCount: number
   timestamp: number
 }
 
@@ -47,6 +51,8 @@ export const loadDashboardStatsCache = (): DashboardStats | null => {
 export const saveDashboardStatsCache = (stats: {
   wishlistCount: number
   alertsCount: number
+  contributingOrgsCount: number
+  upcomingSessionsCount: number
 }): void => {
   if (typeof window === "undefined") return
 
@@ -54,6 +60,8 @@ export const saveDashboardStatsCache = (stats: {
     const cache: DashboardStats = {
       wishlistCount: stats.wishlistCount,
       alertsCount: stats.alertsCount,
+      contributingOrgsCount: stats.contributingOrgsCount,
+      upcomingSessionsCount: stats.upcomingSessionsCount,
       timestamp: Date.now(),
     }
 
@@ -75,13 +83,23 @@ export const saveDashboardStatsCache = (stats: {
 export const getCachedDashboardStats = (): {
   wishlistCount: number
   alertsCount: number
+  contributingOrgsCount: number
+  upcomingSessionsCount: number
 } | null => {
   if (globalDashboardStatsCache) {
     const cacheAge = Date.now() - globalDashboardStatsCache.timestamp
     if (cacheAge < DASHBOARD_STATS_CACHE_DURATION) {
+      // Sync with wishlist cache if available
+      const wishlistCache = loadWishlistCache()
+      if (wishlistCache) {
+        globalDashboardStatsCache.wishlistCount = wishlistCache.wishlist.length
+      }
+
       return {
         wishlistCount: globalDashboardStatsCache.wishlistCount,
         alertsCount: globalDashboardStatsCache.alertsCount,
+        contributingOrgsCount: globalDashboardStatsCache.contributingOrgsCount || 0,
+        upcomingSessionsCount: globalDashboardStatsCache.upcomingSessionsCount || 0,
       }
     } else {
       globalDashboardStatsCache = null
@@ -90,27 +108,40 @@ export const getCachedDashboardStats = (): {
 
   // Try loading from localStorage
   const loadedCache = loadDashboardStatsCache()
-  return loadedCache
-    ? {
-        wishlistCount: loadedCache.wishlistCount,
-        alertsCount: loadedCache.alertsCount,
-      }
-    : null
+
+  if (loadedCache) {
+    // Sync with wishlist cache to ensure accurate count
+    const wishlistCache = loadWishlistCache()
+    if (wishlistCache) {
+      loadedCache.wishlistCount = wishlistCache.wishlist.length
+    }
+
+    return {
+      wishlistCount: loadedCache.wishlistCount,
+      alertsCount: loadedCache.alertsCount,
+      contributingOrgsCount: loadedCache.contributingOrgsCount || 0,
+      upcomingSessionsCount: loadedCache.upcomingSessionsCount || 0,
+    }
+  }
+
+  return null
 }
 
 // Fetch dashboard stats efficiently
 export const fetchDashboardStats = async (
   token: string
-): Promise<{ wishlistCount: number; alertsCount: number }> => {
+): Promise<{ wishlistCount: number; alertsCount: number; contributingOrgsCount: number; upcomingSessionsCount: number }> => {
   try {
-    // Fetch both stats in parallel for better performance
-    const [wishlistResponse, alertsResponse] = await Promise.allSettled([
-      fetch(`${API_BASE_URL}/api/wishlist`, {
+    // Fetch all stats in parallel for better performance
+    const [wishlistResponse, alertsResponse, showcaseResponse, sessionsResponse] = await Promise.allSettled([
+      fetchWishlistData(token),
+      fetch(`${API_BASE_URL}/api/email-alerts`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       }),
-      fetch(`${API_BASE_URL}/api/email-alerts`, {
+      fetchShowcaseProjects({ token, view: "mine", limit: 100 }),
+      fetch(`${API_BASE_URL}/api/mentor/sessions`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -119,12 +150,14 @@ export const fetchDashboardStats = async (
 
     let wishlistCount = 0
     let alertsCount = 0
+    let contributingOrgsCount = 0
+    let upcomingSessionsCount = 0
 
     // Process wishlist response
-    if (wishlistResponse.status === "fulfilled" && wishlistResponse.value.ok) {
+    if (wishlistResponse.status === "fulfilled") {
       try {
-        const wishlistData = await wishlistResponse.value.json()
-        wishlistCount = wishlistData.wishlist?.items?.length || 0
+        const wishlistItems = wishlistResponse.value
+        wishlistCount = wishlistItems?.length || 0
       } catch (error) {
         console.warn("Failed to parse wishlist data:", error)
       }
@@ -140,7 +173,36 @@ export const fetchDashboardStats = async (
       }
     }
 
-    const stats = { wishlistCount, alertsCount }
+    // Process showcase response (Contributing Orgs)
+    if (showcaseResponse.status === "fulfilled") {
+      try {
+        const showcaseData = showcaseResponse.value
+        const uniqueOrgs = new Set(
+          showcaseData.projects.map((p) => p.organizationName?.trim().toLowerCase()).filter(Boolean)
+        )
+        contributingOrgsCount = uniqueOrgs.size
+      } catch (error) {
+        console.warn("Failed to parse showcase data:", error)
+      }
+    }
+
+    // Process sessions response (Upcoming Sessions)
+    if (sessionsResponse.status === "fulfilled" && sessionsResponse.value.ok) {
+      try {
+        const sessionsData = await sessionsResponse.value.json()
+        const now = new Date()
+        upcomingSessionsCount = (sessionsData.sessions || []).filter(
+          (s: any) =>
+            s.status === "ACCEPTED" &&
+            s.startTime &&
+            new Date(s.startTime) > now
+        ).length
+      } catch (error) {
+        console.warn("Failed to parse sessions data:", error)
+      }
+    }
+
+    const stats = { wishlistCount, alertsCount, contributingOrgsCount, upcomingSessionsCount }
 
     // Save to cache
     saveDashboardStatsCache(stats)
