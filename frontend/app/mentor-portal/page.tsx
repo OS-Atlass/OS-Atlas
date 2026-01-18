@@ -305,7 +305,7 @@ export default function MentorPortalPage() {
                 <p className="text-sm font-medium text-zinc-300">Manage Slots</p>
               </button>
               <button
-                onClick={() => router.push("/settings")}
+                onClick={() => router.push("/mentor-portal/slots")}
                 className="p-4 bg-[#0a0a0a] border border-white/5 hover:border-white/10 rounded-xl transition-all hover:-translate-y-0.5 group text-left"
               >
                 <Clock className="w-5 h-5 text-zinc-400 group-hover:text-blue-400 mb-3 transition-colors" />
