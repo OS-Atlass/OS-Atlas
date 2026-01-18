@@ -34,7 +34,6 @@ import {
   Download,
   Star,
   Clock,
-  Code2,
   Github,
   Linkedin,
 } from "lucide-react"
@@ -93,7 +92,10 @@ export default function AdminMentorsPage() {
         const data = await getMentors()
         setMentors(data.mentors)
       } else {
-        const data = await fetchMentorApplications(adminToken, activeTab as any)
+        const data = await fetchMentorApplications(
+          adminToken,
+          activeTab as "PENDING" | "APPROVED" | "REJECTED"
+        )
         setApplications(data.applications)
       }
     } catch (err) {
@@ -178,10 +180,6 @@ export default function AdminMentorsPage() {
       "https://os-atlas-backend-689708011722.us-central1.run.app"
     return `${baseUrl}${resumePath}`
   }
-
-  const filteredApplications = applications.filter(
-    (app) => app.status === activeTab
-  )
 
   return (
     <div className="flex min-h-screen bg-[#0A0416]">

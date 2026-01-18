@@ -4,7 +4,6 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import {
   fetchAdminSessions,
-  fetchAdminStats,
   fetchAdminSuggestions,
   fetchAdminShowcaseProjects,
   fetchMentorApplications,
@@ -33,10 +32,8 @@ import {
   Clock,
   Filter,
   RefreshCw,
-  Search,
   ChevronLeft,
   ChevronRight,
-  Settings,
 } from "lucide-react"
 import { CompassLoader } from "@/components/ui/compass-loader"
 import { AdminSidebar } from "@/components/admin/AdminSidebar"
@@ -105,7 +102,7 @@ export default function AdminSessionsPage() {
 
         setPendingCount(suggestionsData.suggestions.length)
         const pendingProjects = showcaseData.projects.filter(
-          (p: any) => p.status === "pending"
+          (p: { status: string }) => p.status === "pending"
         )
         setPendingShowcaseCount(pendingProjects.length)
         setPendingMentorCount(mentorApplicationsData.applications.length)
@@ -122,6 +119,7 @@ export default function AdminSessionsPage() {
   useEffect(() => {
     if (!adminToken) return
     loadSessions()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adminToken, page, status])
 
   const loadSessions = async () => {
@@ -413,7 +411,7 @@ export default function AdminSessionsPage() {
                                   </p>
                                   {session.mentorFeedback.notes && (
                                     <p className="text-gray-400 text-xs line-clamp-2">
-                                      "{session.mentorFeedback.notes}"
+                                      &quot;{session.mentorFeedback.notes}&quot;
                                     </p>
                                   )}
                                 </div>

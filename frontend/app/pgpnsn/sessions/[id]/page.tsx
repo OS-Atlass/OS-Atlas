@@ -82,7 +82,7 @@ export default function AdminSessionDetailsPage() {
 
         setPendingCount(suggestionsData.suggestions.length)
         const pendingProjects = showcaseData.projects.filter(
-          (p: any) => p.status === "pending"
+          (p: { status: string }) => p.status === "pending"
         )
         setPendingShowcaseCount(pendingProjects.length)
         setPendingMentorCount(mentorApplicationsData.applications.length)
@@ -99,6 +99,7 @@ export default function AdminSessionDetailsPage() {
   useEffect(() => {
     if (!adminToken || !params.id) return
     loadSession()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adminToken, params.id])
 
   const loadSession = async () => {
@@ -107,8 +108,10 @@ export default function AdminSessionDetailsPage() {
       setLoading(true)
       const data = await fetchAdminSessionById(adminToken, params.id as string)
       setSession(data)
-    } catch (err: any) {
-      setError(err.message || "Failed to load session details")
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error ? err.message : "Failed to load session details"
+      )
     } finally {
       setLoading(false)
     }
@@ -318,7 +321,7 @@ export default function AdminSessionDetailsPage() {
                           <div className="flex gap-2">
                             <MessageSquare className="w-4 h-4 text-gray-500 shrink-0 mt-1" />
                             <p className="text-gray-300 italic">
-                              "{session.mentorFeedback.notes}"
+                              &quot;{session.mentorFeedback.notes}&quot;
                             </p>
                           </div>
                         ) : (

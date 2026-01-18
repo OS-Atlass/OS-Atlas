@@ -29,7 +29,6 @@ export default function MentorPortalPage() {
   const { user, loading: loadingAuth } = useAuth()
   const router = useRouter()
   const [sessions, setSessions] = useState<Session[]>([])
-  const [slots, setSlots] = useState<Slot[]>([])
   const [projects, setProjects] = useState<ShowcaseProject[]>([])
   const [averageRating, setAverageRating] = useState<number>(0)
   const [loading, setLoading] = useState(true)
@@ -73,7 +72,7 @@ export default function MentorPortalPage() {
           setTimeout(() => reject(new Error("Request timeout")), 10000)
         )
 
-        const [sessionsRes, slotsRes, projectsRes] = (await Promise.race([
+        const [sessionsRes, , projectsRes] = (await Promise.race([
           Promise.all([
             getSessions(token, "mentor"),
             getMentorSlots(token),
@@ -87,7 +86,7 @@ export default function MentorPortalPage() {
         ]
 
         setSessions(sessionsRes.sessions || [])
-        setSlots(slotsRes.slots || [])
+        // Note: slots are fetched but not displayed in the current UI
         setProjects(projectsRes.projects || [])
 
         // Fetch mentor details to get rating
@@ -120,7 +119,6 @@ export default function MentorPortalPage() {
 
         // Don't show error to user, just log it
         setSessions([])
-        setSlots([])
         setProjects([])
       }
     }
@@ -129,11 +127,9 @@ export default function MentorPortalPage() {
   }, [user, loadingAuth, router])
 
   const pendingSessions = sessions.filter((s) => s.status === "PENDING")
-  const acceptedSessions = sessions.filter((s) => s.status === "ACCEPTED")
   const upcomingSessions = sessions.filter(
     (s) => s.status === "ACCEPTED" && new Date(s.startTime) > new Date()
   )
-  const availableSlots = slots.filter((s) => !s.isBooked)
 
   // Filter Actionable Projects
   const pendingProjects = projects.filter((p) => p.status === "pending")
@@ -152,10 +148,14 @@ export default function MentorPortalPage() {
   )
   const nextSession = sortedUpcoming[0]
 
-  // Mock checking for urgency (e.g. session in < 1 hour)
+  // Calculate time-based values
+  const currentTime = new Date().getTime()
   const isUrgentSession =
     nextSession &&
-    new Date(nextSession.startTime).getTime() - Date.now() < 3600000
+    new Date(nextSession.startTime).getTime() - currentTime < 3600000
+  const canJoinSession =
+    nextSession &&
+    new Date(nextSession.startTime).getTime() - currentTime < 600000
 
   if (loading) {
     return (
@@ -270,8 +270,7 @@ export default function MentorPortalPage() {
                   </div>
                   <div className="flex items-center gap-3">
                     {/* Show Join Button only 10 mins before */}
-                    {new Date(nextSession.startTime).getTime() - Date.now() <
-                      600000 && (
+                    {canJoinSession && (
                       <button
                         onClick={() =>
                           window.open(
