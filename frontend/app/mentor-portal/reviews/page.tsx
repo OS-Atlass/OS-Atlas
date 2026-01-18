@@ -63,7 +63,9 @@ export default function MentorReviewsPage() {
   return (
     <div className="container mx-auto p-6 space-y-8">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Showcase Reviews</h1>
+        <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-white">
+          Showcase <span className="bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent">Reviews</span>
+        </h1>
         <p className="text-muted-foreground text-lg">
           Manage and review student proposals assigned to you.
         </p>
@@ -71,7 +73,7 @@ export default function MentorReviewsPage() {
 
       <div className="grid gap-6">
         {assignedProjects.length === 0 ? (
-          <Card className="border-border">
+          <Card className="bg-neutral-900/50 backdrop-blur-xl border-white/10">
             <CardContent className="flex flex-col items-center justify-center py-16 text-center space-y-4">
               <div className="w-16 h-16 bg-muted/50 rounded-full flex items-center justify-center">
                 <FileText className="h-8 w-8 text-muted-foreground/50" />
@@ -89,7 +91,7 @@ export default function MentorReviewsPage() {
             {assignedProjects.map((project) => (
               <div
                 key={project._id}
-                className="group flex flex-col md:flex-row md:items-center justify-between p-6 bg-card border border-border rounded-lg hover:border-primary/50 transition-colors gap-6"
+                className="group flex flex-col md:flex-row md:items-center justify-between p-6 bg-neutral-900/50 backdrop-blur-xl border border-white/10 rounded-xl hover:bg-neutral-900/80 hover:border-purple-500/30 transition-all gap-6"
               >
                 <div className="space-y-3 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">

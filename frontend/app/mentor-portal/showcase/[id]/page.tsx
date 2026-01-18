@@ -98,7 +98,7 @@ export default function MentorReviewPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0A0416] flex items-center justify-center">
+      <div className="min-h-screen bg-black flex items-center justify-center">
         <CompassLoader size={48} />
       </div>
     )
@@ -240,27 +240,25 @@ export default function MentorReviewPage() {
                       {/* Dot */}
                       <div
                         className={`absolute left-0 top-1.5 w-6 h-6 rounded-full border-2 flex items-center justify-center bg-background z-10 
-                                            ${
-                                              item.status === "approved"
-                                                ? "border-green-500/50 text-green-500"
-                                                : item.status ===
-                                                    "changes_requested"
-                                                  ? "border-yellow-500/50 text-yellow-500"
-                                                  : item.status === "rejected"
-                                                    ? "border-red-500/50 text-red-500"
-                                                    : "border-muted text-muted-foreground"
-                                            }`}
+                                            ${item.status === "approved"
+                            ? "border-green-500/50 text-green-500"
+                            : item.status ===
+                              "changes_requested"
+                              ? "border-yellow-500/50 text-yellow-500"
+                              : item.status === "rejected"
+                                ? "border-red-500/50 text-red-500"
+                                : "border-muted text-muted-foreground"
+                          }`}
                       >
                         <div
-                          className={`w-2 h-2 rounded-full ${
-                            item.status === "approved"
+                          className={`w-2 h-2 rounded-full ${item.status === "approved"
                               ? "bg-green-500"
                               : item.status === "changes_requested"
                                 ? "bg-yellow-500"
                                 : item.status === "rejected"
                                   ? "bg-red-500"
                                   : "bg-zinc-500"
-                          }`}
+                            }`}
                         />
                       </div>
 
