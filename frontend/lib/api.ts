@@ -1728,6 +1728,31 @@ export const fetchAdminSessions = async (
 }
 
 /**
+ * Fetch a single session by ID for admin
+ */
+export const fetchAdminSessionById = async (
+  token: string,
+  sessionId: string
+): Promise<Session> => {
+  const response = await fetch(
+    `${API_BASE_URL}/api/admin/sessions/${sessionId}`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  )
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch session details")
+  }
+
+  return response.json()
+}
+
+/**
  * Fetch all organizations with pagination
  */
 export const fetchAdminOrganizations = async (
@@ -1926,8 +1951,8 @@ export interface MentorProfile {
     bio?: string
     techStack?: string[]
     whyMentor?: string
-    additionalInfo?: string
     weeklyAvailability?: string
+    additionalInfo?: string
     resumeUrl?: string
   }
 }
@@ -1960,6 +1985,17 @@ export interface Session {
   cancellationReason?: string
   rescheduledFrom?: string
   rescheduledTo?: string
+  studentFeedback?: {
+    rating: number
+    status: "Happened" | "Mentor Missed" | "Student Issue"
+    submittedAt: string
+  }
+  mentorFeedback?: {
+    status: "Happened" | "Student Missed" | "Mentor Issue"
+    notes?: string
+    submittedAt: string
+  }
+  topic?: string
   createdAt: string
   updatedAt: string
 }
@@ -2159,7 +2195,13 @@ export async function getAvailableSlots(
 
 export async function getMentors(
   search?: string
-): Promise<{ mentors: (MentorProfile & { availableSlots: number })[] }> {
+): Promise<{
+  mentors: (MentorProfile & {
+    availableSlots: number
+    averageRating: number
+    ratingCount: number
+  })[]
+}> {
   const url = new URL(`${API_BASE_URL}/api/mentor/all`)
   if (search) {
     url.searchParams.append("search", search)
@@ -2519,6 +2561,79 @@ export async function rejectMentorApplication(
     throw new Error(
       error.error || error.message || "Failed to reject mentor application"
     )
+  }
+
+  return response.json()
+}
+
+/**
+ * Submit session feedback
+ */
+export async function submitSessionFeedback(
+  token: string,
+  sessionId: string,
+  data: {
+    rating?: number
+    status: string
+    notes?: string
+  }
+): Promise<{ message: string; session: Session }> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/api/mentor/sessions/${sessionId}/feedback`,
+      {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      }
+    )
+
+    if (!response.ok) {
+      const errorData = await response.json()
+      throw new Error(errorData.error || "Failed to submit feedback")
+    }
+
+    return response.json()
+  } catch (error) {
+    throw error
+  }
+}
+
+export interface MentorAdminDetails {
+  mentor: MentorProfile
+  stats: {
+    totalSlots: number
+    bookedSlots: number
+    availableSlots: number
+    completedSessions: number
+    proposalsReviewed: number
+    activeDays: number
+    averageRating: number
+    ratingCount: number
+  }
+}
+
+export async function getMentorAdminDetails(
+  mentorId: string,
+  token: string
+): Promise<MentorAdminDetails> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/mentor/${mentorId}/admin-details`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  )
+
+  if (!response.ok) {
+    const error = await response
+      .json()
+      .catch(() => ({ error: "Failed to fetch mentor details" }))
+    throw new Error(error.error || "Failed to fetch mentor details")
   }
 
   return response.json()

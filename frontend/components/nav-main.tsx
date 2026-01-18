@@ -20,6 +20,7 @@ export function NavMain({
     url: string
     icon?: LucideIcon
     badge?: number | string
+    matchExact?: boolean
   }[]
 }) {
   const pathname = usePathname()
@@ -30,8 +31,9 @@ export function NavMain({
         <SidebarMenu>
           {items.map((item) => {
             const Icon = item.icon
-            const isActive =
-              pathname === item.url || pathname.startsWith(item.url + "/")
+            const isActive = item.matchExact
+              ? pathname === item.url
+              : pathname === item.url || pathname.startsWith(item.url + "/")
 
             return (
               <SidebarMenuItem key={item.title}>

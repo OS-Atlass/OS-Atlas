@@ -7,12 +7,20 @@ import {
   getSessions,
   getMentorSlots,
   fetchAssignedShowcaseProjects,
+  getMentors,
   type Session,
   type Slot,
-  type ShowcaseProject
+  type ShowcaseProject,
 } from "@/lib/api"
-
-import { Calendar, Clock, CheckCircle, AlertCircle, FileText, RefreshCw } from "lucide-react"
+import {
+  Calendar,
+  Clock,
+  CheckCircle,
+  AlertCircle,
+  FileText,
+  RefreshCw,
+  Star,
+} from "lucide-react"
 import { useRouter } from "next/navigation"
 import { logger } from "@/lib/logger"
 import { CompassLoader } from "@/components/ui/compass-loader"
@@ -23,6 +31,7 @@ export default function MentorPortalPage() {
   const [sessions, setSessions] = useState<Session[]>([])
   const [slots, setSlots] = useState<Slot[]>([])
   const [projects, setProjects] = useState<ShowcaseProject[]>([])
+  const [averageRating, setAverageRating] = useState<number>(0)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -68,14 +77,27 @@ export default function MentorPortalPage() {
           Promise.all([
             getSessions(token, "mentor"),
             getMentorSlots(token),
-            fetchAssignedShowcaseProjects(token)
+            fetchAssignedShowcaseProjects(token),
           ]),
           timeoutPromise,
-        ])) as [{ sessions: Session[] }, { slots: Slot[] }, { projects: ShowcaseProject[] }]
+        ])) as [
+          { sessions: Session[] },
+          { slots: Slot[] },
+          { projects: ShowcaseProject[] },
+        ]
 
         setSessions(sessionsRes.sessions || [])
         setSlots(slotsRes.slots || [])
         setProjects(projectsRes.projects || [])
+
+        // Fetch mentor details to get rating
+        const mentorsRes = await getMentors()
+        const myMentorProfile = mentorsRes.mentors.find(
+          (m) => m.username === user.username || m.email === user.email
+        )
+        if (myMentorProfile) {
+          setAverageRating(myMentorProfile.averageRating || 0)
+        }
       } catch (error: unknown) {
         logger.error("Error fetching mentor data", error)
 
@@ -114,18 +136,26 @@ export default function MentorPortalPage() {
   const availableSlots = slots.filter((s) => !s.isBooked)
 
   // Filter Actionable Projects
-  const pendingProjects = projects.filter(p => p.status === 'pending')
-  const resubmittedProjects = projects.filter(p => p.status === 'pending' && (p.revisionCount || 0) > 0)
-  const newAssignments = projects.filter(p => p.status === 'pending' && (!p.revisionCount || p.revisionCount === 0))
+  const pendingProjects = projects.filter((p) => p.status === "pending")
+  const resubmittedProjects = projects.filter(
+    (p) => p.status === "pending" && (p.revisionCount || 0) > 0
+  )
+  const newAssignments = projects.filter(
+    (p) => p.status === "pending" && (!p.revisionCount || p.revisionCount === 0)
+  )
 
   /* Command Center Layout - Black & Cyan */
 
   // Sort sessions by date
-  const sortedUpcoming = upcomingSessions.sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime())
+  const sortedUpcoming = upcomingSessions.sort(
+    (a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime()
+  )
   const nextSession = sortedUpcoming[0]
 
   // Mock checking for urgency (e.g. session in < 1 hour)
-  const isUrgentSession = nextSession && (new Date(nextSession.startTime).getTime() - Date.now() < 3600000)
+  const isUrgentSession =
+    nextSession &&
+    new Date(nextSession.startTime).getTime() - Date.now() < 3600000
 
   if (loading) {
     return (
@@ -137,7 +167,6 @@ export default function MentorPortalPage() {
 
   return (
     <div className="relative font-sans text-zinc-100 p-6 lg:p-12 w-full">
-
       {/* 1. Command Header: Minimalist Status */}
       <div className="flex items-center justify-between mb-12 border-b border-cyan-900/20 pb-6">
         <div className="flex items-center gap-6">
@@ -148,21 +177,38 @@ export default function MentorPortalPage() {
             </h1>
             <div className="flex items-center gap-3 mt-1">
               <span className="flex h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)] animate-pulse" />
-              <p className="text-xs font-mono text-emerald-500 uppercase tracking-widest">System Online</p>
+              <p className="text-xs font-mono text-emerald-500 uppercase tracking-widest">
+                Online
+              </p>
               <span className="text-zinc-600 text-xs">|</span>
-              <p className="text-xs text-zinc-500 uppercase tracking-wider">Mentor Command v2.1</p>
+              <p className="text-xs text-zinc-500 uppercase tracking-wider">
+                Mentor Workspace
+              </p>
             </div>
           </div>
         </div>
 
         <div className="hidden md:flex gap-12">
           <div className="text-right group cursor-default">
-            <p className="text-xs text-zinc-500 mb-1 uppercase tracking-widest group-hover:text-cyan-400 transition-colors">Session Rate</p>
-            <p className="text-2xl font-mono text-white">100<span className="text-zinc-600 text-sm">%</span></p>
+            <p className="text-xs text-zinc-500 mb-1 uppercase tracking-widest group-hover:text-cyan-400 transition-colors">
+              Average Rating
+            </p>
+            <div className="flex items-center justify-end gap-2">
+              <p className="text-2xl font-mono text-white">
+                {averageRating > 0 ? averageRating.toFixed(1) : "N/A"}
+              </p>
+              {averageRating > 0 && (
+                <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+              )}
+            </div>
           </div>
           <div className="text-right group cursor-default">
-            <p className="text-xs text-zinc-500 mb-1 uppercase tracking-widest group-hover:text-cyan-400 transition-colors">Pending Actions</p>
-            <p className={`text-2xl font-mono ${pendingSessions.length + pendingProjects.length > 0 ? "text-yellow-500" : "text-zinc-600"}`}>
+            <p className="text-xs text-zinc-500 mb-1 uppercase tracking-widest group-hover:text-cyan-400 transition-colors">
+              Pending Actions
+            </p>
+            <p
+              className={`text-2xl font-mono ${pendingSessions.length + pendingProjects.length > 0 ? "text-yellow-500" : "text-zinc-600"}`}
+            >
               {pendingSessions.length + pendingProjects.length}
             </p>
           </div>
@@ -170,11 +216,12 @@ export default function MentorPortalPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-
         {/* 2. Main Stream (Left - 8 cols) */}
         <div className="lg:col-span-8 space-y-4">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-mono text-cyan-500/80 uppercase tracking-widest pl-1">Live Feed</h2>
+            <h2 className="text-sm font-mono text-cyan-500/80 uppercase tracking-widest pl-1">
+              Live Feed
+            </h2>
             <div className="h-px flex-1 bg-cyan-900/20 mx-4" />
           </div>
 
@@ -189,27 +236,66 @@ export default function MentorPortalPage() {
                 <div className="flex-1">
                   <div className="flex justify-between items-start">
                     <div>
-                      <h3 className="text-xl font-bold text-white mb-1">Upcoming Session</h3>
+                      <h3 className="text-xl font-bold text-white mb-1">
+                        Upcoming Session
+                      </h3>
                       <p className="text-zinc-400 text-sm mb-4">
-                        Mentorship with <span className="text-cyan-400">{typeof nextSession.menteeId === 'object' ? nextSession.menteeId.username : "Student"}</span>
+                        Mentorship with{" "}
+                        <span className="text-cyan-400">
+                          {typeof nextSession.menteeId === "object"
+                            ? nextSession.menteeId.username
+                            : "Student"}
+                        </span>
                       </p>
                     </div>
                     <div className="text-right">
                       <p className="text-2xl font-mono text-white">
-                        {new Date(nextSession.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        {new Date(nextSession.startTime).toLocaleTimeString(
+                          [],
+                          { hour: "2-digit", minute: "2-digit" }
+                        )}
                       </p>
-                      {isUrgentSession && <span className="text-[10px] text-red-500 font-bold uppercase tracking-widest animate-pulse">Starting Soon</span>}
+                      <p className="text-xs text-zinc-500 font-mono mt-1 uppercase">
+                        {new Date(nextSession.startTime).toLocaleDateString(
+                          undefined,
+                          { weekday: "short", month: "short", day: "numeric" }
+                        )}
+                      </p>
+                      {isUrgentSession && (
+                        <span className="text-[10px] text-red-500 font-bold uppercase tracking-widest animate-pulse">
+                          Starting Soon
+                        </span>
+                      )}
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
+                    {/* Show Join Button only 10 mins before */}
+                    {new Date(nextSession.startTime).getTime() - Date.now() <
+                      600000 && (
+                      <button
+                        onClick={() =>
+                          window.open(
+                            typeof nextSession.meetingLink === "string"
+                              ? nextSession.meetingLink
+                              : "#",
+                            "_blank"
+                          )
+                        }
+                        className="bg-cyan-600 hover:bg-cyan-500 text-black font-bold px-6 py-2 rounded text-sm transition-colors"
+                      >
+                        Join Session
+                      </button>
+                    )}
                     <button
                       onClick={() => router.push("/mentor-portal/sessions")}
-                      className="bg-cyan-600 hover:bg-cyan-500 text-black font-bold px-6 py-2 rounded text-sm transition-colors"
+                      className="text-zinc-400 hover:text-white border border-white/10 hover:bg-white/5 px-6 py-2 rounded text-sm transition-colors"
                     >
-                      Join Session
+                      Manage
                     </button>
                     <div className="h-px flex-1 bg-white/5" />
-                    <span className="text-xs font-mono text-zinc-600">ID: {nextSession._id.slice(-6)}</span>
+                    <span className="text-xs font-mono text-zinc-600">
+                      ID: {nextSession._id.slice(-6)}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -217,19 +303,32 @@ export default function MentorPortalPage() {
           )}
 
           {/* Priority 2: Pending Sessions */}
-          {pendingSessions.map(session => (
-            <div key={session._id} className="bg-black border border-yellow-900/20 rounded-lg p-6 hover:border-yellow-500/30 transition-all">
+          {pendingSessions.map((session) => (
+            <div
+              key={session._id}
+              className="bg-black border border-yellow-900/20 rounded-lg p-6 hover:border-yellow-500/30 transition-all"
+            >
               <div className="flex items-center gap-6">
                 <div className="p-3 bg-yellow-900/10 border border-yellow-500/20 rounded text-yellow-500">
                   <AlertCircle className="w-6 h-6" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-lg font-bold text-white mb-1">New Booking Request</h3>
+                  <h3 className="text-lg font-bold text-white mb-1">
+                    New Booking Request
+                  </h3>
                   <p className="text-zinc-400 text-sm">
-                    <span className="text-white font-semibold">{typeof session.menteeId === 'object' ? session.menteeId.username : "Student"}</span> has requested a mentorship session.
+                    <span className="text-white font-semibold">
+                      {typeof session.menteeId === "object"
+                        ? session.menteeId.username
+                        : "Student"}
+                    </span>{" "}
+                    has requested a mentorship session.
                   </p>
                   <p className="text-xs text-zinc-500 mt-1 font-mono">
-                    {new Date(session.startTime).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+                    {new Date(session.startTime).toLocaleString(undefined, {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}
                   </p>
                 </div>
                 <button
@@ -243,23 +342,37 @@ export default function MentorPortalPage() {
           ))}
 
           {/* Priority 3: Resubmitted Projects */}
-          {resubmittedProjects.map(project => (
-            <div key={project._id} className="bg-black border border-purple-900/20 rounded-lg p-6 hover:border-purple-500/30 transition-all">
+          {resubmittedProjects.map((project) => (
+            <div
+              key={project._id}
+              className="bg-black border border-purple-900/20 rounded-lg p-6 hover:border-purple-500/30 transition-all"
+            >
               <div className="flex items-center gap-6">
                 <div className="p-3 bg-purple-900/10 border border-purple-500/20 rounded text-purple-400">
                   <RefreshCw className="w-6 h-6" />
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <h3 className="text-lg font-bold text-white">Proposal Resubmitted</h3>
-                    <span className="px-1.5 py-0.5 bg-purple-500/20 text-purple-300 text-[10px] font-bold uppercase rounded">Revision {project.revisionCount}</span>
+                    <h3 className="text-lg font-bold text-white">
+                      Proposal Resubmitted
+                    </h3>
+                    <span className="px-1.5 py-0.5 bg-purple-500/20 text-purple-300 text-[10px] font-bold uppercase rounded">
+                      Revision {project.revisionCount}
+                    </span>
                   </div>
                   <p className="text-zinc-400 text-sm">
-                    <span className="text-white font-semibold">{project.studentName}</span> has updated their proposal for <span className="text-zinc-300">{project.projectName}</span>.
+                    <span className="text-white font-semibold">
+                      {project.studentName}
+                    </span>{" "}
+                    has updated their proposal for{" "}
+                    <span className="text-zinc-300">{project.projectName}</span>
+                    .
                   </p>
                 </div>
                 <button
-                  onClick={() => router.push(`/mentor-portal/showcase/${project._id}`)}
+                  onClick={() =>
+                    router.push(`/mentor-portal/showcase/${project._id}`)
+                  }
                   className="border border-purple-500/30 hover:bg-purple-500/10 text-purple-400 px-4 py-2 rounded text-sm transition-colors"
                 >
                   Review Changes
@@ -269,23 +382,35 @@ export default function MentorPortalPage() {
           ))}
 
           {/* Priority 4: New Project Assignments */}
-          {newAssignments.map(project => (
-            <div key={project._id} className="bg-black border border-blue-900/20 rounded-lg p-6 hover:border-blue-500/30 transition-all">
+          {newAssignments.map((project) => (
+            <div
+              key={project._id}
+              className="bg-black border border-blue-900/20 rounded-lg p-6 hover:border-blue-500/30 transition-all"
+            >
               <div className="flex items-center gap-6">
                 <div className="p-3 bg-blue-900/10 border border-blue-500/20 rounded text-blue-400">
                   <FileText className="w-6 h-6" />
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <h3 className="text-lg font-bold text-white">New Proposal Assigned</h3>
-                    <span className="px-1.5 py-0.5 bg-blue-500/20 text-blue-300 text-[10px] font-bold uppercase rounded">New</span>
+                    <h3 className="text-lg font-bold text-white">
+                      New Proposal Assigned
+                    </h3>
+                    <span className="px-1.5 py-0.5 bg-blue-500/20 text-blue-300 text-[10px] font-bold uppercase rounded">
+                      New
+                    </span>
                   </div>
                   <p className="text-zinc-400 text-sm">
-                    <span className="text-white font-semibold">{project.projectName}</span> by {project.studentName}
+                    <span className="text-white font-semibold">
+                      {project.projectName}
+                    </span>{" "}
+                    by {project.studentName}
                   </p>
                 </div>
                 <button
-                  onClick={() => router.push(`/mentor-portal/showcase/${project._id}`)}
+                  onClick={() =>
+                    router.push(`/mentor-portal/showcase/${project._id}`)
+                  }
                   className="border border-blue-500/30 hover:bg-blue-500/10 text-blue-400 px-4 py-2 rounded text-sm transition-colors"
                 >
                   View Proposal
@@ -296,39 +421,55 @@ export default function MentorPortalPage() {
 
           {/* Priority 5: Agenda Items */}
           <div className="pt-4 space-y-1">
-            {sortedUpcoming.slice(1, 5).map(session => (
-              <div key={session._id} className="group flex items-center gap-6 p-4 border-l border-white/5 hover:border-cyan-500 hover:bg-white/[0.02] transition-colors">
+            {sortedUpcoming.slice(1, 5).map((session) => (
+              <div
+                key={session._id}
+                className="group flex items-center gap-6 p-4 border-l border-white/5 hover:border-cyan-500 hover:bg-white/[0.02] transition-colors"
+              >
                 <span className="font-mono text-zinc-500 text-xs w-24">
-                  {new Date(session.startTime).toLocaleDateString([], { month: 'short', day: 'numeric' })}
+                  {new Date(session.startTime).toLocaleDateString([], {
+                    month: "short",
+                    day: "numeric",
+                  })}
                 </span>
                 <div className="flex-1">
                   <p className="text-sm text-zinc-300 group-hover:text-white transition-colors">
-                    Session with {typeof session.menteeId === 'object' ? session.menteeId.username : "Student"}
+                    Session with{" "}
+                    {typeof session.menteeId === "object"
+                      ? session.menteeId.username
+                      : "Student"}
                   </p>
                 </div>
                 <span className="font-mono text-zinc-500 text-xs">
-                  {new Date(session.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  {new Date(session.startTime).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
                 </span>
               </div>
             ))}
 
             {/* Empty State */}
-            {!nextSession && pendingSessions.length === 0 && pendingProjects.length === 0 && (
-              <div className="p-8 border border-dashed border-zinc-800 rounded-lg text-center">
-                <p className="text-zinc-600 text-sm">No new activity. All systems nominal.</p>
-              </div>
-            )}
+            {!nextSession &&
+              pendingSessions.length === 0 &&
+              pendingProjects.length === 0 && (
+                <div className="p-8 border border-dashed border-zinc-800 rounded-lg text-center">
+                  <p className="text-zinc-600 text-sm">
+                    No new activity. All systems nominal.
+                  </p>
+                </div>
+              )}
           </div>
-
         </div>
 
         {/* 3. Control Strip (Right - 4 cols) */}
         <div className="lg:col-span-4 space-y-8">
-
           {/* Quick Actions */}
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-mono text-zinc-500 uppercase tracking-widest pl-1">Control</h2>
+              <h2 className="text-sm font-mono text-zinc-500 uppercase tracking-widest pl-1">
+                Actions
+              </h2>
               <div className="h-px flex-1 bg-white/5 mx-4" />
             </div>
 
@@ -339,8 +480,12 @@ export default function MentorPortalPage() {
               >
                 <div className="absolute right-0 top-0 p-20 bg-cyan-500/5 blur-[50px] opacity-0 group-hover:opacity-100 transition-opacity" />
                 <Calendar className="w-5 h-5 text-zinc-500 group-hover:text-cyan-400 mb-4 transition-colors" />
-                <h3 className="text-white font-bold mb-1 group-hover:translate-x-1 transition-transform">Manage Availability</h3>
-                <p className="text-xs text-zinc-500">Add or remove time slots</p>
+                <h3 className="text-white font-bold mb-1 group-hover:translate-x-1 transition-transform">
+                  Manage Availability
+                </h3>
+                <p className="text-xs text-zinc-500">
+                  Add or remove time slots
+                </p>
               </button>
 
               <button
@@ -348,40 +493,14 @@ export default function MentorPortalPage() {
                 className="group p-6 bg-[#050505] border border-zinc-800 hover:border-zinc-600 rounded-lg text-left transition-all"
               >
                 <CheckCircle className="w-5 h-5 text-zinc-500 group-hover:text-white mb-4 transition-colors" />
-                <h3 className="text-white font-bold mb-1 group-hover:translate-x-1 transition-transform">Project Proposals</h3>
+                <h3 className="text-white font-bold mb-1 group-hover:translate-x-1 transition-transform">
+                  Project Proposals
+                </h3>
                 <p className="text-xs text-zinc-500">View assigned projects</p>
               </button>
             </div>
           </div>
-
-          {/* System Status / Meta */}
-          <div className="p-6 border border-white/5 rounded-lg bg-white/[0.01]">
-            <h3 className="text-xs font-mono text-zinc-500 mb-4 uppercase">System Metrics</h3>
-            <div className="space-y-3">
-              <div className="flex justify-between">
-                <span className="text-xs text-zinc-600">Pending Actions</span>
-                <span className={`text-xs font-mono ${pendingSessions.length + pendingProjects.length > 0 ? "text-yellow-500" : "text-zinc-400"}`}>
-                  {pendingSessions.length + pendingProjects.length}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-xs text-zinc-600">Confirmed Sessions</span>
-                <span className="text-xs font-mono text-zinc-400">{acceptedSessions.length}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-xs text-zinc-600">Open Slots</span>
-                <span className="text-xs font-mono text-zinc-400">{availableSlots.length}</span>
-              </div>
-              <div className="h-px bg-white/5 my-2" />
-              <div className="flex justify-between">
-                <span className="text-xs text-zinc-600">Sync Status</span>
-                <span className="text-xs font-mono text-emerald-600">Live</span>
-              </div>
-            </div>
-          </div>
-
         </div>
-
       </div>
     </div>
   )

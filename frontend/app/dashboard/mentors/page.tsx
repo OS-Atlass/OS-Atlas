@@ -41,7 +41,11 @@ import { CompassLoader } from "@/components/ui/compass-loader"
 
 export default function MentorsPage() {
   const [mentors, setMentors] = useState<
-    (MentorProfile & { availableSlots: number })[]
+    (MentorProfile & {
+      availableSlots: number
+      averageRating: number
+      ratingCount: number
+    })[]
   >([])
   const [slots, setSlots] = useState<Slot[]>([])
   const [loading, setLoading] = useState(true)
@@ -50,7 +54,12 @@ export default function MentorsPage() {
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null)
   const [bookingProcessing, setBookingProcessing] = useState(false)
   const [selectedMentor, setSelectedMentor] = useState<
-    (MentorProfile & { availableSlots: number }) | null
+    | (MentorProfile & {
+        availableSlots: number
+        averageRating: number
+        ratingCount: number
+      })
+    | null
   >(null)
   const [profileDialogOpen, setProfileDialogOpen] = useState(false)
 
@@ -102,7 +111,11 @@ export default function MentorsPage() {
   }
 
   const handleViewProfile = (
-    mentor: MentorProfile & { availableSlots: number }
+    mentor: MentorProfile & {
+      availableSlots: number
+      averageRating: number
+      ratingCount: number
+    }
   ) => {
     setSelectedMentor(mentor)
     setProfileDialogOpen(true)
@@ -240,8 +253,19 @@ export default function MentorsPage() {
                       onClick={() => handleViewProfile(mentor)}
                       className="group relative flex flex-col h-full rounded-3xl border border-white/10 bg-zinc-900/40 backdrop-blur-xl hover:border-cyan-500/30 hover:bg-zinc-900/60 transition-all duration-300 hover:shadow-[0_0_30px_rgba(6,182,212,0.1)] cursor-pointer overflow-hidden p-5"
                     >
+                      {/* Rating Badge */}
+                      <div className="absolute top-4 right-4 flex items-center gap-1.5 bg-zinc-950/80 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 z-20 shadow-xl group-hover:border-yellow-500/30 transition-colors">
+                        <Star className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" />
+                        <span className="text-xs font-bold text-white">
+                          {mentor.averageRating || "0.0"}
+                          <span className="text-zinc-500 ml-1 text-[10px]">
+                            ({mentor.ratingCount || 0})
+                          </span>
+                        </span>
+                      </div>
+
                       {/* Header: Avatar, Name & Roles */}
-                      <div className="flex items-start gap-4 mb-4">
+                      <div className="flex items-start gap-4 mb-4 mt-2">
                         <Avatar className="w-16 h-16 border-2 border-white/10 group-hover:border-cyan-500/50 transition-colors shrink-0 shadow-lg">
                           <AvatarImage
                             src={mentor.avatar}

@@ -64,7 +64,10 @@ export default function MentorReviewsPage() {
     <div className="container mx-auto p-6 space-y-8">
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-white">
-          Showcase <span className="bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent">Reviews</span>
+          Showcase{" "}
+          <span className="bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent">
+            Reviews
+          </span>
         </h1>
         <p className="text-muted-foreground text-lg">
           Manage and review student proposals assigned to you.

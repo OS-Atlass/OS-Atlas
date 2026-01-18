@@ -922,12 +922,27 @@ async function fetchProgramAnalyticsData(
       if (userInfo && userInfo.login) {
         githubUsername = userInfo.login;
       }
-    } catch (error) {
+    } catch (error: any) {
       // Use stored username if verification fails
+      // If we got an authentication error, it means the token is invalid
+      // Clear it from the user object so we don't use it for subsequent requests
+      if (error.message?.includes("authentication") || error.message?.includes("401")) {
+        console.warn(
+          `[Analytics] User token invalid for user ${userId}, falling back to unauthenticated requests`
+        );
+        user.githubAccessToken = ""; // Clear in memory only
+        // Update local variable too if it was used
+        if (userAccessToken) userAccessToken = null;
+      }
     }
   }
 
   if (!githubUsername || githubUsername.trim() === "") {
+    console.error(`[Analytics] GitHub username not found for user ${userId}. User object:`, {
+      username: user.username,
+      hasGithubId: !!user.githubId,
+      hasToken: !!userAccessToken,
+    });
     throw new Error("GitHub username not found");
   }
 

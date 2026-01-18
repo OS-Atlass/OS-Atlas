@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import Link from "next/link"
 import { useSearchParams, useRouter } from "next/navigation"
+import { toast } from "sonner"
 import {
   GitPullRequest,
   AlertCircle,
@@ -15,6 +16,7 @@ import {
   ExternalLink,
   Clock,
   Info,
+  Github,
 } from "lucide-react"
 import { CompassLoader } from "@/components/ui/compass-loader"
 import { motion } from "framer-motion"
@@ -34,6 +36,7 @@ import {
   type ProgramIssue,
   type ProgramAnalyticsResponse,
 } from "@/lib/api"
+import { signInWithOAuth } from "@/lib/supabaseAuth"
 import {
   getCachedAnalytics,
   saveAnalyticsCache,
@@ -969,12 +972,37 @@ export default function AnalyticsPage() {
               Unable to load analytics
             </h2>
             <p className="text-zinc-400 mb-8 max-w-md">{error}</p>
-            <Button
-              onClick={() => loadData(true)}
-              className="bg-white text-black hover:bg-zinc-200"
-            >
-              Try Again
-            </Button>
+            {error &&
+            (error.includes("connect") ||
+              error.includes("authentication") ||
+              error.includes("expired") ||
+              error.includes("not found")) ? (
+              <Button
+                onClick={async () => {
+                  try {
+                    localStorage.setItem(
+                      "auth_redirect",
+                      "/dashboard/analytics"
+                    )
+                    await signInWithOAuth("github", false)
+                  } catch (err) {
+                    console.error("GitHub reauth error:", err)
+                    toast.error("Failed to start GitHub authentication")
+                  }
+                }}
+                className="bg-[#24292F] text-white hover:bg-[#24292F]/90 gap-2"
+              >
+                <Github className="w-4 h-4" />
+                Connect with GitHub
+              </Button>
+            ) : (
+              <Button
+                onClick={() => loadData(true)}
+                className="bg-white text-black hover:bg-zinc-200"
+              >
+                Try Again
+              </Button>
+            )}
           </div>
         ) : !programAnalytics ? (
           <div className="flex flex-col items-center justify-center py-32 text-center text-zinc-500">

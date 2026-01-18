@@ -2,7 +2,14 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { fetchAdminSessions } from "@/lib/api"
+import {
+  fetchAdminSessions,
+  fetchAdminStats,
+  fetchAdminSuggestions,
+  fetchAdminShowcaseProjects,
+  fetchMentorApplications,
+  Session,
+} from "@/lib/api"
 import { useAdminInactivity } from "@/hooks/useAdminInactivity"
 import {
   Card,
@@ -21,25 +28,18 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { ChevronLeft, ChevronRight, Calendar, Clock } from "lucide-react"
+import {
+  Calendar,
+  Clock,
+  Filter,
+  RefreshCw,
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  Settings,
+} from "lucide-react"
 import { CompassLoader } from "@/components/ui/compass-loader"
-
-interface Session {
-  _id: string
-  mentorId?: {
-    username?: string
-    email?: string
-  }
-  menteeId?: {
-    username?: string
-    email?: string
-  }
-  startTime: string
-  endTime: string
-  durationMinutes: number
-  topic?: string
-  status: string
-}
+import { AdminSidebar } from "@/components/admin/AdminSidebar"
 
 export default function AdminSessionsPage() {
   const router = useRouter()
@@ -47,9 +47,19 @@ export default function AdminSessionsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [page, setPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(1)
-  const [status, setStatus] = useState<string>("")
+  const [status, setStatus] = useState("")
+  const [pagination, setPagination] = useState({
+    limit: 50,
+    total: 0,
+    pages: 0,
+  })
   const [adminToken, setAdminToken] = useState<string | null>(null)
+
+  // Sidebar counts
+  const [pendingCount, setPendingCount] = useState(0)
+  const [pendingShowcaseCount, setPendingShowcaseCount] = useState(0)
+  const [pendingMentorCount, setPendingMentorCount] = useState(0)
+  const [pendingBugReportCount, setPendingBugReportCount] = useState(0)
 
   // Monitor inactivity - logout after 10 seconds of no activity
   useAdminInactivity()
@@ -63,10 +73,55 @@ export default function AdminSessionsPage() {
     setAdminToken(token)
   }, [router])
 
+  // Fetch Sidebar Counts
+  useEffect(() => {
+    if (!adminToken) return
+    const loadPendingCounts = async () => {
+      try {
+        const [
+          suggestionsData,
+          showcaseData,
+          mentorApplicationsData,
+          bugReportsData,
+        ] = await Promise.all([
+          fetchAdminSuggestions(adminToken, "pending").catch(() => ({
+            suggestions: [],
+          })),
+          fetchAdminShowcaseProjects(adminToken).catch(() => ({
+            projects: [],
+          })),
+          fetchMentorApplications(adminToken, "PENDING").catch(() => ({
+            applications: [],
+          })),
+          fetch(
+            `https://os-atlas-backend-689708011722.us-central1.run.app/api/bug-reports/admin?status=pending`,
+            {
+              headers: { Authorization: `Bearer ${adminToken}` },
+            }
+          )
+            .then((res) => res.json())
+            .catch(() => ({ success: false, data: { bugReports: [] } })),
+        ])
+
+        setPendingCount(suggestionsData.suggestions.length)
+        const pendingProjects = showcaseData.projects.filter(
+          (p: any) => p.status === "pending"
+        )
+        setPendingShowcaseCount(pendingProjects.length)
+        setPendingMentorCount(mentorApplicationsData.applications.length)
+        setPendingBugReportCount(
+          bugReportsData.success ? bugReportsData.data.bugReports.length : 0
+        )
+      } catch (err) {
+        console.error("Error loading pending counts:", err)
+      }
+    }
+    loadPendingCounts()
+  }, [adminToken])
+
   useEffect(() => {
     if (!adminToken) return
     loadSessions()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adminToken, page, status])
 
   const loadSessions = async () => {
@@ -80,17 +135,12 @@ export default function AdminSessionsPage() {
         status || undefined
       )
       // Transform SessionData to Session format
-      const transformedSessions: Session[] = (data.sessions || []).map(
-        (session) => ({
-          ...session,
-          mentorId:
-            typeof session.mentorId === "string" ? undefined : session.mentorId,
-          menteeId:
-            typeof session.menteeId === "string" ? undefined : session.menteeId,
-        })
-      )
-      setSessions(transformedSessions)
-      setTotalPages(data.pagination?.pages || 1)
+      setSessions(data.sessions as unknown as Session[])
+      setPagination({
+        limit: data.pagination?.limit || 50,
+        total: data.pagination?.total || 0,
+        pages: data.pagination?.pages || 1,
+      })
     } catch (err: unknown) {
       console.error("Error loading sessions:", err)
       const errorMessage =
@@ -155,161 +205,273 @@ export default function AdminSessionsPage() {
 
   if (loading && sessions.length === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-[#0A0416] via-[#1A0B2E] to-[#0A0416]">
-        <div className="text-center">
+      <div className="flex min-h-screen bg-[#0A0416]">
+        <AdminSidebar
+          pendingCount={pendingCount}
+          pendingShowcaseCount={pendingShowcaseCount}
+          pendingMentorCount={pendingMentorCount}
+          pendingBugReportCount={pendingBugReportCount}
+        />
+        <div className="flex-1 flex items-center justify-center ml-64">
           <CompassLoader size={48} className="mb-4" />
-          <p className="text-gray-400">Loading sessions...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#0A0416] via-[#1A0B2E] to-[#0A0416] p-6">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-6">
-          <button
-            onClick={() => router.push("/pgpnsn")}
-            className="text-purple-400 hover:text-purple-300 mb-2 flex items-center gap-2"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            Back to Admin Dashboard
-          </button>
-          <h1 className="text-4xl font-bold text-white mb-2">
-            Session Management
-          </h1>
-          <p className="text-gray-400">View all mentorship sessions</p>
-        </div>
+    <div className="flex min-h-screen bg-[#0A0416]">
+      <AdminSidebar
+        pendingCount={pendingCount}
+        pendingShowcaseCount={pendingShowcaseCount}
+        pendingMentorCount={pendingMentorCount}
+        pendingBugReportCount={pendingBugReportCount}
+      />
 
-        {/* Filters */}
-        <Card className="backdrop-blur-3xl bg-gradient-to-b from-white/10 to-black/20 border-white/10 shadow-2xl mb-6">
-          <CardContent className="p-4">
-            <select
-              value={status}
-              onChange={(e) => {
-                setStatus(e.target.value)
-                setPage(1)
-              }}
-              className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white"
-            >
-              <option value="">All Statuses</option>
-              <option value="Pending">Pending</option>
-              <option value="Confirmed">Confirmed</option>
-              <option value="Completed">Completed</option>
-              <option value="Cancelled">Cancelled</option>
-            </select>
-          </CardContent>
-        </Card>
-
-        {/* Sessions Table */}
-        {sessions.length === 0 ? (
-          <Card className="backdrop-blur-3xl bg-gradient-to-b from-white/10 to-black/20 border-white/10 shadow-2xl">
-            <CardContent className="p-8 text-center">
-              <Calendar className="w-16 h-16 text-gray-500 mx-auto mb-4" />
-              <p className="text-gray-400">
-                {error ||
-                  "No sessions found. Session model may not be available."}
-              </p>
-            </CardContent>
-          </Card>
-        ) : (
-          <Card className="backdrop-blur-3xl bg-gradient-to-b from-white/10 to-black/20 border-white/10 shadow-2xl">
-            <CardHeader>
-              <CardTitle className="text-white">Sessions</CardTitle>
-              <CardDescription className="text-gray-400">
-                {sessions.length} session(s) found
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="border-white/10">
-                      <TableHead className="text-gray-300">Mentor</TableHead>
-                      <TableHead className="text-gray-300">Mentee</TableHead>
-                      <TableHead className="text-gray-300">
-                        Date & Time
-                      </TableHead>
-                      <TableHead className="text-gray-300">Duration</TableHead>
-                      <TableHead className="text-gray-300">Topic</TableHead>
-                      <TableHead className="text-gray-300">Status</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {sessions.map((session) => (
-                      <TableRow key={session._id} className="border-white/10">
-                        <TableCell>
-                          <div className="text-white">
-                            {session.mentorId?.username || "N/A"}
-                          </div>
-                          <div className="text-sm text-gray-400">
-                            {session.mentorId?.email || ""}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="text-white">
-                            {session.menteeId?.username || "N/A"}
-                          </div>
-                          <div className="text-sm text-gray-400">
-                            {session.menteeId?.email || ""}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2 text-gray-300">
-                            <Calendar className="w-4 h-4" />
-                            <span className="text-sm">
-                              {formatDate(session.startTime)}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2 text-gray-400 text-sm mt-1">
-                            <Clock className="w-4 h-4" />
-                            <span>
-                              {formatTime(session.startTime)} -{" "}
-                              {formatTime(session.endTime)}
-                            </span>
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-gray-300">
-                          {session.durationMinutes} min
-                        </TableCell>
-                        <TableCell className="text-gray-300 max-w-xs truncate">
-                          {session.topic || "N/A"}
-                        </TableCell>
-                        <TableCell>{getStatusBadge(session.status)}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-
-              {/* Pagination */}
-              <div className="flex items-center justify-between mt-4">
-                <p className="text-gray-400 text-sm">
-                  Page {page} of {totalPages}
+      <div className="flex-1 overflow-auto ml-64">
+        <div className="max-w-[1600px] mx-auto px-6 py-8">
+          {/* Header */}
+          <div className="mb-8 pb-6 border-b border-white/5">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent mb-2">
+                  Session Management
+                </h1>
+                <p className="text-white/50 text-sm">
+                  View and manage all mentorship sessions
                 </p>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    disabled={page === 1}
-                    className="border-white/10 text-white"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={page === totalPages}
-                    className="border-white/10 text-white"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </Button>
-                </div>
               </div>
+
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => loadSessions()}
+                  className="bg-white/5 border-white/10 text-white hover:bg-white/10"
+                >
+                  <RefreshCw
+                    className={`w-4 h-4 mr-2 ${loading ? "animate-spin" : ""}`}
+                  />
+                  Refresh
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          {/* Filters */}
+          <Card className="backdrop-blur-3xl bg-[#1A1528]/60 border-white/5 mb-6">
+            <CardContent className="p-4 flex flex-col md:flex-row gap-4 items-center">
+              <div className="flex items-center gap-2 text-white/60 min-w-[100px]">
+                <Filter className="w-4 h-4" />
+                <span className="text-sm">Filter Status:</span>
+              </div>
+              <select
+                value={status}
+                onChange={(e) => {
+                  setStatus(e.target.value)
+                  setPage(1)
+                }}
+                className="px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white focus:outline-none focus:border-purple-500"
+              >
+                <option value="" className="bg-[#1A1528]">
+                  All Statuses
+                </option>
+                <option value="Pending" className="bg-[#1A1528]">
+                  Pending
+                </option>
+                <option value="Confirmed" className="bg-[#1A1528]">
+                  Confirmed
+                </option>
+                <option value="Completed" className="bg-[#1A1528]">
+                  Completed
+                </option>
+                <option value="Cancelled" className="bg-[#1A1528]">
+                  Cancelled
+                </option>
+              </select>
             </CardContent>
           </Card>
-        )}
+
+          {/* Sessions Table */}
+          {sessions.length === 0 ? (
+            <Card className="backdrop-blur-3xl bg-[#1A1528]/60 border-white/10">
+              <CardContent className="p-8 text-center bg-transparent">
+                <Calendar className="w-16 h-16 text-gray-500 mx-auto mb-4" />
+                <p className="text-gray-400">{error || "No sessions found."}</p>
+              </CardContent>
+            </Card>
+          ) : (
+            <Card className="backdrop-blur-3xl bg-[#1A1528]/60 border-white/10 shadow-xl">
+              <CardHeader>
+                <CardTitle className="text-white">Sessions</CardTitle>
+                <CardDescription className="text-gray-400">
+                  {pagination.total} session(s) found
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="border-white/10 hover:bg-white/5">
+                        <TableHead className="text-gray-300">Mentor</TableHead>
+                        <TableHead className="text-gray-300">Mentee</TableHead>
+                        <TableHead className="text-gray-300">
+                          Date & Time
+                        </TableHead>
+                        <TableHead className="text-gray-300">Status</TableHead>
+                        <TableHead className="text-gray-300">
+                          Feedback
+                        </TableHead>
+                        <TableHead className="text-gray-300">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {sessions.map((session) => (
+                        <TableRow
+                          key={session._id}
+                          className="border-white/10 hover:bg-white/5"
+                        >
+                          <TableCell>
+                            <div className="text-white">
+                              {session.mentorId &&
+                              typeof session.mentorId === "object"
+                                ? session.mentorId.username
+                                : "N/A"}
+                            </div>
+                            <div className="text-sm text-gray-400">
+                              {session.mentorId &&
+                              typeof session.mentorId === "object"
+                                ? session.mentorId.email
+                                : ""}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="text-white">
+                              {session.menteeId &&
+                              typeof session.menteeId === "object"
+                                ? session.menteeId.username
+                                : "N/A"}
+                            </div>
+                            <div className="text-sm text-gray-400">
+                              {session.menteeId &&
+                              typeof session.menteeId === "object"
+                                ? session.menteeId.email
+                                : ""}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2 text-gray-300">
+                              <Calendar className="w-4 h-4" />
+                              <span className="text-sm">
+                                {formatDate(session.startTime)}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2 text-gray-400 text-sm mt-1">
+                              <Clock className="w-4 h-4" />
+                              <span>
+                                {formatTime(session.startTime)} -{" "}
+                                {formatTime(session.endTime)}
+                              </span>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            {getStatusBadge(session.status)}
+                          </TableCell>
+                          <TableCell className="max-w-xs">
+                            <div className="space-y-2 text-sm">
+                              {session.studentFeedback ? (
+                                <div className="p-2 bg-white/5 rounded">
+                                  <p className="text-xs text-gray-400 mb-1">
+                                    Student Feedback
+                                  </p>
+                                  <div className="flex items-center gap-1 text-yellow-400 mb-1">
+                                    {Array(session.studentFeedback.rating)
+                                      .fill(0)
+                                      .map((_, i) => (
+                                        <span key={i}>★</span>
+                                      ))}
+                                    <span className="text-gray-400 ml-1">
+                                      ({session.studentFeedback.rating})
+                                    </span>
+                                  </div>
+                                  <p className="text-white">
+                                    {session.studentFeedback.status}
+                                  </p>
+                                </div>
+                              ) : (
+                                <p className="text-xs text-gray-600 italic">
+                                  No student feedback
+                                </p>
+                              )}
+
+                              {session.mentorFeedback ? (
+                                <div className="p-2 bg-white/5 rounded">
+                                  <p className="text-xs text-gray-400 mb-1">
+                                    Mentor Feedback
+                                  </p>
+                                  <p className="text-white mb-1">
+                                    {session.mentorFeedback.status}
+                                  </p>
+                                  {session.mentorFeedback.notes && (
+                                    <p className="text-gray-400 text-xs line-clamp-2">
+                                      "{session.mentorFeedback.notes}"
+                                    </p>
+                                  )}
+                                </div>
+                              ) : (
+                                <p className="text-xs text-gray-600 italic">
+                                  No mentor feedback
+                                </p>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() =>
+                                router.push(`/pgpnsn/sessions/${session._id}`)
+                              }
+                              className="hover:bg-white/10 text-cyan-400 hover:text-cyan-300"
+                            >
+                              View Details
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+
+                {/* Pagination */}
+                <div className="flex items-center justify-between p-4 mt-4 border-t border-white/10">
+                  <p className="text-gray-400 text-sm">
+                    Page {page} of {pagination.pages}
+                  </p>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => setPage(page - 1)}
+                      disabled={page === 1}
+                      className="bg-white/5 border-white/10 text-white hover:bg-white/10"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => setPage(page + 1)}
+                      disabled={page >= pagination.pages}
+                      className="bg-white/5 border-white/10 text-white hover:bg-white/10"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
       </div>
     </div>
   )
