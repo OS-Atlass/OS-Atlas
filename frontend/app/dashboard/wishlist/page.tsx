@@ -120,12 +120,12 @@ export default function WishlistPage() {
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]" />
       </div>
 
-      <div className="w-full max-w-none px-4 sm:px-6 lg:px-8 py-12 relative z-10">
+      <div className="w-full max-w-none px-4 sm:px-6 lg:px-8 py-6 relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="relative mb-12"
+          className="relative mb-6"
         >
           <div className="w-full bg-black/40 backdrop-blur-xl border border-white/10 rounded-2xl p-2 flex flex-col lg:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4 px-2">

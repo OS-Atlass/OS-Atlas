@@ -92,8 +92,25 @@ router.get("/", async (req: Request, res: Response) => {
       console.error(`[Showcase] Auth error (safe to continue):`, error);
     }
 
+    // PRIVACY FIX: If view="mine" is requested, enforce strict privacy
+    // This ensures dashboard only shows the user's own projects
+    if (req.query.view === "mine") {
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized", projects: [], pendingCount: 0 });
+      }
+
+      const myProjects = await ShowcaseProject.find({ submittedBy: userId })
+        .sort({ updatedAt: -1 })
+        .populate("submittedBy", "username avatar")
+        .lean();
+
+      return res.json({
+        projects: myProjects,
+        pendingCount: myProjects.filter((p: any) => p.status === "pending").length,
+      });
+    }
+
     // Create cache key (include userId for pending projects)
-    // IMPORTANT: Each user gets their own cache to prevent data leakage
     const cacheKey = `showcase:${program || "all"}:${year || "all"}:${organization || "all"}:${limit}:${userId || "public"}`;
     const cached = getCached<{ projects: unknown[]; pendingCount: number }>(cacheKey);
     if (cached) {
@@ -344,15 +361,40 @@ router.get("/", async (req: Request, res: Response) => {
 // GET single project
 router.get("/:id", async (req: Request, res: Response) => {
   try {
-    const project = await ShowcaseProject.findOne({
-      _id: req.params.id,
-      status: "approved",
-    })
+    // Try to get user ID if authenticated
+    let userId: string | undefined;
+    try {
+      const authHeader = req.headers.authorization;
+      if (authHeader && authHeader.startsWith("Bearer ")) {
+        const token = authHeader.split(" ")[1];
+        const { verifyAccessToken } = await import("../utils/tokenUtils.js");
+        const decoded = verifyAccessToken(token);
+        userId = decoded.id;
+      }
+    } catch {
+      // Auth failed, treat as public user
+    }
+
+    const project = await ShowcaseProject.findById(req.params.id)
       .populate("submittedBy", "username avatar")
       .lean();
 
     if (!project) {
       return res.status(404).json({ error: "Project not found" });
+    }
+
+    // Access Control Logic
+    const isApproved = project.status === "approved";
+    const isOwner =
+      userId &&
+      ((project.submittedBy as any)._id?.toString() === userId ||
+        (project.submittedBy as any).toString() === userId);
+    // Admin check could be added here if we had full user context,
+    // but admin usually uses specific admin routes.
+    // For now, owner access is the priority fix.
+
+    if (!isApproved && !isOwner) {
+      return res.status(404).json({ error: "Project not found" }); // Return 404 to hide existence
     }
 
     res.json({ project });
@@ -461,6 +503,7 @@ router.get("/admin/pending", adminMiddleware, async (req: Request, res: Response
     })
       .sort({ createdAt: -1 })
       .populate("submittedBy", "username email")
+      .populate("assignedMentor", "username email")
       .lean();
 
     res.json({ projects });
@@ -474,7 +517,7 @@ router.get("/admin/pending", adminMiddleware, async (req: Request, res: Response
 // PATCH approve/reject project (admin only)
 router.patch("/:id/status", adminMiddleware, async (req: Request, res: Response) => {
   try {
-    const userId = (req as any).user?.id;
+    const userId = (req as any).user?.id || (req as any).admin?.id;
     const { status, reviewNotes } = req.body;
 
     if (!["approved", "rejected", "changes_requested"].includes(status)) {
@@ -496,6 +539,15 @@ router.patch("/:id/status", adminMiddleware, async (req: Request, res: Response)
       (project as any).reviewNotes = reviewNotes;
     }
 
+    // Add history entry
+    if (!project.history) project.history = [];
+    project.history.push({
+      status,
+      reviewNotes,
+      updatedBy: userId as any,
+      updatedAt: new Date(),
+    });
+
     await project.save();
 
     // Invalidate cache
@@ -505,6 +557,85 @@ router.patch("/:id/status", adminMiddleware, async (req: Request, res: Response)
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     console.error("Error updating project status:", error);
+    res.status(500).json({ error: "Failed to update project", message: errorMessage });
+  }
+});
+
+// GET single project for mentor (assigned only)
+router.get("/mentor/project/:id", authMiddleware, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.id;
+    const project = await ShowcaseProject.findOne({
+      _id: req.params.id,
+      assignedMentor: userId,
+    })
+      .populate("submittedBy", "username avatar")
+      .populate("assignedMentor", "username avatar")
+      .populate("history.updatedBy", "username avatar")
+      .lean();
+
+    if (!project) {
+      // Also check if admin, maybe admins want to view it via this route?
+      // But admins usually use the public or list view.
+      // Let's keep it strict for now or allow admins too.
+      return res.status(404).json({ error: "Project not found or not assigned to you" });
+    }
+
+    res.json({ project });
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
+    console.error("Error fetching mentor project:", error);
+    res.status(500).json({ error: "Failed to fetch project", message: errorMessage });
+  }
+});
+
+// PATCH update status by Mentor
+router.patch("/mentor/project/:id/status", authMiddleware, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.id;
+    const { status, reviewNotes } = req.body;
+
+    if (!["approved", "rejected", "changes_requested"].includes(status)) {
+      return res.status(400).json({ error: "Invalid status" });
+    }
+
+    const project = await ShowcaseProject.findOne({
+      _id: req.params.id,
+      assignedMentor: userId,
+    });
+
+    if (!project) {
+      return res.status(404).json({ error: "Project not found or not assigned to you" });
+    }
+
+    project.status = status;
+    if (status === "approved") {
+      // For mentors, maybe we track who approved it?
+      // Reuse approvedBy for simplicity, even if it refs User instead of Admin
+      // The schema allows it (ref: "User" or just ObjectId)
+      project.approvedBy = userId as any;
+      project.approvedAt = new Date();
+    }
+    if (reviewNotes) {
+      (project as any).reviewNotes = reviewNotes;
+    }
+
+    // Add history entry
+    if (!project.history) project.history = [];
+    project.history.push({
+      status,
+      reviewNotes,
+      updatedBy: userId as any,
+      updatedAt: new Date(),
+    });
+
+    await project.save();
+    cache.clear();
+
+    res.json({ project, message: `Project ${status} successfully` });
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
+    console.error("Error updating project status by mentor:", error);
     res.status(500).json({ error: "Failed to update project", message: errorMessage });
   }
 });
@@ -635,6 +766,64 @@ router.delete("/:id", authMiddleware, async (req: Request, res: Response) => {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     console.error("Error deleting showcase project:", error);
     res.status(500).json({ error: "Failed to delete project", message: errorMessage });
+  }
+});
+
+// PATCH assign mentor (admin only)
+router.patch("/:id/assign-mentor", adminMiddleware, async (req: Request, res: Response) => {
+  try {
+    const { mentorId } = req.body;
+
+    const project = await ShowcaseProject.findById(req.params.id);
+
+    if (!project) {
+      return res.status(404).json({ error: "Project not found" });
+    }
+
+    // Verify mentor exists (optional but recommended)
+    // const User = (await import("../models/User.js")).default;
+    // const mentor = await User.findById(mentorId);
+    // if (!mentor) return res.status(404).json({ error: "Mentor not found" });
+
+    project.assignedMentor = mentorId;
+    project.assignedAt = new Date(); // Use current date
+    project.status = "pending"; // Ensure status is pending for review
+
+    await project.save();
+
+    // Log activity (optional)
+    // await Activity.create({ ... });
+
+    // Invalidate cache
+    cache.clear();
+
+    res.json({ project, message: "Mentor assigned successfully" });
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
+    console.error("Error assigning mentor:", error);
+    res.status(500).json({ error: "Failed to assign mentor", message: errorMessage });
+  }
+});
+
+// GET assigned projects (mentor only)
+router.get("/mentor/assigned", authMiddleware, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.id;
+
+    const projects = await ShowcaseProject.find({
+      assignedMentor: userId,
+      status: { $in: ["pending", "changes_requested"] }, // Only pending/active reviews
+    })
+      .sort({ createdAt: -1 })
+      .populate("submittedBy", "username avatar")
+      .populate("assignedMentor", "username avatar")
+      .lean();
+
+    res.json({ projects });
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
+    console.error("Error fetching assigned projects:", error);
+    res.status(500).json({ error: "Failed to fetch assigned projects", message: errorMessage });
   }
 });
 

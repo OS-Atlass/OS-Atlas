@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useCallback, useRef } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import Link from "next/link"
 import { backgroundPrefetchStatistics } from "@/lib/statisticsPrefetch"
@@ -10,126 +10,124 @@ import {
   fetchDashboardStats,
   loadDashboardStatsCache,
 } from "@/lib/dashboardPrefetch"
+import { loadWishlistCache } from "@/lib/wishlistPrefetch"
 import {
   Building2,
   Calendar,
   GitCompare,
-  Award,
   TrendingUp,
   Heart,
-  Bell,
-  ArrowRight,
-  BookOpen,
-  Target,
+  Award,
   Users,
+  ArrowRight,
   Zap,
+  Target,
+  BookOpen,
 } from "lucide-react"
 import { logger } from "@/lib/logger"
-import { motion } from "framer-motion"
 
 interface DashboardStats {
   wishlistCount: number
   alertsCount: number
+  contributingOrgsCount: number
+  upcomingSessionsCount: number
   recentActivity?: unknown[]
 }
 
 export default function DashboardPage() {
   const { user, isAuthenticated, loading: authLoading } = useAuth()
-  const [stats, setStats] = useState<DashboardStats>({
-    wishlistCount: 0,
-    alertsCount: 0,
+  const [stats, setStats] = useState<DashboardStats>(() => {
+    const cached = getCachedDashboardStats()
+    if (cached) {
+      return cached
+    }
+    return {
+      wishlistCount: 0,
+      alertsCount: 0,
+      contributingOrgsCount: 0,
+      upcomingSessionsCount: 0,
+    }
   })
-  const [loading, setLoading] = useState(true)
+  // Loading state removed as it was unused
 
   // Use ref to avoid callback recreation on stats changes
   const statsRef = useRef(stats)
-  statsRef.current = stats
-
-  const loadDashboardStats = useCallback(async () => {
-    const token = localStorage.getItem("auth_token")
-    if (!token) return
-
-    try {
-      // Check if we already have cached data loaded
-      const cachedStats = getCachedDashboardStats()
-      if (
-        cachedStats &&
-        (statsRef.current.wishlistCount > 0 || statsRef.current.alertsCount > 0)
-      ) {
-        // We already have cache loaded, just check if we need background refresh
-        const cacheAge =
-          Date.now() - (loadDashboardStatsCache()?.timestamp || 0)
-        if (cacheAge > 2.5 * 60 * 1000) {
-          // 2.5 minutes
-          console.log("🔄 Background refreshing dashboard stats")
-          fetchDashboardStats(token)
-            .then((freshStats) => {
-              setStats(freshStats)
-            })
-            .catch((err) =>
-              console.warn("Background dashboard stats refresh failed:", err)
-            )
-        }
-        return
-      }
-
-      // If we have cache but no stats loaded yet, load from cache
-      if (cachedStats) {
-        logger.debug("Loading dashboard stats from cache")
-        setStats(cachedStats)
-        setLoading(false)
-        return
-      }
-
-      // If no cache, don't show loading - fetch in background
-      const freshStats = await fetchDashboardStats(token)
-      setStats(freshStats)
-    } catch (error) {
-      logger.error("Error loading dashboard stats", error)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
 
   useEffect(() => {
-    // Load cached dashboard stats immediately for instant display
-    const cachedStats = getCachedDashboardStats()
-    if (cachedStats) {
-      logger.debug("Loading dashboard stats from cache")
-      setStats(cachedStats)
-      setLoading(false)
-    } else {
-      // If no cache, show loading but don't block UI
-      setLoading(false) // Show UI immediately, load data in background
-    }
+    statsRef.current = stats
+  }, [stats])
 
-    if (authLoading) {
+  useEffect(() => {
+    if (authLoading || !isAuthenticated) {
       return
     }
 
-    if (isAuthenticated) {
-      // Load dashboard stats in background (non-blocking)
-      loadDashboardStats()
-
-      // Minimal prefetching - let AuthContext handle the rest
+    const loadStats = async () => {
       const token = localStorage.getItem("auth_token")
-      if (token && !cachedStats) {
-        if ("requestIdleCallback" in window) {
-          requestIdleCallback(
-            () => {
-              backgroundPrefetchStatistics()
-              backgroundPrefetchOrganizations()
-            },
-            { timeout: 5000 }
-          )
+      if (!token) return
+
+      try {
+        // Check if we already have cached data loaded
+        const cachedStats = getCachedDashboardStats()
+        if (
+          cachedStats &&
+          (statsRef.current.wishlistCount > 0 ||
+            statsRef.current.contributingOrgsCount > 0)
+        ) {
+          // We already have cache loaded, just check if we need background refresh
+          const cacheAge =
+            Date.now() - (loadDashboardStatsCache()?.timestamp || 0)
+          if (cacheAge > 2.5 * 60 * 1000) {
+            // 2.5 minutes
+            console.log("🔄 Background refreshing dashboard stats")
+            fetchDashboardStats(token)
+              .then((freshStats) => {
+                setStats(freshStats)
+              })
+              .catch((err) =>
+                console.warn("Background dashboard stats refresh failed:", err)
+              )
+          }
+          return
         }
+
+        // State is already initialized from cache, so we can skip any synchronous update here.
+
+        // If no cache, don't show loading - fetch in background
+        const freshStats = await fetchDashboardStats(token)
+
+        // Override/Sync with wishlist cache if available to ensure consistency
+        const wishlistCache = loadWishlistCache()
+        if (wishlistCache) {
+          freshStats.wishlistCount = wishlistCache.wishlist.length
+        }
+
+        setStats(freshStats)
+      } catch (error) {
+        logger.error("Error loading dashboard stats", error)
       }
-    } else {
-      setLoading(false)
     }
-  }, [isAuthenticated, authLoading, loadDashboardStats])
+
+    // Load dashboard stats in background (non-blocking)
+    loadStats()
+
+    // Minimal prefetching
+    const token = localStorage.getItem("auth_token")
+    if (token) {
+      if ("requestIdleCallback" in window) {
+        requestIdleCallback(
+          () => {
+            backgroundPrefetchStatistics()
+            backgroundPrefetchOrganizations()
+          },
+          { timeout: 5000 }
+        )
+      }
+    }
+  }, [isAuthenticated, authLoading])
 
   const quickLinks = [
+    // ... kept same ...
     {
       name: "Organizations",
       href: "/dashboard/organizations",
@@ -192,6 +190,7 @@ export default function DashboardPage() {
 
       <div className="relative z-10 w-full px-6 lg:px-12 py-10">
         {!authLoading && !isAuthenticated ? (
+          // ... login/signup block ...
           <div className="flex items-center justify-center min-h-[60vh]">
             <div className="text-center max-w-md w-full bg-neutral-900/50 backdrop-blur-xl border border-white/10 p-8 rounded-3xl">
               <div className="text-6xl mb-6">🔒</div>
@@ -232,7 +231,8 @@ export default function DashboardPage() {
                   </span>
                 </h1>
                 <p className="text-zinc-400 max-w-xl">
-                  Track your open source journey, manage alerts, and explore new opportunities.
+                  Track your open source journey, manage alerts, and explore new
+                  opportunities.
                 </p>
               </div>
 
@@ -248,7 +248,7 @@ export default function DashboardPage() {
 
             {/* Stats Overview */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-              {/* Wishlist Card */}
+              {/* Card 1: Saved Organizations */}
               <Link
                 href="/dashboard/wishlist"
                 className="group relative overflow-hidden bg-neutral-900/50 backdrop-blur-xl border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:border-pink-500/30 hover:bg-neutral-900/80"
@@ -262,67 +262,125 @@ export default function DashboardPage() {
                     <ArrowRight className="w-5 h-5 text-zinc-600 group-hover:text-pink-400 group-hover:translate-x-1 transition-all" />
                   </div>
                   <div className="mt-auto">
-                    <p className="text-4xl font-bold text-white mb-1">{stats.wishlistCount}</p>
-                    <p className="text-sm text-zinc-400 font-medium">Saved Organizations</p>
+                    <p className="text-4xl font-bold text-white mb-1">
+                      {stats.wishlistCount}
+                    </p>
+                    <p className="text-sm text-zinc-400 font-medium">
+                      Saved Organizations
+                    </p>
                   </div>
                 </div>
               </Link>
 
-              {/* Alerts Card */}
+              {/* Card 2: Active Contributing Orgs */}
               <Link
-                href="/dashboard/settings/alerts"
+                href="/dashboard/showcase"
                 className="group relative overflow-hidden bg-neutral-900/50 backdrop-blur-xl border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:border-cyan-500/30 hover:bg-neutral-900/80"
               >
                 <div className="absolute top-0 right-0 p-20 bg-cyan-500/5 blur-[60px] rounded-full group-hover:bg-cyan-500/10 transition-colors" />
                 <div className="relative z-10 flex flex-col h-full">
                   <div className="flex justify-between items-start mb-4">
                     <div className="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400">
-                      <Bell className="w-6 h-6" />
+                      <Target className="w-6 h-6" />
                     </div>
                     <ArrowRight className="w-5 h-5 text-zinc-600 group-hover:text-cyan-400 group-hover:translate-x-1 transition-all" />
                   </div>
                   <div className="mt-auto">
-                    <p className="text-4xl font-bold text-white mb-1">{stats.alertsCount}</p>
-                    <p className="text-sm text-zinc-400 font-medium">Active Alerts</p>
+                    <p className="text-4xl font-bold text-white mb-1">
+                      {stats.contributingOrgsCount}
+                    </p>
+                    <p className="text-sm text-zinc-400 font-medium">
+                      Active Contributing Orgs
+                    </p>
                   </div>
                 </div>
               </Link>
 
-              {/* Progress Card */}
-              <div className="group relative overflow-hidden bg-neutral-900/50 backdrop-blur-xl border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:border-fuchsia-500/30 hover:bg-neutral-900/80">
+              {/* Card 3: Upcoming Sessions */}
+              <Link
+                href="/dashboard/mentors"
+                className="group relative overflow-hidden bg-neutral-900/50 backdrop-blur-xl border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:border-fuchsia-500/30 hover:bg-neutral-900/80"
+              >
                 <div className="absolute top-0 right-0 p-20 bg-fuchsia-500/5 blur-[60px] rounded-full group-hover:bg-fuchsia-500/10 transition-colors" />
                 <div className="relative z-10 flex flex-col h-full">
                   <div className="flex justify-between items-start mb-4">
                     <div className="p-3 rounded-xl bg-fuchsia-500/10 border border-fuchsia-500/20 text-fuchsia-400">
-                      <Target className="w-6 h-6" />
+                      <Calendar className="w-6 h-6" />
                     </div>
+                    <ArrowRight className="w-5 h-5 text-zinc-600 group-hover:text-fuchsia-400 group-hover:translate-x-1 transition-all" />
                   </div>
                   <div className="mt-auto">
-                    <div className="flex items-center gap-2 mb-1">
-                      <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                      <p className="text-lg font-bold text-white">Active</p>
-                    </div>
-                    <p className="text-sm text-zinc-400 font-medium">Status Check</p>
+                    <p className="text-4xl font-bold text-white mb-1">
+                      {stats.upcomingSessionsCount}
+                    </p>
+                    <p className="text-sm text-zinc-400 font-medium">
+                      Upcoming Sessions
+                    </p>
                   </div>
                 </div>
-              </div>
+              </Link>
             </div>
 
             {/* Quick Access */}
             <div className="mb-12">
-              <h2 className="text-xl font-bold text-white mb-6">Quick Actions</h2>
+              <h2 className="text-xl font-bold text-white mb-6">
+                Quick Actions
+              </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {quickLinks.map((link) => {
                   const Icon = link.icon
                   // Map colors to tailwind classes dynamically
-                  const colorMap: Record<string, { bg: string, text: string, border: string, hoverBorder: string }> = {
-                    blue: { bg: 'bg-blue-500/10', text: 'text-blue-400', border: 'border-blue-500/20', hoverBorder: 'hover:border-blue-500/40' },
-                    purple: { bg: 'bg-purple-500/10', text: 'text-purple-400', border: 'border-purple-500/20', hoverBorder: 'hover:border-purple-500/40' },
-                    green: { bg: 'bg-green-500/10', text: 'text-green-400', border: 'border-green-500/20', hoverBorder: 'hover:border-green-500/40' },
-                    orange: { bg: 'bg-orange-500/10', text: 'text-orange-400', border: 'border-orange-500/20', hoverBorder: 'hover:border-orange-500/40' },
-                    pink: { bg: 'bg-pink-500/10', text: 'text-pink-400', border: 'border-pink-500/20', hoverBorder: 'hover:border-pink-500/40' },
-                    yellow: { bg: 'bg-yellow-500/10', text: 'text-yellow-400', border: 'border-yellow-500/20', hoverBorder: 'hover:border-yellow-500/40' },
-                    indigo: { bg: 'bg-indigo-500/10', text: 'text-indigo-400', border: 'border-indigo-500/20', hoverBorder: 'hover:border-indigo-500/40' },
+                  const colorMap: Record<
+                    string,
+                    {
+                      bg: string
+                      text: string
+                      border: string
+                      hoverBorder: string
+                    }
+                  > = {
+                    blue: {
+                      bg: "bg-blue-500/10",
+                      text: "text-blue-400",
+                      border: "border-blue-500/20",
+                      hoverBorder: "hover:border-blue-500/40",
+                    },
+                    purple: {
+                      bg: "bg-purple-500/10",
+                      text: "text-purple-400",
+                      border: "border-purple-500/20",
+                      hoverBorder: "hover:border-purple-500/40",
+                    },
+                    green: {
+                      bg: "bg-green-500/10",
+                      text: "text-green-400",
+                      border: "border-green-500/20",
+                      hoverBorder: "hover:border-green-500/40",
+                    },
+                    orange: {
+                      bg: "bg-orange-500/10",
+                      text: "text-orange-400",
+                      border: "border-orange-500/20",
+                      hoverBorder: "hover:border-orange-500/40",
+                    },
+                    pink: {
+                      bg: "bg-pink-500/10",
+                      text: "text-pink-400",
+                      border: "border-pink-500/20",
+                      hoverBorder: "hover:border-pink-500/40",
+                    },
+                    yellow: {
+                      bg: "bg-yellow-500/10",
+                      text: "text-yellow-400",
+                      border: "border-yellow-500/20",
+                      hoverBorder: "hover:border-yellow-500/40",
+                    },
+                    indigo: {
+                      bg: "bg-indigo-500/10",
+                      text: "text-indigo-400",
+                      border: "border-indigo-500/20",
+                      hoverBorder: "hover:border-indigo-500/40",
+                    },
                   }
                   const colors = colorMap[link.color] || colorMap.blue
 
@@ -333,7 +391,9 @@ export default function DashboardPage() {
                       className={`group bg-neutral-900/30 border border-white/5 rounded-xl p-4 transition-all duration-300 hover:bg-neutral-900/60 ${colors.hoverBorder} hover:shadow-lg`}
                     >
                       <div className="flex items-center gap-4">
-                        <div className={`p-2.5 rounded-lg ${colors.bg} ${colors.text} border ${colors.border}`}>
+                        <div
+                          className={`p-2.5 rounded-lg ${colors.bg} ${colors.text} border ${colors.border}`}
+                        >
                           <Icon className="w-5 h-5" />
                         </div>
                         <div>
@@ -358,19 +418,32 @@ export default function DashboardPage() {
               <div className="relative z-10 max-w-2xl">
                 <div className="flex items-center gap-2 mb-4">
                   <BookOpen className="w-5 h-5 text-teal-400" />
-                  <span className="text-sm font-bold text-teal-400 uppercase tracking-widest">Getting Started</span>
+                  <span className="text-sm font-bold text-teal-400 uppercase tracking-widest">
+                    Getting Started
+                  </span>
                 </div>
                 <h3 className="text-2xl md:text-3xl font-bold text-white mb-4">
                   Ready to start your journey?
                 </h3>
                 <p className="text-zinc-400 mb-8 leading-relaxed">
-                  Explore organizations, save your favorites, and begin contributing to open source projects that match your skills.
+                  Explore organizations, save your favorites, and begin
+                  contributing to open source projects that match your skills.
                 </p>
 
                 <div className="flex flex-wrap gap-3">
-                  {["Explore Organizations", "Add to Wishlist", "Compare Programs", "Track Progress"].map((step, i) => (
-                    <div key={i} className="flex items-center gap-2 px-4 py-2 bg-black/40 border border-white/5 rounded-full text-sm text-zinc-300">
-                      <span className="flex items-center justify-center w-5 h-5 rounded-full bg-teal-500/20 text-teal-400 text-xs font-bold">{i + 1}</span>
+                  {[
+                    "Explore Organizations",
+                    "Add to Wishlist",
+                    "Compare Programs",
+                    "Track Progress",
+                  ].map((step, i) => (
+                    <div
+                      key={i}
+                      className="flex items-center gap-2 px-4 py-2 bg-black/40 border border-white/5 rounded-full text-sm text-zinc-300"
+                    >
+                      <span className="flex items-center justify-center w-5 h-5 rounded-full bg-teal-500/20 text-teal-400 text-xs font-bold">
+                        {i + 1}
+                      </span>
                       {step}
                     </div>
                   ))}
@@ -383,4 +456,3 @@ export default function DashboardPage() {
     </div>
   )
 }
-

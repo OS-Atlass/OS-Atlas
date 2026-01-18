@@ -1,6 +1,8 @@
 "use client"
 
-import { ReactNode } from "react"
+import { ReactNode, useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { useAuth } from "@/contexts/AuthContext"
 import { AppSidebar } from "@/components/app-sidebar"
 import { SiteHeader } from "@/components/site-header"
 import { ProtectedRoute } from "@/components/ProtectedRoute"
@@ -11,6 +13,19 @@ interface SettingsLayoutProps {
 }
 
 export default function SettingsLayout({ children }: SettingsLayoutProps) {
+  const { user, loading } = useAuth()
+  const router = useRouter()
+
+  useEffect(() => {
+    if (!loading && user?.isMentor) {
+      router.replace("/mentor-portal")
+    }
+  }, [user, loading, router])
+
+  if (!loading && user?.isMentor) {
+    return null
+  }
+
   return (
     <ProtectedRoute>
       <SidebarProvider

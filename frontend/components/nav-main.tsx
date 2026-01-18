@@ -19,6 +19,8 @@ export function NavMain({
     title: string
     url: string
     icon?: LucideIcon
+    badge?: number | string
+    matchExact?: boolean
   }[]
 }) {
   const pathname = usePathname()
@@ -29,8 +31,9 @@ export function NavMain({
         <SidebarMenu>
           {items.map((item) => {
             const Icon = item.icon
-            const isActive =
-              pathname === item.url || pathname.startsWith(item.url + "/")
+            const isActive = item.matchExact
+              ? pathname === item.url
+              : pathname === item.url || pathname.startsWith(item.url + "/")
 
             return (
               <SidebarMenuItem key={item.title}>
@@ -70,7 +73,12 @@ export function NavMain({
                     >
                       {item.title}
                     </span>
-                    {isActive && (
+                    {item.badge && (
+                      <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-cyan-500/10 px-1.5 text-xs font-medium text-cyan-400">
+                        {item.badge}
+                      </span>
+                    )}
+                    {isActive && !item.badge && (
                       <div className="ml-auto w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.5)]" />
                     )}
                   </Link>

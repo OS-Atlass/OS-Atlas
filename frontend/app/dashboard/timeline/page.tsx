@@ -268,13 +268,13 @@ function TimelinePageContent() {
         <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-purple-500/5 blur-[100px] rounded-full opacity-30" />
       </div>
 
-      <div className="relative z-10 w-full max-w-none px-4 sm:px-6 lg:px-8 py-12">
+      <div className="relative z-10 w-full max-w-none px-4 sm:px-6 lg:px-8 py-6">
         {/* Header Section */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="relative mb-8"
+          className="relative mb-6"
         >
           <div className="w-full bg-black/40 backdrop-blur-xl border border-white/10 rounded-2xl p-3 flex flex-col lg:flex-row items-center justify-between gap-4">
             {/* Left: Icon + Description */}

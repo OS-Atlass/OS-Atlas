@@ -11,6 +11,7 @@ import Slot from "../models/Slot.js";
 import Session from "../models/Session.js";
 import { sendEmail, emailTemplates } from "../utils/emailService.js";
 import { generateJitsiMeetLink } from "../utils/jitsiMeetService.js";
+import ShowcaseProject from "../models/ShowcaseProject.js";
 
 // Configure multer for resume uploads
 const uploadsDir = path.join(process.cwd(), "uploads", "resumes");
@@ -854,6 +855,20 @@ router.get("/all", async (req: Request, res: Response) => {
           startTime: { $gte: new Date() },
         });
 
+        // Calculate Average Rating
+        const sessions = await Session.find({
+          mentorId: mentor._id,
+          status: "COMPLETED",
+          "studentFeedback.rating": { $exists: true },
+        }).select("studentFeedback.rating");
+
+        const ratingCount = sessions.length;
+        const totalRating = sessions.reduce(
+          (sum, session) => sum + (session.studentFeedback?.rating || 0),
+          0
+        );
+        const averageRating = ratingCount > 0 ? Number((totalRating / ratingCount).toFixed(1)) : 0;
+
         const mentorObj = mentor.toObject();
         if (applicationData) {
           (mentorObj as any).mentorApplicationId = applicationData;
@@ -862,6 +877,8 @@ router.get("/all", async (req: Request, res: Response) => {
         return {
           ...mentorObj,
           availableSlots: slotCount,
+          averageRating,
+          ratingCount,
         };
       })
     );
@@ -1559,5 +1576,154 @@ router.patch(
     }
   }
 );
+
+/**
+ * PATCH /api/mentor/sessions/:id/feedback
+ * Submit feedback for a session (mentor or student)
+ */
+router.patch(
+  "/sessions/:id/feedback",
+  verifyToken as express.RequestHandler,
+  async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const { rating, status, notes } = req.body;
+      const authReq = req as AuthRequest;
+      const userId = authReq.user?.id;
+
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const session = await Session.findById(id);
+
+      if (!session) {
+        return res.status(404).json({ error: "Session not found" });
+      }
+
+      // Compare ObjectIds properly
+      const mentorIdString =
+        session.mentorId instanceof mongoose.Types.ObjectId
+          ? session.mentorId.toString()
+          : String(session.mentorId);
+      const menteeIdString =
+        session.menteeId instanceof mongoose.Types.ObjectId
+          ? session.menteeId.toString()
+          : String(session.menteeId);
+
+      const isMentor = mentorIdString === userId;
+      const isMentee = menteeIdString === userId;
+
+      if (!isMentor && !isMentee) {
+        return res
+          .status(403)
+          .json({ error: "You can only submit feedback for your own sessions" });
+      }
+
+      // Update feedback based on role
+      if (isMentor) {
+        session.mentorFeedback = {
+          status,
+          notes,
+          submittedAt: new Date(),
+        };
+      } else {
+        session.studentFeedback = {
+          rating: Number(rating),
+          status,
+          submittedAt: new Date(),
+        };
+      }
+
+      // If both side has submitted or just one, we can mark session as COMPLETED if not already
+      // But user logic implies we just store feedback.
+      // We'll mark as COMPLETED if it isn't already, assuming feedback means it's done.
+      if (session.status !== "COMPLETED") {
+        session.status = "COMPLETED";
+      }
+
+      await session.save();
+
+      res.json({
+        message: "Feedback submitted successfully",
+        session,
+      });
+    } catch (error: any) {
+      console.error("Error submitting feedback:", error);
+      res.status(500).json({
+        error: "Failed to submit feedback",
+        message: error.message,
+      });
+    }
+  }
+);
+
+// Admin: Get Detailed Mentor Stats
+router.get("/:id/admin-details", adminMiddleware, async (req: AdminRequest, res: Response) => {
+  try {
+    const mentorId = req.params.id;
+    const mentor = await User.findById(mentorId).select("-password");
+    if (!mentor) {
+      return res.status(404).json({ error: "Mentor not found" });
+    }
+
+    const application = await MentorApplication.findOne({ userId: mentorId });
+
+    // Slots
+    const totalSlots = await Slot.countDocuments({ mentorId });
+    const bookedSlots = await Slot.countDocuments({
+      mentorId,
+      isBooked: true,
+    });
+    const availableSlots = await Slot.countDocuments({
+      mentorId,
+      isBooked: false,
+      startTime: { $gte: new Date() },
+    });
+
+    // Sessions
+    const sessions = await Session.find({ mentorId }).select("status studentFeedback");
+    const completedSessions = sessions.filter((s) => s.status === "COMPLETED").length;
+
+    // Ratings
+    const ratedSessions = sessions.filter((s) => s.studentFeedback?.rating);
+    const ratingCount = ratedSessions.length;
+    const totalRating = ratedSessions.reduce((sum, s) => sum + (s.studentFeedback?.rating || 0), 0);
+    const averageRating = ratingCount > 0 ? Number((totalRating / ratingCount).toFixed(1)) : 0;
+
+    // Proposals
+    const proposalsReviewed = await ShowcaseProject.countDocuments({
+      assignedMentor: mentorId,
+      status: { $in: ["approved", "rejected", "changes_requested"] },
+    });
+
+    // Active Days (simple approximation: days since creation)
+    // Use 'createdAt' from Mongoose document. If not present (legacy), default to 0.
+    const createdAt = (mentor as any).createdAt || new Date();
+    const activeDays = Math.floor(
+      (Date.now() - new Date(createdAt).getTime()) / (1000 * 60 * 60 * 24)
+    );
+
+    res.json({
+      mentor: {
+        ...mentor.toObject(),
+        mentorApplicationId: application,
+      },
+      stats: {
+        totalSlots,
+        bookedSlots,
+        availableSlots,
+        completedSessions,
+        proposalsReviewed,
+        activeDays,
+        averageRating,
+        ratingCount,
+      },
+    });
+  } catch (error: any) {
+    console.error("Error fetching mentor admin details:", error);
+    res.status(500).json({ error: "Failed to fetch details" });
+  }
+});
 
 export default router;

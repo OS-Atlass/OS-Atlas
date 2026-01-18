@@ -434,6 +434,36 @@ router.get("/sessions", async (req: Request, res: Response) => {
 });
 
 /**
+ * GET /api/admin/sessions/:id
+ * Get a specific session by ID
+ */
+router.get("/sessions/:id", async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    await loadSessionModel();
+    if (!Session) {
+      return res.status(503).json({ error: "Session model not available" });
+    }
+
+    const session = await Session.findById(id)
+      .populate("mentorId", "username email avatar")
+      .populate("menteeId", "username email avatar");
+
+    if (!session) {
+      return res.status(404).json({ error: "Session not found" });
+    }
+
+    res.json(session);
+  } catch (error: any) {
+    console.error("Error fetching session details:", error);
+    res.status(500).json({
+      error: "Error fetching session details",
+      message: error.message,
+    });
+  }
+});
+
+/**
  * GET /api/admin/organizations
  * Get all organizations with pagination
  */

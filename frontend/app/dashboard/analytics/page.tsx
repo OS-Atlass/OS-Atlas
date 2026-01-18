@@ -1,7 +1,9 @@
 "use client"
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react"
+import Link from "next/link"
 import { useSearchParams, useRouter } from "next/navigation"
+import { toast } from "sonner"
 import {
   GitPullRequest,
   AlertCircle,
@@ -13,6 +15,8 @@ import {
   UserPlus,
   ExternalLink,
   Clock,
+  Info,
+  Github,
 } from "lucide-react"
 import { CompassLoader } from "@/components/ui/compass-loader"
 import { motion } from "framer-motion"
@@ -32,6 +36,7 @@ import {
   type ProgramIssue,
   type ProgramAnalyticsResponse,
 } from "@/lib/api"
+import { signInWithOAuth } from "@/lib/supabaseAuth"
 import {
   getCachedAnalytics,
   saveAnalyticsCache,
@@ -95,6 +100,9 @@ export default function AnalyticsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
+  const [rateLimitResetTime, setRateLimitResetTime] = useState<Date | null>(
+    null
+  )
 
   const [searchQuery, setSearchQuery] = useState("")
   const [isSearchOpen, setIsSearchOpen] = useState(false)
@@ -120,6 +128,7 @@ export default function AnalyticsPage() {
           setLoading(true)
         }
         setError(null)
+        setRateLimitResetTime(null)
 
         // Clear old data immediately when switching programs
         if (programToLoad && programToLoad !== selectedProgram) {
@@ -177,6 +186,15 @@ export default function AnalyticsPage() {
           if (err.message.includes("rate limit")) {
             errorMessage =
               "GitHub API rate limit exceeded. Please try again in a few minutes."
+
+            // Try to extract reset time
+            const match = err.message.match(/Reset time: (.*?)\./)
+            if (match && match[1]) {
+              setRateLimitResetTime(new Date(match[1]))
+            } else {
+              // Default to 1 hour if not specified but rate limit hit
+              setRateLimitResetTime(new Date(Date.now() + 60 * 60 * 1000))
+            }
           } else if (
             err.message.includes("GitHub username not found") ||
             err.message.includes("connect your GitHub")
@@ -781,7 +799,7 @@ export default function AnalyticsPage() {
       <div className="grid gap-4">
         {filteredIssues.map((issue) => (
           <div
-            key={issue.id}
+            key={issue.url}
             className="group bg-[#0b0e0f] border border-white/5 rounded-xl p-4 hover:border-[#26efff]/30 transition-all duration-300 hover:shadow-[0_0_20px_rgba(38,239,255,0.1)] hover:-translate-y-0.5"
           >
             <div className="flex items-start justify-between gap-4">
@@ -852,13 +870,13 @@ export default function AnalyticsPage() {
         <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-purple-500/5 blur-[100px] rounded-full opacity-30" />
       </div>
 
-      <div className="relative z-10 w-full max-w-none px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+      <div className="relative z-10 w-full max-w-none px-4 sm:px-6 lg:px-8 py-6">
         {/* Header Section */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="relative mb-8 lg:mb-12"
+          className="relative mb-6"
         >
           <div className="w-full bg-black/40 backdrop-blur-xl border border-white/10 rounded-2xl p-2 flex flex-col lg:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4 px-2">
@@ -919,6 +937,32 @@ export default function AnalyticsPage() {
               Analyzing contributor data...
             </p>
           </div>
+        ) : error && rateLimitResetTime ? (
+          <div className="flex flex-col items-center justify-center py-20 text-center">
+            <div className="w-20 h-20 bg-amber-500/10 rounded-full flex items-center justify-center mb-6">
+              <Clock className="w-10 h-10 text-amber-500" />
+            </div>
+            <h2 className="text-2xl font-bold text-white mb-2">
+              GitHub API Rate Limit Exceeded
+            </h2>
+            <p className="text-zinc-400 mb-2">
+              You have made too many requests recently.
+            </p>
+            <p className="text-amber-400 font-mono text-lg mb-8">
+              Resets at{" "}
+              {rateLimitResetTime.toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </p>
+            <Button
+              onClick={() => loadData(true)}
+              className="bg-white text-black hover:bg-zinc-200"
+              disabled={new Date() < rateLimitResetTime}
+            >
+              Try Again
+            </Button>
+          </div>
         ) : error ? (
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <div className="w-20 h-20 bg-red-500/10 rounded-full flex items-center justify-center mb-6">
@@ -928,12 +972,37 @@ export default function AnalyticsPage() {
               Unable to load analytics
             </h2>
             <p className="text-zinc-400 mb-8 max-w-md">{error}</p>
-            <Button
-              onClick={() => loadData(true)}
-              className="bg-white text-black hover:bg-zinc-200"
-            >
-              Try Again
-            </Button>
+            {error &&
+            (error.includes("connect") ||
+              error.includes("authentication") ||
+              error.includes("expired") ||
+              error.includes("not found")) ? (
+              <Button
+                onClick={async () => {
+                  try {
+                    localStorage.setItem(
+                      "auth_redirect",
+                      "/dashboard/analytics"
+                    )
+                    await signInWithOAuth("github", false)
+                  } catch (err) {
+                    console.error("GitHub reauth error:", err)
+                    toast.error("Failed to start GitHub authentication")
+                  }
+                }}
+                className="bg-[#24292F] text-white hover:bg-[#24292F]/90 gap-2"
+              >
+                <Github className="w-4 h-4" />
+                Connect with GitHub
+              </Button>
+            ) : (
+              <Button
+                onClick={() => loadData(true)}
+                className="bg-white text-black hover:bg-zinc-200"
+              >
+                Try Again
+              </Button>
+            )}
           </div>
         ) : !programAnalytics ? (
           <div className="flex flex-col items-center justify-center py-32 text-center text-zinc-500">
@@ -956,6 +1025,27 @@ export default function AnalyticsPage() {
             className="space-y-6 lg:space-y-8"
           >
             {/* Stats Cards Row */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4 flex items-start gap-3"
+            >
+              <Info className="w-5 h-5 text-blue-400 shrink-0 mt-0.5" />
+              <p className="text-sm text-blue-200">
+                Don&apos;t see your contributions? We track activity using
+                GitHub/GitLab URLs. If an organization is missing from your
+                stats, please find it on the{" "}
+                <Link
+                  href="/dashboard/organizations"
+                  className="text-white font-medium hover:underline decoration-blue-400 underline-offset-2"
+                >
+                  Organizations page
+                </Link>{" "}
+                and use &quot;Suggest an edit&quot; to add their GitHub/GitLab
+                link.
+              </p>
+            </motion.div>
+
             <motion.div
               variants={{
                 hidden: { opacity: 0, y: 20 },
