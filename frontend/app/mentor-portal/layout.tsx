@@ -53,11 +53,14 @@ export default function MentorPortalLayout({
         <SidebarInset>
           <SiteHeader />
           <div className="relative min-h-screen">
-            {/* Background Elements */}
-            <div className="fixed inset-0 z-0 pointer-events-none bg-black">
-              <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]" />
-              <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-purple-500/10 blur-[120px] rounded-full opacity-30" />
-              <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-blue-500/10 blur-[120px] rounded-full opacity-30" />
+            {/* Professional Mentor Background - "Obsidian Grid" */}
+            <div className="fixed inset-0 z-0 pointer-events-none bg-[#050505]">
+              {/* Subtle Grid */}
+              <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:24px_24px]" />
+
+              {/* Vignette/Spotlight effect for focus */}
+              <div className="absolute inset-0 bg-[radial-gradient(circle_800px_at_50%_-20%,#2a2a2a,transparent)]" />
+              <div className="absolute inset-0 bg-[radial-gradient(circle_800px_at_100%_100%,#1a1a1a,transparent)]" />
             </div>
 
             <div className="relative z-0">{children}</div>
