@@ -99,11 +99,14 @@ export default function MentorPortalPage() {
   )
   const availableSlots = slots.filter((s) => !s.isBooked)
 
-  /* Professional "Focus & Agenda" Layout */
+  /* Command Center Layout - Black & Cyan */
 
   // Sort sessions by date
   const sortedUpcoming = upcomingSessions.sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime())
   const nextSession = sortedUpcoming[0]
+
+  // Mock checking for urgency (e.g. session in < 1 hour)
+  const isUrgentSession = nextSession && (new Date(nextSession.startTime).getTime() - Date.now() < 3600000)
 
   if (loading) {
     return (
@@ -114,207 +117,193 @@ export default function MentorPortalPage() {
   }
 
   return (
-    <div className="relative font-sans text-zinc-100 p-6 lg:p-12 max-w-[1600px] mx-auto">
+    <div className="relative font-sans text-zinc-100 p-6 lg:p-12 max-w-[1400px] mx-auto">
 
-      {/* 1. Top Bar: Status & Quick Stats */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 border-b border-white/5 pb-8">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-            <p className="text-xs font-mono text-emerald-500 uppercase tracking-widest">
-              Online
-            </p>
+      {/* 1. Command Header: Minimalist Status */}
+      <div className="flex items-center justify-between mb-12 border-b border-cyan-900/20 pb-6">
+        <div className="flex items-center gap-6">
+          <div className="h-14 w-1 rounded-full bg-cyan-500 shadow-[0_0_20px_rgba(6,182,212,0.5)]" />
+          <div>
+            <h1 className="text-3xl font-bold text-white tracking-tight">
+              {user?.username}
+            </h1>
+            <div className="flex items-center gap-3 mt-1">
+              <span className="flex h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)] animate-pulse" />
+              <p className="text-xs font-mono text-emerald-500 uppercase tracking-widest">System Online</p>
+              <span className="text-zinc-600 text-xs">|</span>
+              <p className="text-xs text-zinc-500 uppercase tracking-wider">Mentor Command v2.0</p>
+            </div>
           </div>
-          <h1 className="text-3xl font-light tracking-tight text-white/90">
-            Good {new Date().getHours() < 12 ? "Morning" : new Date().getHours() < 18 ? "Afternoon" : "Evening"}, <span className="font-semibold text-white">{user?.username}</span>
-          </h1>
         </div>
 
-        <div className="flex gap-8">
-          <div className="text-right">
-            <p className="text-3xl font-light text-white">{pendingSessions.length}</p>
-            <p className="text-xs text-zinc-500 uppercase tracking-wider font-medium">Pending</p>
+        <div className="hidden md:flex gap-12">
+          <div className="text-right group cursor-default">
+            <p className="text-xs text-zinc-500 mb-1 uppercase tracking-widest group-hover:text-cyan-400 transition-colors">Session Rate</p>
+            <p className="text-2xl font-mono text-white">100<span className="text-zinc-600 text-sm">%</span></p>
           </div>
-          <div className="text-right">
-            <p className="text-3xl font-light text-white">{acceptedSessions.length}</p>
-            <p className="text-xs text-zinc-500 uppercase tracking-wider font-medium">Confirmed</p>
-          </div>
-          <div className="text-right">
-            <p className="text-3xl font-light text-white">{availableSlots.length}</p>
-            <p className="text-xs text-zinc-500 uppercase tracking-wider font-medium">Open Slots</p>
+          <div className="text-right group cursor-default">
+            <p className="text-xs text-zinc-500 mb-1 uppercase tracking-widest group-hover:text-cyan-400 transition-colors">Pending Actions</p>
+            <p className={`text-2xl font-mono ${pendingSessions.length > 0 ? "text-yellow-500" : "text-zinc-600"}`}>
+              {pendingSessions.length}
+            </p>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
 
-        {/* 2. Main Column (Left - 2/3) */}
-        <div className="lg:col-span-2 space-y-8">
+        {/* 2. Main Stream (Left - 8 cols) */}
+        <div className="lg:col-span-8 space-y-2">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-sm font-mono text-cyan-500/80 uppercase tracking-widest pl-1">Live Feed</h2>
+            <div className="h-px flex-1 bg-cyan-900/20 mx-4" />
+          </div>
 
-          {/* Focus Card: Next Session */}
-          <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#111] to-[#0a0a0a] border border-white/10 p-1">
-            <div className="absolute top-0 right-0 p-32 bg-purple-500/5 blur-[80px] rounded-full pointer-events-none" />
-
-            <div className="relative z-10 p-8">
-              <div className="flex items-start justify-between mb-6">
-                <div>
-                  <h3 className="text-xs font-medium text-purple-400 uppercase tracking-widest mb-1">Priority Focus</h3>
-                  <h2 className="text-2xl font-semibold text-white">
-                    {nextSession ? "Next Mentorship Session" : "No Upcoming Sessions"}
-                  </h2>
+          {/* Priority 1: Urgent Next Session */}
+          {nextSession && (
+            <div className="relative group overflow-hidden bg-black border border-cyan-900/30 rounded-lg p-6 hover:border-cyan-500/50 transition-all">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500/10 blur-[60px] rounded-full group-hover:bg-cyan-500/20 transition-all" />
+              <div className="relative z-10 flex items-start gap-6">
+                <div className="p-3 bg-cyan-900/20 border border-cyan-500/30 rounded text-cyan-400">
+                  <Clock className="w-6 h-6" />
                 </div>
-                {nextSession && (
-                  <div className="px-3 py-1 bg-purple-500/10 border border-purple-500/20 text-purple-300 text-xs font-mono rounded-full">
-                    {new Date(nextSession.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                  </div>
-                )}
-              </div>
-
-              {nextSession ? (
-                <div className="flex items-center gap-6">
-                  <div className="h-16 w-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-xl font-bold text-white/40">
-                    {typeof nextSession.menteeId === 'object' ? nextSession.menteeId.username.charAt(0).toUpperCase() : "S"}
-                  </div>
-                  <div>
-                    <p className="text-lg text-white mb-1">
-                      Session with <span className="text-white font-semibold">{typeof nextSession.menteeId === 'object' ? nextSession.menteeId.username : "Student"}</span>
-                    </p>
-                    <div className="flex items-center gap-4 text-sm text-zinc-400">
-                      <span className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> 60 mins</span>
-                      <span className="flex items-center gap-1.5"><Calendar className="w-3.5 h-3.5" /> Google Meet</span>
+                <div className="flex-1">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h3 className="text-xl font-bold text-white mb-1">Upcoming Session</h3>
+                      <p className="text-zinc-400 text-sm mb-4">
+                        Mentorship with <span className="text-cyan-400">{typeof nextSession.menteeId === 'object' ? nextSession.menteeId.username : "Student"}</span>
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-2xl font-mono text-white">
+                        {new Date(nextSession.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </p>
+                      {isUrgentSession && <span className="text-[10px] text-red-500 font-bold uppercase tracking-widest animate-pulse">Starting Soon</span>}
                     </div>
                   </div>
-                  <button
-                    onClick={() => router.push("/mentor-portal/sessions")}
-                    className="ml-auto px-6 py-3 bg-white text-black font-medium rounded-lg hover:bg-zinc-200 transition-colors"
-                  >
-                    Join Room
-                  </button>
-                </div>
-              ) : (
-                <div className="flex items-center gap-4 py-4">
-                  <p className="text-zinc-500">You're all clear for now. Great time to review some pending proposals.</p>
-                  <button
-                    onClick={() => router.push("/mentor-portal/slots")}
-                    className="text-sm border border-white/10 bg-white/5 hover:bg-white/10 px-4 py-2 rounded-lg transition-colors"
-                  >
-                    + Add Availability
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Agenda Section */}
-          <div className="bg-[#0a0a0a] border border-white/5 rounded-xl p-8">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-medium text-white">Upcoming Agenda</h3>
-              <button
-                onClick={() => router.push("/mentor-portal/sessions")}
-                className="text-xs text-zinc-500 hover:text-white transition-colors"
-              >
-                View Calendar →
-              </button>
-            </div>
-
-            <div className="space-y-1">
-              {sortedUpcoming.slice(0, 4).map((session, i) => (
-                <div key={session._id} className="group flex items-center gap-6 p-4 rounded-lg hover:bg-white/[0.02] transition-colors border-l-2 border-transparent hover:border-purple-500/50">
-                  <div className="w-16 text-center">
-                    <p className="text-xs text-zinc-500 font-mono">
-                      {new Date(session.startTime).toLocaleDateString([], { month: 'short', day: 'numeric' })}
-                    </p>
-                    <p className="text-sm font-medium text-white">
-                      {new Date(session.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </p>
-                  </div>
-                  <div className="w-px h-8 bg-white/5 group-hover:bg-white/10" />
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-zinc-200">
-                      Mentorship Session
-                    </p>
-                    <p className="text-xs text-zinc-500">
-                      w/ {typeof session.menteeId === 'object' ? session.menteeId.username : "Student"}
-                    </p>
-                  </div>
-                  <div className="opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button className="p-2 hover:bg-white/10 rounded">
-                      <Clock className="w-4 h-4 text-zinc-400" />
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={() => router.push("/mentor-portal/sessions")}
+                      className="bg-cyan-600 hover:bg-cyan-500 text-black font-bold px-6 py-2 rounded text-sm transition-colors"
+                    >
+                      Join Session
                     </button>
+                    <div className="h-px flex-1 bg-white/5" />
+                    <span className="text-xs font-mono text-zinc-600">ID: {nextSession._id.slice(-6)}</span>
                   </div>
                 </div>
-              ))}
-              {sortedUpcoming.length === 0 && (
-                <p className="text-sm text-zinc-600 italic py-4">No upcoming sessions scheduled.</p>
-              )}
+              </div>
             </div>
-          </div>
+          )}
 
-        </div>
-
-        {/* 3. Right Sidebar (Tools & Inbox) */}
-        <div className="space-y-8">
-
-          {/* Inbox / Tasks */}
-          <div className="bg-[#0a0a0a] border border-white/5 rounded-xl p-6">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-sm font-medium text-zinc-400 uppercase tracking-widest">Inbox</h3>
-              {pendingSessions.length > 0 && <span className="px-1.5 py-0.5 bg-blue-500 text-[10px] font-bold text-white rounded">{pendingSessions.length}</span>}
-            </div>
-
-            <div className="space-y-3">
-              <div className="p-4 bg-white/[0.03] border border-white/5 rounded-lg">
-                <div className="flex justify-between items-start mb-2">
-                  <p className="text-sm font-medium text-zinc-200">Pending Reviews</p>
-                  <AlertCircle className="w-4 h-4 text-yellow-500" />
+          {/* Priority 2: Pending Requests */}
+          {pendingSessions.length > 0 && (
+            <div className="bg-black border border-yellow-900/20 rounded-lg p-6 hover:border-yellow-500/30 transition-all">
+              <div className="flex items-center gap-6">
+                <div className="p-3 bg-yellow-900/10 border border-yellow-500/20 rounded text-yellow-500">
+                  <AlertCircle className="w-6 h-6" />
                 </div>
-                <p className="text-xs text-zinc-500 mb-3">You have {pendingSessions.length} session requests waiting.</p>
+                <div className="flex-1">
+                  <h3 className="text-lg font-bold text-white mb-1">Action Required</h3>
+                  <p className="text-zinc-400 text-sm">
+                    You have <span className="text-white font-bold">{pendingSessions.length}</span> session requests awaiting approval.
+                  </p>
+                </div>
                 <button
                   onClick={() => router.push("/mentor-portal/sessions")}
-                  className="w-full py-2 text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/5 text-zinc-300 rounded transition-colors"
+                  className="border border-yellow-500/30 hover:bg-yellow-500/10 text-yellow-400 px-4 py-2 rounded text-sm transition-colors"
                 >
-                  Review Requests
-                </button>
-              </div>
-
-              <div className="p-4 bg-white/[0.03] border border-white/5 rounded-lg">
-                <div className="flex justify-between items-start mb-2">
-                  <p className="text-sm font-medium text-zinc-200">Project Proposals</p>
-                  <CheckCircle className="w-4 h-4 text-zinc-600" />
-                </div>
-                <p className="text-xs text-zinc-500 mb-3">Check assigned showcase projects.</p>
-                <button
-                  onClick={() => router.push("/mentor-portal/reviews")}
-                  className="w-full py-2 text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/5 text-zinc-300 rounded transition-colors"
-                >
-                  View Proposals
+                  Review List
                 </button>
               </div>
             </div>
+          )}
+
+          {/* Stream: Agenda Items */}
+          <div className="pt-4 space-y-1">
+            {sortedUpcoming.slice(1, 5).map(session => (
+              <div key={session._id} className="group flex items-center gap-6 p-4 border-l border-white/5 hover:border-cyan-500 hover:bg-white/[0.02] transition-colors">
+                <span className="font-mono text-zinc-500 text-xs w-24">
+                  {new Date(session.startTime).toLocaleDateString([], { month: 'short', day: 'numeric' })}
+                </span>
+                <div className="flex-1">
+                  <p className="text-sm text-zinc-300 group-hover:text-white transition-colors">
+                    Session with {typeof session.menteeId === 'object' ? session.menteeId.username : "Student"}
+                  </p>
+                </div>
+                <span className="font-mono text-zinc-500 text-xs">
+                  {new Date(session.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </span>
+              </div>
+            ))}
+            {sortedUpcoming.length <= 1 && pendingSessions.length === 0 && (
+              <div className="p-8 border border-dashed border-zinc-800 rounded-lg text-center">
+                <p className="text-zinc-600 text-sm">No further activity scheduled.</p>
+              </div>
+            )}
           </div>
 
-          {/* Quick Tools */}
+        </div>
+
+        {/* 3. Control Strip (Right - 4 cols) */}
+        <div className="lg:col-span-4 space-y-8">
+
+          {/* Quick Actions */}
           <div>
-            <h3 className="text-sm font-medium text-zinc-500 uppercase tracking-widest mb-4 pl-1">Tools</h3>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-sm font-mono text-zinc-500 uppercase tracking-widest pl-1">Control</h2>
+              <div className="h-px flex-1 bg-white/5 mx-4" />
+            </div>
+
+            <div className="grid grid-cols-1 gap-3">
               <button
                 onClick={() => router.push("/mentor-portal/slots")}
-                className="p-4 bg-[#0a0a0a] border border-white/5 hover:border-white/10 rounded-xl transition-all hover:-translate-y-0.5 group text-left"
+                className="group relative overflow-hidden p-6 bg-[#050505] border border-zinc-800 hover:border-cyan-500/50 rounded-lg text-left transition-all"
               >
-                <Calendar className="w-5 h-5 text-zinc-400 group-hover:text-purple-400 mb-3 transition-colors" />
-                <p className="text-sm font-medium text-zinc-300">Manage Slots</p>
+                <div className="absolute right-0 top-0 p-20 bg-cyan-500/5 blur-[50px] opacity-0 group-hover:opacity-100 transition-opacity" />
+                <Calendar className="w-5 h-5 text-zinc-500 group-hover:text-cyan-400 mb-4 transition-colors" />
+                <h3 className="text-white font-bold mb-1 group-hover:translate-x-1 transition-transform">Manage Availability</h3>
+                <p className="text-xs text-zinc-500">Add or remove time slots</p>
               </button>
+
               <button
-                onClick={() => router.push("/mentor-portal/slots")}
-                className="p-4 bg-[#0a0a0a] border border-white/5 hover:border-white/10 rounded-xl transition-all hover:-translate-y-0.5 group text-left"
+                onClick={() => router.push("/mentor-portal/reviews")}
+                className="group p-6 bg-[#050505] border border-zinc-800 hover:border-zinc-600 rounded-lg text-left transition-all"
               >
-                <Clock className="w-5 h-5 text-zinc-400 group-hover:text-blue-400 mb-3 transition-colors" />
-                <p className="text-sm font-medium text-zinc-300">Availability</p>
+                <CheckCircle className="w-5 h-5 text-zinc-500 group-hover:text-white mb-4 transition-colors" />
+                <h3 className="text-white font-bold mb-1 group-hover:translate-x-1 transition-transform">Project Proposals</h3>
+                <p className="text-xs text-zinc-500">View assigned projects</p>
               </button>
+            </div>
+          </div>
+
+          {/* System Status / Meta */}
+          <div className="p-6 border border-white/5 rounded-lg bg-white/[0.01]">
+            <h3 className="text-xs font-mono text-zinc-500 mb-4 uppercase">System Metrics</h3>
+            <div className="space-y-3">
+              <div className="flex justify-between">
+                <span className="text-xs text-zinc-600">Pending</span>
+                <span className="text-xs font-mono text-zinc-400">{pendingSessions.length}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-xs text-zinc-600">Confirmed</span>
+                <span className="text-xs font-mono text-zinc-400">{acceptedSessions.length}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-xs text-zinc-600">Slots</span>
+                <span className="text-xs font-mono text-zinc-400">{availableSlots.length}</span>
+              </div>
+              <div className="h-px bg-white/5 my-2" />
+              <div className="flex justify-between">
+                <span className="text-xs text-zinc-600">Server</span>
+                <span className="text-xs font-mono text-emerald-600">Stable</span>
+              </div>
             </div>
           </div>
 
         </div>
+
       </div>
     </div>
   )
