@@ -3,9 +3,16 @@
 import { useEffect, useState } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { getToken } from "@/lib/auth"
-import { getSessions, getMentorSlots, type Session, type Slot } from "@/lib/api"
+import {
+  getSessions,
+  getMentorSlots,
+  fetchAssignedShowcaseProjects,
+  type Session,
+  type Slot,
+  type ShowcaseProject
+} from "@/lib/api"
 
-import { Calendar, Clock, CheckCircle, AlertCircle } from "lucide-react"
+import { Calendar, Clock, CheckCircle, AlertCircle, FileText, RefreshCw } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { logger } from "@/lib/logger"
 import { CompassLoader } from "@/components/ui/compass-loader"
@@ -15,6 +22,7 @@ export default function MentorPortalPage() {
   const router = useRouter()
   const [sessions, setSessions] = useState<Session[]>([])
   const [slots, setSlots] = useState<Slot[]>([])
+  const [projects, setProjects] = useState<ShowcaseProject[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -56,13 +64,18 @@ export default function MentorPortalPage() {
           setTimeout(() => reject(new Error("Request timeout")), 10000)
         )
 
-        const [sessionsRes, slotsRes] = (await Promise.race([
-          Promise.all([getSessions(token, "mentor"), getMentorSlots(token)]),
+        const [sessionsRes, slotsRes, projectsRes] = (await Promise.race([
+          Promise.all([
+            getSessions(token, "mentor"),
+            getMentorSlots(token),
+            fetchAssignedShowcaseProjects(token)
+          ]),
           timeoutPromise,
-        ])) as [{ sessions: Session[] }, { slots: Slot[] }]
+        ])) as [{ sessions: Session[] }, { slots: Slot[] }, { projects: ShowcaseProject[] }]
 
         setSessions(sessionsRes.sessions || [])
         setSlots(slotsRes.slots || [])
+        setProjects(projectsRes.projects || [])
       } catch (error: unknown) {
         logger.error("Error fetching mentor data", error)
 
@@ -86,6 +99,7 @@ export default function MentorPortalPage() {
         // Don't show error to user, just log it
         setSessions([])
         setSlots([])
+        setProjects([])
       }
     }
 
@@ -98,6 +112,11 @@ export default function MentorPortalPage() {
     (s) => s.status === "ACCEPTED" && new Date(s.startTime) > new Date()
   )
   const availableSlots = slots.filter((s) => !s.isBooked)
+
+  // Filter Actionable Projects
+  const pendingProjects = projects.filter(p => p.status === 'pending')
+  const resubmittedProjects = projects.filter(p => p.status === 'pending' && (p.revisionCount || 0) > 0)
+  const newAssignments = projects.filter(p => p.status === 'pending' && (!p.revisionCount || p.revisionCount === 0))
 
   /* Command Center Layout - Black & Cyan */
 
@@ -117,7 +136,7 @@ export default function MentorPortalPage() {
   }
 
   return (
-    <div className="relative font-sans text-zinc-100 p-6 lg:p-12 max-w-[1400px] mx-auto">
+    <div className="relative font-sans text-zinc-100 p-6 lg:p-12 w-full">
 
       {/* 1. Command Header: Minimalist Status */}
       <div className="flex items-center justify-between mb-12 border-b border-cyan-900/20 pb-6">
@@ -131,7 +150,7 @@ export default function MentorPortalPage() {
               <span className="flex h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)] animate-pulse" />
               <p className="text-xs font-mono text-emerald-500 uppercase tracking-widest">System Online</p>
               <span className="text-zinc-600 text-xs">|</span>
-              <p className="text-xs text-zinc-500 uppercase tracking-wider">Mentor Command v2.0</p>
+              <p className="text-xs text-zinc-500 uppercase tracking-wider">Mentor Command v2.1</p>
             </div>
           </div>
         </div>
@@ -143,8 +162,8 @@ export default function MentorPortalPage() {
           </div>
           <div className="text-right group cursor-default">
             <p className="text-xs text-zinc-500 mb-1 uppercase tracking-widest group-hover:text-cyan-400 transition-colors">Pending Actions</p>
-            <p className={`text-2xl font-mono ${pendingSessions.length > 0 ? "text-yellow-500" : "text-zinc-600"}`}>
-              {pendingSessions.length}
+            <p className={`text-2xl font-mono ${pendingSessions.length + pendingProjects.length > 0 ? "text-yellow-500" : "text-zinc-600"}`}>
+              {pendingSessions.length + pendingProjects.length}
             </p>
           </div>
         </div>
@@ -153,7 +172,7 @@ export default function MentorPortalPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
 
         {/* 2. Main Stream (Left - 8 cols) */}
-        <div className="lg:col-span-8 space-y-2">
+        <div className="lg:col-span-8 space-y-4">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-mono text-cyan-500/80 uppercase tracking-widest pl-1">Live Feed</h2>
             <div className="h-px flex-1 bg-cyan-900/20 mx-4" />
@@ -197,30 +216,85 @@ export default function MentorPortalPage() {
             </div>
           )}
 
-          {/* Priority 2: Pending Requests */}
-          {pendingSessions.length > 0 && (
-            <div className="bg-black border border-yellow-900/20 rounded-lg p-6 hover:border-yellow-500/30 transition-all">
+          {/* Priority 2: Pending Sessions */}
+          {pendingSessions.map(session => (
+            <div key={session._id} className="bg-black border border-yellow-900/20 rounded-lg p-6 hover:border-yellow-500/30 transition-all">
               <div className="flex items-center gap-6">
                 <div className="p-3 bg-yellow-900/10 border border-yellow-500/20 rounded text-yellow-500">
                   <AlertCircle className="w-6 h-6" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-lg font-bold text-white mb-1">Action Required</h3>
+                  <h3 className="text-lg font-bold text-white mb-1">New Booking Request</h3>
                   <p className="text-zinc-400 text-sm">
-                    You have <span className="text-white font-bold">{pendingSessions.length}</span> session requests awaiting approval.
+                    <span className="text-white font-semibold">{typeof session.menteeId === 'object' ? session.menteeId.username : "Student"}</span> has requested a mentorship session.
+                  </p>
+                  <p className="text-xs text-zinc-500 mt-1 font-mono">
+                    {new Date(session.startTime).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
                   </p>
                 </div>
                 <button
                   onClick={() => router.push("/mentor-portal/sessions")}
                   className="border border-yellow-500/30 hover:bg-yellow-500/10 text-yellow-400 px-4 py-2 rounded text-sm transition-colors"
                 >
-                  Review List
+                  Review
                 </button>
               </div>
             </div>
-          )}
+          ))}
 
-          {/* Stream: Agenda Items */}
+          {/* Priority 3: Resubmitted Projects */}
+          {resubmittedProjects.map(project => (
+            <div key={project._id} className="bg-black border border-purple-900/20 rounded-lg p-6 hover:border-purple-500/30 transition-all">
+              <div className="flex items-center gap-6">
+                <div className="p-3 bg-purple-900/10 border border-purple-500/20 rounded text-purple-400">
+                  <RefreshCw className="w-6 h-6" />
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <h3 className="text-lg font-bold text-white">Proposal Resubmitted</h3>
+                    <span className="px-1.5 py-0.5 bg-purple-500/20 text-purple-300 text-[10px] font-bold uppercase rounded">Revision {project.revisionCount}</span>
+                  </div>
+                  <p className="text-zinc-400 text-sm">
+                    <span className="text-white font-semibold">{project.studentName}</span> has updated their proposal for <span className="text-zinc-300">{project.projectName}</span>.
+                  </p>
+                </div>
+                <button
+                  onClick={() => router.push(`/mentor-portal/showcase/${project._id}`)}
+                  className="border border-purple-500/30 hover:bg-purple-500/10 text-purple-400 px-4 py-2 rounded text-sm transition-colors"
+                >
+                  Review Changes
+                </button>
+              </div>
+            </div>
+          ))}
+
+          {/* Priority 4: New Project Assignments */}
+          {newAssignments.map(project => (
+            <div key={project._id} className="bg-black border border-blue-900/20 rounded-lg p-6 hover:border-blue-500/30 transition-all">
+              <div className="flex items-center gap-6">
+                <div className="p-3 bg-blue-900/10 border border-blue-500/20 rounded text-blue-400">
+                  <FileText className="w-6 h-6" />
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <h3 className="text-lg font-bold text-white">New Proposal Assigned</h3>
+                    <span className="px-1.5 py-0.5 bg-blue-500/20 text-blue-300 text-[10px] font-bold uppercase rounded">New</span>
+                  </div>
+                  <p className="text-zinc-400 text-sm">
+                    <span className="text-white font-semibold">{project.projectName}</span> by {project.studentName}
+                  </p>
+                </div>
+                <button
+                  onClick={() => router.push(`/mentor-portal/showcase/${project._id}`)}
+                  className="border border-blue-500/30 hover:bg-blue-500/10 text-blue-400 px-4 py-2 rounded text-sm transition-colors"
+                >
+                  View Proposal
+                </button>
+              </div>
+            </div>
+          ))}
+
+          {/* Priority 5: Agenda Items */}
           <div className="pt-4 space-y-1">
             {sortedUpcoming.slice(1, 5).map(session => (
               <div key={session._id} className="group flex items-center gap-6 p-4 border-l border-white/5 hover:border-cyan-500 hover:bg-white/[0.02] transition-colors">
@@ -237,9 +311,11 @@ export default function MentorPortalPage() {
                 </span>
               </div>
             ))}
-            {sortedUpcoming.length <= 1 && pendingSessions.length === 0 && (
+
+            {/* Empty State */}
+            {!nextSession && pendingSessions.length === 0 && pendingProjects.length === 0 && (
               <div className="p-8 border border-dashed border-zinc-800 rounded-lg text-center">
-                <p className="text-zinc-600 text-sm">No further activity scheduled.</p>
+                <p className="text-zinc-600 text-sm">No new activity. All systems nominal.</p>
               </div>
             )}
           </div>
@@ -283,21 +359,23 @@ export default function MentorPortalPage() {
             <h3 className="text-xs font-mono text-zinc-500 mb-4 uppercase">System Metrics</h3>
             <div className="space-y-3">
               <div className="flex justify-between">
-                <span className="text-xs text-zinc-600">Pending</span>
-                <span className="text-xs font-mono text-zinc-400">{pendingSessions.length}</span>
+                <span className="text-xs text-zinc-600">Pending Actions</span>
+                <span className={`text-xs font-mono ${pendingSessions.length + pendingProjects.length > 0 ? "text-yellow-500" : "text-zinc-400"}`}>
+                  {pendingSessions.length + pendingProjects.length}
+                </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-xs text-zinc-600">Confirmed</span>
+                <span className="text-xs text-zinc-600">Confirmed Sessions</span>
                 <span className="text-xs font-mono text-zinc-400">{acceptedSessions.length}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-xs text-zinc-600">Slots</span>
+                <span className="text-xs text-zinc-600">Open Slots</span>
                 <span className="text-xs font-mono text-zinc-400">{availableSlots.length}</span>
               </div>
               <div className="h-px bg-white/5 my-2" />
               <div className="flex justify-between">
-                <span className="text-xs text-zinc-600">Server</span>
-                <span className="text-xs font-mono text-emerald-600">Stable</span>
+                <span className="text-xs text-zinc-600">Sync Status</span>
+                <span className="text-xs font-mono text-emerald-600">Live</span>
               </div>
             </div>
           </div>

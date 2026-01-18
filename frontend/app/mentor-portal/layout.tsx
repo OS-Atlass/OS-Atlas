@@ -53,15 +53,8 @@ export default function MentorPortalLayout({
         <SidebarInset>
           <SiteHeader />
           <div className="relative min-h-screen">
-            {/* Professional Mentor Background - "Obsidian Grid" */}
-            <div className="fixed inset-0 z-0 pointer-events-none bg-[#050505]">
-              {/* Subtle Grid */}
-              <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:24px_24px]" />
-
-              {/* Vignette/Spotlight effect for focus */}
-              <div className="absolute inset-0 bg-[radial-gradient(circle_800px_at_50%_-20%,#2a2a2a,transparent)]" />
-              <div className="absolute inset-0 bg-[radial-gradient(circle_800px_at_100%_100%,#1a1a1a,transparent)]" />
-            </div>
+            {/* Simple Professional Background - Clean Dark */}
+            <div className="fixed inset-0 z-0 pointer-events-none bg-[#050505]" />
 
             <div className="relative z-0">{children}</div>
           </div>
