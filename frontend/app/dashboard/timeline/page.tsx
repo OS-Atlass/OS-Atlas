@@ -308,10 +308,11 @@ function TimelinePageContent() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleProgramFilter("all")}
-                    className={`px-6 py-2 rounded-full text-sm font-medium transition-all duration-300 border ${selectedProgram === "all"
+                    className={`px-6 py-2 rounded-full text-sm font-medium transition-all duration-300 border ${
+                      selectedProgram === "all"
                         ? "bg-cyan-500/10 border-cyan-500 text-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.15)]"
                         : "bg-zinc-900/50 border-white/5 text-zinc-500 hover:text-zinc-300 hover:border-white/10"
-                      }`}
+                    }`}
                   >
                     ALL
                   </button>
@@ -319,10 +320,11 @@ function TimelinePageContent() {
                     <button
                       key={program}
                       onClick={() => handleProgramFilter(program)}
-                      className={`px-6 py-2 rounded-full text-sm font-medium transition-all duration-300 border ${selectedProgram === program
+                      className={`px-6 py-2 rounded-full text-sm font-medium transition-all duration-300 border ${
+                        selectedProgram === program
                           ? "bg-cyan-500/10 border-cyan-500 text-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.15)]"
                           : "bg-zinc-900/50 border-white/5 text-zinc-500 hover:text-zinc-300 hover:border-white/10"
-                        }`}
+                      }`}
                     >
                       {program}
                     </button>
@@ -341,10 +343,11 @@ function TimelinePageContent() {
                       <button
                         key={mode}
                         onClick={() => setViewMode(mode)}
-                        className={`relative p-2 rounded-md transition-all duration-300 ${viewMode === mode
+                        className={`relative p-2 rounded-md transition-all duration-300 ${
+                          viewMode === mode
                             ? "bg-cyan-500 text-black shadow-lg shadow-cyan-500/20"
                             : "text-zinc-400 hover:text-white hover:bg-white/5"
-                          }`}
+                        }`}
                         title={
                           mode === "gantt" ? "Timeline View" : "Calendar View"
                         }

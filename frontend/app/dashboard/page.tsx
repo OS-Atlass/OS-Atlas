@@ -50,7 +50,6 @@ export default function DashboardPage() {
   })
   // Loading state removed as it was unused
 
-
   // Use ref to avoid callback recreation on stats changes
   const statsRef = useRef(stats)
 
@@ -72,7 +71,8 @@ export default function DashboardPage() {
         const cachedStats = getCachedDashboardStats()
         if (
           cachedStats &&
-          (statsRef.current.wishlistCount > 0 || statsRef.current.contributingOrgsCount > 0)
+          (statsRef.current.wishlistCount > 0 ||
+            statsRef.current.contributingOrgsCount > 0)
         ) {
           // We already have cache loaded, just check if we need background refresh
           const cacheAge =
@@ -231,7 +231,8 @@ export default function DashboardPage() {
                   </span>
                 </h1>
                 <p className="text-zinc-400 max-w-xl">
-                  Track your open source journey, manage alerts, and explore new opportunities.
+                  Track your open source journey, manage alerts, and explore new
+                  opportunities.
                 </p>
               </div>
 
@@ -261,8 +262,12 @@ export default function DashboardPage() {
                     <ArrowRight className="w-5 h-5 text-zinc-600 group-hover:text-pink-400 group-hover:translate-x-1 transition-all" />
                   </div>
                   <div className="mt-auto">
-                    <p className="text-4xl font-bold text-white mb-1">{stats.wishlistCount}</p>
-                    <p className="text-sm text-zinc-400 font-medium">Saved Organizations</p>
+                    <p className="text-4xl font-bold text-white mb-1">
+                      {stats.wishlistCount}
+                    </p>
+                    <p className="text-sm text-zinc-400 font-medium">
+                      Saved Organizations
+                    </p>
                   </div>
                 </div>
               </Link>
@@ -281,8 +286,12 @@ export default function DashboardPage() {
                     <ArrowRight className="w-5 h-5 text-zinc-600 group-hover:text-cyan-400 group-hover:translate-x-1 transition-all" />
                   </div>
                   <div className="mt-auto">
-                    <p className="text-4xl font-bold text-white mb-1">{stats.contributingOrgsCount}</p>
-                    <p className="text-sm text-zinc-400 font-medium">Active Contributing Orgs</p>
+                    <p className="text-4xl font-bold text-white mb-1">
+                      {stats.contributingOrgsCount}
+                    </p>
+                    <p className="text-sm text-zinc-400 font-medium">
+                      Active Contributing Orgs
+                    </p>
                   </div>
                 </div>
               </Link>
@@ -301,8 +310,12 @@ export default function DashboardPage() {
                     <ArrowRight className="w-5 h-5 text-zinc-600 group-hover:text-fuchsia-400 group-hover:translate-x-1 transition-all" />
                   </div>
                   <div className="mt-auto">
-                    <p className="text-4xl font-bold text-white mb-1">{stats.upcomingSessionsCount}</p>
-                    <p className="text-sm text-zinc-400 font-medium">Upcoming Sessions</p>
+                    <p className="text-4xl font-bold text-white mb-1">
+                      {stats.upcomingSessionsCount}
+                    </p>
+                    <p className="text-sm text-zinc-400 font-medium">
+                      Upcoming Sessions
+                    </p>
                   </div>
                 </div>
               </Link>
@@ -310,19 +323,64 @@ export default function DashboardPage() {
 
             {/* Quick Access */}
             <div className="mb-12">
-              <h2 className="text-xl font-bold text-white mb-6">Quick Actions</h2>
+              <h2 className="text-xl font-bold text-white mb-6">
+                Quick Actions
+              </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {quickLinks.map((link) => {
                   const Icon = link.icon
                   // Map colors to tailwind classes dynamically
-                  const colorMap: Record<string, { bg: string, text: string, border: string, hoverBorder: string }> = {
-                    blue: { bg: 'bg-blue-500/10', text: 'text-blue-400', border: 'border-blue-500/20', hoverBorder: 'hover:border-blue-500/40' },
-                    purple: { bg: 'bg-purple-500/10', text: 'text-purple-400', border: 'border-purple-500/20', hoverBorder: 'hover:border-purple-500/40' },
-                    green: { bg: 'bg-green-500/10', text: 'text-green-400', border: 'border-green-500/20', hoverBorder: 'hover:border-green-500/40' },
-                    orange: { bg: 'bg-orange-500/10', text: 'text-orange-400', border: 'border-orange-500/20', hoverBorder: 'hover:border-orange-500/40' },
-                    pink: { bg: 'bg-pink-500/10', text: 'text-pink-400', border: 'border-pink-500/20', hoverBorder: 'hover:border-pink-500/40' },
-                    yellow: { bg: 'bg-yellow-500/10', text: 'text-yellow-400', border: 'border-yellow-500/20', hoverBorder: 'hover:border-yellow-500/40' },
-                    indigo: { bg: 'bg-indigo-500/10', text: 'text-indigo-400', border: 'border-indigo-500/20', hoverBorder: 'hover:border-indigo-500/40' },
+                  const colorMap: Record<
+                    string,
+                    {
+                      bg: string
+                      text: string
+                      border: string
+                      hoverBorder: string
+                    }
+                  > = {
+                    blue: {
+                      bg: "bg-blue-500/10",
+                      text: "text-blue-400",
+                      border: "border-blue-500/20",
+                      hoverBorder: "hover:border-blue-500/40",
+                    },
+                    purple: {
+                      bg: "bg-purple-500/10",
+                      text: "text-purple-400",
+                      border: "border-purple-500/20",
+                      hoverBorder: "hover:border-purple-500/40",
+                    },
+                    green: {
+                      bg: "bg-green-500/10",
+                      text: "text-green-400",
+                      border: "border-green-500/20",
+                      hoverBorder: "hover:border-green-500/40",
+                    },
+                    orange: {
+                      bg: "bg-orange-500/10",
+                      text: "text-orange-400",
+                      border: "border-orange-500/20",
+                      hoverBorder: "hover:border-orange-500/40",
+                    },
+                    pink: {
+                      bg: "bg-pink-500/10",
+                      text: "text-pink-400",
+                      border: "border-pink-500/20",
+                      hoverBorder: "hover:border-pink-500/40",
+                    },
+                    yellow: {
+                      bg: "bg-yellow-500/10",
+                      text: "text-yellow-400",
+                      border: "border-yellow-500/20",
+                      hoverBorder: "hover:border-yellow-500/40",
+                    },
+                    indigo: {
+                      bg: "bg-indigo-500/10",
+                      text: "text-indigo-400",
+                      border: "border-indigo-500/20",
+                      hoverBorder: "hover:border-indigo-500/40",
+                    },
                   }
                   const colors = colorMap[link.color] || colorMap.blue
 
@@ -333,7 +391,9 @@ export default function DashboardPage() {
                       className={`group bg-neutral-900/30 border border-white/5 rounded-xl p-4 transition-all duration-300 hover:bg-neutral-900/60 ${colors.hoverBorder} hover:shadow-lg`}
                     >
                       <div className="flex items-center gap-4">
-                        <div className={`p-2.5 rounded-lg ${colors.bg} ${colors.text} border ${colors.border}`}>
+                        <div
+                          className={`p-2.5 rounded-lg ${colors.bg} ${colors.text} border ${colors.border}`}
+                        >
                           <Icon className="w-5 h-5" />
                         </div>
                         <div>
@@ -358,19 +418,32 @@ export default function DashboardPage() {
               <div className="relative z-10 max-w-2xl">
                 <div className="flex items-center gap-2 mb-4">
                   <BookOpen className="w-5 h-5 text-teal-400" />
-                  <span className="text-sm font-bold text-teal-400 uppercase tracking-widest">Getting Started</span>
+                  <span className="text-sm font-bold text-teal-400 uppercase tracking-widest">
+                    Getting Started
+                  </span>
                 </div>
                 <h3 className="text-2xl md:text-3xl font-bold text-white mb-4">
                   Ready to start your journey?
                 </h3>
                 <p className="text-zinc-400 mb-8 leading-relaxed">
-                  Explore organizations, save your favorites, and begin contributing to open source projects that match your skills.
+                  Explore organizations, save your favorites, and begin
+                  contributing to open source projects that match your skills.
                 </p>
 
                 <div className="flex flex-wrap gap-3">
-                  {["Explore Organizations", "Add to Wishlist", "Compare Programs", "Track Progress"].map((step, i) => (
-                    <div key={i} className="flex items-center gap-2 px-4 py-2 bg-black/40 border border-white/5 rounded-full text-sm text-zinc-300">
-                      <span className="flex items-center justify-center w-5 h-5 rounded-full bg-teal-500/20 text-teal-400 text-xs font-bold">{i + 1}</span>
+                  {[
+                    "Explore Organizations",
+                    "Add to Wishlist",
+                    "Compare Programs",
+                    "Track Progress",
+                  ].map((step, i) => (
+                    <div
+                      key={i}
+                      className="flex items-center gap-2 px-4 py-2 bg-black/40 border border-white/5 rounded-full text-sm text-zinc-300"
+                    >
+                      <span className="flex items-center justify-center w-5 h-5 rounded-full bg-teal-500/20 text-teal-400 text-xs font-bold">
+                        {i + 1}
+                      </span>
                       {step}
                     </div>
                   ))}
@@ -383,4 +456,3 @@ export default function DashboardPage() {
     </div>
   )
 }
-

@@ -291,7 +291,7 @@ export async function fetchOrganizations(params: {
       if (errorMessage === "Failed to fetch") {
         throw new Error(
           "Network error: Unable to connect to backend server. Please check if the server is running at " +
-          API_BASE_URL
+            API_BASE_URL
         )
       }
       throw error instanceof Error ? error : new Error(String(error))
@@ -610,9 +610,9 @@ export async function createEmailAlert(
   token: string,
   alert: {
     alertType:
-    | "program_announcement"
-    | "new_mentorship"
-    | "application_reminder"
+      | "program_announcement"
+      | "new_mentorship"
+      | "application_reminder"
     program?: "GSoC" | "LFX" | "SoB" | "ESoC"
     technology?: string
     year?: number
@@ -804,8 +804,8 @@ export async function submitShowcaseProject(
 
     throw new Error(
       errorData.error ||
-      errorData.message ||
-      "Failed to submit showcase project"
+        errorData.message ||
+        "Failed to submit showcase project"
     )
   }
 
@@ -818,7 +818,7 @@ export async function assignShowcaseMentor(
   mentorId: string
 ): Promise<{ project: ShowcaseProject; message: string }> {
   if (!token) {
-    throw new Error("No authentication token provided");
+    throw new Error("No authentication token provided")
   }
 
   const response = await fetch(
@@ -831,23 +831,23 @@ export async function assignShowcaseMentor(
       },
       body: JSON.stringify({ mentorId }),
     }
-  );
+  )
 
   if (!response.ok) {
     const error = await response
       .json()
-      .catch(() => ({ error: "Failed to assign mentor" }));
-    throw new Error(error.error || "Failed to assign mentor");
+      .catch(() => ({ error: "Failed to assign mentor" }))
+    throw new Error(error.error || "Failed to assign mentor")
   }
 
-  return response.json();
+  return response.json()
 }
 
 export async function fetchAssignedShowcaseProjects(
   token: string
 ): Promise<{ projects: ShowcaseProject[] }> {
   if (!token) {
-    throw new Error("No authentication token provided");
+    throw new Error("No authentication token provided")
   }
 
   const response = await fetch(`${API_BASE_URL}/api/showcase/mentor/assigned`, {
@@ -855,16 +855,16 @@ export async function fetchAssignedShowcaseProjects(
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
     },
-  });
+  })
 
   if (!response.ok) {
     const error = await response
       .json()
-      .catch(() => ({ error: "Failed to fetch assigned projects" }));
-    throw new Error(error.error || "Failed to fetch assigned projects");
+      .catch(() => ({ error: "Failed to fetch assigned projects" }))
+    throw new Error(error.error || "Failed to fetch assigned projects")
   }
 
-  return response.json();
+  return response.json()
 }
 
 export async function fetchMentorShowcaseProject(
@@ -878,16 +878,16 @@ export async function fetchMentorShowcaseProject(
         Authorization: `Bearer ${token}`,
       },
     }
-  );
+  )
 
   if (!response.ok) {
     const error = await response
       .json()
-      .catch(() => ({ error: "Failed to fetch project" }));
-    throw new Error(error.error || "Failed to fetch showcase project");
+      .catch(() => ({ error: "Failed to fetch project" }))
+    throw new Error(error.error || "Failed to fetch showcase project")
   }
 
-  return response.json();
+  return response.json()
 }
 
 export async function updateMentorShowcaseStatus(
@@ -906,16 +906,16 @@ export async function updateMentorShowcaseStatus(
       },
       body: JSON.stringify({ status, reviewNotes }),
     }
-  );
+  )
 
   if (!response.ok) {
     const error = await response
       .json()
-      .catch(() => ({ error: "Failed to update project status" }));
-    throw new Error(error.error || "Failed to update project status");
+      .catch(() => ({ error: "Failed to update project status" }))
+    throw new Error(error.error || "Failed to update project status")
   }
 
-  return response.json();
+  return response.json()
 }
 
 export interface CommunitySuggestion {
@@ -923,13 +923,13 @@ export interface CommunitySuggestion {
   organization: string
   organizationName: string
   suggestionType:
-  | "add_technology"
-  | "add_mentor_link"
-  | "add_community_chat"
-  | "update_description"
-  | "add_logo"
-  | "update_github_link"
-  | "add_other"
+    | "add_technology"
+    | "add_mentor_link"
+    | "add_community_chat"
+    | "update_description"
+    | "add_logo"
+    | "update_github_link"
+    | "add_other"
   field?: string
   currentValue?: string
   suggestedValue: string
@@ -964,13 +964,13 @@ export async function submitCommunitySuggestion(
     organization: string
     organizationName: string
     suggestionType:
-    | "add_technology"
-    | "add_mentor_link"
-    | "add_community_chat"
-    | "update_description"
-    | "add_logo"
-    | "update_github_link"
-    | "add_other"
+      | "add_technology"
+      | "add_mentor_link"
+      | "add_community_chat"
+      | "update_description"
+      | "add_logo"
+      | "update_github_link"
+      | "add_other"
     field?: string
     currentValue?: string
     suggestedValue: string
@@ -1882,8 +1882,8 @@ export const fetchUserActivities = async (
       }
       throw new Error(
         error.message ||
-        error.error ||
-        `Failed to fetch user activities (${response.status})`
+          error.error ||
+          `Failed to fetch user activities (${response.status})`
       )
     }
 
@@ -1946,11 +1946,11 @@ export interface Slot {
 export interface Session {
   _id: string
   mentorId:
-  | string
-  | { _id: string; username: string; email: string; avatar?: string }
+    | string
+    | { _id: string; username: string; email: string; avatar?: string }
   menteeId:
-  | string
-  | { _id: string; username: string; email: string; avatar?: string }
+    | string
+    | { _id: string; username: string; email: string; avatar?: string }
   slotId: string | { startTime: string; endTime: string }
   startTime: string
   endTime: string
@@ -2102,10 +2102,10 @@ export async function createSlot(
     const errorObj = new Error(
       error.error || error.message || "Failed to create slot"
     )
-      // Attach response data for better error handling
-      ; (errorObj as Error & { response?: { data: unknown } }).response = {
-        data: error,
-      }
+    // Attach response data for better error handling
+    ;(errorObj as Error & { response?: { data: unknown } }).response = {
+      data: error,
+    }
     throw errorObj
   }
 

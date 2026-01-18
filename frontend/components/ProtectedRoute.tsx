@@ -71,7 +71,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   // Show loading state while checking authentication
   if (loading || checkingLocalStorage) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-screen" suppressHydrationWarning>
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#8A6FA0] mb-4"></div>
           <p className="text-white/70">Checking authentication...</p>
@@ -89,7 +89,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
     // We have auth data in localStorage, but AuthContext hasn't finished verifying yet
     // Show loading to give it time
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-screen" suppressHydrationWarning>
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#8A6FA0] mb-4"></div>
           <p className="text-white/70">Verifying authentication...</p>
@@ -101,7 +101,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   // Show nothing while redirecting (or show a message)
   if (!isAuthenticated) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-screen" suppressHydrationWarning>
         <div className="text-center">
           <div className="text-6xl mb-6">🔒</div>
           <h2 className="text-3xl font-bold text-white mb-4">

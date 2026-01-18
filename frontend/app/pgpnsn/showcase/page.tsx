@@ -10,7 +10,7 @@ import {
   fetchAdminSuggestions,
   getMentors,
   assignShowcaseMentor,
-  MentorProfile
+  MentorProfile,
 } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -49,7 +49,9 @@ export default function AdminShowcasePage() {
   const [adminToken, setAdminToken] = useState<string | null>(null)
 
   // Mentor Assignment State
-  const [mentors, setMentors] = useState<(MentorProfile & { availableSlots: number })[]>([])
+  const [mentors, setMentors] = useState<
+    (MentorProfile & { availableSlots: number })[]
+  >([])
   const [mentorDialogOpen, setMentorDialogOpen] = useState(false)
   const [selectedMentor, setSelectedMentor] = useState<string>("")
 
@@ -154,7 +156,11 @@ export default function AdminShowcasePage() {
   const handleAssignMentorSubmit = async () => {
     if (!adminToken || !selectedProject || !selectedMentor) return
     try {
-      await assignShowcaseMentor(adminToken, selectedProject._id, selectedMentor)
+      await assignShowcaseMentor(
+        adminToken,
+        selectedProject._id,
+        selectedMentor
+      )
       setMentorDialogOpen(false)
       setSelectedMentor("")
       setSelectedProject(null)
@@ -227,10 +233,11 @@ export default function AdminShowcasePage() {
             <div className="flex items-center gap-1 mt-8 mb-6 p-1 bg-white/5 rounded-xl border border-white/10 backdrop-blur-sm">
               <button
                 onClick={() => setActiveTab("pending")}
-                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${activeTab === "pending"
-                  ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
-                  : "text-white/50 hover:text-white/80 hover:bg-white/5"
-                  }`}
+                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${
+                  activeTab === "pending"
+                    ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
+                    : "text-white/50 hover:text-white/80 hover:bg-white/5"
+                }`}
               >
                 New Submissions
                 {activeTab === "pending" && (
@@ -239,10 +246,11 @@ export default function AdminShowcasePage() {
               </button>
               <button
                 onClick={() => setActiveTab("updated_submissions")}
-                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${activeTab === "updated_submissions"
-                  ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
-                  : "text-white/50 hover:text-white/80 hover:bg-white/5"
-                  }`}
+                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${
+                  activeTab === "updated_submissions"
+                    ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
+                    : "text-white/50 hover:text-white/80 hover:bg-white/5"
+                }`}
               >
                 Updated Submissions
                 {activeTab === "updated_submissions" && (
@@ -251,10 +259,11 @@ export default function AdminShowcasePage() {
               </button>
               <button
                 onClick={() => setActiveTab("changes_requested")}
-                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${activeTab === "changes_requested"
-                  ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
-                  : "text-white/50 hover:text-white/80 hover:bg-white/5"
-                  }`}
+                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${
+                  activeTab === "changes_requested"
+                    ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
+                    : "text-white/50 hover:text-white/80 hover:bg-white/5"
+                }`}
               >
                 Changes Requested
                 {activeTab === "changes_requested" && (
@@ -263,10 +272,11 @@ export default function AdminShowcasePage() {
               </button>
               <button
                 onClick={() => setActiveTab("approved")}
-                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${activeTab === "approved"
-                  ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
-                  : "text-white/50 hover:text-white/80 hover:bg-white/5"
-                  }`}
+                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${
+                  activeTab === "approved"
+                    ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
+                    : "text-white/50 hover:text-white/80 hover:bg-white/5"
+                }`}
               >
                 Approved
                 {activeTab === "approved" && (
@@ -347,7 +357,13 @@ export default function AdminShowcasePage() {
                             {project.assignedMentor && (
                               <Badge className="bg-gradient-to-r from-purple-500/30 to-purple-600/30 text-purple-200 border border-purple-500/40 px-2.5 py-1 rounded-lg text-xs font-medium shadow-lg shadow-purple-500/10 flex items-center gap-1">
                                 <User className="w-3 h-3" />
-                                {typeof project.assignedMentor === 'object' ? (project.assignedMentor as { username: string }).username : 'Mentor Assigned'}
+                                {typeof project.assignedMentor === "object"
+                                  ? (
+                                      project.assignedMentor as {
+                                        username: string
+                                      }
+                                    ).username
+                                  : "Mentor Assigned"}
                               </Badge>
                             )}
                           </div>
@@ -557,8 +573,13 @@ export default function AdminShowcasePage() {
 
                 <div className="py-6 space-y-4">
                   <div className="space-y-2">
-                    <label className="text-sm font-medium text-white/80">Select Mentor</label>
-                    <Select value={selectedMentor} onValueChange={setSelectedMentor}>
+                    <label className="text-sm font-medium text-white/80">
+                      Select Mentor
+                    </label>
+                    <Select
+                      value={selectedMentor}
+                      onValueChange={setSelectedMentor}
+                    >
                       <SelectTrigger className="bg-white/5 border-white/10 text-white">
                         <SelectValue placeholder="Choose a mentor" />
                       </SelectTrigger>

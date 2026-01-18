@@ -2,7 +2,14 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { LayoutDashboard, Calendar, Clock, Settings, Users, FileText } from "lucide-react"
+import {
+  LayoutDashboard,
+  Calendar,
+  Clock,
+  Settings,
+  Users,
+  FileText,
+} from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
 import { NavUser } from "@/components/nav-user"
@@ -37,7 +44,8 @@ export function MentorSidebar({
         // Assuming fetchAssignedShowcaseProjects returns what needs review.
         // If it returns approved ones too, we might want to filter.
         // But for now let's just use the length.
-        const pendingCount = projects?.filter(p => p.status === 'pending').length || 0
+        const pendingCount =
+          projects?.filter((p) => p.status === "pending").length || 0
         setReviewCount(pendingCount)
       } catch (err) {
         console.error("Failed to fetch review count", err)
@@ -81,15 +89,15 @@ export function MentorSidebar({
 
   const userData = user
     ? {
-      name: user.username,
-      email: user.email || "",
-      avatar: user.avatar || "/logo.png",
-    }
+        name: user.username,
+        email: user.email || "",
+        avatar: user.avatar || "/logo.png",
+      }
     : {
-      name: "Guest",
-      email: "",
-      avatar: "/logo.png",
-    }
+        name: "Guest",
+        email: "",
+        avatar: "/logo.png",
+      }
 
   return (
     <Sidebar collapsible="offcanvas" {...props}>

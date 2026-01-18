@@ -98,8 +98,10 @@ export const getCachedDashboardStats = (): {
       return {
         wishlistCount: globalDashboardStatsCache.wishlistCount,
         alertsCount: globalDashboardStatsCache.alertsCount,
-        contributingOrgsCount: globalDashboardStatsCache.contributingOrgsCount || 0,
-        upcomingSessionsCount: globalDashboardStatsCache.upcomingSessionsCount || 0,
+        contributingOrgsCount:
+          globalDashboardStatsCache.contributingOrgsCount || 0,
+        upcomingSessionsCount:
+          globalDashboardStatsCache.upcomingSessionsCount || 0,
       }
     } else {
       globalDashboardStatsCache = null
@@ -130,10 +132,20 @@ export const getCachedDashboardStats = (): {
 // Fetch dashboard stats efficiently
 export const fetchDashboardStats = async (
   token: string
-): Promise<{ wishlistCount: number; alertsCount: number; contributingOrgsCount: number; upcomingSessionsCount: number }> => {
+): Promise<{
+  wishlistCount: number
+  alertsCount: number
+  contributingOrgsCount: number
+  upcomingSessionsCount: number
+}> => {
   try {
     // Fetch all stats in parallel for better performance
-    const [wishlistResponse, alertsResponse, showcaseResponse, sessionsResponse] = await Promise.allSettled([
+    const [
+      wishlistResponse,
+      alertsResponse,
+      showcaseResponse,
+      sessionsResponse,
+    ] = await Promise.allSettled([
       fetchWishlistData(token),
       fetch(`${API_BASE_URL}/api/email-alerts`, {
         headers: {
@@ -178,7 +190,9 @@ export const fetchDashboardStats = async (
       try {
         const showcaseData = showcaseResponse.value
         const uniqueOrgs = new Set(
-          showcaseData.projects.map((p) => p.organizationName?.trim().toLowerCase()).filter(Boolean)
+          showcaseData.projects
+            .map((p) => p.organizationName?.trim().toLowerCase())
+            .filter(Boolean)
         )
         contributingOrgsCount = uniqueOrgs.size
       } catch (error) {
@@ -202,7 +216,12 @@ export const fetchDashboardStats = async (
       }
     }
 
-    const stats = { wishlistCount, alertsCount, contributingOrgsCount, upcomingSessionsCount }
+    const stats = {
+      wishlistCount,
+      alertsCount,
+      contributingOrgsCount,
+      upcomingSessionsCount,
+    }
 
     // Save to cache
     saveDashboardStatsCache(stats)

@@ -64,10 +64,11 @@ export default function OrganizationsHeader({
                 <button
                   key={program}
                   onClick={() => onProgramToggle?.(program)}
-                  className={`px-6 py-2 rounded-xl text-sm font-bold transition-all whitespace-nowrap border ${isSelected
-                    ? "bg-cyan-500/10 border-cyan-500/50 text-cyan-400 shadow-[0_0_10px_-5px_rgba(6,182,212,0.3)]"
-                    : "bg-zinc-900/50 border-white/5 text-zinc-400 hover:text-white hover:bg-zinc-900 hover:border-white/10"
-                    }`}
+                  className={`px-6 py-2 rounded-xl text-sm font-bold transition-all whitespace-nowrap border ${
+                    isSelected
+                      ? "bg-cyan-500/10 border-cyan-500/50 text-cyan-400 shadow-[0_0_10px_-5px_rgba(6,182,212,0.3)]"
+                      : "bg-zinc-900/50 border-white/5 text-zinc-400 hover:text-white hover:bg-zinc-900 hover:border-white/10"
+                  }`}
                 >
                   {program}
                 </button>
@@ -117,20 +118,22 @@ export default function OrganizationsHeader({
               <div className="hidden md:flex bg-zinc-900/50 border border-zinc-800 rounded-xl p-1 gap-1">
                 <button
                   onClick={() => onViewModeChange("grid")}
-                  className={`p-2 rounded-lg transition-all ${viewMode === "grid"
-                    ? "bg-zinc-800 text-cyan-400 shadow-sm"
-                    : "text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800/50"
-                    }`}
+                  className={`p-2 rounded-lg transition-all ${
+                    viewMode === "grid"
+                      ? "bg-zinc-800 text-cyan-400 shadow-sm"
+                      : "text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800/50"
+                  }`}
                   title="Grid view"
                 >
                   <Grid className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => onViewModeChange("list")}
-                  className={`p-2 rounded-lg transition-all ${viewMode === "list"
-                    ? "bg-zinc-800 text-cyan-400 shadow-sm"
-                    : "text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800/50"
-                    }`}
+                  className={`p-2 rounded-lg transition-all ${
+                    viewMode === "list"
+                      ? "bg-zinc-800 text-cyan-400 shadow-sm"
+                      : "text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800/50"
+                  }`}
                   title="List view"
                 >
                   <List className="w-4 h-4" />
