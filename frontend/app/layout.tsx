@@ -7,6 +7,8 @@ import { ActivityTracker } from "@/components/ActivityTracker"
 import { Toaster } from "@/components/ui/sonner"
 import "@/lib/console-override" // Disable console logging in production
 
+import SessionFeedbackModal from "@/components/shared/SessionFeedbackModal"
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -126,6 +128,7 @@ export default function RootLayout({
         >
           <AuthProvider>
             <ActivityTracker />
+            <SessionFeedbackModal />
             <Toaster />
             {children}
           </AuthProvider>

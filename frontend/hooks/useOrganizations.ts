@@ -51,7 +51,7 @@ export function useOrganizations() {
 
   // Filter State
   const [selectedPrograms, setSelectedPrograms] = useState<ProgramName[]>(
-    programFromURL ? [programFromURL] : []
+    programFromURL ? [programFromURL] : ["GSoC"]
   )
   const [selectedYears, setSelectedYears] = useState<number[]>([])
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
@@ -94,9 +94,12 @@ export function useOrganizations() {
         if (savedFilters) {
           const parsed = JSON.parse(savedFilters) as SavedFilters
           if (!programFromURL) {
-            // If the saved filters have GSoC as the ONLY program, we might want to clear it to "All"
-            // if the user is expecting a fresh start with all organizations.
-            setSelectedPrograms(parsed.programs || [])
+            // Default to GSoC if no saved preference or empty
+            const programs: ProgramName[] =
+              parsed.programs && parsed.programs.length > 0
+                ? (parsed.programs as unknown as ProgramName[])
+                : ["GSoC"]
+            setSelectedPrograms(programs)
           }
           setSelectedYears(parsed.years || [])
           setSelectedCategories(parsed.categories || [])
@@ -274,7 +277,8 @@ export function useOrganizations() {
 
   // Handlers
   const handleProgramToggle = (program: ProgramName) => {
-    setSelectedPrograms((prev) => (prev.includes(program) ? [] : [program]))
+    // Enforce single selection
+    setSelectedPrograms([program])
   }
 
   const onYearToggle = (year: number) => {
@@ -340,7 +344,7 @@ export function useOrganizations() {
   }
 
   const handleClearAll = () => {
-    setSelectedPrograms([])
+    setSelectedPrograms(["GSoC"])
     setSelectedYears([])
     setSelectedCategories([])
     setSelectedTechnologies([])

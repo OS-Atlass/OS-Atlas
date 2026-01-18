@@ -12,6 +12,16 @@ export interface ISession extends Document {
   cancellationReason?: string;
   rescheduledFrom?: mongoose.Types.ObjectId; // Reference to previous session if rescheduled
   rescheduledTo?: mongoose.Types.ObjectId; // Reference to new session if rescheduled
+  studentFeedback?: {
+    rating: number; // 1-5
+    status: "Happened" | "Mentor Missed" | "Student Issue";
+    submittedAt: Date;
+  };
+  mentorFeedback?: {
+    status: "Happened" | "Student Missed" | "Mentor Issue";
+    notes?: string;
+    submittedAt: Date;
+  };
   createdAt: Date;
   updatedAt: Date;
 }
@@ -56,6 +66,22 @@ const sessionSchema = new Schema<ISession>(
     rescheduledTo: {
       type: Schema.Types.ObjectId,
       ref: "Session",
+    },
+    studentFeedback: {
+      rating: Number,
+      status: {
+        type: String,
+        enum: ["Happened", "Mentor Missed", "Student Issue"],
+      },
+      submittedAt: Date,
+    },
+    mentorFeedback: {
+      status: {
+        type: String,
+        enum: ["Happened", "Student Missed", "Mentor Issue"],
+      },
+      notes: String,
+      submittedAt: Date,
     },
   },
   {

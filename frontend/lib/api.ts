@@ -678,6 +678,21 @@ export interface ShowcaseProject {
     username: string
     avatar: string
   }
+  assignedMentor?: {
+    _id: string
+    username: string
+    avatar: string
+  }
+  history?: Array<{
+    status: string
+    reviewNotes?: string
+    updatedBy?: {
+      _id: string
+      username: string
+      avatar: string
+    }
+    updatedAt: string
+  }>
   createdAt: string
 }
 
@@ -687,6 +702,7 @@ export async function fetchShowcaseProjects(params?: {
   organization?: string
   limit?: number
   token?: string
+  view?: "mine" | "public"
 }): Promise<{ projects: ShowcaseProject[]; pendingCount?: number }> {
   const queryParams = new URLSearchParams()
   if (params?.program) queryParams.append("program", params.program)
@@ -694,6 +710,7 @@ export async function fetchShowcaseProjects(params?: {
   if (params?.organization)
     queryParams.append("organization", params.organization)
   if (params?.limit) queryParams.append("limit", params.limit.toString())
+  if (params?.view) queryParams.append("view", params.view)
 
   const url = `${API_BASE_URL}/api/showcase${queryParams.toString() ? `?${queryParams.toString()}` : ""}`
 
@@ -790,6 +807,112 @@ export async function submitShowcaseProject(
         errorData.message ||
         "Failed to submit showcase project"
     )
+  }
+
+  return response.json()
+}
+
+export async function assignShowcaseMentor(
+  token: string,
+  projectId: string,
+  mentorId: string
+): Promise<{ project: ShowcaseProject; message: string }> {
+  if (!token) {
+    throw new Error("No authentication token provided")
+  }
+
+  const response = await fetch(
+    `${API_BASE_URL}/api/showcase/${projectId}/assign-mentor`,
+    {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ mentorId }),
+    }
+  )
+
+  if (!response.ok) {
+    const error = await response
+      .json()
+      .catch(() => ({ error: "Failed to assign mentor" }))
+    throw new Error(error.error || "Failed to assign mentor")
+  }
+
+  return response.json()
+}
+
+export async function fetchAssignedShowcaseProjects(
+  token: string
+): Promise<{ projects: ShowcaseProject[] }> {
+  if (!token) {
+    throw new Error("No authentication token provided")
+  }
+
+  const response = await fetch(`${API_BASE_URL}/api/showcase/mentor/assigned`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  })
+
+  if (!response.ok) {
+    const error = await response
+      .json()
+      .catch(() => ({ error: "Failed to fetch assigned projects" }))
+    throw new Error(error.error || "Failed to fetch assigned projects")
+  }
+
+  return response.json()
+}
+
+export async function fetchMentorShowcaseProject(
+  token: string,
+  projectId: string
+): Promise<{ project: ShowcaseProject }> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/showcase/mentor/project/${projectId}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  )
+
+  if (!response.ok) {
+    const error = await response
+      .json()
+      .catch(() => ({ error: "Failed to fetch project" }))
+    throw new Error(error.error || "Failed to fetch showcase project")
+  }
+
+  return response.json()
+}
+
+export async function updateMentorShowcaseStatus(
+  token: string,
+  projectId: string,
+  status: "approved" | "rejected" | "changes_requested",
+  reviewNotes?: string
+): Promise<{ project: ShowcaseProject; message: string }> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/showcase/mentor/project/${projectId}/status`,
+    {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ status, reviewNotes }),
+    }
+  )
+
+  if (!response.ok) {
+    const error = await response
+      .json()
+      .catch(() => ({ error: "Failed to update project status" }))
+    throw new Error(error.error || "Failed to update project status")
   }
 
   return response.json()
@@ -1308,7 +1431,7 @@ export async function fetchProgramAnalytics(
     // This is much more efficient and accurate than client-side filtering
     const programLower = program.toLowerCase()
     const url = `${API_BASE_URL}/api/analytics/program/${programLower}${refresh ? "?refresh=true" : ""}`
-    
+
     const response = await fetch(url, {
       method: "GET",
       headers: {
@@ -1325,7 +1448,7 @@ export async function fetchProgramAnalytics(
     }
 
     const data = await response.json()
-    
+
     // The backend returns the data in the correct format already
     return data
   } catch (error) {
@@ -1605,6 +1728,31 @@ export const fetchAdminSessions = async (
 }
 
 /**
+ * Fetch a single session by ID for admin
+ */
+export const fetchAdminSessionById = async (
+  token: string,
+  sessionId: string
+): Promise<Session> => {
+  const response = await fetch(
+    `${API_BASE_URL}/api/admin/sessions/${sessionId}`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  )
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch session details")
+  }
+
+  return response.json()
+}
+
+/**
  * Fetch all organizations with pagination
  */
 export const fetchAdminOrganizations = async (
@@ -1803,8 +1951,8 @@ export interface MentorProfile {
     bio?: string
     techStack?: string[]
     whyMentor?: string
-    additionalInfo?: string
     weeklyAvailability?: string
+    additionalInfo?: string
     resumeUrl?: string
   }
 }
@@ -1837,6 +1985,17 @@ export interface Session {
   cancellationReason?: string
   rescheduledFrom?: string
   rescheduledTo?: string
+  studentFeedback?: {
+    rating: number
+    status: "Happened" | "Mentor Missed" | "Student Issue"
+    submittedAt: string
+  }
+  mentorFeedback?: {
+    status: "Happened" | "Student Missed" | "Mentor Issue"
+    notes?: string
+    submittedAt: string
+  }
+  topic?: string
   createdAt: string
   updatedAt: string
 }
@@ -2036,7 +2195,13 @@ export async function getAvailableSlots(
 
 export async function getMentors(
   search?: string
-): Promise<{ mentors: (MentorProfile & { availableSlots: number })[] }> {
+): Promise<{
+  mentors: (MentorProfile & {
+    availableSlots: number
+    averageRating: number
+    ratingCount: number
+  })[]
+}> {
   const url = new URL(`${API_BASE_URL}/api/mentor/all`)
   if (search) {
     url.searchParams.append("search", search)
@@ -2396,6 +2561,79 @@ export async function rejectMentorApplication(
     throw new Error(
       error.error || error.message || "Failed to reject mentor application"
     )
+  }
+
+  return response.json()
+}
+
+/**
+ * Submit session feedback
+ */
+export async function submitSessionFeedback(
+  token: string,
+  sessionId: string,
+  data: {
+    rating?: number
+    status: string
+    notes?: string
+  }
+): Promise<{ message: string; session: Session }> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/api/mentor/sessions/${sessionId}/feedback`,
+      {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      }
+    )
+
+    if (!response.ok) {
+      const errorData = await response.json()
+      throw new Error(errorData.error || "Failed to submit feedback")
+    }
+
+    return response.json()
+  } catch (error) {
+    throw error
+  }
+}
+
+export interface MentorAdminDetails {
+  mentor: MentorProfile
+  stats: {
+    totalSlots: number
+    bookedSlots: number
+    availableSlots: number
+    completedSessions: number
+    proposalsReviewed: number
+    activeDays: number
+    averageRating: number
+    ratingCount: number
+  }
+}
+
+export async function getMentorAdminDetails(
+  mentorId: string,
+  token: string
+): Promise<MentorAdminDetails> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/mentor/${mentorId}/admin-details`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  )
+
+  if (!response.ok) {
+    const error = await response
+      .json()
+      .catch(() => ({ error: "Failed to fetch mentor details" }))
+    throw new Error(error.error || "Failed to fetch mentor details")
   }
 
   return response.json()

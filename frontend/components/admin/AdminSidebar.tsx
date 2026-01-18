@@ -169,6 +169,30 @@ export const AdminSidebar = memo(function AdminSidebar({
           )}
         </div>
 
+        <button
+          onClick={() => router.push("/pgpnsn/sessions")}
+          className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+            isActive("/pgpnsn/sessions")
+              ? "bg-[#b026ff]/10 text-[#b026ff] border border-[#b026ff]/20"
+              : "text-white/60 hover:bg-white/5 hover:text-white"
+          }`}
+        >
+          <svg
+            className="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
+          <span className="text-sm font-medium">Sessions</span>
+        </button>
+
         <div className="relative">
           <button
             onClick={() => router.push("/pgpnsn/mentors")}
@@ -191,7 +215,7 @@ export const AdminSidebar = memo(function AdminSidebar({
                 d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
               />
             </svg>
-            <span className="text-sm font-medium">Mentor Applications</span>
+            <span className="text-sm font-medium">Mentors</span>
           </button>
           {pendingMentorCount > 0 && (
             <span className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-red-500 to-red-600 text-[10px] font-semibold text-white shadow-lg shadow-red-500/50">

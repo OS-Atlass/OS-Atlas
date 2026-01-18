@@ -25,12 +25,14 @@ export const createSubscription = async (req: Request, res: Response) => {
 
     const planId = RAZORPAY_PLANS[planKey as PlanKey];
 
+    const sevenDaysFromNow = Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60;
+
     // Create Subscription on Razorpay
     const subscriptionOptions = {
       plan_id: planId,
       customer_notify: 1,
       total_count: 120, // Approx 10 years (indefinite enough for auto-renew)
-      trial_days: 7, // 7-day trial period
+      start_at: sevenDaysFromNow,
       notes: {
         userId: userId.toString(),
         planKey: planKey,

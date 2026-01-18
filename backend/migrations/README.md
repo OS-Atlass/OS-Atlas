@@ -31,6 +31,7 @@ npx tsx migrations/fix-github-urls.ts
 **Purpose:** Fixes missing GitHub URLs for GSoC organizations
 
 **What it does:**
+
 - Updates CHAOSS organization to `https://github.com/chaoss`
 - Updates Fedora Project (dora-rs) to `https://github.com/dora-rs`
 - Updates Stichting SU2 to `https://github.com/su2code`
@@ -38,6 +39,7 @@ npx tsx migrations/fix-github-urls.ts
 - Updates Checkstyle to `https://github.com/checkstyle`
 
 **When to run:**
+
 - After deploying the analytics fix
 - On any new database instance
 - If analytics are showing zeros for users with contributions to these organizations

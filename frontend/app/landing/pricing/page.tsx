@@ -220,6 +220,8 @@ function PricingPageContent() {
   const handleGetStarted = async (
     planType: "pro" | "premium" | "proTeam" | "premiumTeam"
   ) => {
+    toast("Payment after you completed your trial")
+
     if (!isAuthenticated) {
       localStorage.setItem("auth_redirect", "/pricing?fromLogin=true")
       localStorage.setItem("selected_plan", planType)

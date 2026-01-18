@@ -2,6 +2,7 @@
 
 import React from "react"
 import Image from "next/image"
+import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 
 import {
@@ -21,6 +22,7 @@ import {
 } from "lucide-react"
 
 export const Features = () => {
+  const router = useRouter()
   const [activeFilter, setActiveFilter] = React.useState("GSoC")
   const scrollContainerRef = React.useRef<HTMLDivElement>(null)
   const [showLeftGradient, setShowLeftGradient] = React.useState(false)
@@ -160,7 +162,8 @@ export const Features = () => {
               ].map((feature) => (
                 <div
                   key={feature.id}
-                  className={`min-w-[85vw] md:min-w-[400px] bg-neutral-900/50 rounded-3xl border border-white/10 p-8 flex flex-col snap-center group/card transition-colors duration-300 ${feature.borderColor}`}
+                  onClick={() => router.push("/login")}
+                  className={`min-w-[85vw] md:min-w-[400px] bg-neutral-900/50 rounded-3xl border border-white/10 p-8 flex flex-col snap-center group/card transition-colors duration-300 cursor-pointer ${feature.borderColor}`}
                 >
                   <div className="flex items-center justify-between mb-8">
                     <div className="flex items-center gap-3">
@@ -193,9 +196,9 @@ export const Features = () => {
         {/* Feature 02: Mentor Dashboard */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center relative z-10 mt-32">
           {/* Left Side: Video Placeholder */}
-          <div className="relative order-2 lg:order-1 h-[400px] w-full bg-black rounded-2xl border border-white/10 overflow-hidden group shadow-2xl">
+          <div className="relative order-2 lg:order-1 aspect-video w-full bg-black rounded-2xl border border-white/10 overflow-hidden group shadow-2xl flex items-center justify-center">
             <video
-              src="/videos/MentorDashboard.mp4"
+              src="/videos/Mentor.mp4"
               autoPlay
               muted
               playsInline
@@ -239,7 +242,10 @@ export const Features = () => {
             </div>
 
             <div className="pt-2">
-              <button className="relative inline-flex h-12 overflow-hidden rounded-full p-[1px] focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50 cursor-pointer">
+              <button
+                onClick={() => router.push("/mentor/apply")}
+                className="relative inline-flex h-12 overflow-hidden rounded-full p-[1px] focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50 cursor-pointer"
+              >
                 <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)]" />
                 <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-slate-950 px-8 py-1 text-sm font-medium text-white backdrop-blur-3xl">
                   Become a Mentor <ArrowRight className="ml-2 w-4 h-4" />
@@ -277,7 +283,10 @@ export const Features = () => {
             </div>
 
             <div className="pt-4">
-              <button className="relative inline-flex h-12 overflow-hidden rounded-full p-[1px] focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50 cursor-pointer">
+              <button
+                onClick={() => router.push("/landing/organizations")}
+                className="relative inline-flex h-12 overflow-hidden rounded-full p-[1px] focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50 cursor-pointer"
+              >
                 <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)]" />
                 <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-slate-950 px-8 py-1 text-sm font-medium text-white backdrop-blur-3xl">
                   Browse Organizations <ArrowRight className="ml-2 w-4 h-4" />
@@ -579,7 +588,10 @@ export const Features = () => {
             <div className="absolute inset-0 bg-gradient-to-bl from-purple-500/5 via-transparent to-pink-500/5" />
 
             {/* Calendar Card */}
-            <div className="relative w-72 bg-neutral-900 border border-white/10 rounded-2xl p-6 shadow-2xl z-10 group-hover:-translate-y-2 transition-transform duration-500">
+            <div
+              onClick={() => router.push("/login")}
+              className="relative w-72 bg-neutral-900 border border-white/10 rounded-2xl p-6 shadow-2xl z-10 group-hover:-translate-y-2 transition-transform duration-500 cursor-pointer"
+            >
               <div className="flex items-center justify-between mb-4">
                 <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">
                   Upcoming Session
@@ -610,7 +622,13 @@ export const Features = () => {
                 </div>
               </div>
               <div className="mt-6">
-                <button className="w-full py-2 rounded-lg bg-white text-black text-sm font-semibold hover:bg-neutral-200 transition-colors">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    router.push("/login")
+                  }}
+                  className="w-full py-2 rounded-lg bg-white text-black text-sm font-semibold hover:bg-neutral-200 transition-colors"
+                >
                   Join Call
                 </button>
               </div>
@@ -620,7 +638,8 @@ export const Features = () => {
             <motion.div
               animate={{ y: [0, 10, 0] }}
               transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute top-12 right-12 bg-neutral-800/90 backdrop-blur-md border border-white/10 p-3 rounded-xl flex items-center gap-3 shadow-xl z-0"
+              onClick={() => router.push("/login")}
+              className="absolute top-12 right-12 bg-neutral-800/90 backdrop-blur-md border border-white/10 p-3 rounded-xl flex items-center gap-3 shadow-xl z-0 cursor-pointer"
             >
               <div className="w-8 h-8 rounded-lg bg-red-500/20 flex items-center justify-center">
                 <FileText className="w-4 h-4 text-red-400" />
@@ -641,7 +660,8 @@ export const Features = () => {
                 ease: "easeInOut",
                 delay: 1,
               }}
-              className="absolute bottom-20 left-12 bg-neutral-800/90 backdrop-blur-md border border-white/10 p-3 rounded-xl flex items-center gap-3 shadow-xl z-20"
+              onClick={() => router.push("/login")}
+              className="absolute bottom-20 left-12 bg-neutral-800/90 backdrop-blur-md border border-white/10 p-3 rounded-xl flex items-center gap-3 shadow-xl z-20 cursor-pointer"
             >
               <div className="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center">
                 <FileText className="w-4 h-4 text-blue-400" />
@@ -700,7 +720,10 @@ export const Features = () => {
             </div>
 
             <div className="pt-2">
-              <button className="relative inline-flex h-12 overflow-hidden rounded-full p-[1px] focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50 cursor-pointer">
+              <button
+                onClick={() => router.push("/login")}
+                className="relative inline-flex h-12 overflow-hidden rounded-full p-[1px] focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50 cursor-pointer"
+              >
                 <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)]" />
                 <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-slate-950 px-8 py-1 text-sm font-medium text-white backdrop-blur-3xl">
                   Book a Mentor <ArrowRight className="ml-2 w-4 h-4" />
