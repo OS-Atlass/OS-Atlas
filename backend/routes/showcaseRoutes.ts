@@ -96,9 +96,7 @@ router.get("/", async (req: Request, res: Response) => {
     // This ensures dashboard only shows the user's own projects
     if (req.query.view === "mine") {
       if (!userId) {
-        return res
-          .status(401)
-          .json({ error: "Unauthorized", projects: [], pendingCount: 0 });
+        return res.status(401).json({ error: "Unauthorized", projects: [], pendingCount: 0 });
       }
 
       const myProjects = await ShowcaseProject.find({ submittedBy: userId })
@@ -387,12 +385,12 @@ router.get("/:id", async (req: Request, res: Response) => {
 
     // Access Control Logic
     const isApproved = project.status === "approved";
-    const isOwner = userId && (
-      (project.submittedBy as any)._id?.toString() === userId ||
-      (project.submittedBy as any).toString() === userId
-    );
-    // Admin check could be added here if we had full user context, 
-    // but admin usually uses specific admin routes. 
+    const isOwner =
+      userId &&
+      ((project.submittedBy as any)._id?.toString() === userId ||
+        (project.submittedBy as any).toString() === userId);
+    // Admin check could be added here if we had full user context,
+    // but admin usually uses specific admin routes.
     // For now, owner access is the priority fix.
 
     if (!isApproved && !isOwner) {
@@ -577,8 +575,8 @@ router.get("/mentor/project/:id", authMiddleware, async (req: Request, res: Resp
       .lean();
 
     if (!project) {
-      // Also check if admin, maybe admins want to view it via this route? 
-      // But admins usually use the public or list view. 
+      // Also check if admin, maybe admins want to view it via this route?
+      // But admins usually use the public or list view.
       // Let's keep it strict for now or allow admins too.
       return res.status(404).json({ error: "Project not found or not assigned to you" });
     }
@@ -612,7 +610,7 @@ router.patch("/mentor/project/:id/status", authMiddleware, async (req: Request, 
 
     project.status = status;
     if (status === "approved") {
-      // For mentors, maybe we track who approved it? 
+      // For mentors, maybe we track who approved it?
       // Reuse approvedBy for simplicity, even if it refs User instead of Admin
       // The schema allows it (ref: "User" or just ObjectId)
       project.approvedBy = userId as any;
@@ -771,7 +769,6 @@ router.delete("/:id", authMiddleware, async (req: Request, res: Response) => {
   }
 });
 
-
 // PATCH assign mentor (admin only)
 router.patch("/:id/assign-mentor", adminMiddleware, async (req: Request, res: Response) => {
   try {
@@ -831,4 +828,3 @@ router.get("/mentor/assigned", authMiddleware, async (req: Request, res: Respons
 });
 
 export default router;
-

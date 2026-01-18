@@ -943,12 +943,14 @@ async function fetchProgramAnalyticsData(
     .select("name github_url participation.program")
     .lean();
 
-  console.log(`[Analytics] Found ${organizations.length} organizations for programs: ${programs.join(", ")}`);
-  
+  console.log(
+    `[Analytics] Found ${organizations.length} organizations for programs: ${programs.join(", ")}`
+  );
+
   // Log the first few organizations for debugging
   if (organizations.length > 0) {
     console.log(`[Analytics] Sample organizations:`);
-    organizations.slice(0, 5).forEach(org => {
+    organizations.slice(0, 5).forEach((org) => {
       console.log(`  - ${org.name}: ${org.github_url}`);
     });
   }
@@ -1260,7 +1262,7 @@ async function fetchProgramAnalyticsData(
   console.log(`[Analytics] Filtering ${allPRs.length} PRs...`);
   let prMatchCount = 0;
   let prNoMatchCount = 0;
-  
+
   for (const item of allPRs) {
     const prRepoFullName = extractRepoFullName(item);
     if (!prRepoFullName) continue;
@@ -1295,12 +1297,16 @@ async function fetchProgramAnalyticsData(
       prNoMatchCount++;
       // Log first few non-matches for debugging
       if (prNoMatchCount <= 5) {
-        console.log(`[Analytics] PR not matched: ${prRepoFullName} (orgInfo: ${orgInfo ? 'found' : 'not found'})`);
+        console.log(
+          `[Analytics] PR not matched: ${prRepoFullName} (orgInfo: ${orgInfo ? "found" : "not found"})`
+        );
       }
     }
   }
-  
-  console.log(`[Analytics] PR filtering complete: ${prMatchCount} matched, ${prNoMatchCount} not matched`);
+
+  console.log(
+    `[Analytics] PR filtering complete: ${prMatchCount} matched, ${prNoMatchCount} not matched`
+  );
 
   // Filter opened issues (optimized - batch processing)
   for (const item of allOpenedIssues) {
@@ -1469,7 +1475,9 @@ async function fetchProgramAnalyticsData(
     }
   }
 
-  console.log(`[Analytics] Returning results: ${prOpen.length} open PRs, ${prMerged.length} merged PRs, ${prClosed.length} closed PRs, ${issuesOpen.length} open issues, ${issuesAssignedOpen.length} assigned issues, ${issuesClosed.length} closed issues`);
+  console.log(
+    `[Analytics] Returning results: ${prOpen.length} open PRs, ${prMerged.length} merged PRs, ${prClosed.length} closed PRs, ${issuesOpen.length} open issues, ${issuesAssignedOpen.length} assigned issues, ${issuesClosed.length} closed issues`
+  );
 
   return {
     pr: {
