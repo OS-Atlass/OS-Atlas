@@ -2193,9 +2193,7 @@ export async function getAvailableSlots(
   return response.json()
 }
 
-export async function getMentors(
-  search?: string
-): Promise<{
+export async function getMentors(search?: string): Promise<{
   mentors: (MentorProfile & {
     availableSlots: number
     averageRating: number

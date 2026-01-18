@@ -25,7 +25,6 @@ import {
   BookOpen,
 } from "lucide-react"
 import { logger } from "@/lib/logger"
-import { motion } from "framer-motion"
 
 interface DashboardStats {
   wishlistCount: number
@@ -457,4 +456,3 @@ export default function DashboardPage() {
     </div>
   )
 }
-

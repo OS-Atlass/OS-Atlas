@@ -194,27 +194,21 @@ export const Features = () => {
         </div>
 
         {/* Feature 02: Mentor Dashboard */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center relative z-10 mt-32">
-          {/* Left Side: Video Placeholder */}
-          <div className="relative order-2 lg:order-1 aspect-video w-full bg-black rounded-2xl border border-white/10 overflow-hidden group shadow-2xl flex items-center justify-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center relative z-10 mt-32">
+          {/* Left Side: Mentor Video */}
+          <div className="relative order-2 lg:order-1 aspect-video w-full overflow-hidden group flex items-center justify-center lg:col-span-7">
             <video
               src="/videos/Mentor.mp4"
               autoPlay
               muted
+              loop
               playsInline
-              className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-[1.02]"
-              onTimeUpdate={(e) => {
-                const video = e.currentTarget
-                if (video.duration && video.currentTime >= video.duration - 2) {
-                  video.currentTime = 0
-                  video.play()
-                }
-              }}
+              className="w-full h-full object-contain rounded-2xl shadow-2xl transition-transform duration-700 group-hover:scale-[1.02]"
             />
           </div>
 
           {/* Right Side: Content */}
-          <div className="flex flex-col gap-8 z-10 order-1 lg:order-2">
+          <div className="flex flex-col gap-8 z-10 order-1 lg:order-2 lg:col-span-5">
             <div>
               <div className="flex items-center gap-4 mb-6">
                 <div className="h-px w-12 bg-purple-500"></div>
@@ -228,12 +222,12 @@ export const Features = () => {
                   Next Generation
                 </span>
               </h3>
-              <p className="text-lg text-neutral-400 leading-relaxed max-w-xl">
+              <p className="text-lg text-neutral-400 leading-relaxed">
                 Become a beacon in the open source community. Share your
                 expertise, review code, and guide aspiring developers through
                 their journey.
               </p>
-              <p className="text-lg text-neutral-400 leading-relaxed max-w-xl mt-4">
+              <p className="text-lg text-neutral-400 leading-relaxed mt-4">
                 Connect with developers who share your passion. Set your weekly
                 availability to match your schedule, list your areas of
                 expertise, and start making a difference. From code reviews to
