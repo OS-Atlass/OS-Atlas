@@ -1318,6 +1318,8 @@ async function fetchProgramAnalyticsData(
       }
     }
   }
+  
+  console.log(`[Analytics] PR filtering complete: ${prMatchCount} matched, ${prNoMatchCount} not matched`);
 
   console.log(
     `[Analytics] PR filtering complete: ${prMatchCount} matched, ${prNoMatchCount} not matched`

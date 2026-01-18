@@ -118,22 +118,20 @@ export default function OrganizationsHeader({
               <div className="hidden md:flex bg-zinc-900/50 border border-zinc-800 rounded-xl p-1 gap-1">
                 <button
                   onClick={() => onViewModeChange("grid")}
-                  className={`p-2 rounded-lg transition-all ${
-                    viewMode === "grid"
-                      ? "bg-zinc-800 text-cyan-400 shadow-sm"
-                      : "text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800/50"
-                  }`}
+                  className={`p-2 rounded-lg transition-all ${viewMode === "grid"
+                    ? "bg-zinc-800 text-cyan-400 shadow-sm"
+                    : "text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800/50"
+                    }`}
                   title="Grid view"
                 >
                   <Grid className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => onViewModeChange("list")}
-                  className={`p-2 rounded-lg transition-all ${
-                    viewMode === "list"
-                      ? "bg-zinc-800 text-cyan-400 shadow-sm"
-                      : "text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800/50"
-                  }`}
+                  className={`p-2 rounded-lg transition-all ${viewMode === "list"
+                    ? "bg-zinc-800 text-cyan-400 shadow-sm"
+                    : "text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800/50"
+                    }`}
                   title="List view"
                 >
                   <List className="w-4 h-4" />

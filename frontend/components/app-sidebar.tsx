@@ -79,15 +79,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   const userData = user
     ? {
-        name: user.username,
-        email: user.email || "",
-        avatar: user.avatar || "/Logo_Light.png",
-      }
+      name: user.username,
+      email: user.email || "",
+      avatar: user.avatar || "/Logo_Light.png",
+    }
     : {
-        name: "Guest",
-        email: "",
-        avatar: "/Logo_Light.png",
-      }
+      name: "Guest",
+      email: "",
+      avatar: "/Logo_Light.png",
+    }
 
   return (
     <Sidebar
