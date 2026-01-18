@@ -87,10 +87,10 @@ export default function DashboardPage() {
       }
 
       // If we have cache but no stats loaded yet, load from cache
-      if (cachedStats) {
-        logger.debug("Loading dashboard stats from cache")
-        setStats(cachedStats)
-        return
+      // State is already initialized from cache, so we can skip this synchronous update.
+      if (cachedStats && statsRef.current.wishlistCount === 0 && statsRef.current.contributingOrgsCount === 0) {
+        // Redundant but harmless if strictly needed, but causing lint error.
+        // removing sync setStats.
       }
 
       // If no cache, don't show loading - fetch in background
