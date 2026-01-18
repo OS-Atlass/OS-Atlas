@@ -160,20 +160,20 @@ const pricingData: Record<
 }
 
 const teamPricingData: Record<BillingPeriod, { pro: number; premium: number }> =
-{
-  monthly: {
-    pro: 449,
-    premium: 1399,
-  },
-  quarterly: {
-    pro: 1199,
-    premium: 2999,
-  },
-  halfYearly: {
-    pro: 1899,
-    premium: 5499,
-  },
-}
+  {
+    monthly: {
+      pro: 449,
+      premium: 1399,
+    },
+    quarterly: {
+      pro: 1199,
+      premium: 2999,
+    },
+    halfYearly: {
+      pro: 1899,
+      premium: 5499,
+    },
+  }
 
 function PricingPageContent() {
   const router = useRouter()
@@ -576,7 +576,7 @@ function PricingPageContent() {
                           className={cn(
                             "w-6 h-6 transition-all duration-300",
                             i < teamSize &&
-                            "drop-shadow-[0_0_6px_rgba(6,182,212,0.5)]"
+                              "drop-shadow-[0_0_6px_rgba(6,182,212,0.5)]"
                           )}
                         />
                       </motion.div>
