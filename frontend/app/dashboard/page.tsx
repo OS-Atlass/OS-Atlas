@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useCallback, useRef } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import Link from "next/link"
 import { backgroundPrefetchStatistics } from "@/lib/statisticsPrefetch"
@@ -58,96 +58,73 @@ export default function DashboardPage() {
     statsRef.current = stats
   }, [stats])
 
-  const loadDashboardStats = useCallback(async () => {
-    const token = localStorage.getItem("auth_token")
-    if (!token) return
-
-    try {
-      // Check if we already have cached data loaded
-      const cachedStats = getCachedDashboardStats()
-      if (
-        cachedStats &&
-        (statsRef.current.wishlistCount > 0 || statsRef.current.contributingOrgsCount > 0)
-      ) {
-        // We already have cache loaded, just check if we need background refresh
-        const cacheAge =
-          Date.now() - (loadDashboardStatsCache()?.timestamp || 0)
-        if (cacheAge > 2.5 * 60 * 1000) {
-          // 2.5 minutes
-          console.log("🔄 Background refreshing dashboard stats")
-          fetchDashboardStats(token)
-            .then((freshStats) => {
-              setStats(freshStats)
-            })
-            .catch((err) =>
-              console.warn("Background dashboard stats refresh failed:", err)
-            )
-        }
-        return
-      }
-
-      // If we have cache but no stats loaded yet, load from cache
-      // State is already initialized from cache, so we can skip this synchronous update.
-      if (cachedStats && statsRef.current.wishlistCount === 0 && statsRef.current.contributingOrgsCount === 0) {
-        // Redundant but harmless if strictly needed, but causing lint error.
-        // removing sync setStats.
-      }
-
-      // If no cache, don't show loading - fetch in background
-      const freshStats = await fetchDashboardStats(token)
-
-      // Override/Sync with wishlist cache if available to ensure consistency
-      const wishlistCache = loadWishlistCache()
-      if (wishlistCache) {
-        freshStats.wishlistCount = wishlistCache.wishlist.length
-      }
-
-      setStats(freshStats)
-    } catch (error) {
-      logger.error("Error loading dashboard stats", error)
-    }
-  }, [])
-
-  // existing useEffect... (no change needed in hook logic itself, just re-renders)
-
   useEffect(() => {
-    // Load cached dashboard stats immediately for instant display
-    // This block is removed as useState now initializes with cached data.
-    // const cachedStats = getCachedDashboardStats()
-    // if (cachedStats) {
-    //   logger.debug("Loading dashboard stats from cache")
-    //   setStats(cachedStats)
-    // } else {
-    //   // If no cache, show loading but don't show spinner, just initial state
-    // }
-
-    if (authLoading) {
+    if (authLoading || !isAuthenticated) {
       return
     }
 
-    if (isAuthenticated) {
-      // Load dashboard stats in background (non-blocking)
-      loadDashboardStats()
-
-      // Minimal prefetching
+    const loadStats = async () => {
       const token = localStorage.getItem("auth_token")
-      // The cachedStats check here should now be against the current state,
-      // or removed if we assume useState init handles it.
-      // For now, keeping it simple and removing the `cachedStats` variable from this scope.
-      if (token) { // Removed `!cachedStats` as useState handles initial load
-        if ("requestIdleCallback" in window) {
-          requestIdleCallback(
-            () => {
-              backgroundPrefetchStatistics()
-              backgroundPrefetchOrganizations()
-            },
-            { timeout: 5000 }
-          )
+      if (!token) return
+
+      try {
+        // Check if we already have cached data loaded
+        const cachedStats = getCachedDashboardStats()
+        if (
+          cachedStats &&
+          (statsRef.current.wishlistCount > 0 || statsRef.current.contributingOrgsCount > 0)
+        ) {
+          // We already have cache loaded, just check if we need background refresh
+          const cacheAge =
+            Date.now() - (loadDashboardStatsCache()?.timestamp || 0)
+          if (cacheAge > 2.5 * 60 * 1000) {
+            // 2.5 minutes
+            console.log("🔄 Background refreshing dashboard stats")
+            fetchDashboardStats(token)
+              .then((freshStats) => {
+                setStats(freshStats)
+              })
+              .catch((err) =>
+                console.warn("Background dashboard stats refresh failed:", err)
+              )
+          }
+          return
         }
+
+        // State is already initialized from cache, so we can skip any synchronous update here.
+
+        // If no cache, don't show loading - fetch in background
+        const freshStats = await fetchDashboardStats(token)
+
+        // Override/Sync with wishlist cache if available to ensure consistency
+        const wishlistCache = loadWishlistCache()
+        if (wishlistCache) {
+          freshStats.wishlistCount = wishlistCache.wishlist.length
+        }
+
+        setStats(freshStats)
+      } catch (error) {
+        logger.error("Error loading dashboard stats", error)
       }
-    } else {
     }
-  }, [isAuthenticated, authLoading, loadDashboardStats])
+
+    // Load dashboard stats in background (non-blocking)
+    loadStats()
+
+    // Minimal prefetching
+    const token = localStorage.getItem("auth_token")
+    if (token) {
+      if ("requestIdleCallback" in window) {
+        requestIdleCallback(
+          () => {
+            backgroundPrefetchStatistics()
+            backgroundPrefetchOrganizations()
+          },
+          { timeout: 5000 }
+        )
+      }
+    }
+  }, [isAuthenticated, authLoading])
 
   const quickLinks = [
     // ... kept same ...
