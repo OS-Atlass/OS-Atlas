@@ -189,7 +189,7 @@ router.get(
       }
 
       const user = await User.findById(authReq.user.id).select(
-        "username fullName email avatar provider isEmailVerified isMentor googleCalendarConnected createdAt updatedAt totalActiveTime subscriptionPlan subscriptionStatus"
+        "username fullName email avatar provider isEmailVerified isMentor googleCalendarConnected createdAt updatedAt totalActiveTime trialStartDate trialEndDate trialUsed"
       );
 
       if (!user) {
@@ -434,5 +434,89 @@ function formatActiveTime(seconds: number): string {
   const hours = Math.floor((seconds % 86400) / 3600);
   return `${days}d ${hours}h`;
 }
+
+// POST /user/activate-trial - Activate 7-day Pro trial
+router.post(
+  "/activate-trial",
+  verifyToken as express.RequestHandler,
+  async (req: express.Request, res: Response) => {
+    try {
+      const authReq = req as AuthRequest;
+      if (!authReq.user) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const user = await User.findById(authReq.user.id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Check if trial already used
+      if (user.trialUsed) {
+        return res.status(400).json({
+          message: "Trial already used",
+          trialUsed: true,
+        });
+      }
+
+      // Activate 7-day Pro trial
+      const trialStartDate = new Date();
+      const trialEndDate = new Date();
+      trialEndDate.setDate(trialEndDate.getDate() + 7); // 7 days from now
+
+      user.trialUsed = true;
+      user.trialStartDate = trialStartDate;
+      user.trialEndDate = trialEndDate;
+      user.firstLogin = false;
+
+      await user.save();
+
+      res.json({
+        message: "7-day Pro trial activated successfully",
+        trialStartDate,
+        trialEndDate,
+      });
+    } catch (error: any) {
+      console.error("Error activating trial:", error);
+      res.status(500).json({
+        message: "Error activating trial",
+        error: error.message,
+      });
+    }
+  }
+);
+
+// POST /user/continue-free - Continue with free plan (skip trial)
+router.post(
+  "/continue-free",
+  verifyToken as express.RequestHandler,
+  async (req: express.Request, res: Response) => {
+    try {
+      const authReq = req as AuthRequest;
+      if (!authReq.user) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const user = await User.findById(authReq.user.id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Mark firstLogin as false so popup won't show again
+      user.firstLogin = false;
+      await user.save();
+
+      res.json({
+        message: "Continuing with free plan",
+      });
+    } catch (error: any) {
+      console.error("Error continuing with free:", error);
+      res.status(500).json({
+        message: "Error continuing with free plan",
+        error: error.message,
+      });
+    }
+  }
+);
 
 export default router;

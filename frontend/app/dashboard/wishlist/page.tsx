@@ -211,29 +211,28 @@ export default function WishlistPage() {
           </motion.div>
         ) : wishlist.length === 0 ? (
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col items-center justify-center py-20 text-center border border-white/5 rounded-3xl bg-white/[0.02] backdrop-blur-sm"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="flex flex-col items-center justify-center min-h-[70vh] text-center"
           >
-            <div className="relative mb-8">
-              <div className="absolute inset-0 bg-cyan-500/20 blur-2xl rounded-full" />
-              <div className="relative w-24 h-24 bg-zinc-900 rounded-2xl border border-white/10 flex items-center justify-center">
-                <Sparkles className="w-10 h-10 text-cyan-400" />
-              </div>
+            <div className="w-20 h-20 rounded-full bg-zinc-900/50 border border-zinc-800 flex items-center justify-center mb-6">
+              <Heart className="w-10 h-10 text-zinc-600" />
             </div>
-            <h2 className="text-2xl md:text-3xl font-bold text-white mb-3">
+
+            <h2 className="text-xl font-semibold text-white mb-2">
               Your wishlist is empty
             </h2>
-            <p className="text-zinc-400 mb-8 max-w-md">
+
+            <p className="text-zinc-500 mb-8 max-w-sm text-center leading-relaxed">
               Start exploring organizations and save the ones that spark your
-              interest. Your future contributions start here.
+              interest.
             </p>
+
             <button
               onClick={() => router.push("/dashboard/organizations")}
-              className="group px-8 py-3 bg-cyan-500 hover:bg-cyan-400 text-black rounded-xl font-bold transition-all flex items-center gap-2"
+              className="px-8 py-2.5 bg-white text-black text-sm font-medium rounded-full hover:bg-zinc-200 transition-colors"
             >
               Explore Organizations
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </button>
           </motion.div>
         ) : (

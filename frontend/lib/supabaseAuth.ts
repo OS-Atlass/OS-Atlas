@@ -190,8 +190,10 @@ export interface User {
   provider: "github" | "google" | "local"
   createdAt: string
   updatedAt: string
-  subscriptionPlan?: "free" | "pro" | "premium"
-  subscriptionExpiry?: string | Date
+  trialStartDate?: string | Date
+  trialEndDate?: string | Date
+  trialUsed?: boolean
+  firstLogin?: boolean
 }
 
 export interface AuthResponse {

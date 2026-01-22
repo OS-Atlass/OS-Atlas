@@ -67,8 +67,19 @@ const CHART_COLORS = {
   issuesGradientEnd: "#06b6d4", // End of cyan gradient
 }
 
+import { hasFeatureAccess } from "@/lib/featureAccess"
+import { FeatureLocked } from "@/components/shared/FeatureLocked"
+
 export default function AnalyticsPage() {
-  const { token } = useAuth()
+  const { token, user, loading: authLoading } = useAuth()
+
+  if (!authLoading && !hasFeatureAccess(user, "analytics")) {
+    return (
+      <div className="pt-20 px-6">
+        <FeatureLocked featureName="Analytics" />
+      </div>
+    )
+  }
   const searchParams = useSearchParams()
   const router = useRouter()
 
@@ -379,8 +390,8 @@ export default function AnalyticsPage() {
     const dailyMergedPRChange =
       mergedPRsYesterday > 0
         ? Math.round(
-            ((mergedPRsToday - mergedPRsYesterday) / mergedPRsYesterday) * 100
-          )
+          ((mergedPRsToday - mergedPRsYesterday) / mergedPRsYesterday) * 100
+        )
         : mergedPRsToday > 0
           ? 100
           : 0
@@ -526,10 +537,10 @@ export default function AnalyticsPage() {
     const assignedIssuesChange =
       assignedIssuesYesterday > 0
         ? Math.round(
-            ((assignedIssuesToday - assignedIssuesYesterday) /
-              assignedIssuesYesterday) *
-              100
-          )
+          ((assignedIssuesToday - assignedIssuesYesterday) /
+            assignedIssuesYesterday) *
+          100
+        )
         : assignedIssuesToday > 0
           ? 100
           : 0
@@ -744,13 +755,12 @@ export default function AnalyticsPage() {
               </div>
               <div className="flex flex-col items-end gap-2">
                 <span
-                  className={`px-3 py-1 rounded-full text-xs font-semibold border ${
-                    category === "open"
-                      ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                      : category === "merged"
-                        ? "bg-violet-500/10 text-violet-400 border-violet-500/20"
-                        : "bg-red-600/10 text-red-500 border-red-600/20"
-                  }`}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold border ${category === "open"
+                    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                    : category === "merged"
+                      ? "bg-violet-500/10 text-violet-400 border-violet-500/20"
+                      : "bg-red-600/10 text-red-500 border-red-600/20"
+                    }`}
                 >
                   {category === "open"
                     ? "Open"
@@ -845,11 +855,10 @@ export default function AnalyticsPage() {
               </div>
               <div className="flex flex-col items-end gap-2">
                 <span
-                  className={`px-3 py-1 rounded-full text-xs font-semibold border ${
-                    category === "closed"
-                      ? "bg-red-500/10 text-red-400 border-red-500/20"
-                      : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                  }`}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold border ${category === "closed"
+                    ? "bg-red-500/10 text-red-400 border-red-500/20"
+                    : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                    }`}
                 >
                   {category === "closed" ? "Closed" : "Open"}
                 </span>
@@ -903,10 +912,9 @@ export default function AnalyticsPage() {
                     }}
                     className={`
                       px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-300
-                      ${
-                        selectedProgram === prog
-                          ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/20"
-                          : "text-zinc-400 hover:text-white hover:bg-white/5"
+                      ${selectedProgram === prog
+                        ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/20"
+                        : "text-zinc-400 hover:text-white hover:bg-white/5"
                       }
                     `}
                   >
@@ -973,10 +981,10 @@ export default function AnalyticsPage() {
             </h2>
             <p className="text-zinc-400 mb-8 max-w-md">{error}</p>
             {error &&
-            (error.includes("connect") ||
-              error.includes("authentication") ||
-              error.includes("expired") ||
-              error.includes("not found")) ? (
+              (error.includes("connect") ||
+                error.includes("authentication") ||
+                error.includes("expired") ||
+                error.includes("not found")) ? (
               <Button
                 onClick={async () => {
                   try {
@@ -1157,21 +1165,19 @@ export default function AnalyticsPage() {
                   <div className="flex p-1 bg-white/5 rounded-lg">
                     <button
                       onClick={() => setPieChartType("prs")}
-                      className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${
-                        pieChartType === "prs"
-                          ? "bg-purple-500 text-white"
-                          : "text-zinc-500 hover:text-white"
-                      }`}
+                      className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${pieChartType === "prs"
+                        ? "bg-purple-500 text-white"
+                        : "text-zinc-500 hover:text-white"
+                        }`}
                     >
                       PRs
                     </button>
                     <button
                       onClick={() => setPieChartType("issues")}
-                      className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${
-                        pieChartType === "issues"
-                          ? "bg-cyan-500 text-white"
-                          : "text-zinc-500 hover:text-white"
-                      }`}
+                      className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${pieChartType === "issues"
+                        ? "bg-cyan-500 text-white"
+                        : "text-zinc-500 hover:text-white"
+                        }`}
                     >
                       Issues
                     </button>
@@ -1198,39 +1204,39 @@ export default function AnalyticsPage() {
                       data={
                         pieChartType === "prs"
                           ? [
-                              {
-                                name: "Merged",
-                                value: stats.mergedPRs,
-                                color: COLORS.merged,
-                              },
-                              {
-                                name: "Open",
-                                value: stats.openPRs,
-                                color: COLORS.open,
-                              },
-                              {
-                                name: "Closed",
-                                value: stats.closedPRs,
-                                color: COLORS.closed,
-                              },
-                            ]
+                            {
+                              name: "Merged",
+                              value: stats.mergedPRs,
+                              color: COLORS.merged,
+                            },
+                            {
+                              name: "Open",
+                              value: stats.openPRs,
+                              color: COLORS.open,
+                            },
+                            {
+                              name: "Closed",
+                              value: stats.closedPRs,
+                              color: COLORS.closed,
+                            },
+                          ]
                           : [
-                              {
-                                name: "Open",
-                                value: stats.openOpenedIssues,
-                                color: COLORS.open,
-                              },
-                              {
-                                name: "Assigned",
-                                value: stats.totalAssignedIssues,
-                                color: COLORS.assigned,
-                              },
-                              {
-                                name: "Closed",
-                                value: stats.closedIssues,
-                                color: COLORS.closed,
-                              },
-                            ]
+                            {
+                              name: "Open",
+                              value: stats.openOpenedIssues,
+                              color: COLORS.open,
+                            },
+                            {
+                              name: "Assigned",
+                              value: stats.totalAssignedIssues,
+                              color: COLORS.assigned,
+                            },
+                            {
+                              name: "Closed",
+                              value: stats.closedIssues,
+                              color: COLORS.closed,
+                            },
+                          ]
                       }
                     />
                   </ResponsiveContainer>
@@ -1326,19 +1332,17 @@ export default function AnalyticsPage() {
                 <div className="flex items-center gap-1 p-1 bg-white/5 rounded-xl self-start w-full md:w-auto">
                   <button
                     onClick={() => setActiveMainTab("prs")}
-                    className={`flex-1 md:flex-none px-6 py-2.5 rounded-lg text-sm font-bold transition-all duration-300 relative ${
-                      activeMainTab === "prs"
-                        ? "text-white bg-white/10 shadow-lg"
-                        : "text-zinc-500 hover:text-white hover:bg-white/5"
-                    }`}
+                    className={`flex-1 md:flex-none px-6 py-2.5 rounded-lg text-sm font-bold transition-all duration-300 relative ${activeMainTab === "prs"
+                      ? "text-white bg-white/10 shadow-lg"
+                      : "text-zinc-500 hover:text-white hover:bg-white/5"
+                      }`}
                   >
                     Pull Requests
                     <span
-                      className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
-                        activeMainTab === "prs"
-                          ? "bg-cyan-500/20 text-cyan-400"
-                          : "bg-white/10 text-zinc-400"
-                      }`}
+                      className={`ml-2 px-2 py-0.5 rounded-full text-xs ${activeMainTab === "prs"
+                        ? "bg-cyan-500/20 text-cyan-400"
+                        : "bg-white/10 text-zinc-400"
+                        }`}
                     >
                       {stats.totalPRs}
                     </span>
@@ -1351,19 +1355,17 @@ export default function AnalyticsPage() {
                   </button>
                   <button
                     onClick={() => setActiveMainTab("issues")}
-                    className={`flex-1 md:flex-none px-6 py-2.5 rounded-lg text-sm font-bold transition-all duration-300 relative ${
-                      activeMainTab === "issues"
-                        ? "text-white bg-white/10 shadow-lg"
-                        : "text-zinc-500 hover:text-white hover:bg-white/5"
-                    }`}
+                    className={`flex-1 md:flex-none px-6 py-2.5 rounded-lg text-sm font-bold transition-all duration-300 relative ${activeMainTab === "issues"
+                      ? "text-white bg-white/10 shadow-lg"
+                      : "text-zinc-500 hover:text-white hover:bg-white/5"
+                      }`}
                   >
                     Issues
                     <span
-                      className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
-                        activeMainTab === "issues"
-                          ? "bg-cyan-500/20 text-cyan-400"
-                          : "bg-white/10 text-zinc-400"
-                      }`}
+                      className={`ml-2 px-2 py-0.5 rounded-full text-xs ${activeMainTab === "issues"
+                        ? "bg-cyan-500/20 text-cyan-400"
+                        : "bg-white/10 text-zinc-400"
+                        }`}
                     >
                       {stats.uniqueTotalIssues}
                     </span>
@@ -1402,11 +1404,10 @@ export default function AnalyticsPage() {
                       <button
                         key={tab}
                         onClick={() => setActivePRTab(tab)}
-                        className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide border transition-all duration-300 ${
-                          activePRTab === tab
-                            ? "bg-white/10 border-white/20 text-white shadow-lg"
-                            : "bg-transparent border-transparent text-zinc-500 hover:bg-white/5 hover:text-zinc-300"
-                        }`}
+                        className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide border transition-all duration-300 ${activePRTab === tab
+                          ? "bg-white/10 border-white/20 text-white shadow-lg"
+                          : "bg-transparent border-transparent text-zinc-500 hover:bg-white/5 hover:text-zinc-300"
+                          }`}
                       >
                         {tab} (
                         {tab === "open"
@@ -1424,11 +1425,10 @@ export default function AnalyticsPage() {
                       <button
                         key={tab}
                         onClick={() => setActiveIssueTab(tab)}
-                        className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide border transition-all duration-300 ${
-                          activeIssueTab === tab
-                            ? "bg-white/10 border-white/20 text-white shadow-lg"
-                            : "bg-transparent border-transparent text-zinc-500 hover:bg-white/5 hover:text-zinc-300"
-                        }`}
+                        className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide border transition-all duration-300 ${activeIssueTab === tab
+                          ? "bg-white/10 border-white/20 text-white shadow-lg"
+                          : "bg-transparent border-transparent text-zinc-500 hover:bg-white/5 hover:text-zinc-300"
+                          }`}
                       >
                         {tab} (
                         {tab === "open"
@@ -1453,23 +1453,23 @@ export default function AnalyticsPage() {
                 >
                   {activeMainTab === "prs"
                     ? renderProgramPRs(
-                        activePRTab === "open"
-                          ? programAnalytics.pr.open
-                          : activePRTab === "merged"
-                            ? programAnalytics.pr.merged
-                            : programAnalytics.pr.closed,
-                        activePRTab
-                      )
+                      activePRTab === "open"
+                        ? programAnalytics.pr.open
+                        : activePRTab === "merged"
+                          ? programAnalytics.pr.merged
+                          : programAnalytics.pr.closed,
+                      activePRTab
+                    )
                     : renderProgramIssues(
-                        activeIssueTab === "open"
-                          ? programAnalytics.issues.open
-                          : activeIssueTab === "assigned"
-                            ? programAnalytics.issues.assignedOpen
-                            : programAnalytics.issues.closed,
-                        activeIssueTab === "assigned"
-                          ? "assignedOpen"
-                          : activeIssueTab
-                      )}
+                      activeIssueTab === "open"
+                        ? programAnalytics.issues.open
+                        : activeIssueTab === "assigned"
+                          ? programAnalytics.issues.assignedOpen
+                          : programAnalytics.issues.closed,
+                      activeIssueTab === "assigned"
+                        ? "assignedOpen"
+                        : activeIssueTab
+                    )}
                 </motion.div>
               </div>
             </motion.div>

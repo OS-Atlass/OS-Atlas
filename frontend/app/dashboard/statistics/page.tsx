@@ -244,9 +244,22 @@ const itemVariants = {
   },
 }
 
+import { useAuth } from "@/contexts/AuthContext"
+import { hasFeatureAccess } from "@/lib/featureAccess"
+import { FeatureLocked } from "@/components/shared/FeatureLocked"
+
 export default function StatisticsPage() {
+  const { user, loading: authLoading } = useAuth()
   const router = useRouter()
   const searchParams = useSearchParams()
+
+  if (!authLoading && !hasFeatureAccess(user, "statistics")) {
+    return (
+      <div className="pt-20 px-6">
+        <FeatureLocked featureName="Statistics" />
+      </div>
+    )
+  }
 
   // Get initial state from URL params
   const [selectedProgram, setSelectedProgram] = useState<string>(
