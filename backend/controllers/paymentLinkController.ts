@@ -43,15 +43,16 @@ export const createPaymentLink = async (req: Request, res: Response) => {
       description: `${planName} Plan (${billingPeriodDisplay})`,
       customer: userEmail
         ? {
-          email: userEmail,
-        }
+            email: userEmail,
+          }
         : undefined,
       notify: {
         email: true,
         sms: false,
       },
       reminder_enable: true,
-      callback_url: callbackUrl || `${process.env.FRONTEND_URL || "https://osatlas.tech"}/payment-success`,
+      callback_url:
+        callbackUrl || `${process.env.FRONTEND_URL || "https://osatlas.tech"}/payment-success`,
       callback_method: "get",
       notes: {
         userId: userId.toString(),

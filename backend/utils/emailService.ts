@@ -346,7 +346,10 @@ export const emailTemplates = {
     `,
   }),
 
-  ticketCreated: (user: { username: string; email: string }, ticket: { id: string; subject: string; category: string }) => ({
+  ticketCreated: (
+    user: { username: string; email: string },
+    ticket: { id: string; subject: string; category: string }
+  ) => ({
     subject: `[OS Atlas Support] New Ticket: ${ticket.subject} (#${ticket.id})`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
@@ -359,7 +362,7 @@ export const emailTemplates = {
           <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}/pgpnsn/support/${ticket.id}" style="background-color: #06b6d4; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">View Ticket in Admin Panel</a>
         </div>
       </div>
-    `
+    `,
   }),
 
   ticketReply: (
@@ -378,10 +381,10 @@ export const emailTemplates = {
           <p>${reply.message}</p>
         </div>
         <div style="margin-top: 20px;">
-          <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}/${recipient === 'user' ? 'dashboard/settings/support' : 'pgpnsn/support'}/${ticket.id}" style="background-color: #06b6d4; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">View Ticket</a>
+          <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}/${recipient === "user" ? "dashboard/settings/support" : "pgpnsn/support"}/${ticket.id}" style="background-color: #06b6d4; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">View Ticket</a>
         </div>
       </div>
-    `
+    `,
   }),
 
   ticketStatusChanged: (
@@ -399,7 +402,7 @@ export const emailTemplates = {
           <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}/dashboard/settings/support/${ticket.id}" style="background-color: #06b6d4; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">View Ticket</a>
         </div>
       </div>
-    `
+    `,
   }),
   paymentRequestApproved: (
     user: { username: string },
@@ -417,7 +420,7 @@ export const emailTemplates = {
           <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}/dashboard" style="background-color: #4F46E5; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">Go to Dashboard</a>
         </div>
       </div>
-    `
+    `,
   }),
 
   paymentRequestRejected: (
@@ -436,7 +439,6 @@ export const emailTemplates = {
           <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}/pricing" style="background-color: #ef4444; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">View Pricing</a>
         </div>
       </div>
-    `
+    `,
   }),
 };
-

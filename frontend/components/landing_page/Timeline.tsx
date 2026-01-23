@@ -424,7 +424,9 @@ const GanttChart = memo(function GanttChart({
 export default function Timeline() {
   const [timelines, setTimelines] = useState<ProgramTimeline[]>([])
   const [loading, setLoading] = useState(true)
-  const [selectedYear, setSelectedYear] = useState<number>(2025)
+  const [selectedYear, setSelectedYear] = useState<number>(
+    new Date().getFullYear()
+  )
   const [selectedProgram, setSelectedProgram] = useState<string | null>(null)
 
   useEffect(() => {

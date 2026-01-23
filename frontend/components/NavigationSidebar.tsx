@@ -71,8 +71,9 @@ export default function NavigationSidebar({
 
   return (
     <div
-      className={`hidden lg:flex fixed left-0 top-16 h-[calc(100vh-4rem)] bg-gradient-to-b from-[#271E37] to-[#533F67] border-r border-[#8A6FA0]/30 shadow-lg transition-all duration-300 z-40 flex-col ${isCollapsed ? "w-16" : "w-54"
-        }`}
+      className={`hidden lg:flex fixed left-0 top-16 h-[calc(100vh-4rem)] bg-gradient-to-b from-[#271E37] to-[#533F67] border-r border-[#8A6FA0]/30 shadow-lg transition-all duration-300 z-40 flex-col ${
+        isCollapsed ? "w-16" : "w-54"
+      }`}
     >
       {/* Header with Title and Toggle */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-[#8A6FA0]/30">
@@ -105,10 +106,11 @@ export default function NavigationSidebar({
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center transition-all duration-200 group ${isCollapsed
-                ? `justify-center px-2 py-2.5 rounded-lg ${isActive ? "bg-[#8A6FA0]/30 text-white shadow-md" : "text-white/70 hover:bg-[#8A6FA0]/20 hover:text-white"}`
-                : `gap-3 px-3 py-2.5 rounded-lg ${isActive ? "bg-[#8A6FA0]/30 text-white shadow-md" : "text-white/70 hover:bg-[#8A6FA0]/20 hover:text-white"}`
-                }`}
+              className={`flex items-center transition-all duration-200 group ${
+                isCollapsed
+                  ? `justify-center px-2 py-2.5 rounded-lg ${isActive ? "bg-[#8A6FA0]/30 text-white shadow-md" : "text-white/70 hover:bg-[#8A6FA0]/20 hover:text-white"}`
+                  : `gap-3 px-3 py-2.5 rounded-lg ${isActive ? "bg-[#8A6FA0]/30 text-white shadow-md" : "text-white/70 hover:bg-[#8A6FA0]/20 hover:text-white"}`
+              }`}
               title={isCollapsed ? item.name : undefined}
             >
               <Icon

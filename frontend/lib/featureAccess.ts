@@ -1,8 +1,8 @@
 /**
  * Feature Access Utility
- * 
+ *
  * This utility helps determine which features are available based on the user's subscription plan.
- * 
+ *
  * Plan Tiers:
  * - Free: Organizations, Timeline, Programs, Wishlist
  * - Pro: All Free features + Statistics, Analytics

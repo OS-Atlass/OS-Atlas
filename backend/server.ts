@@ -112,7 +112,9 @@ const PORT = Number(process.env.PORT) || 4000;
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`🚀 Server is running on port ${PORT}`);
   console.log(`   Environment: ${process.env.NODE_ENV || "development"}`);
-  console.log(`   Mongoose ReadyState: ${mongoose.connection.readyState} (0=disconnected, 1=connected, 2=connecting, 3=disconnecting)`);
+  console.log(
+    `   Mongoose ReadyState: ${mongoose.connection.readyState} (0=disconnected, 1=connected, 2=connecting, 3=disconnecting)`
+  );
   if (process.env.NODE_ENV !== "production") {
     console.log(`   Local URL: http://localhost:${PORT}`);
   }

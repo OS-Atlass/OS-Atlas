@@ -25,7 +25,6 @@ import {
   BookOpen,
 } from "lucide-react"
 import { logger } from "@/lib/logger"
-import { motion } from "framer-motion"
 import { TrialPopup } from "@/components/TrialPopup"
 import { getEffectivePlan, isTrialActive } from "@/lib/featureAccess"
 
@@ -40,7 +39,7 @@ interface DashboardStats {
 export default function DashboardPage() {
   const { user, isAuthenticated, loading: authLoading } = useAuth()
   const [showTrialPopup, setShowTrialPopup] = useState(false)
-  const [trialPopupDismissed, setTrialPopupDismissed] = useState(false)
+  // Unused state removed
   const [stats, setStats] = useState<DashboardStats>(() => {
     const cached = getCachedDashboardStats()
     if (cached) {
@@ -53,6 +52,22 @@ export default function DashboardPage() {
       upcomingSessionsCount: 0,
     }
   })
+
+  const [daysLeft, setDaysLeft] = useState(0)
+
+  useEffect(() => {
+    if (user && isTrialActive(user) && user.trialEndDate) {
+      setTimeout(() => {
+        setDaysLeft(
+          Math.ceil(
+            (new Date(user.trialEndDate!).getTime() - Date.now()) /
+              (1000 * 60 * 60 * 24)
+          )
+        )
+      }, 0)
+    }
+  }, [user])
+
   // Loading state removed as it was unused
 
   // Use ref to avoid callback recreation on stats changes
@@ -141,7 +156,7 @@ export default function DashboardPage() {
         )
       }
     }
-  }, [isAuthenticated, authLoading])
+  }, [isAuthenticated, authLoading, user])
 
   const quickLinks = [
     // ... kept same ...
@@ -211,8 +226,6 @@ export default function DashboardPage() {
         <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-purple-500/10 blur-[120px] rounded-full opacity-30" />
       </div>
 
-
-
       <div className="relative z-[50] w-full px-6 lg:px-12 py-10">
         {!authLoading && !isAuthenticated ? (
           // ... login/signup block ...
@@ -244,10 +257,7 @@ export default function DashboardPage() {
         ) : (
           <>
             {/* Trial Popup */}
-            <TrialPopup
-              open={showTrialPopup}
-              onClose={handleCloseTrialPopup}
-            />
+            <TrialPopup open={showTrialPopup} onClose={handleCloseTrialPopup} />
 
             {/* Header Section */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
@@ -272,14 +282,13 @@ export default function DashboardPage() {
                   <Zap className="w-4 h-4 text-cyan-400" />
                   <div className="flex flex-col items-end">
                     <span className="text-sm font-bold text-cyan-300 uppercase tracking-wide leading-none">
-                      {getEffectivePlan(user)} {isTrialActive(user) ? "(Trial)" : ""} Plan
+                      {getEffectivePlan(user)}{" "}
+                      {isTrialActive(user) ? "(Trial)" : ""} Plan
                     </span>
                     {(user.subscriptionExpiry || isTrialActive(user)) && (
                       <span className="text-[10px] text-zinc-400 font-medium">
                         {isTrialActive(user)
-                          ? `${Math.ceil(
-                            (new Date(user.trialEndDate!).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
-                          )} days left`
+                          ? `${daysLeft} days left`
                           : user.subscriptionExpiry
                             ? `Expires ${new Date(user.subscriptionExpiry).toLocaleDateString()}`
                             : ""}
@@ -500,4 +509,3 @@ export default function DashboardPage() {
     </div>
   )
 }
-

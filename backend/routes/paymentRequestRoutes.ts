@@ -49,7 +49,8 @@ router.post("/", authMiddleware, async (req: Request, res: Response) => {
 
     if (existingRequest) {
       return res.status(400).json({
-        message: "You already have a pending request for this plan. Please wait for admin approval.",
+        message:
+          "You already have a pending request for this plan. Please wait for admin approval.",
       });
     }
 
@@ -72,7 +73,7 @@ router.post("/", authMiddleware, async (req: Request, res: Response) => {
       "soumyajitnandi7384@gmail.com",
       "pratykshgupta9999@gmail.com",
       "negipranjal555@gmail.com",
-      "osatlasroot.admiin@gmail.com"
+      "osatlasroot.admiin@gmail.com",
     ];
 
     try {
@@ -86,18 +87,18 @@ router.post("/", authMiddleware, async (req: Request, res: Response) => {
             planName: paymentRequest.planName,
             amount: paymentRequest.amount,
             utr: paymentRequest.utr,
-            billingPeriod: paymentRequest.billingPeriod
+            billingPeriod: paymentRequest.billingPeriod,
           }
         );
 
         // Send email to all admins
         // Using Promise.allSettled to not fail the request if an email fails
         await Promise.allSettled(
-          ADMIN_EMAILS.map(email =>
+          ADMIN_EMAILS.map((email) =>
             sendEmail({
               to: email,
               subject: emailContent.subject,
-              html: emailContent.html
+              html: emailContent.html,
             })
           )
         );
@@ -140,9 +141,7 @@ router.get("/my", authMiddleware, async (req: Request, res: Response) => {
       return res.status(401).json({ message: "Unauthorized" });
     }
 
-    const requests = await PaymentRequest.find({ userId })
-      .sort({ createdAt: -1 })
-      .select("-__v");
+    const requests = await PaymentRequest.find({ userId }).sort({ createdAt: -1 }).select("-__v");
 
     res.json({
       success: true,
@@ -279,7 +278,7 @@ router.put("/:id/approve", adminMiddleware, async (req: Request, res: Response) 
       await sendEmail({
         to: user.email,
         subject: emailContent.subject,
-        html: emailContent.html
+        html: emailContent.html,
       });
     } catch (err) {
       console.error("Failed to send approval email:", err);
@@ -352,7 +351,7 @@ router.put("/:id/reject", adminMiddleware, async (req: Request, res: Response) =
         await sendEmail({
           to: user.email,
           subject: emailContent.subject,
-          html: emailContent.html
+          html: emailContent.html,
         });
       }
     } catch (err) {

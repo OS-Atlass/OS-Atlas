@@ -9,7 +9,7 @@ import {
   saveWishlistCache,
   loadWishlistCache,
 } from "@/lib/wishlistPrefetch"
-import { Heart, Sparkles, ArrowRight } from "lucide-react"
+import { Heart, Sparkles } from "lucide-react"
 import { CompassLoader } from "@/components/ui/compass-loader"
 import { Organization } from "@/lib/api"
 import OrganizationCard from "@/components/OrganizationCard"

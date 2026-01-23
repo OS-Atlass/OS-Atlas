@@ -190,7 +190,8 @@ export default function OrganizationsPage() {
                   No organizations found
                 </h2>
                 <p className="text-zinc-500 max-w-sm text-center leading-relaxed">
-                  We couldn't find any organizations matching your filters. Try adjusting your search criteria.
+                  We couldn&apos;t find any organizations matching your filters.
+                  Try adjusting your search criteria.
                 </p>
                 <button
                   onClick={handleClearAll}

@@ -32,17 +32,18 @@ export default function RefundPolicyPage() {
           No cancellations & Refunds are entertained.
         </p>
         <p className="text-muted-foreground leading-relaxed max-w-lg mx-auto">
-          As our services are primarily digital and information-based, we maintain
-          a strict no-refund policy once access has been granted or a purchase
-          has been made.
+          As our services are primarily digital and information-based, we
+          maintain a strict no-refund policy once access has been granted or a
+          purchase has been made.
         </p>
 
         <div className="mt-12 pt-8 border-t border-border/50">
           <p className="text-sm text-muted-foreground italic bg-muted/30 p-4 rounded-lg border border-border/30 text-left">
-            <strong>Disclaimer:</strong> The above content is created at SOUMYAJIT
-            NANDI&apos;s sole discretion. Razorpay shall not be liable for any
-            content provided here and shall not be responsible for any claims and
-            liability that may arise due to merchant&apos;s non-adherence to it.
+            <strong>Disclaimer:</strong> The above content is created at
+            SOUMYAJIT NANDI&apos;s sole discretion. Razorpay shall not be liable
+            for any content provided here and shall not be responsible for any
+            claims and liability that may arise due to merchant&apos;s
+            non-adherence to it.
           </p>
         </div>
       </div>

@@ -161,20 +161,20 @@ const pricingData: Record<
 }
 
 const teamPricingData: Record<BillingPeriod, { pro: number; premium: number }> =
-{
-  monthly: {
-    pro: 449,
-    premium: 1399,
-  },
-  quarterly: {
-    pro: 1199,
-    premium: 2999,
-  },
-  halfYearly: {
-    pro: 1899,
-    premium: 5499,
-  },
-}
+  {
+    monthly: {
+      pro: 449,
+      premium: 1399,
+    },
+    quarterly: {
+      pro: 1199,
+      premium: 2999,
+    },
+    halfYearly: {
+      pro: 1899,
+      premium: 5499,
+    },
+  }
 
 function PricingPageContent() {
   const router = useRouter()
@@ -250,9 +250,10 @@ function PricingPageContent() {
     const planKey = `${planType}_${billingPeriod}` // e.g. pro_monthly
 
     // Get the price for the selected plan
-    const selectedPlan = plans.find((p) =>
-      (planType === "pro" && p.name === "Pro") ||
-      (planType === "premium" && p.name === "Premium")
+    const selectedPlan = plans.find(
+      (p) =>
+        (planType === "pro" && p.name === "Pro") ||
+        (planType === "premium" && p.name === "Premium")
     )
 
     if (!selectedPlan) {
@@ -263,12 +264,6 @@ function PricingPageContent() {
     setIsLoading(true)
 
     try {
-      // Format billing period for display
-      const billingPeriodDisplay = billingPeriod
-        .replace(/([A-Z])/g, " $1")
-        .trim()
-        .replace(/^./, (str) => str.toUpperCase())
-
       // Call backend API to create payment link with pre-filled amount and plan name
       const API_BASE_URL =
         process.env.NEXT_PUBLIC_API_BASE_URL ||
@@ -295,12 +290,15 @@ function PricingPageContent() {
       }
 
       // Store plan info in localStorage so payment-success page can access it
-      localStorage.setItem("pending_payment_plan", JSON.stringify({
-        planKey,
-        planName: selectedPlan.name,
-        billingPeriod,
-        amount: selectedPlan.price,
-      }))
+      localStorage.setItem(
+        "pending_payment_plan",
+        JSON.stringify({
+          planKey,
+          planName: selectedPlan.name,
+          billingPeriod,
+          amount: selectedPlan.price,
+        })
+      )
 
       // Redirect to Razorpay payment link with pre-filled amount and plan name
       if (data.shortUrl) {
@@ -310,7 +308,8 @@ function PricingPageContent() {
         toast.error("Payment link created but no URL found.")
       }
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Something went wrong"
+      const message =
+        error instanceof Error ? error.message : "Something went wrong"
       toast.error(message)
     } finally {
       setIsLoading(false)
@@ -507,9 +506,19 @@ function PricingPageContent() {
                 <Button
                   className="w-full h-12 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold transition-all duration-300 hover:shadow-[0_0_20px_rgba(6,182,212,0.4)] disabled:opacity-50 disabled:cursor-not-allowed"
                   onClick={() => handleGetStarted("pro")}
-                  disabled={isLoading || !isRazorpayLoaded || user?.subscriptionPlan === 'pro'}
+                  disabled={
+                    isLoading ||
+                    !isRazorpayLoaded ||
+                    user?.subscriptionPlan === "pro"
+                  }
                 >
-                  {isLoading ? "Processing..." : user?.subscriptionPlan === 'pro' ? "Current Plan" : user?.trialUsed ? "Get Pro" : "Start Pro Trial"}
+                  {isLoading
+                    ? "Processing..."
+                    : user?.subscriptionPlan === "pro"
+                      ? "Current Plan"
+                      : user?.trialUsed
+                        ? "Get Pro"
+                        : "Start Pro Trial"}
                 </Button>
               </div>
             </motion.div>
@@ -570,9 +579,17 @@ function PricingPageContent() {
                 <Button
                   className="w-full h-12 rounded-xl bg-zinc-900 border border-zinc-800 text-white hover:bg-zinc-800 hover:border-cyan-500 hover:text-cyan-400 font-bold transition-all duration-300 hover:shadow-[0_0_20px_rgba(6,182,212,0.1)] disabled:opacity-50 disabled:cursor-not-allowed"
                   onClick={() => handleGetStarted("premium")}
-                  disabled={isLoading || !isRazorpayLoaded || user?.subscriptionPlan === 'premium'}
+                  disabled={
+                    isLoading ||
+                    !isRazorpayLoaded ||
+                    user?.subscriptionPlan === "premium"
+                  }
                 >
-                  {isLoading ? "Processing..." : user?.subscriptionPlan === 'premium' ? "Current Plan" : "Get Premium"}
+                  {isLoading
+                    ? "Processing..."
+                    : user?.subscriptionPlan === "premium"
+                      ? "Current Plan"
+                      : "Get Premium"}
                 </Button>
               </div>
             </motion.div>
@@ -623,7 +640,7 @@ function PricingPageContent() {
                           className={cn(
                             "w-6 h-6 transition-all duration-300",
                             i < teamSize &&
-                            "drop-shadow-[0_0_6px_rgba(6,182,212,0.5)]"
+                              "drop-shadow-[0_0_6px_rgba(6,182,212,0.5)]"
                           )}
                         />
                       </motion.div>

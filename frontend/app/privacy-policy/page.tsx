@@ -22,16 +22,17 @@ export default function PrivacyPolicyPage() {
           </p>
 
           <p>
-            OS ATLAS is committed to ensuring that your privacy is safeguarded. If
-            we ask you to provide certain information by which you can be
+            OS ATLAS is committed to ensuring that your privacy is safeguarded.
+            If we ask you to provide certain information by which you can be
             identified while using our website or services, you can be assured
-            that it will be used strictly in accordance with this Privacy Policy.
+            that it will be used strictly in accordance with this Privacy
+            Policy.
           </p>
 
           <p>
             We may revise or update this Policy periodically. You are encouraged
-            to review this page from time to time to ensure that you are aware of
-            any changes.
+            to review this page from time to time to ensure that you are aware
+            of any changes.
           </p>
 
           <h2>Information We Collect</h2>
@@ -40,7 +41,8 @@ export default function PrivacyPolicyPage() {
             <li>Name</li>
             <li>Contact details including email address and phone number</li>
             <li>
-              Demographic information such as location, preferences, and interests
+              Demographic information such as location, preferences, and
+              interests
             </li>
             <li>Profile data for account creation</li>
             <li>
@@ -66,21 +68,21 @@ export default function PrivacyPolicyPage() {
               Sending updates, notifications, and service-related communications
             </li>
             <li>
-              Sending promotional emails about new features, events, resources, or
-              offers that may interest you
+              Sending promotional emails about new features, events, resources,
+              or offers that may interest you
             </li>
             <li>Conducting market research and user feedback surveys</li>
             <li>
-              Personalizing your experience and tailoring platform content to your
-              interests
+              Personalizing your experience and tailoring platform content to
+              your interests
             </li>
             <li>Ensuring platform security and preventing fraud</li>
           </ul>
 
           <p>
             We are committed to ensuring that your information remains secure.
-            Suitable physical, electronic, and managerial procedures are in place
-            to safeguard your data from unauthorized access or disclosure.
+            Suitable physical, electronic, and managerial procedures are in
+            place to safeguard your data from unauthorized access or disclosure.
           </p>
 
           <h2>Cookies and Tracking Technologies</h2>
@@ -97,7 +99,8 @@ export default function PrivacyPolicyPage() {
           <p>
             Cookies help us provide a better service by enabling us to monitor
             which pages users find useful. Cookies do not give us access to your
-            device or any information other than what you choose to share with us.
+            device or any information other than what you choose to share with
+            us.
           </p>
           <p>
             You may choose to accept or decline cookies. Most browsers
@@ -108,8 +111,8 @@ export default function PrivacyPolicyPage() {
 
           <h2>Controlling Your Personal Information</h2>
           <p>
-            You may choose to restrict the collection or use of your personal data
-            in the following ways:
+            You may choose to restrict the collection or use of your personal
+            data in the following ways:
           </p>
           <ul className="list-disc pl-6 space-y-2">
             <li>
@@ -124,10 +127,10 @@ export default function PrivacyPolicyPage() {
 
           <p>
             We will not sell, distribute, or lease your personal information to
-            third parties unless required by law or with your explicit permission.
-            We may use your information to inform you about third-party services
-            or opportunities only if you have opted in to receive such
-            communication.
+            third parties unless required by law or with your explicit
+            permission. We may use your information to inform you about
+            third-party services or opportunities only if you have opted in to
+            receive such communication.
           </p>
 
           <p>

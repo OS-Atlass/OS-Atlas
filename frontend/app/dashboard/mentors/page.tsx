@@ -46,13 +46,6 @@ import { FeatureLocked } from "@/components/shared/FeatureLocked"
 export default function MentorsPage() {
   const { user, loading: authLoading } = useAuth()
 
-  if (!authLoading && !hasFeatureAccess(user, "mentors")) {
-    return (
-      <div className="pt-20 px-6">
-        <FeatureLocked featureName="Mentors" requiredPlan="Premium" />
-      </div>
-    )
-  }
   const [mentors, setMentors] = useState<
     (MentorProfile & {
       availableSlots: number
@@ -68,10 +61,10 @@ export default function MentorsPage() {
   const [bookingProcessing, setBookingProcessing] = useState(false)
   const [selectedMentor, setSelectedMentor] = useState<
     | (MentorProfile & {
-      availableSlots: number
-      averageRating: number
-      ratingCount: number
-    })
+        availableSlots: number
+        averageRating: number
+        ratingCount: number
+      })
     | null
   >(null)
   const [profileDialogOpen, setProfileDialogOpen] = useState(false)
@@ -172,6 +165,14 @@ export default function MentorsPage() {
         <p className="mt-4 text-zinc-500 font-medium animate-pulse">
           Finding mentors...
         </p>
+      </div>
+    )
+  }
+
+  if (!authLoading && !hasFeatureAccess(user, "mentors")) {
+    return (
+      <div className="pt-20 px-6">
+        <FeatureLocked featureName="Mentors" requiredPlan="Premium" />
       </div>
     )
   }
@@ -331,7 +332,7 @@ export default function MentorsPage() {
                         </h4>
                         <div className="flex flex-wrap gap-2">
                           {details?.techStack &&
-                            details.techStack.length > 0 ? (
+                          details.techStack.length > 0 ? (
                             <>
                               {details.techStack.slice(0, 6).map((tech, i) => (
                                 <span
@@ -435,8 +436,8 @@ export default function MentorsPage() {
                   <AvatarFallback className="bg-zinc-800 text-zinc-400">
                     {typeof selectedSlot.mentorId === "object"
                       ? selectedSlot.mentorId.username
-                        ?.charAt(0)
-                        .toUpperCase() || "M"
+                          ?.charAt(0)
+                          .toUpperCase() || "M"
                       : "M"}
                   </AvatarFallback>
                 </Avatar>
@@ -585,17 +586,17 @@ export default function MentorsPage() {
                     )}
                     {selectedMentor?.mentorApplicationId
                       ?.weeklyAvailability && (
-                        <div className="px-3 py-1.5 bg-cyan-500/10 rounded-lg border border-cyan-500/30 text-xs flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-cyan-400" />
-                          <span className="text-cyan-300 font-semibold">
-                            {
-                              selectedMentor.mentorApplicationId
-                                .weeklyAvailability
-                            }{" "}
-                            / week
-                          </span>
-                        </div>
-                      )}
+                      <div className="px-3 py-1.5 bg-cyan-500/10 rounded-lg border border-cyan-500/30 text-xs flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-cyan-400" />
+                        <span className="text-cyan-300 font-semibold">
+                          {
+                            selectedMentor.mentorApplicationId
+                              .weeklyAvailability
+                          }{" "}
+                          / week
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -710,7 +711,7 @@ export default function MentorsPage() {
                 </div>
 
                 {selectedMentor &&
-                  slotsByMentor[selectedMentor._id]?.length > 0 ? (
+                slotsByMentor[selectedMentor._id]?.length > 0 ? (
                   <div className="space-y-2">
                     {slotsByMentor[selectedMentor._id]
                       .slice(0, 3)

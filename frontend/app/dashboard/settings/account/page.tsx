@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { getEffectivePlan, isTrialActive as checkTrialActive } from "@/lib/featureAccess"
+import { getEffectivePlan } from "@/lib/featureAccess"
 
 import { CreditCardManager } from "@/components/CreditCardManager"
 import { PasswordChangeForm } from "@/components/PasswordChangeForm"
@@ -269,7 +269,7 @@ export default function AccountSettingsPage() {
   }
 
   const getCurrentPlan = () => {
-    return getEffectivePlan(accountData);
+    return getEffectivePlan(accountData)
   }
 
   if (loading) {
@@ -706,12 +706,16 @@ export default function AccountSettingsPage() {
                     {calculateTrialDaysRemaining()} days left
                   </Badge>
                 ) : (
-                  accountData.subscriptionStatus === "active" && accountData.subscriptionExpiry && (
+                  accountData.subscriptionStatus === "active" &&
+                  accountData.subscriptionExpiry && (
                     <Badge
                       variant="outline"
                       className="text-[10px] h-5 border-cyan-500/20 text-cyan-400 bg-cyan-500/10"
                     >
-                      Expires {new Date(accountData.subscriptionExpiry).toLocaleDateString()}
+                      Expires{" "}
+                      {new Date(
+                        accountData.subscriptionExpiry
+                      ).toLocaleDateString()}
                     </Badge>
                   )
                 )}
@@ -722,12 +726,16 @@ export default function AccountSettingsPage() {
                   {new Date(accountData.trialEndDate!).toLocaleDateString()}
                 </p>
               )}
-              {accountData.subscriptionStatus === "active" && accountData.subscriptionExpiry && !isTrialActive() && (
-                <p className="text-xs text-zinc-500 mt-1">
-                  Renews on{" "}
-                  {new Date(accountData.subscriptionExpiry).toLocaleDateString()}
-                </p>
-              )}
+              {accountData.subscriptionStatus === "active" &&
+                accountData.subscriptionExpiry &&
+                !isTrialActive() && (
+                  <p className="text-xs text-zinc-500 mt-1">
+                    Renews on{" "}
+                    {new Date(
+                      accountData.subscriptionExpiry
+                    ).toLocaleDateString()}
+                  </p>
+                )}
             </div>
           </div>
 

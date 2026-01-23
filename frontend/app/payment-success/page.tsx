@@ -7,7 +7,13 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { CheckCircle2, Loader2, AlertCircle } from "lucide-react"
 import { Navbar } from "@/components/landing_page/Navbar"
 import { Footer } from "@/components/landing_page/Footer"
@@ -22,7 +28,13 @@ interface PendingPaymentPlan {
 function PaymentSuccessPageContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { isAuthenticated, token, authStatus, loading: authLoading, waitForAuth } = useAuth()
+  const {
+    isAuthenticated,
+    token,
+    authStatus,
+    loading: authLoading,
+    waitForAuth,
+  } = useAuth()
   const [paymentId, setPaymentId] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isVerified, setIsVerified] = useState(false)
@@ -50,11 +62,15 @@ function PaymentSuccessPageContent() {
         setPlanInfo(plan)
       } catch (error) {
         console.error("Error parsing plan info:", error)
-        toast.error("Invalid payment information. Please try again from the pricing page.")
+        toast.error(
+          "Invalid payment information. Please try again from the pricing page."
+        )
         router.push("/pricing")
       }
     } else {
-      toast.error("No payment information found. Please try again from the pricing page.")
+      toast.error(
+        "No payment information found. Please try again from the pricing page."
+      )
       router.push("/pricing")
     }
   }, [authLoading, authStatus, isAuthenticated, router])
@@ -73,7 +89,10 @@ function PaymentSuccessPageContent() {
     }
 
     // If auth is still settling, wait a moment (prevents false "logged out" right after redirect).
-    if (!isAuthenticated && (authStatus === "cached" || authStatus === "loading")) {
+    if (
+      !isAuthenticated &&
+      (authStatus === "cached" || authStatus === "loading")
+    ) {
       try {
         const ok = await waitForAuth?.(6000)
         if (!ok) {
@@ -88,7 +107,9 @@ function PaymentSuccessPageContent() {
     }
 
     if (!token) {
-      toast.error("Your session is not ready yet. Please try again in a moment.")
+      toast.error(
+        "Your session is not ready yet. Please try again in a moment."
+      )
       return
     }
 
@@ -109,7 +130,8 @@ function PaymentSuccessPageContent() {
           planKey: planInfo.planKey,
           utr: paymentId.trim(),
           amount: planInfo.amount,
-          razorpayPaymentId: searchParams.get("razorpay_payment_id") || undefined,
+          razorpayPaymentId:
+            searchParams.get("razorpay_payment_id") || undefined,
         }),
       })
 
@@ -130,7 +152,8 @@ function PaymentSuccessPageContent() {
         "Payment request submitted successfully! Admin will review and approve within 24 hours."
       )
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Something went wrong"
+      const message =
+        error instanceof Error ? error.message : "Something went wrong"
       toast.error(message)
     } finally {
       setIsSubmitting(false)
@@ -166,7 +189,9 @@ function PaymentSuccessPageContent() {
                     <AlertCircle className="w-8 h-8 text-cyan-500" />
                   )}
                   <CardTitle className="text-2xl text-white">
-                    {isVerified ? "Payment Request Submitted" : "Verify Your Payment"}
+                    {isVerified
+                      ? "Payment Request Submitted"
+                      : "Verify Your Payment"}
                   </CardTitle>
                 </div>
                 <CardDescription className="text-zinc-400">
@@ -192,28 +217,37 @@ function PaymentSuccessPageContent() {
                     <div className="space-y-4">
                       <div>
                         <Label className="text-zinc-400">Plan</Label>
-                        <p className="text-white font-semibold">{planInfo.planName}</p>
+                        <p className="text-white font-semibold">
+                          {planInfo.planName}
+                        </p>
                       </div>
                       <div>
                         <Label className="text-zinc-400">Billing Period</Label>
                         <p className="text-white font-semibold capitalize">
-                          {planInfo.billingPeriod.replace(/([A-Z])/g, " $1").trim()}
+                          {planInfo.billingPeriod
+                            .replace(/([A-Z])/g, " $1")
+                            .trim()}
                         </p>
                       </div>
                       <div>
                         <Label className="text-zinc-400">Amount Paid</Label>
-                        <p className="text-white font-semibold">₹{planInfo.amount}</p>
+                        <p className="text-white font-semibold">
+                          ₹{planInfo.amount}
+                        </p>
                       </div>
                       <div>
                         <Label className="text-zinc-400">Payment ID</Label>
-                        <p className="text-white font-semibold font-mono">{paymentId}</p>
+                        <p className="text-white font-semibold font-mono">
+                          {paymentId}
+                        </p>
                       </div>
                     </div>
 
                     <div className="pt-4 border-t border-zinc-800">
                       <p className="text-sm text-zinc-400 mb-4">
-                        You will receive an email notification once your account has been upgraded.
-                        Access will be granted within 24 hours after admin approval.
+                        You will receive an email notification once your account
+                        has been upgraded. Access will be granted within 24
+                        hours after admin approval.
                       </p>
                       <Button
                         onClick={() => router.push("/dashboard")}
@@ -230,17 +264,24 @@ function PaymentSuccessPageContent() {
                         <div className="grid grid-cols-2 gap-4 text-sm">
                           <div>
                             <Label className="text-zinc-400">Plan</Label>
-                            <p className="text-white font-semibold">{planInfo.planName}</p>
+                            <p className="text-white font-semibold">
+                              {planInfo.planName}
+                            </p>
                           </div>
                           <div>
                             <Label className="text-zinc-400">Amount</Label>
-                            <p className="text-white font-semibold">₹{planInfo.amount}</p>
+                            <p className="text-white font-semibold">
+                              ₹{planInfo.amount}
+                            </p>
                           </div>
                         </div>
                       </div>
 
                       <div>
-                        <Label htmlFor="paymentId" className="text-white mb-2 block">
+                        <Label
+                          htmlFor="paymentId"
+                          className="text-white mb-2 block"
+                        >
                           Payment ID <span className="text-red-500">*</span>
                         </Label>
                         <Input
@@ -254,7 +295,8 @@ function PaymentSuccessPageContent() {
                           disabled={isSubmitting}
                         />
                         <p className="text-xs text-zinc-500 mt-2">
-                          You can find your Payment ID in the payment confirmation email.
+                          You can find your Payment ID in the payment
+                          confirmation email.
                         </p>
                       </div>
                     </div>
@@ -275,8 +317,9 @@ function PaymentSuccessPageContent() {
                     </Button>
 
                     <p className="text-xs text-zinc-500 text-center">
-                      By submitting, you confirm that you have completed the payment. Admin will
-                      verify and approve your request within 24 hours.
+                      By submitting, you confirm that you have completed the
+                      payment. Admin will verify and approve your request within
+                      24 hours.
                     </p>
                   </form>
                 )}

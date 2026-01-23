@@ -2,7 +2,6 @@
 import { safeSetItem } from "@/lib/cacheManager"
 import { fetchWishlistData, loadWishlistCache } from "./wishlistPrefetch"
 
-
 const DASHBOARD_STATS_CACHE_KEY = "dashboard_stats_cache"
 const DASHBOARD_STATS_CACHE_DURATION = 5 * 60 * 1000 // 5 minutes
 
@@ -205,6 +204,7 @@ export const fetchDashboardStats = async (
       if (prsResponse.status === "fulfilled" && prsResponse.value.ok) {
         const prsData = await prsResponse.value.json()
         if (prsData.prs && Array.isArray(prsData.prs)) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           prsData.prs.forEach((pr: any) => {
             if (new Date(pr.updatedAt) >= thirtyDaysAgo) {
               // Extract org name from repository.fullName (owner/repo)
@@ -220,6 +220,7 @@ export const fetchDashboardStats = async (
       if (issuesResponse.status === "fulfilled" && issuesResponse.value.ok) {
         const issuesData = await issuesResponse.value.json()
         if (issuesData.issues && Array.isArray(issuesData.issues)) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           issuesData.issues.forEach((issue: any) => {
             if (new Date(issue.updatedAt) >= thirtyDaysAgo) {
               const fullName = issue.repository?.fullName || ""

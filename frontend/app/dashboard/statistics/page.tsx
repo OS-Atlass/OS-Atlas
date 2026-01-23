@@ -253,14 +253,6 @@ export default function StatisticsPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
 
-  if (!authLoading && !hasFeatureAccess(user, "statistics")) {
-    return (
-      <div className="pt-20 px-6">
-        <FeatureLocked featureName="Statistics" />
-      </div>
-    )
-  }
-
   // Get initial state from URL params
   const [selectedProgram, setSelectedProgram] = useState<string>(
     searchParams.get("program") || ""
@@ -558,6 +550,14 @@ export default function StatisticsPage() {
     },
     [selectedProgram, selectedYear, updateURLParams]
   )
+
+  if (!authLoading && !hasFeatureAccess(user, "statistics")) {
+    return (
+      <div className="pt-20 px-6">
+        <FeatureLocked featureName="Statistics" />
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-black relative selection:bg-cyan-500/30 overflow-x-hidden font-sans">

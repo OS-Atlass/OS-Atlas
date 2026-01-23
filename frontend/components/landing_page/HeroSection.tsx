@@ -119,7 +119,7 @@ export const HeroSection = () => {
               variants={itemVariants}
               className="flex flex-col sm:flex-row items-center justify-center gap-4 py-4"
             >
-              <Link href="/login">
+              <Link href="/dashboard">
                 <button className="group relative w-full sm:w-auto overflow-hidden rounded-[20px] bg-cyan-500 p-[1px] transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_-5px_rgba(6,182,212,0.6)] active:scale-95">
                   <span className="absolute inset-[1px] rounded-[19px] bg-black/95 transition-colors duration-300 group-hover:bg-black/80" />
                   <span className="relative flex items-center gap-2 px-8 py-4 text-white font-bold text-lg">

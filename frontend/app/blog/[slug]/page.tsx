@@ -341,7 +341,7 @@ export default function BlogPostDetail() {
                             url: window.location.href,
                           })
                           .then(() => toast.success("Shared successfully!"))
-                          .catch(() => { })
+                          .catch(() => {})
                       } else {
                         navigator.clipboard.writeText(window.location.href)
                         toast.success("Intel Link Copied!", {

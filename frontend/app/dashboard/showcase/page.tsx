@@ -12,7 +12,6 @@ import {
   X,
   Trash2,
   Sparkles,
-  ArrowRight,
 } from "lucide-react"
 import { CompassLoader } from "@/components/ui/compass-loader"
 import {
@@ -41,14 +40,6 @@ declare global {
 export default function ShowcasePage() {
   const { user, token, isAuthenticated, loading: authLoading } = useAuth()
   const router = useRouter()
-
-  if (!authLoading && !hasFeatureAccess(user, "showcase")) {
-    return (
-      <div className="pt-20 px-6">
-        <FeatureLocked featureName="Proposal Showcase" requiredPlan="Premium" />
-      </div>
-    )
-  }
 
   const [projects, setProjects] = useState<ShowcaseProject[]>([])
   const [loading, setLoading] = useState(true)
@@ -248,7 +239,7 @@ export default function ShowcasePage() {
         const response = await submitShowcaseProject(finalToken, projectData)
         alert(
           response.message ||
-          "Project submitted successfully! It will be reviewed by moderators."
+            "Project submitted successfully! It will be reviewed by moderators."
         )
       }
 
@@ -323,6 +314,14 @@ export default function ShowcasePage() {
     } catch (err) {
       alert(err instanceof Error ? err.message : "Failed to delete project")
     }
+  }
+
+  if (!authLoading && !hasFeatureAccess(user, "showcase")) {
+    return (
+      <div className="pt-20 px-6">
+        <FeatureLocked featureName="Proposal Showcase" requiredPlan="Premium" />
+      </div>
+    )
   }
 
   return (
@@ -678,17 +677,17 @@ export default function ShowcasePage() {
                 {/* Delete Button */}
                 {(project.status === "draft" ||
                   project.status === "changes_requested") && (
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        handleDelete(project._id)
-                      }}
-                      className="absolute top-4 right-4 z-20 p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg border border-red-500/20 transition-all"
-                      title="Delete project"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  )}
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleDelete(project._id)
+                    }}
+                    className="absolute top-4 right-4 z-20 p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg border border-red-500/20 transition-all"
+                    title="Delete project"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
 
                 <div className="relative z-10 flex-1 flex flex-col">
                   {/* Tags & Status */}
@@ -802,64 +801,64 @@ export default function ShowcasePage() {
                   {/* Action Buttons for Owners */}
                   {(project.status === "changes_requested" ||
                     project.status === "draft") && (
-                      <div
-                        className="mt-4 pt-4 border-t border-white/5 flex gap-2"
-                        onClick={(e) => e.stopPropagation()}
+                    <div
+                      className="mt-4 pt-4 border-t border-white/5 flex gap-2"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <button
+                        onClick={() => {
+                          setFormData({
+                            projectName: project.projectName,
+                            studentName: project.studentName,
+                            studentEmail: project.studentEmail || "",
+                            organization: project.organization as string,
+                            organizationName: project.organizationName,
+                            program: project.program,
+                            year: project.year,
+                            description: project.description,
+                            proposalUrl: project.proposalUrl || "",
+                            projectUrl: project.projectUrl || "",
+                            codeUrl: project.codeUrl || "",
+                            tags: project.tags?.join(", ") || "",
+                          })
+                          window.editingProjectId = project._id
+                          window.isEditOnly = true
+                          setShowForm(true)
+                        }}
+                        className="flex-1 py-2 text-xs font-bold text-white bg-zinc-800 hover:bg-zinc-700 rounded-lg transition-colors flex items-center justify-center gap-1"
                       >
-                        <button
-                          onClick={() => {
-                            setFormData({
-                              projectName: project.projectName,
-                              studentName: project.studentName,
-                              studentEmail: project.studentEmail || "",
-                              organization: project.organization as string,
-                              organizationName: project.organizationName,
-                              program: project.program,
-                              year: project.year,
-                              description: project.description,
-                              proposalUrl: project.proposalUrl || "",
-                              projectUrl: project.projectUrl || "",
-                              codeUrl: project.codeUrl || "",
-                              tags: project.tags?.join(", ") || "",
-                            })
-                            window.editingProjectId = project._id
-                            window.isEditOnly = true
-                            setShowForm(true)
-                          }}
-                          className="flex-1 py-2 text-xs font-bold text-white bg-zinc-800 hover:bg-zinc-700 rounded-lg transition-colors flex items-center justify-center gap-1"
-                        >
-                          <Edit className="w-3 h-3" />
-                          Edit
-                        </button>
-                        <button
-                          onClick={async () => {
-                            if (
-                              confirm(
-                                "Are you sure you want to submit this project for review?"
-                              )
-                            ) {
-                              try {
-                                const finalToken = token
-                                if (!finalToken) return
+                        <Edit className="w-3 h-3" />
+                        Edit
+                      </button>
+                      <button
+                        onClick={async () => {
+                          if (
+                            confirm(
+                              "Are you sure you want to submit this project for review?"
+                            )
+                          ) {
+                            try {
+                              const finalToken = token
+                              if (!finalToken) return
 
-                                await updateShowcaseProject(
-                                  finalToken,
-                                  project._id,
-                                  { status: "pending" as const }
-                                )
-                                alert("Project submitted for review!")
-                                loadProjects()
-                              } catch {
-                                alert("Failed to submit for review")
-                              }
+                              await updateShowcaseProject(
+                                finalToken,
+                                project._id,
+                                { status: "pending" as const }
+                              )
+                              alert("Project submitted for review!")
+                              loadProjects()
+                            } catch {
+                              alert("Failed to submit for review")
                             }
-                          }}
-                          className="flex-1 py-2 text-xs font-bold text-black bg-white hover:bg-zinc-200 rounded-lg transition-colors"
-                        >
-                          Submit
-                        </button>
-                      </div>
-                    )}
+                          }
+                        }}
+                        className="flex-1 py-2 text-xs font-bold text-black bg-white hover:bg-zinc-200 rounded-lg transition-colors"
+                      >
+                        Submit
+                      </button>
+                    </div>
+                  )}
                 </div>
               </motion.div>
             ))}

@@ -13,10 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Eye, EyeOff, AlertCircle, Shield } from "lucide-react"
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "https://os-atlas-backend-689708011722.us-central1.run.app"
+import { API_BASE_URL } from "@/lib/api"
 
 export default function AdminLoginPage() {
   const router = useRouter()

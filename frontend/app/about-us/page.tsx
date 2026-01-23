@@ -15,9 +15,9 @@ export default function AboutUsPage() {
       <div className="bg-card/50 backdrop-blur-sm border rounded-2xl p-8 md:p-12 shadow-sm transition-all hover:shadow-md mb-8">
         <div className="prose prose-zinc dark:prose-invert max-w-none prose-headings:font-bold prose-h2:text-2xl prose-h2:mt-12 prose-h2:mb-6 prose-p:leading-relaxed prose-li:marker:text-primary">
           <p className="lead text-xl text-muted-foreground font-medium mb-8">
-            OS Atlas is a comprehensive platform built to simplify and improve the
-            experience of contributing to open-source software. Our goal is to
-            make it easier for individuals—whether beginners or experienced
+            OS Atlas is a comprehensive platform built to simplify and improve
+            the experience of contributing to open-source software. Our goal is
+            to make it easier for individuals—whether beginners or experienced
             developers—to explore, understand, and participate in the global
             open-source ecosystem with confidence.
           </p>
@@ -25,9 +25,9 @@ export default function AboutUsPage() {
           <p>
             We understand that entering the world of open-source can feel
             overwhelming. Information is scattered, contribution steps are
-            unclear, and project structures can be complex. OS Atlas solves these
-            challenges by providing a single, organized, and accessible space to
-            learn, discover, and contribute effectively.
+            unclear, and project structures can be complex. OS Atlas solves
+            these challenges by providing a single, organized, and accessible
+            space to learn, discover, and contribute effectively.
           </p>
 
           <h2>Our Mission</h2>
@@ -74,8 +74,8 @@ export default function AboutUsPage() {
                 Contributor Guidance
               </h3>
               <p className="text-muted-foreground text-sm">
-                Step-by-step instructions to help you understand workflows and get
-                started easily.
+                Step-by-step instructions to help you understand workflows and
+                get started easily.
               </p>
             </div>
             <div className="p-6 rounded-xl bg-gradient-to-br from-muted/50 to-muted/10 border border-border/50 hover:border-primary/50 transition-colors">

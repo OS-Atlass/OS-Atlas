@@ -23,7 +23,7 @@ export function CTASection() {
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Button
-            onClick={() => router.push("/login")}
+            onClick={() => router.push("/dashboard")}
             className="rounded-full bg-white text-black hover:bg-zinc-200 px-8 py-6 text-base font-semibold transition-all hover:scale-105"
           >
             Start Tracking
