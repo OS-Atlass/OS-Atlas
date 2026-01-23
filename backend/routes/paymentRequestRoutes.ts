@@ -36,7 +36,7 @@ router.post("/", authMiddleware, async (req: Request, res: Response) => {
       return res.status(400).json({ message: "Invalid plan type" });
     }
 
-    if (!["monthly", "quarterly", "halfYearly", "7days"].includes(period)) {
+    if (!["monthly", "quarterly", "halfYearly", "7days", "14days"].includes(period)) {
       return res.status(400).json({ message: "Invalid billing period" });
     }
 
@@ -59,7 +59,7 @@ router.post("/", authMiddleware, async (req: Request, res: Response) => {
       userId,
       planKey,
       planName: planType.charAt(0).toUpperCase() + planType.slice(1),
-      billingPeriod: period as "monthly" | "quarterly" | "halfYearly" | "7days",
+      billingPeriod: period as "monthly" | "quarterly" | "halfYearly" | "7days" | "14days",
       amount: parseFloat(amount),
       utr: utr.trim(),
       razorpayPaymentId: razorpayPaymentId || undefined,
@@ -261,6 +261,9 @@ router.put("/:id/approve", adminMiddleware, async (req: Request, res: Response) 
         break;
       case "7days":
         expiryDate.setDate(expiryDate.getDate() + 7);
+        break;
+      case "14days":
+        expiryDate.setDate(expiryDate.getDate() + 14);
         break;
     }
 

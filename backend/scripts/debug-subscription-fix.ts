@@ -18,9 +18,8 @@ async function debugSubscription() {
     console.log("Connected.");
 
     // Import models
-    // Point to .ts files directly for ts-node execution
-    const User = (await import("../models/User.ts")).default;
-    const PaymentRequest = (await import("../models/PaymentRequest.ts")).default;
+    const User = (await import("../models/User.js")).default;
+    const PaymentRequest = (await import("../models/PaymentRequest.js")).default;
 
     // 1. Create a dummy user
     const testEmail = `debug-${Date.now()}@example.com`;

@@ -4,7 +4,7 @@ export interface IPaymentRequest extends Document {
   userId: mongoose.Types.ObjectId;
   planKey: string; // e.g., "pro_monthly", "premium_quarterly"
   planName: string; // e.g., "Pro", "Premium"
-  billingPeriod: "monthly" | "quarterly" | "halfYearly";
+  billingPeriod: "monthly" | "quarterly" | "halfYearly" | "7days" | "14days";
   amount: number;
   utr: string; // Unique Transaction Reference
   status: "pending" | "approved" | "rejected";
@@ -35,7 +35,7 @@ const paymentRequestSchema = new Schema<IPaymentRequest>(
     },
     billingPeriod: {
       type: String,
-      enum: ["monthly", "quarterly", "halfYearly"],
+      enum: ["monthly", "quarterly", "halfYearly", "7days", "14days"],
       required: true,
     },
     amount: {

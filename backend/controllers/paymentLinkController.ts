@@ -30,7 +30,7 @@ export const createPaymentLink = async (req: Request, res: Response) => {
     const billingPeriodDisplay = billingPeriod
       .replace(/([A-Z])/g, " $1")
       .trim()
-      .replace(/^./, (str) => str.toUpperCase());
+      .replace(/^./, (str: string) => str.toUpperCase());
 
     // Get user email from database
     const user = await User.findById(userId).select("email");
@@ -43,8 +43,8 @@ export const createPaymentLink = async (req: Request, res: Response) => {
       description: `${planName} Plan (${billingPeriodDisplay})`,
       customer: userEmail
         ? {
-            email: userEmail,
-          }
+          email: userEmail,
+        }
         : undefined,
       notify: {
         email: true,
