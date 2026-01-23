@@ -24,6 +24,9 @@ export type Feature =
 export interface User {
   trialEndDate?: string | Date
   trialUsed?: boolean
+  subscriptionPlan?: SubscriptionPlan
+  subscriptionStatus?: "active" | "pending" | "cancelled" | "expired"
+  subscriptionExpiry?: string | Date
 }
 
 /**
@@ -37,17 +40,36 @@ export function isTrialActive(user: User | null): boolean {
 }
 
 /**
- * Get the effective subscription plan, considering trial status
+ * Get the effective subscription plan, considering trial status and active subscription
  */
 export function getEffectivePlan(user: User | null): SubscriptionPlan {
   if (!user) return "free"
+
+  // Check for active paid subscription
+  if (
+    user.subscriptionStatus === "active" &&
+    user.subscriptionPlan &&
+    user.subscriptionPlan !== "free"
+  ) {
+    // Check if expired
+    if (user.subscriptionExpiry) {
+      const now = new Date()
+      const expiry = new Date(user.subscriptionExpiry)
+      if (expiry > now) {
+        return user.subscriptionPlan
+      }
+    } else {
+      // If no expiry set but active, assume active (lifetime or manual management)
+      return user.subscriptionPlan
+    }
+  }
 
   // If trial is active, user has Pro access
   if (isTrialActive(user)) {
     return "pro"
   }
 
-  // Default to free for all users without active trial
+  // Default to free for all users without active trial or subscription
   return "free"
 }
 

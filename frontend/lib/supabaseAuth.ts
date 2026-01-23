@@ -194,6 +194,9 @@ export interface User {
   trialEndDate?: string | Date
   trialUsed?: boolean
   firstLogin?: boolean
+  subscriptionPlan?: "free" | "pro" | "premium"
+  subscriptionStatus?: "active" | "pending" | "cancelled" | "expired"
+  subscriptionExpiry?: string | Date
 }
 
 export interface AuthResponse {
@@ -834,8 +837,8 @@ export async function forgotPassword(email: string): Promise<{
       const errorData = await response.json().catch(() => ({}))
       throw new Error(
         errorData.error ||
-          errorData.message ||
-          "Failed to send password reset OTP"
+        errorData.message ||
+        "Failed to send password reset OTP"
       )
     }
 
