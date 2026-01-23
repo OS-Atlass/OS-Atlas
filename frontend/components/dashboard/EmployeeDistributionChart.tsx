@@ -21,9 +21,9 @@ export function EmployeeDistributionChart({
         }
       })
     : [
-        { name: "Github", value: 0, color: "#b026ff" },
-        { name: "Google", value: 0, color: "#26efff" },
-        { name: "Email", value: 0, color: "#ff26b9" },
+        { name: "Free", value: 0, color: "#b026ff" },
+        { name: "Pro", value: 0, color: "#26efff" },
+        { name: "Premium", value: 0, color: "#ff26b9" },
       ]
 
   const total = chartData.reduce((acc, item) => acc + item.value, 0)
@@ -31,7 +31,9 @@ export function EmployeeDistributionChart({
   return (
     <div className="rounded-3xl bg-[#1A1528]/60 backdrop-blur-xl border border-white/5 p-6">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-lg font-semibold text-white">Users by Provider</h3>
+        <h3 className="text-lg font-semibold text-white">
+          Users by Subscription
+        </h3>
         <button className="text-white/40 hover:text-white transition-colors">
           <span className="sr-only">Options</span>
           •••

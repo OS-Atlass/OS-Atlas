@@ -837,8 +837,8 @@ export async function forgotPassword(email: string): Promise<{
       const errorData = await response.json().catch(() => ({}))
       throw new Error(
         errorData.error ||
-        errorData.message ||
-        "Failed to send password reset OTP"
+          errorData.message ||
+          "Failed to send password reset OTP"
       )
     }
 
