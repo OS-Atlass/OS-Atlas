@@ -34,7 +34,14 @@ export interface IUser extends Document {
   trialStartDate?: Date;
   trialEndDate?: Date;
   subscriptionPlan?: "free" | "pro" | "premium";
-  subscriptionStatus?: "active" | "pending" | "cancelled" | "expired" | "halted" | "authenticated";
+  subscriptionStatus?:
+    | "active"
+    | "pending"
+    | "cancelled"
+    | "expired"
+    | "halted"
+    | "authenticated"
+    | "inactive";
   subscriptionExpiry?: Date;
   razorpayCustomerId?: string;
   createdAt: Date;
@@ -158,7 +165,7 @@ const userSchema = new Schema<IUser>(
     },
     subscriptionStatus: {
       type: String,
-      enum: ["active", "pending", "cancelled", "expired", "halted", "authenticated"],
+      enum: ["active", "pending", "cancelled", "expired", "halted", "authenticated", "inactive"],
       default: "active",
     },
     subscriptionExpiry: {

@@ -35,4 +35,30 @@ router.post("/", async (req, res) => {
   }
 });
 
+// @route   GET /api/leads/check/:email
+// @desc    Check if email exists in leads collection
+// @access  Public (or Protected if you want to require auth)
+router.get("/check/:email", async (req, res) => {
+  try {
+    const { email } = req.params;
+
+    if (!email) {
+      return res.status(400).json({ message: "Email is required" });
+    }
+
+    // Check if lead exists (case-insensitive)
+    const lead = await Lead.findOne({
+      email: { $regex: new RegExp(`^${email}$`, 'i') }
+    });
+
+    res.json({
+      isLead: !!lead,
+      email: email.toLowerCase()
+    });
+  } catch (error) {
+    console.error("Error checking lead status:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
 export default router;

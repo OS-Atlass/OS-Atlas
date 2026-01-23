@@ -2,6 +2,7 @@ import express, { Response } from "express";
 import mongoose from "mongoose";
 import { verifyToken, AuthRequest } from "../middleware/authMiddleware.js";
 import User from "../models/User.js";
+import Lead from "../models/Lead.js";
 import Activity from "../models/Activity.js";
 
 const router = express.Router();
@@ -459,10 +460,14 @@ router.post(
         });
       }
 
-      // Activate 7-day Pro trial
+      // Check if user email exists in leads collection for extended trial
+      const isLead = await Lead.findOne({ email: user.email.toLowerCase() });
+      const trialDays = isLead ? 14 : 7; // 14 days for leads, 7 days for others
+
+      // Activate Pro trial
       const trialStartDate = new Date();
       const trialEndDate = new Date();
-      trialEndDate.setDate(trialEndDate.getDate() + 7); // 7 days from now
+      trialEndDate.setDate(trialEndDate.getDate() + trialDays);
 
       user.trialUsed = true;
       user.trialStartDate = trialStartDate;
@@ -472,9 +477,10 @@ router.post(
       await user.save();
 
       res.json({
-        message: "7-day Pro trial activated successfully",
+        message: `${trialDays}-day Pro trial activated successfully`,
         trialStartDate,
         trialEndDate,
+        isExtendedTrial: !!isLead,
       });
     } catch (error: any) {
       console.error("Error activating trial:", error);
@@ -523,7 +529,7 @@ router.post(
       res.json({
         message: "Trial activated successfully via payment",
         subscriptionPlan: user.subscriptionPlan,
-        subscriptionExpiry: user.subscriptionExpiry
+        subscriptionExpiry: user.subscriptionExpiry,
       });
     } catch (error: any) {
       console.error("Error activating paid trial:", error);

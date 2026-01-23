@@ -1,12 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import { Sparkles, Zap, Check, X, ShieldCheck } from "lucide-react"
+import { Sparkles, Check, X, ShieldCheck } from "lucide-react"
 import { toast } from "sonner"
-import { PaymentWarningPopup } from "./PaymentWarningPopup"
 
 interface TrialPopupProps {
   open: boolean
@@ -14,8 +13,45 @@ interface TrialPopupProps {
 }
 
 export function TrialPopup({ open, onClose }: TrialPopupProps) {
-  const { token } = useAuth()
+  const { token, user } = useAuth()
   const [activating, setActivating] = useState(false)
+  const [trialDays, setTrialDays] = useState(7) // Default to 7 days
+
+  // Check if user is a lead on mount
+  useEffect(() => {
+    const checkIfLead = async () => {
+      if (!user?.email || !token) {
+        return
+      }
+
+      try {
+        const API_BASE_URL =
+          process.env.NEXT_PUBLIC_API_BASE_URL ||
+          "https://os-atlas-backend-689708011722.us-central1.run.app"
+
+        const response = await fetch(
+          `${API_BASE_URL}/api/leads/check/${encodeURIComponent(user.email)}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        )
+
+        if (response.ok) {
+          const data = await response.json()
+          setTrialDays(data.isLead ? 14 : 7)
+        }
+      } catch (error) {
+        console.error("Error checking lead status:", error)
+        // Default to 7 days on error
+      }
+    }
+
+    if (open) {
+      checkIfLead()
+    }
+  }, [open, user?.email, token])
 
   const handleStartTrialPayment = async () => {
     if (!token) {
@@ -25,8 +61,8 @@ export function TrialPopup({ open, onClose }: TrialPopupProps) {
 
     setActivating(true)
     try {
-      const planKey = "trial_7days"
-      const displayName = "7-Day Pro Trial"
+      const planKey = `trial_${trialDays}days`
+      const displayName = `${trialDays}-Day Pro Trial`
       const amount = 1 // 1 Rupee
 
       // Call backend API to create payment link
@@ -44,7 +80,7 @@ export function TrialPopup({ open, onClose }: TrialPopupProps) {
           planKey,
           amount,
           planName: displayName,
-          billingPeriod: "7days",
+          billingPeriod: `${trialDays}days`,
           callbackUrl: window.location.origin + "/iygafbiugaff",
         }),
       })
@@ -56,12 +92,15 @@ export function TrialPopup({ open, onClose }: TrialPopupProps) {
       }
 
       // Store plan info in localStorage so payment-success page can access it
-      localStorage.setItem("pending_payment_plan", JSON.stringify({
-        planKey,
-        planName: displayName,
-        billingPeriod: "7days",
-        amount,
-      }))
+      localStorage.setItem(
+        "pending_payment_plan",
+        JSON.stringify({
+          planKey,
+          planName: displayName,
+          billingPeriod: `${trialDays}days`,
+          amount,
+        })
+      )
 
       // Redirect to Razorpay payment link
       if (data.shortUrl) {
@@ -69,10 +108,13 @@ export function TrialPopup({ open, onClose }: TrialPopupProps) {
       } else {
         toast.error("Payment link created but no URL found.")
       }
-
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error starting trial payment:", error)
-      toast.error(error.message || "Failed to initiate payment. Please try again.")
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Failed to initiate payment. Please try again."
+      toast.error(message)
       setActivating(false)
     }
     // Note: We don't setActivating(false) on success because we are redirecting
@@ -97,7 +139,6 @@ export function TrialPopup({ open, onClose }: TrialPopupProps) {
 
         {/* Modal Card */}
         <div className="relative w-full max-w-md bg-zinc-950 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden z-[501] animate-in fade-in zoom-in-95 duration-200">
-
           {/* Close Button */}
           <button
             onClick={onClose}
@@ -122,7 +163,12 @@ export function TrialPopup({ open, onClose }: TrialPopupProps) {
               Unlock the Full Experience
             </h2>
             <p className="text-zinc-400 text-sm mb-8 max-w-sm mx-auto">
-              Get 7 days of unrestricted access to professional features.
+              Get {trialDays} days of unrestricted access to professional features.
+              {trialDays === 14 && (
+                <span className="block mt-1 text-cyan-400 font-semibold">
+                  🎉 Extended trial for early supporters!
+                </span>
+              )}
             </p>
 
             <div className="space-y-4 mb-8 text-left max-w-[300px] mx-auto">
@@ -130,21 +176,26 @@ export function TrialPopup({ open, onClose }: TrialPopupProps) {
                 <div className="flex-shrink-0 w-6 h-6 rounded-full bg-cyan-500/10 flex items-center justify-center">
                   <Check className="w-3.5 h-3.5 text-cyan-400" />
                 </div>
-                <span className="text-sm font-medium text-zinc-300">Advanced Analytics & Metrics</span>
+                <span className="text-sm font-medium text-zinc-300">
+                  Advanced Analytics & Metrics
+                </span>
               </div>
               <div className="flex items-center gap-3">
                 <div className="flex-shrink-0 w-6 h-6 rounded-full bg-cyan-500/10 flex items-center justify-center">
                   <Check className="w-3.5 h-3.5 text-cyan-400" />
                 </div>
-                <span className="text-sm font-medium text-zinc-300">Track & Compare Organizations</span>
+                <span className="text-sm font-medium text-zinc-300">
+                  Track & Compare Organizations
+                </span>
               </div>
               <div className="flex items-center gap-3">
                 <div className="flex-shrink-0 w-6 h-6 rounded-full bg-cyan-500/10 flex items-center justify-center">
                   <Check className="w-3.5 h-3.5 text-cyan-400" />
                 </div>
-                <span className="text-sm font-medium text-zinc-300">Priority Access to Features</span>
+                <span className="text-sm font-medium text-zinc-300">
+                  Priority Access to Features
+                </span>
               </div>
-
             </div>
 
             <Button
@@ -158,7 +209,7 @@ export function TrialPopup({ open, onClose }: TrialPopupProps) {
                   Processing...
                 </>
               ) : (
-                "Get 7 Days Trial for ₹1"
+                `Get ${trialDays} Days Trial for ₹1`
               )}
             </Button>
 
