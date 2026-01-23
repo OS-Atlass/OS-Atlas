@@ -2,13 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import {
-  fetchAdminStats,
-  fetchAdminSuggestions,
-  fetchAdminShowcaseProjects,
-  fetchMentorApplications,
-  AuthError,
-} from "@/lib/api"
+import { fetchAdminStats, AuthError } from "@/lib/api"
 import { useAdminInactivity } from "@/hooks/useAdminInactivity"
 import { Button } from "@/components/ui/button"
 import { StatsCard } from "@/components/dashboard/StatsCard"
@@ -38,6 +32,13 @@ interface AdminStats {
     totalSessions?: number
     recentSessions?: number
     totalOrganizations?: number
+    totalMentors?: number
+    recentMentors?: number
+  }
+  users?: {
+    total?: number
+    byProvider?: Record<string, number>
+    bySubscription?: Record<string, number>
   }
   charts?: {
     userGrowth?: Array<{ date: string; users: number; activeTime: number }>
@@ -48,9 +49,7 @@ interface AdminStats {
     completed?: number
     cancelled?: number
   }
-  users?: {
-    byProvider?: Record<string, number>
-  }
+
   recentActivity?: Activity[]
 }
 
@@ -59,11 +58,6 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState<AdminStats | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [pendingCount, setPendingCount] = useState(0)
-  const [pendingShowcaseCount, setPendingShowcaseCount] = useState(0)
-  const [pendingMentorCount, setPendingMentorCount] = useState(0)
-  const [pendingBugReportCount, setPendingBugReportCount] = useState(0)
-  const [pendingPaymentRequestCount, setPendingPaymentRequestCount] = useState(0)
 
   // Monitor inactivity - logout after 10 seconds of no activity
   useAdminInactivity()
@@ -82,63 +76,8 @@ export default function AdminDashboard() {
     const loadStats = async () => {
       try {
         setLoading(true)
-        const [
-          statsData,
-          suggestionsData,
-          showcaseData,
-          mentorApplicationsData,
-          bugReportsData,
-          paymentRequestsData,
-        ] = await Promise.all([
-          fetchAdminStats(adminToken),
-          fetchAdminSuggestions(adminToken, "pending"),
-          fetchAdminShowcaseProjects(adminToken).catch((error) => {
-            console.error("Error fetching admin showcase projects:", error)
-            return { projects: [] }
-          }),
-          fetchMentorApplications(adminToken, "PENDING").catch((error) => {
-            console.error("Error fetching mentor applications:", error)
-            return { applications: [] }
-          }),
-          fetch(
-            `https://os-atlas-backend-689708011722.us-central1.run.app/api/bug-reports/admin?status=pending`,
-            {
-              headers: { Authorization: `Bearer ${adminToken}` },
-              credentials: "include",
-            }
-          )
-            .then((res) => res.json())
-            .catch((error) => {
-              console.error("Error fetching bug reports:", error)
-              return { success: false, data: { bugReports: [] } }
-            }),
-          fetch(
-            `https://os-atlas-backend-689708011722.us-central1.run.app/api/payment-requests/admin?status=pending`,
-            {
-              headers: { Authorization: `Bearer ${adminToken}` },
-              credentials: "include",
-            }
-          )
-            .then((res) => res.json())
-            .catch((error) => {
-              console.error("Error fetching payment requests:", error)
-              return { success: false, requests: [] }
-            }),
-        ])
+        const statsData = await fetchAdminStats(adminToken)
         setStats(statsData)
-        setPendingCount(suggestionsData.suggestions.length)
-        // Count only pending projects (new submissions + updated submissions)
-        const pendingProjects = showcaseData.projects.filter(
-          (p) => p.status === "pending"
-        )
-        setPendingShowcaseCount(pendingProjects.length)
-        setPendingMentorCount(mentorApplicationsData.applications.length)
-        setPendingBugReportCount(
-          bugReportsData.success ? bugReportsData.data.bugReports.length : 0
-        )
-        setPendingPaymentRequestCount(
-          paymentRequestsData.success ? paymentRequestsData.requests?.length || 0 : 0
-        )
       } catch (err: unknown) {
         console.error("Error loading admin stats:", err)
         const errorMessage =
@@ -188,13 +127,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="flex min-h-screen bg-[#0A0416]">
-      <AdminSidebar
-        pendingCount={pendingCount}
-        pendingShowcaseCount={pendingShowcaseCount}
-        pendingMentorCount={pendingMentorCount}
-        pendingBugReportCount={pendingBugReportCount}
-        pendingPaymentRequestCount={pendingPaymentRequestCount}
-      />
+      <AdminSidebar />
 
       <div className="flex-1 overflow-auto ml-64">
         {loading ? (
@@ -285,8 +218,8 @@ export default function AdminDashboard() {
               />
               <StatsCard
                 title="Mentors"
-                value="0"
-                change={0}
+                value={stats?.overview?.totalMentors?.toLocaleString() || "0"}
+                change={stats?.overview?.recentMentors || 0}
                 data={mockTrendData}
                 color="#ffa726"
               />
@@ -348,7 +281,7 @@ export default function AdminDashboard() {
 
             {/* Bottom Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <EmployeeDistributionChart data={stats?.users?.byProvider} />
+              <EmployeeDistributionChart data={stats?.users?.bySubscription} />
               <div className="lg:col-span-2">
                 <RecentActivityTable data={stats?.recentActivity} />
               </div>

@@ -291,7 +291,7 @@ export async function fetchOrganizations(params: {
       if (errorMessage === "Failed to fetch") {
         throw new Error(
           "Network error: Unable to connect to backend server. Please check if the server is running at " +
-          API_BASE_URL
+            API_BASE_URL
         )
       }
       throw error instanceof Error ? error : new Error(String(error))
@@ -610,9 +610,9 @@ export async function createEmailAlert(
   token: string,
   alert: {
     alertType:
-    | "program_announcement"
-    | "new_mentorship"
-    | "application_reminder"
+      | "program_announcement"
+      | "new_mentorship"
+      | "application_reminder"
     program?: "GSoC" | "LFX" | "SoB" | "ESoC"
     technology?: string
     year?: number
@@ -804,8 +804,8 @@ export async function submitShowcaseProject(
 
     throw new Error(
       errorData.error ||
-      errorData.message ||
-      "Failed to submit showcase project"
+        errorData.message ||
+        "Failed to submit showcase project"
     )
   }
 
@@ -923,13 +923,13 @@ export interface CommunitySuggestion {
   organization: string
   organizationName: string
   suggestionType:
-  | "add_technology"
-  | "add_mentor_link"
-  | "add_community_chat"
-  | "update_description"
-  | "add_logo"
-  | "update_github_link"
-  | "add_other"
+    | "add_technology"
+    | "add_mentor_link"
+    | "add_community_chat"
+    | "update_description"
+    | "add_logo"
+    | "update_github_link"
+    | "add_other"
   field?: string
   currentValue?: string
   suggestedValue: string
@@ -964,13 +964,13 @@ export async function submitCommunitySuggestion(
     organization: string
     organizationName: string
     suggestionType:
-    | "add_technology"
-    | "add_mentor_link"
-    | "add_community_chat"
-    | "update_description"
-    | "add_logo"
-    | "update_github_link"
-    | "add_other"
+      | "add_technology"
+      | "add_mentor_link"
+      | "add_community_chat"
+      | "update_description"
+      | "add_logo"
+      | "update_github_link"
+      | "add_other"
     field?: string
     currentValue?: string
     suggestedValue: string
@@ -1470,7 +1470,10 @@ export interface AdminStats {
     totalWishlists: number
     totalEmailAlerts: number
     recentUsers: number
+
     recentSessions: number
+    totalMentors: number
+    recentMentors: number
   }
   sessions: {
     total: number
@@ -1481,6 +1484,7 @@ export interface AdminStats {
   users: {
     total: number
     byProvider: Record<string, number>
+    bySubscription: Record<string, number>
   }
 }
 
@@ -1907,8 +1911,8 @@ export const fetchUserActivities = async (
       }
       throw new Error(
         error.message ||
-        error.error ||
-        `Failed to fetch user activities (${response.status})`
+          error.error ||
+          `Failed to fetch user activities (${response.status})`
       )
     }
 
@@ -1971,11 +1975,11 @@ export interface Slot {
 export interface Session {
   _id: string
   mentorId:
-  | string
-  | { _id: string; username: string; email: string; avatar?: string }
+    | string
+    | { _id: string; username: string; email: string; avatar?: string }
   menteeId:
-  | string
-  | { _id: string; username: string; email: string; avatar?: string }
+    | string
+    | { _id: string; username: string; email: string; avatar?: string }
   slotId: string | { startTime: string; endTime: string }
   startTime: string
   endTime: string
@@ -2138,10 +2142,10 @@ export async function createSlot(
     const errorObj = new Error(
       error.error || error.message || "Failed to create slot"
     )
-      // Attach response data for better error handling
-      ; (errorObj as Error & { response?: { data: unknown } }).response = {
-        data: error,
-      }
+    // Attach response data for better error handling
+    ;(errorObj as Error & { response?: { data: unknown } }).response = {
+      data: error,
+    }
     throw errorObj
   }
 
@@ -2193,9 +2197,7 @@ export async function getAvailableSlots(
   return response.json()
 }
 
-export async function getMentors(
-  search?: string
-): Promise<{
+export async function getMentors(search?: string): Promise<{
   mentors: (MentorProfile & {
     availableSlots: number
     averageRating: number
@@ -2750,7 +2752,15 @@ export async function cancelAdminSubscription(
 }
 
 // Tickets
-export async function createTicket(token: string, data: { subject: string; category: string; message: string; priority?: string }) {
+export async function createTicket(
+  token: string,
+  data: {
+    subject: string
+    category: string
+    message: string
+    priority?: string
+  }
+) {
   const response = await fetch(`${API_BASE_URL}/api/tickets`, {
     method: "POST",
     headers: {
@@ -2761,7 +2771,9 @@ export async function createTicket(token: string, data: { subject: string; categ
   })
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: "Failed to create ticket" }))
+    const error = await response
+      .json()
+      .catch(() => ({ message: "Failed to create ticket" }))
     throw new Error(error.message || "Failed to create ticket")
   }
 
@@ -2776,7 +2788,9 @@ export async function getUserTickets(token: string) {
   })
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: "Failed to fetch tickets" }))
+    const error = await response
+      .json()
+      .catch(() => ({ message: "Failed to fetch tickets" }))
     throw new Error(error.message || "Failed to fetch tickets")
   }
 
@@ -2791,14 +2805,20 @@ export async function getTicket(token: string, id: string) {
   })
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: "Failed to fetch ticket" }))
+    const error = await response
+      .json()
+      .catch(() => ({ message: "Failed to fetch ticket" }))
     throw new Error(error.message || "Failed to fetch ticket")
   }
 
   return response.json()
 }
 
-export async function replyToTicket(token: string, id: string, message: string) {
+export async function replyToTicket(
+  token: string,
+  id: string,
+  message: string
+) {
   const response = await fetch(`${API_BASE_URL}/api/tickets/${id}/reply`, {
     method: "POST",
     headers: {
@@ -2809,7 +2829,9 @@ export async function replyToTicket(token: string, id: string, message: string) 
   })
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: "Failed to reply to ticket" }))
+    const error = await response
+      .json()
+      .catch(() => ({ message: "Failed to reply to ticket" }))
     throw new Error(error.message || "Failed to reply to ticket")
   }
 
@@ -2817,56 +2839,84 @@ export async function replyToTicket(token: string, id: string, message: string) 
 }
 
 // Admin Tickets
-export async function getAdminTickets(token: string, filters?: { status?: string; priority?: string; search?: string }) {
+export async function getAdminTickets(
+  token: string,
+  filters?: { status?: string; priority?: string; search?: string }
+) {
   const queryParams = new URLSearchParams()
-  if (filters?.status && filters.status !== "All") queryParams.append("status", filters.status)
-  if (filters?.priority && filters.priority !== "All") queryParams.append("priority", filters.priority)
+  if (filters?.status && filters.status !== "All")
+    queryParams.append("status", filters.status)
+  if (filters?.priority && filters.priority !== "All")
+    queryParams.append("priority", filters.priority)
   if (filters?.search) queryParams.append("search", filters.search)
 
-  const response = await fetch(`${API_BASE_URL}/api/admin/tickets?${queryParams.toString()}`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
+  const response = await fetch(
+    `${API_BASE_URL}/api/admin/tickets?${queryParams.toString()}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  )
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: "Failed to fetch tickets" }))
+    const error = await response
+      .json()
+      .catch(() => ({ message: "Failed to fetch tickets" }))
     throw new Error(error.message || "Failed to fetch tickets")
   }
 
   return response.json()
 }
 
-export async function updateAdminTicketStatus(token: string, id: string, updates: { status?: string; priority?: string }) {
-  const response = await fetch(`${API_BASE_URL}/api/admin/tickets/${id}/status`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(updates),
-  })
+export async function updateAdminTicketStatus(
+  token: string,
+  id: string,
+  updates: { status?: string; priority?: string }
+) {
+  const response = await fetch(
+    `${API_BASE_URL}/api/admin/tickets/${id}/status`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(updates),
+    }
+  )
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: "Failed to update ticket" }))
+    const error = await response
+      .json()
+      .catch(() => ({ message: "Failed to update ticket" }))
     throw new Error(error.message || "Failed to update ticket")
   }
 
   return response.json()
 }
 
-export async function adminReplyToTicket(token: string, id: string, message: string) {
-  const response = await fetch(`${API_BASE_URL}/api/admin/tickets/${id}/reply`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({ message }),
-  })
+export async function adminReplyToTicket(
+  token: string,
+  id: string,
+  message: string
+) {
+  const response = await fetch(
+    `${API_BASE_URL}/api/admin/tickets/${id}/reply`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ message }),
+    }
+  )
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: "Failed to reply to ticket" }))
+    const error = await response
+      .json()
+      .catch(() => ({ message: "Failed to reply to ticket" }))
     throw new Error(error.message || "Failed to reply to ticket")
   }
 

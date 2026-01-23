@@ -2,13 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter, useParams } from "next/navigation"
-import {
-  fetchAdminSessionById,
-  Session,
-  fetchAdminSuggestions,
-  fetchAdminShowcaseProjects,
-  fetchMentorApplications,
-} from "@/lib/api"
+import { fetchAdminSessionById, Session } from "@/lib/api"
 import { useAdminInactivity } from "@/hooks/useAdminInactivity"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -34,10 +28,6 @@ export default function AdminSessionDetailsPage() {
   const [adminToken, setAdminToken] = useState<string | null>(null)
 
   // Sidebar counts
-  const [pendingCount, setPendingCount] = useState(0)
-  const [pendingShowcaseCount, setPendingShowcaseCount] = useState(0)
-  const [pendingMentorCount, setPendingMentorCount] = useState(0)
-  const [pendingBugReportCount, setPendingBugReportCount] = useState(0)
 
   useAdminInactivity()
 
@@ -49,52 +39,6 @@ export default function AdminSessionDetailsPage() {
     }
     setAdminToken(token)
   }, [router])
-
-  // Fetch Sidebar Counts
-  useEffect(() => {
-    if (!adminToken) return
-    const loadSidebarCounts = async () => {
-      try {
-        const [
-          suggestionsData,
-          showcaseData,
-          mentorApplicationsData,
-          bugReportsData,
-        ] = await Promise.all([
-          fetchAdminSuggestions(adminToken, "pending").catch(() => ({
-            suggestions: [],
-          })),
-          fetchAdminShowcaseProjects(adminToken).catch(() => ({
-            projects: [],
-          })),
-          fetchMentorApplications(adminToken, "PENDING").catch(() => ({
-            applications: [],
-          })),
-          fetch(
-            `https://os-atlas-backend-689708011722.us-central1.run.app/api/bug-reports/admin?status=pending`,
-            {
-              headers: { Authorization: `Bearer ${adminToken}` },
-            }
-          )
-            .then((res) => res.json())
-            .catch(() => ({ success: false, data: { bugReports: [] } })),
-        ])
-
-        setPendingCount(suggestionsData.suggestions.length)
-        const pendingProjects = showcaseData.projects.filter(
-          (p: { status: string }) => p.status === "pending"
-        )
-        setPendingShowcaseCount(pendingProjects.length)
-        setPendingMentorCount(mentorApplicationsData.applications.length)
-        setPendingBugReportCount(
-          bugReportsData.success ? bugReportsData.data.bugReports.length : 0
-        )
-      } catch (err) {
-        console.error("Error loading sidebar counts:", err)
-      }
-    }
-    loadSidebarCounts()
-  }, [adminToken])
 
   useEffect(() => {
     if (!adminToken || !params.id) return
@@ -164,12 +108,7 @@ export default function AdminSessionDetailsPage() {
   if (loading) {
     return (
       <div className="flex min-h-screen bg-[#0A0416]">
-        <AdminSidebar
-          pendingCount={pendingCount}
-          pendingShowcaseCount={pendingShowcaseCount}
-          pendingMentorCount={pendingMentorCount}
-          pendingBugReportCount={pendingBugReportCount}
-        />
+        <AdminSidebar />
         <div className="flex-1 flex items-center justify-center ml-64">
           <CompassLoader size={48} className="mb-4" />
         </div>
@@ -180,12 +119,7 @@ export default function AdminSessionDetailsPage() {
   if (error || !session) {
     return (
       <div className="flex min-h-screen bg-[#0A0416]">
-        <AdminSidebar
-          pendingCount={pendingCount}
-          pendingShowcaseCount={pendingShowcaseCount}
-          pendingMentorCount={pendingMentorCount}
-          pendingBugReportCount={pendingBugReportCount}
-        />
+        <AdminSidebar />
         <div className="flex-1 overflow-auto ml-64 p-6 flex items-center justify-center">
           <Card className="max-w-md w-full backdrop-blur-3xl bg-white/5 border-white/10">
             <CardContent className="p-6 text-center">
@@ -213,12 +147,7 @@ export default function AdminSessionDetailsPage() {
 
   return (
     <div className="flex min-h-screen bg-[#0A0416]">
-      <AdminSidebar
-        pendingCount={pendingCount}
-        pendingShowcaseCount={pendingShowcaseCount}
-        pendingMentorCount={pendingMentorCount}
-        pendingBugReportCount={pendingBugReportCount}
-      />
+      <AdminSidebar />
       <div className="flex-1 overflow-auto ml-64">
         <div className="min-h-screen p-6 text-white text-sans">
           <div className="max-w-5xl mx-auto space-y-6">

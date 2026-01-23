@@ -42,6 +42,7 @@ router.get("/stats", async (req: Request, res: Response) => {
       activeSessions,
       completedSessions,
       cancelledSessions,
+      totalMentors,
     ] = await Promise.all([
       User.countDocuments(),
       Session ? Session.countDocuments() : Promise.resolve(0),
@@ -51,6 +52,7 @@ router.get("/stats", async (req: Request, res: Response) => {
       Session ? Session.countDocuments({ status: "Confirmed" }) : Promise.resolve(0),
       Session ? Session.countDocuments({ status: "Completed" }) : Promise.resolve(0),
       Session ? Session.countDocuments({ status: "Cancelled" }) : Promise.resolve(0),
+      User.countDocuments({ isMentor: true }),
     ]);
 
     // Get users by provider
@@ -63,6 +65,22 @@ router.get("/stats", async (req: Request, res: Response) => {
       },
     ]);
 
+    // Get users by subscription (Github only, not mentors)
+    const usersBySubscription = await User.aggregate([
+      {
+        $match: {
+          provider: "github",
+          isMentor: { $ne: true },
+        },
+      },
+      {
+        $group: {
+          _id: "$subscriptionPlan",
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+
     // Get recent users (last 7 days)
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
@@ -70,12 +88,18 @@ router.get("/stats", async (req: Request, res: Response) => {
       createdAt: { $gte: sevenDaysAgo },
     });
 
+    // Get recent mentors (last 7 days)
+    const recentMentors = await User.countDocuments({
+      isMentor: true,
+      createdAt: { $gte: sevenDaysAgo },
+    });
+
     // Get recent sessions (last 7 days)
     await loadSessionModel();
     const recentSessions = Session
       ? await Session.countDocuments({
-        createdAt: { $gte: sevenDaysAgo },
-      })
+          createdAt: { $gte: sevenDaysAgo },
+        })
       : 0;
 
     // Get chart data (last 30 days)
@@ -106,19 +130,19 @@ router.get("/stats", async (req: Request, res: Response) => {
     // Get session activity (last 30 days)
     const sessionActivity = Session
       ? await Session.aggregate([
-        {
-          $match: {
-            createdAt: { $gte: thirtyDaysAgo },
+          {
+            $match: {
+              createdAt: { $gte: thirtyDaysAgo },
+            },
           },
-        },
-        {
-          $group: {
-            _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
-            count: { $sum: 1 },
+          {
+            $group: {
+              _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
+              count: { $sum: 1 },
+            },
           },
-        },
-        { $sort: { _id: 1 } },
-      ])
+          { $sort: { _id: 1 } },
+        ])
       : [];
 
     // Merge data
@@ -221,6 +245,9 @@ router.get("/stats", async (req: Request, res: Response) => {
         totalEmailAlerts,
         recentUsers,
         recentSessions,
+
+        totalMentors,
+        recentMentors,
         avgActiveTime: formatDuration(avgActiveSeconds),
       },
       sessions: {
@@ -234,6 +261,13 @@ router.get("/stats", async (req: Request, res: Response) => {
         byProvider: usersByProvider.reduce(
           (acc, item) => {
             acc[item._id || "unknown"] = item.count;
+            return acc;
+          },
+          {} as Record<string, number>
+        ),
+        bySubscription: usersBySubscription.reduce(
+          (acc, item) => {
+            acc[item._id || "free"] = item.count;
             return acc;
           },
           {} as Record<string, number>
@@ -328,15 +362,15 @@ router.get("/users/:id", async (req: Request, res: Response) => {
     await loadSessionModel();
     const sessions = Session
       ? await Session.find({
-        $or: [
-          { mentorId: new mongoose.Types.ObjectId(id) },
-          { menteeId: new mongoose.Types.ObjectId(id) },
-        ],
-      })
-        .populate("mentorId", "username email")
-        .populate("menteeId", "username email")
-        .sort({ createdAt: -1 })
-        .limit(10)
+          $or: [
+            { mentorId: new mongoose.Types.ObjectId(id) },
+            { menteeId: new mongoose.Types.ObjectId(id) },
+          ],
+        })
+          .populate("mentorId", "username email")
+          .populate("menteeId", "username email")
+          .sort({ createdAt: -1 })
+          .limit(10)
       : [];
 
     // Get user's wishlist
@@ -348,11 +382,11 @@ router.get("/users/:id", async (req: Request, res: Response) => {
     // Get sessions count
     const sessionsCount = Session
       ? await Session.countDocuments({
-        $or: [
-          { mentorId: new mongoose.Types.ObjectId(id) },
-          { menteeId: new mongoose.Types.ObjectId(id) },
-        ],
-      })
+          $or: [
+            { mentorId: new mongoose.Types.ObjectId(id) },
+            { menteeId: new mongoose.Types.ObjectId(id) },
+          ],
+        })
       : 0;
 
     res.json({
@@ -619,7 +653,7 @@ router.get("/subscriptions", async (req: Request, res: Response) => {
 
     const query: any = {
       provider: "github",
-      isMentor: { $ne: true }
+      isMentor: { $ne: true },
     };
 
     // Search by username or email
@@ -642,13 +676,15 @@ router.get("/subscriptions", async (req: Request, res: Response) => {
 
     // Include users who have a specific plan/status OR have ever had a trial
     // This makes the view focused on "subscribers" or "potential subscribers"
-    // If no filters are applied, maybe we want to show everyone? 
+    // If no filters are applied, maybe we want to show everyone?
     // For "Subscriptions" page, usually we want to see everyone so we can Upgrade them manually too.
     // So we'll keep the base query open but respect filters.
 
     const [users, total] = await Promise.all([
       User.find(query)
-        .select("username email avatar subscriptionPlan subscriptionStatus subscriptionExpiry trialUsed trialEndDate createdAt totalActiveTime")
+        .select(
+          "username email avatar subscriptionPlan subscriptionStatus subscriptionExpiry trialUsed trialEndDate createdAt totalActiveTime"
+        )
         .sort({ subscriptionExpiry: -1, createdAt: -1 }) // Sort by expiry first (active ones top)
         .skip(skip)
         .limit(limit),

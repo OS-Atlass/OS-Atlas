@@ -5,7 +5,13 @@ import { useRouter } from "next/navigation"
 import { useAdminInactivity } from "@/hooks/useAdminInactivity"
 import { AdminSidebar } from "@/components/admin/AdminSidebar"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Textarea } from "@/components/ui/textarea"
 import {
@@ -18,6 +24,7 @@ import {
 } from "@/components/ui/dialog"
 import { CheckCircle2, XCircle, Loader2, AlertCircle, Copy } from "lucide-react"
 import { toast } from "sonner"
+import { API_BASE_URL } from "@/lib/api"
 
 interface PaymentRequest {
   _id: string
@@ -26,7 +33,7 @@ interface PaymentRequest {
     username: string
     email: string
     avatar?: string
-  }
+  } | null
   planKey: string
   planName: string
   billingPeriod: string
@@ -50,8 +57,10 @@ export default function AdminPaymentRequestsPage() {
   const [adminToken, setAdminToken] = useState<string | null>(null)
   const [requests, setRequests] = useState<PaymentRequest[]>([])
   const [loading, setLoading] = useState(true)
-  const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved" | "rejected">("pending")
-  const [pendingCount, setPendingCount] = useState(0)
+
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "pending" | "approved" | "rejected"
+  >("pending")
   const [actionDialog, setActionDialog] = useState<{
     open: boolean
     request: PaymentRequest | null
@@ -87,9 +96,6 @@ export default function AdminPaymentRequestsPage() {
 
     try {
       setLoading(true)
-      const API_BASE_URL =
-        process.env.NEXT_PUBLIC_API_BASE_URL ||
-        "https://os-atlas-backend-689708011722.us-central1.run.app"
 
       const status = statusFilter === "all" ? "" : statusFilter
       const response = await fetch(
@@ -111,20 +117,12 @@ export default function AdminPaymentRequestsPage() {
       setRequests(data.requests || [])
 
       // Count pending requests
-      const pendingResponse = await fetch(
-        `${API_BASE_URL}/api/payment-requests/admin?status=pending`,
-        {
-          headers: {
-            Authorization: `Bearer ${adminToken}`,
-          },
-        }
-      )
-      const pendingData = await pendingResponse.json()
-      setPendingCount(pendingData.requests?.length || 0)
     } catch (error: unknown) {
       console.error("Error loading payment requests:", error)
       toast.error(
-        error instanceof Error ? error.message : "Failed to load payment requests"
+        error instanceof Error
+          ? error.message
+          : "Failed to load payment requests"
       )
     } finally {
       setLoading(false)
@@ -136,10 +134,6 @@ export default function AdminPaymentRequestsPage() {
 
     setProcessing(true)
     try {
-      const API_BASE_URL =
-        process.env.NEXT_PUBLIC_API_BASE_URL ||
-        "https://os-atlas-backend-689708011722.us-central1.run.app"
-
       const response = await fetch(
         `${API_BASE_URL}/api/payment-requests/${actionDialog.request._id}/approve`,
         {
@@ -160,13 +154,17 @@ export default function AdminPaymentRequestsPage() {
         throw new Error(data.message || "Failed to approve payment request")
       }
 
-      toast.success("Payment request approved and user account upgraded successfully")
+      toast.success(
+        "Payment request approved and user account upgraded successfully"
+      )
       setActionDialog({ open: false, request: null, action: null })
       setAdminNotes("")
       loadRequests()
     } catch (error: unknown) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to approve payment request"
+        error instanceof Error
+          ? error.message
+          : "Failed to approve payment request"
       )
     } finally {
       setProcessing(false)
@@ -183,10 +181,6 @@ export default function AdminPaymentRequestsPage() {
 
     setProcessing(true)
     try {
-      const API_BASE_URL =
-        process.env.NEXT_PUBLIC_API_BASE_URL ||
-        "https://os-atlas-backend-689708011722.us-central1.run.app"
-
       const response = await fetch(
         `${API_BASE_URL}/api/payment-requests/${actionDialog.request._id}/reject`,
         {
@@ -213,7 +207,9 @@ export default function AdminPaymentRequestsPage() {
       loadRequests()
     } catch (error: unknown) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to reject payment request"
+        error instanceof Error
+          ? error.message
+          : "Failed to reject payment request"
       )
     } finally {
       setProcessing(false)
@@ -252,12 +248,14 @@ export default function AdminPaymentRequestsPage() {
 
   return (
     <div className="flex min-h-screen bg-[#0A0416]">
-      <AdminSidebar pendingPaymentRequestCount={pendingCount} />
+      <AdminSidebar />
 
       <div className="flex-1 overflow-auto ml-64">
         <div className="max-w-[1600px] mx-auto px-6 py-8">
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-white mb-2">Payment Requests</h1>
+            <h1 className="text-3xl font-bold text-white mb-2">
+              Payment Requests
+            </h1>
             <p className="text-zinc-400">
               Review and manage payment requests from users
             </p>
@@ -265,16 +263,18 @@ export default function AdminPaymentRequestsPage() {
 
           {/* Filter Tabs */}
           <div className="flex gap-2 mb-6">
-            {(["all", "pending", "approved", "rejected"] as const).map((status) => (
-              <Button
-                key={status}
-                variant={statusFilter === status ? "default" : "outline"}
-                onClick={() => setStatusFilter(status)}
-                className="capitalize"
-              >
-                {status}
-              </Button>
-            ))}
+            {(["all", "pending", "approved", "rejected"] as const).map(
+              (status) => (
+                <Button
+                  key={status}
+                  variant={statusFilter === status ? "default" : "outline"}
+                  onClick={() => setStatusFilter(status)}
+                  className="capitalize"
+                >
+                  {status}
+                </Button>
+              )
+            )}
           </div>
 
           {/* Requests List */}
@@ -306,7 +306,8 @@ export default function AdminPaymentRequestsPage() {
                           {getStatusBadge(request.status)}
                         </div>
                         <CardDescription className="text-zinc-400">
-                          Requested by {request.userId.username} ({request.userId.email})
+                          Requested by {request.userId?.username || "Unknown"} (
+                          {request.userId?.email || "N/A"})
                         </CardDescription>
                       </div>
                     </div>
@@ -315,12 +316,16 @@ export default function AdminPaymentRequestsPage() {
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
                       <div>
                         <p className="text-xs text-zinc-500 mb-1">Amount</p>
-                        <p className="text-white font-semibold">₹{request.amount}</p>
+                        <p className="text-white font-semibold">
+                          ₹{request.amount}
+                        </p>
                       </div>
                       <div>
                         <p className="text-xs text-zinc-500 mb-1">Payment ID</p>
                         <div className="flex items-center gap-2 block">
-                          <p className="text-white font-mono text-sm">{request.utr}</p>
+                          <p className="text-white font-mono text-sm">
+                            {request.utr}
+                          </p>
                           <Button
                             variant="ghost"
                             size="icon"
@@ -339,14 +344,20 @@ export default function AdminPaymentRequestsPage() {
                       </div>
                       <div>
                         <p className="text-xs text-zinc-500 mb-1">Plan Key</p>
-                        <p className="text-white text-sm font-mono">{request.planKey}</p>
+                        <p className="text-white text-sm font-mono">
+                          {request.planKey}
+                        </p>
                       </div>
                     </div>
 
                     {request.adminNotes && (
                       <div className="mb-4 p-3 bg-zinc-800/50 rounded-lg">
-                        <p className="text-xs text-zinc-500 mb-1">Admin Notes</p>
-                        <p className="text-zinc-300 text-sm">{request.adminNotes}</p>
+                        <p className="text-xs text-zinc-500 mb-1">
+                          Admin Notes
+                        </p>
+                        <p className="text-zinc-300 text-sm">
+                          {request.adminNotes}
+                        </p>
                       </div>
                     )}
 
@@ -354,7 +365,11 @@ export default function AdminPaymentRequestsPage() {
                       <div className="flex gap-2">
                         <Button
                           onClick={() =>
-                            setActionDialog({ open: true, request, action: "approve" })
+                            setActionDialog({
+                              open: true,
+                              request,
+                              action: "approve",
+                            })
                           }
                           className="bg-green-500 hover:bg-green-600 text-white"
                           size="sm"
@@ -364,7 +379,11 @@ export default function AdminPaymentRequestsPage() {
                         </Button>
                         <Button
                           onClick={() =>
-                            setActionDialog({ open: true, request, action: "reject" })
+                            setActionDialog({
+                              open: true,
+                              request,
+                              action: "reject",
+                            })
                           }
                           variant="destructive"
                           size="sm"
@@ -377,14 +396,17 @@ export default function AdminPaymentRequestsPage() {
 
                     {request.status === "approved" && request.approvedAt && (
                       <p className="text-xs text-green-400">
-                        Approved on {new Date(request.approvedAt).toLocaleString()}
-                        {request.approvedBy && ` by ${request.approvedBy.username}`}
+                        Approved on{" "}
+                        {new Date(request.approvedAt).toLocaleString()}
+                        {request.approvedBy &&
+                          ` by ${request.approvedBy.username}`}
                       </p>
                     )}
 
                     {request.status === "rejected" && request.rejectedAt && (
                       <p className="text-xs text-red-400">
-                        Rejected on {new Date(request.rejectedAt).toLocaleString()}
+                        Rejected on{" "}
+                        {new Date(request.rejectedAt).toLocaleString()}
                       </p>
                     )}
                   </CardContent>
@@ -396,16 +418,20 @@ export default function AdminPaymentRequestsPage() {
       </div>
 
       {/* Action Dialog */}
-      <Dialog open={actionDialog.open} onOpenChange={(open) => {
-        if (!open) {
-          setActionDialog({ open: false, request: null, action: null })
-          setAdminNotes("")
-        }
-      }}>
+      <Dialog
+        open={actionDialog.open}
+        onOpenChange={(open) => {
+          if (!open) {
+            setActionDialog({ open: false, request: null, action: null })
+            setAdminNotes("")
+          }
+        }}
+      >
         <DialogContent className="bg-zinc-900 border-zinc-800">
           <DialogHeader>
             <DialogTitle className="text-white">
-              {actionDialog.action === "approve" ? "Approve" : "Reject"} Payment Request
+              {actionDialog.action === "approve" ? "Approve" : "Reject"} Payment
+              Request
             </DialogTitle>
             <DialogDescription className="text-zinc-400">
               {actionDialog.action === "approve"
@@ -418,22 +444,29 @@ export default function AdminPaymentRequestsPage() {
               <div className="p-4 bg-zinc-800/50 rounded-lg space-y-2 text-sm">
                 <div className="flex justify-between">
                   <span className="text-zinc-400">User:</span>
-                  <span className="text-white">{actionDialog.request!.userId.username}</span>
+                  <span className="text-white">
+                    {actionDialog.request!.userId?.username || "Unknown"}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-zinc-400">Plan:</span>
                   <span className="text-white">
-                    {actionDialog.request!.planName} ({actionDialog.request!.billingPeriod})
+                    {actionDialog.request!.planName} (
+                    {actionDialog.request!.billingPeriod})
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-zinc-400">Amount:</span>
-                  <span className="text-white">₹{actionDialog.request!.amount}</span>
+                  <span className="text-white">
+                    ₹{actionDialog.request!.amount}
+                  </span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-zinc-400">Payment ID:</span>
                   <div className="flex items-center gap-2">
-                    <span className="text-white font-mono">{actionDialog.request!.utr}</span>
+                    <span className="text-white font-mono">
+                      {actionDialog.request!.utr}
+                    </span>
                     <Button
                       variant="ghost"
                       size="icon"
@@ -448,7 +481,10 @@ export default function AdminPaymentRequestsPage() {
             )}
             <div>
               <label className="text-sm text-zinc-400 mb-2 block">
-                Admin Notes {actionDialog.action === "reject" && <span className="text-red-500">*</span>}
+                Admin Notes{" "}
+                {actionDialog.action === "reject" && (
+                  <span className="text-red-500">*</span>
+                )}
               </label>
               <Textarea
                 value={adminNotes}
@@ -475,8 +511,13 @@ export default function AdminPaymentRequestsPage() {
               Cancel
             </Button>
             <Button
-              onClick={actionDialog.action === "approve" ? handleApprove : handleReject}
-              disabled={processing || (actionDialog.action === "reject" && !adminNotes.trim())}
+              onClick={
+                actionDialog.action === "approve" ? handleApprove : handleReject
+              }
+              disabled={
+                processing ||
+                (actionDialog.action === "reject" && !adminNotes.trim())
+              }
               className={
                 actionDialog.action === "approve"
                   ? "bg-green-500 hover:bg-green-600"
