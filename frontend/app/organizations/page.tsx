@@ -7,8 +7,8 @@ import FilterSidebar from "@/components/FilterSidebar"
 import OrganizationGrid from "@/components/OrganizationGrid"
 import OrganizationsHeader from "@/components/organizations/OrganizationsHeader"
 import MobileFilterDrawer from "@/components/MobileFilterDrawer"
-import { Navbar } from "../components/Navbar"
-import { Footer } from "../components/Footer"
+import { Navbar } from "@/components/landing_page/Navbar"
+import { Footer } from "@/components/landing_page/Footer"
 import { CompassLoader } from "@/components/ui/compass-loader"
 import { AnimatePresence, motion } from "framer-motion"
 
@@ -60,7 +60,7 @@ export default function OrganizationsPage() {
   // Handle navigation to organization
   const handleOrgClick = (slug: string) => {
     setIsNavigating(true)
-    router.push(`/landing/organizations/${slug}`)
+    router.push(`/organizations/${slug}`)
   }
 
   const activeFilterCount =

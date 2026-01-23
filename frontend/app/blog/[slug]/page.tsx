@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
-import { Navbar } from "../../components/Navbar"
-import { Footer } from "../../components/Footer"
+import { Navbar } from "@/components/landing_page/Navbar"
+import { Footer } from "@/components/landing_page/Footer"
 import { motion } from "framer-motion"
 import Image from "next/image"
 import Link from "next/link"
@@ -97,7 +97,7 @@ export default function BlogPostDetail() {
           from our servers.
         </p>
         <Link
-          href="/landing/blog"
+          href="/blog"
           className="flex items-center gap-2 px-6 py-3 bg-white text-black rounded-xl font-black text-xs uppercase tracking-widest hover:bg-cyan-400 transition-all"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -138,7 +138,7 @@ export default function BlogPostDetail() {
               className="absolute top-24 left-4 md:left-8 z-20"
             >
               <Link
-                href="/landing/blog"
+                href="/blog"
                 className="group flex items-center gap-2.5 px-6 py-3 rounded-xl bg-white/[0.03] backdrop-blur-md border border-white/10 text-white font-black text-[10px] uppercase tracking-[0.2em] hover:bg-white hover:text-black transition-all duration-300 shadow-2xl"
               >
                 <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
@@ -341,7 +341,7 @@ export default function BlogPostDetail() {
                             url: window.location.href,
                           })
                           .then(() => toast.success("Shared successfully!"))
-                          .catch(() => {})
+                          .catch(() => { })
                       } else {
                         navigator.clipboard.writeText(window.location.href)
                         toast.success("Intel Link Copied!", {

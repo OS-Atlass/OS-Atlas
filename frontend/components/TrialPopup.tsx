@@ -4,8 +4,9 @@ import { useState } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import { Sparkles, Zap, TrendingUp, Award, X } from "lucide-react"
+import { Sparkles, Zap, Check, X, ShieldCheck } from "lucide-react"
 import { toast } from "sonner"
+import { PaymentWarningPopup } from "./PaymentWarningPopup"
 
 interface TrialPopupProps {
   open: boolean
@@ -13,175 +14,158 @@ interface TrialPopupProps {
 }
 
 export function TrialPopup({ open, onClose }: TrialPopupProps) {
-  const { token, refreshUser } = useAuth()
+  const { token } = useAuth()
   const [activating, setActivating] = useState(false)
 
-  const handleActivateTrial = async () => {
+  const handleStartTrialPayment = async () => {
     if (!token) {
-      toast.error("Please log in to activate trial")
+      toast.error("Please log in to start trial")
       return
     }
 
     setActivating(true)
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "https://os-atlas-backend-689708011722.us-central1.run.app"}/user/activate-trial`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        }
-      )
+      const planKey = "trial_7days"
+      const displayName = "7-Day Pro Trial"
+      const amount = 1 // 1 Rupee
+
+      // Call backend API to create payment link
+      const API_BASE_URL =
+        process.env.NEXT_PUBLIC_API_BASE_URL ||
+        "https://os-atlas-backend-689708011722.us-central1.run.app"
+
+      const response = await fetch(`${API_BASE_URL}/api/payment-links/create`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          planKey,
+          amount,
+          planName: displayName,
+          billingPeriod: "7days",
+          callbackUrl: window.location.origin + "/iygafbiugaff",
+        }),
+      })
 
       const data = await response.json()
 
-      if (response.ok) {
-        toast.success("🎉 Trial Activated!", {
-          description: "You now have 7 days of Pro access. Enjoy all premium features!",
-          duration: 5000,
-        })
-        await refreshUser() // Refresh user data to update subscription status
-        // Clear dismissal flag since trial is now activated
-        if (window.localStorage) {
-          const userId = JSON.parse(localStorage.getItem("user") || "{}")._id
-          if (userId) {
-            localStorage.removeItem(`trial_popup_dismissed_${userId}`)
-          }
-        }
-        onClose()
-      } else {
-        toast.error(data.message || "Failed to activate trial")
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to create payment link")
       }
-    } catch (error) {
-      console.error("Error activating trial:", error)
-      toast.error("Failed to activate trial. Please try again.")
-    } finally {
+
+      // Store plan info in localStorage so payment-success page can access it
+      localStorage.setItem("pending_payment_plan", JSON.stringify({
+        planKey,
+        planName: displayName,
+        billingPeriod: "7days",
+        amount,
+      }))
+
+      // Redirect to Razorpay payment link
+      if (data.shortUrl) {
+        window.location.href = data.shortUrl
+      } else {
+        toast.error("Payment link created but no URL found.")
+      }
+
+    } catch (error: any) {
+      console.error("Error starting trial payment:", error)
+      toast.error(error.message || "Failed to initiate payment. Please try again.")
       setActivating(false)
+    }
+    // Note: We don't setActivating(false) on success because we are redirecting
+  }
+
+  const handleOpenChange = (newOpen: boolean) => {
+    if (!newOpen && !activating) {
+      onClose()
     }
   }
 
-
-
-  // Prevent closing the popup by clicking outside or pressing escape
-  const handleOpenChange = (newOpen: boolean) => {
-    if (!newOpen && !activating) {
-      // Don't allow closing unless activating
-      // This maintains the modal behavior as required
-      return;
-    }
-  };
-
-  if (!open) return null;
+  if (!open) return null
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange} modal={true}>
       <div className="fixed inset-0 z-[500] flex items-center justify-center p-4">
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
-        <div className="sm:max-w-2xl bg-black border border-white/10 text-white overflow-hidden p-0 rounded-lg shadow-lg relative z-[501] w-full max-w-lg translate-x-0 translate-y-0">
-          {/* Background gradient */}
-          <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 via-transparent to-purple-500/10 pointer-events-none" />
+        {/* Backdrop */}
+        <div
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+          onClick={() => !activating && onClose()}
+        />
 
-          <div className="relative p-8 pt-8">
-            <DialogHeader className="space-y-4 text-center">
-              <div className="mx-auto w-16 h-16 bg-gradient-to-br from-cyan-500/20 to-purple-500/20 rounded-2xl flex items-center justify-center border border-cyan-500/30">
-                <Sparkles className="w-8 h-8 text-cyan-400" />
-              </div>
+        {/* Modal Card */}
+        <div className="relative w-full max-w-md bg-zinc-950 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden z-[501] animate-in fade-in zoom-in-95 duration-200">
 
-              <DialogTitle className="text-3xl font-bold">
-                <span className="bg-gradient-to-r from-cyan-400 via-white to-purple-400 bg-clip-text text-transparent">
-                  Start Your 7-Day Free Trial!
-                </span>
-              </DialogTitle>
+          {/* Close Button */}
+          <button
+            onClick={onClose}
+            disabled={activating}
+            className="absolute top-4 right-4 p-2 rounded-full text-zinc-500 hover:text-white hover:bg-zinc-800 transition-colors z-20"
+          >
+            <X className="w-5 h-5" />
+          </button>
 
-              <DialogDescription className="text-zinc-400 text-base">
-                Unlock all Pro features for 7 days, completely free. No credit card required.
-              </DialogDescription>
-            </DialogHeader>
-
-            {/* Features Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-8">
-              <div className="p-4 rounded-xl bg-white/5 border border-white/10 hover:border-cyan-500/30 transition-colors">
-                <div className="flex items-start gap-3">
-                  <div className="p-2 bg-cyan-500/10 rounded-lg border border-cyan-500/20">
-                    <TrendingUp className="w-5 h-5 text-cyan-400" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-white mb-1">Advanced Analytics</h4>
-                    <p className="text-sm text-zinc-500">Track your GitHub contributions and performance metrics</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-white/5 border border-white/10 hover:border-purple-500/30 transition-colors">
-                <div className="flex items-start gap-3">
-                  <div className="p-2 bg-purple-500/10 rounded-lg border border-purple-500/20">
-                    <Zap className="w-5 h-5 text-purple-400" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-white mb-1">Priority Access</h4>
-                    <p className="text-sm text-zinc-500">Get early access to new features and updates</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-white/5 border border-white/10 hover:border-emerald-500/30 transition-colors">
-                <div className="flex items-start gap-3">
-                  <div className="p-2 bg-emerald-500/10 rounded-lg border border-emerald-500/20">
-                    <Award className="w-5 h-5 text-emerald-400" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-white mb-1">Enhanced Statistics</h4>
-                    <p className="text-sm text-zinc-500">Detailed insights about organizations and programs</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-white/5 border border-white/10 hover:border-amber-500/30 transition-colors">
-                <div className="flex items-start gap-3">
-                  <div className="p-2 bg-amber-500/10 rounded-lg border border-amber-500/20">
-                    <Sparkles className="w-5 h-5 text-amber-400" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-white mb-1">All Free Features</h4>
-                    <p className="text-sm text-zinc-500">Plus Organizations, Timeline, Programs & Wishlist</p>
-                  </div>
-                </div>
+          {/* Header Image / Pattern */}
+          <div className="h-32 bg-gradient-to-br from-cyan-950/50 via-zinc-900 to-purple-950/50 relative">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(6,182,212,0.15),transparent_60%)]" />
+            <div className="absolute -bottom-10 left-1/2 -translate-x-1/2">
+              <div className="w-20 h-20 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center shadow-lg transform rotate-3">
+                <Sparkles className="w-10 h-10 text-cyan-400" />
               </div>
             </div>
+          </div>
 
-            {/* Trial Info Banner */}
-            <div className="mb-6 p-4 rounded-xl bg-gradient-to-r from-cyan-500/10 to-purple-500/10 border border-cyan-500/20">
-              <p className="text-center text-sm text-zinc-300">
-                ✨ <span className="font-semibold text-white">7 days of Pro access</span> • No payment required • Cancel anytime
-              </p>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="flex flex-col gap-3">
-              <Button
-                onClick={handleActivateTrial}
-                disabled={activating}
-                className="w-full h-12 bg-gradient-to-r from-cyan-500 to-purple-500 hover:from-cyan-600 hover:to-purple-600 text-white font-bold text-base rounded-xl shadow-[0_0_30px_rgba(6,182,212,0.3)] hover:shadow-[0_0_40px_rgba(6,182,212,0.5)] transition-all duration-300"
-              >
-                {activating ? (
-                  <>
-                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2" />
-                    Activating Trial...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-5 h-5 mr-2" />
-                    Start My 7-Day Free Trial
-                  </>
-                )}
-              </Button>
-            </div>
-
-            <p className="text-center text-xs text-zinc-600 mt-4">
-              No commitment. Cancel anytime during your trial.
+          <div className="pt-14 px-8 pb-8 text-center">
+            <h2 className="text-2xl font-bold text-white mb-2">
+              Unlock the Full Experience
+            </h2>
+            <p className="text-zinc-400 text-sm mb-8 max-w-sm mx-auto">
+              Get 7 days of unrestricted access to professional features.
             </p>
+
+            <div className="space-y-4 mb-8 text-left max-w-[300px] mx-auto">
+              <div className="flex items-center gap-3">
+                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-cyan-500/10 flex items-center justify-center">
+                  <Check className="w-3.5 h-3.5 text-cyan-400" />
+                </div>
+                <span className="text-sm font-medium text-zinc-300">Advanced Analytics & Metrics</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-cyan-500/10 flex items-center justify-center">
+                  <Check className="w-3.5 h-3.5 text-cyan-400" />
+                </div>
+                <span className="text-sm font-medium text-zinc-300">Track & Compare Organizations</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-cyan-500/10 flex items-center justify-center">
+                  <Check className="w-3.5 h-3.5 text-cyan-400" />
+                </div>
+                <span className="text-sm font-medium text-zinc-300">Priority Access to Features</span>
+              </div>
+
+            </div>
+
+            <Button
+              onClick={handleStartTrialPayment}
+              disabled={activating}
+              className="w-full h-12 bg-white text-black hover:bg-zinc-200 font-bold rounded-xl transition-all shadow-[0_0_20px_-5px_rgba(255,255,255,0.3)] disabled:opacity-50"
+            >
+              {activating ? (
+                <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-black mr-2" />
+                  Processing...
+                </>
+              ) : (
+                "Get 7 Days Trial for ₹1"
+              )}
+            </Button>
+
+            <div className="mt-4 flex items-center justify-center gap-2 text-xs text-zinc-500">
+              <ShieldCheck className="w-3 h-3" />
+              <span>Secure payment • Cancel anytime</span>
+            </div>
           </div>
         </div>
       </div>

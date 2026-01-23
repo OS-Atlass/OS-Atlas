@@ -31,8 +31,8 @@ import SuggestEditButton from "@/components/SuggestEditButton"
 import WishlistButton from "@/components/WishlistButton"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { Navbar } from "../../components/Navbar"
-import { Footer } from "../../components/Footer"
+import { Navbar } from "@/components/landing_page/Navbar"
+import { Footer } from "@/components/landing_page/Footer"
 
 // Helper function to extract GitHub URL
 function extractGitHubUrl(url: string): string | null {

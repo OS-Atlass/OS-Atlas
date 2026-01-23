@@ -130,7 +130,7 @@ export const HeroSection = () => {
                 </button>
               </Link>
 
-              <Link href="/landing/organizations">
+              <Link href="/organizations">
                 <button className="group relative px-8 py-4 bg-white hover:bg-gray-100 border border-white rounded-[20px] transition-all duration-300 hover:scale-105 hover:shadow-[0_0_20px_rgba(255,255,255,0.3)] active:scale-95">
                   <span className="flex items-center gap-2 text-black font-bold text-lg">
                     <IconSparkles className="w-5 h-5 text-black transition-transform duration-300 group-hover:rotate-12" />

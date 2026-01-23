@@ -1,3 +1,5 @@
+import { Footer } from "@/components/landing_page/Footer"
+
 export default function TermsLayout({
   children,
 }: {
@@ -6,6 +8,7 @@ export default function TermsLayout({
   return (
     <div className="flex flex-col min-h-screen">
       <main className="flex-1">{children}</main>
+      <Footer />
     </div>
   )
 }

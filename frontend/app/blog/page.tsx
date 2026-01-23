@@ -1,8 +1,8 @@
 "use client"
 
 import React, { useEffect, useState, useMemo } from "react"
-import { Navbar } from "../components/Navbar"
-import { Footer } from "../components/Footer"
+import { Navbar } from "@/components/landing_page/Navbar"
+import { Footer } from "@/components/landing_page/Footer"
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion"
 import Image from "next/image"
 import Link from "next/link"
@@ -158,7 +158,7 @@ export default function BlogPage() {
                   </p>
 
                   <Link
-                    href={`/landing/blog/${featuredPost.slug}`}
+                    href={`/blog/${featuredPost.slug}`}
                     className="inline-flex items-center gap-3 px-8 py-4 bg-white text-black rounded-xl font-black text-xs uppercase tracking-widest hover:bg-cyan-400 hover:shadow-[0_0_30px_rgba(34,211,238,0.4)] transition-all duration-500 group/btn"
                   >
                     Read Full Article
