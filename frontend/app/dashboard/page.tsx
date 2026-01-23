@@ -270,9 +270,22 @@ export default function DashboardPage() {
               {user && getEffectivePlan(user) !== "free" && (
                 <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-blue-500/10 to-cyan-500/10 border border-blue-500/20 rounded-full backdrop-blur-md">
                   <Zap className="w-4 h-4 text-cyan-400" />
-                  <span className="text-sm font-bold text-cyan-300 uppercase tracking-wide">
-                    {getEffectivePlan(user)} {isTrialActive(user) ? "(Trial)" : ""} Plan
-                  </span>
+                  <div className="flex flex-col items-end">
+                    <span className="text-sm font-bold text-cyan-300 uppercase tracking-wide leading-none">
+                      {getEffectivePlan(user)} {isTrialActive(user) ? "(Trial)" : ""} Plan
+                    </span>
+                    {(user.subscriptionExpiry || isTrialActive(user)) && (
+                      <span className="text-[10px] text-zinc-400 font-medium">
+                        {isTrialActive(user)
+                          ? `${Math.ceil(
+                            (new Date(user.trialEndDate!).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+                          )} days left`
+                          : user.subscriptionExpiry
+                            ? `Expires ${new Date(user.subscriptionExpiry).toLocaleDateString()}`
+                            : ""}
+                      </span>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
@@ -305,7 +318,7 @@ export default function DashboardPage() {
 
               {/* Card 2: Active Contributing Orgs */}
               <Link
-                href="/dashboard/showcase"
+                href="/dashboard/analytics"
                 className="group relative overflow-hidden bg-neutral-900/50 backdrop-blur-xl border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:border-cyan-500/30 hover:bg-neutral-900/80"
               >
                 <div className="absolute top-0 right-0 p-20 bg-cyan-500/5 blur-[60px] rounded-full group-hover:bg-cyan-500/10 transition-colors" />
