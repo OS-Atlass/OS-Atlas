@@ -39,7 +39,13 @@ import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 import { CompassLoader } from "@/components/ui/compass-loader"
 
+import { useAuth } from "@/contexts/AuthContext"
+import { hasFeatureAccess } from "@/lib/featureAccess"
+import { FeatureLocked } from "@/components/shared/FeatureLocked"
+
 export default function MentorsPage() {
+  const { user, loading: authLoading } = useAuth()
+
   const [mentors, setMentors] = useState<
     (MentorProfile & {
       availableSlots: number
@@ -159,6 +165,14 @@ export default function MentorsPage() {
         <p className="mt-4 text-zinc-500 font-medium animate-pulse">
           Finding mentors...
         </p>
+      </div>
+    )
+  }
+
+  if (!authLoading && !hasFeatureAccess(user, "mentors")) {
+    return (
+      <div className="pt-20 px-6">
+        <FeatureLocked featureName="Mentors" requiredPlan="Premium" />
       </div>
     )
   }

@@ -62,7 +62,6 @@ export default function AdminShowcasePage() {
   const [activeTab, setActiveTab] = useState<
     "pending" | "updated_submissions" | "changes_requested" | "approved"
   >("pending")
-  const [pendingSuggestionsCount, setPendingSuggestionsCount] = useState(0)
 
   // Monitor inactivity
   useAdminInactivity()
@@ -79,24 +78,12 @@ export default function AdminShowcasePage() {
   useEffect(() => {
     if (adminToken) {
       loadProjects()
-      loadPendingCounts()
       loadMentors()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adminToken])
 
-  const loadPendingCounts = async () => {
-    if (!adminToken) return
-    try {
-      const suggestionsData = await fetchAdminSuggestions(
-        adminToken,
-        "pending"
-      ).catch(() => ({ suggestions: [] }))
-      setPendingSuggestionsCount(suggestionsData.suggestions.length)
-    } catch (err) {
-      console.error("Error loading pending counts:", err)
-    }
-  }
+
 
   const loadProjects = async () => {
     if (!adminToken) return
@@ -128,7 +115,6 @@ export default function AdminShowcasePage() {
     try {
       await updateShowcaseStatus(adminToken, projectId, status)
       await loadProjects()
-      await loadPendingCounts()
     } catch (err) {
       console.error("Error updating project status:", err)
     }
@@ -147,7 +133,6 @@ export default function AdminShowcasePage() {
       setReviewNotes("")
       setSelectedProject(null)
       await loadProjects()
-      await loadPendingCounts()
     } catch (err) {
       console.error("Error submitting review:", err)
     }
@@ -194,10 +179,7 @@ export default function AdminShowcasePage() {
 
   return (
     <div className="flex min-h-screen bg-[#0A0416]">
-      <AdminSidebar
-        pendingCount={pendingSuggestionsCount}
-        pendingShowcaseCount={pendingShowcaseCount}
-      />
+      <AdminSidebar />
 
       <div className="flex-1 overflow-auto ml-64">
         {loading && projects.length === 0 ? (
@@ -233,11 +215,10 @@ export default function AdminShowcasePage() {
             <div className="flex items-center gap-1 mt-8 mb-6 p-1 bg-white/5 rounded-xl border border-white/10 backdrop-blur-sm">
               <button
                 onClick={() => setActiveTab("pending")}
-                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${
-                  activeTab === "pending"
-                    ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
-                    : "text-white/50 hover:text-white/80 hover:bg-white/5"
-                }`}
+                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${activeTab === "pending"
+                  ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
+                  : "text-white/50 hover:text-white/80 hover:bg-white/5"
+                  }`}
               >
                 New Submissions
                 {activeTab === "pending" && (
@@ -246,11 +227,10 @@ export default function AdminShowcasePage() {
               </button>
               <button
                 onClick={() => setActiveTab("updated_submissions")}
-                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${
-                  activeTab === "updated_submissions"
-                    ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
-                    : "text-white/50 hover:text-white/80 hover:bg-white/5"
-                }`}
+                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${activeTab === "updated_submissions"
+                  ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
+                  : "text-white/50 hover:text-white/80 hover:bg-white/5"
+                  }`}
               >
                 Updated Submissions
                 {activeTab === "updated_submissions" && (
@@ -259,11 +239,10 @@ export default function AdminShowcasePage() {
               </button>
               <button
                 onClick={() => setActiveTab("changes_requested")}
-                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${
-                  activeTab === "changes_requested"
-                    ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
-                    : "text-white/50 hover:text-white/80 hover:bg-white/5"
-                }`}
+                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${activeTab === "changes_requested"
+                  ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
+                  : "text-white/50 hover:text-white/80 hover:bg-white/5"
+                  }`}
               >
                 Changes Requested
                 {activeTab === "changes_requested" && (
@@ -272,11 +251,10 @@ export default function AdminShowcasePage() {
               </button>
               <button
                 onClick={() => setActiveTab("approved")}
-                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${
-                  activeTab === "approved"
-                    ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
-                    : "text-white/50 hover:text-white/80 hover:bg-white/5"
-                }`}
+                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${activeTab === "approved"
+                  ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
+                  : "text-white/50 hover:text-white/80 hover:bg-white/5"
+                  }`}
               >
                 Approved
                 {activeTab === "approved" && (
@@ -359,10 +337,10 @@ export default function AdminShowcasePage() {
                                 <User className="w-3 h-3" />
                                 {typeof project.assignedMentor === "object"
                                   ? (
-                                      project.assignedMentor as {
-                                        username: string
-                                      }
-                                    ).username
+                                    project.assignedMentor as {
+                                      username: string
+                                    }
+                                  ).username
                                   : "Mentor Assigned"}
                               </Badge>
                             )}

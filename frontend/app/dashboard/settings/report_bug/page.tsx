@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/AuthContext"
+import { getToken } from "@/lib/supabaseAuth"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -134,7 +135,9 @@ export default function ReportBugPage() {
       return
     }
 
-    if (!token) {
+    const submissionToken = token || getToken()
+
+    if (!submissionToken) {
       toast.error("Please log in to submit a bug report")
       return
     }
@@ -162,7 +165,7 @@ export default function ReportBugPage() {
       const response = await fetch(`${API_BASE_URL}/api/bug-reports`, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${submissionToken}`,
         },
         body: submitData,
         credentials: "include",

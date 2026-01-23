@@ -244,7 +244,12 @@ const itemVariants = {
   },
 }
 
+import { useAuth } from "@/contexts/AuthContext"
+import { hasFeatureAccess } from "@/lib/featureAccess"
+import { FeatureLocked } from "@/components/shared/FeatureLocked"
+
 export default function StatisticsPage() {
+  const { user, loading: authLoading } = useAuth()
   const router = useRouter()
   const searchParams = useSearchParams()
 
@@ -545,6 +550,14 @@ export default function StatisticsPage() {
     },
     [selectedProgram, selectedYear, updateURLParams]
   )
+
+  if (!authLoading && !hasFeatureAccess(user, "statistics")) {
+    return (
+      <div className="pt-20 px-6">
+        <FeatureLocked featureName="Statistics" />
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-black relative selection:bg-cyan-500/30 overflow-x-hidden font-sans">

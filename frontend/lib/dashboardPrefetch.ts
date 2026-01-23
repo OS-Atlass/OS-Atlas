@@ -1,7 +1,6 @@
 // Dashboard stats prefetching utility
 import { safeSetItem } from "@/lib/cacheManager"
 import { fetchWishlistData, loadWishlistCache } from "./wishlistPrefetch"
-import { fetchShowcaseProjects } from "./api"
 
 const DASHBOARD_STATS_CACHE_KEY = "dashboard_stats_cache"
 const DASHBOARD_STATS_CACHE_DURATION = 5 * 60 * 1000 // 5 minutes
@@ -143,7 +142,8 @@ export const fetchDashboardStats = async (
     const [
       wishlistResponse,
       alertsResponse,
-      showcaseResponse,
+      prsResponse,
+      issuesResponse,
       sessionsResponse,
     ] = await Promise.allSettled([
       fetchWishlistData(token),
@@ -152,7 +152,16 @@ export const fetchDashboardStats = async (
           Authorization: `Bearer ${token}`,
         },
       }),
-      fetchShowcaseProjects({ token, view: "mine", limit: 100 }),
+      fetch(`${API_BASE_URL}/api/analytics/prs`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }),
+      fetch(`${API_BASE_URL}/api/analytics/issues/opened`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }),
       fetch(`${API_BASE_URL}/api/mentor/sessions`, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -185,19 +194,46 @@ export const fetchDashboardStats = async (
       }
     }
 
-    // Process showcase response (Contributing Orgs)
-    if (showcaseResponse.status === "fulfilled") {
-      try {
-        const showcaseData = showcaseResponse.value
-        const uniqueOrgs = new Set(
-          showcaseData.projects
-            .map((p) => p.organizationName?.trim().toLowerCase())
-            .filter(Boolean)
-        )
-        contributingOrgsCount = uniqueOrgs.size
-      } catch (error) {
-        console.warn("Failed to parse showcase data:", error)
+    // Calculate Active Contributing Orgs (Active Orgs 30d)
+    try {
+      const uniqueOrgs = new Set<string>()
+      const thirtyDaysAgo = new Date()
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
+
+      // Process PRs
+      if (prsResponse.status === "fulfilled" && prsResponse.value.ok) {
+        const prsData = await prsResponse.value.json()
+        if (prsData.prs && Array.isArray(prsData.prs)) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          prsData.prs.forEach((pr: any) => {
+            if (new Date(pr.updatedAt) >= thirtyDaysAgo) {
+              // Extract org name from repository.fullName (owner/repo)
+              const fullName = pr.repository?.fullName || ""
+              const orgName = fullName.split("/")[0]
+              if (orgName) uniqueOrgs.add(orgName.toLowerCase())
+            }
+          })
+        }
       }
+
+      // Process Issues
+      if (issuesResponse.status === "fulfilled" && issuesResponse.value.ok) {
+        const issuesData = await issuesResponse.value.json()
+        if (issuesData.issues && Array.isArray(issuesData.issues)) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          issuesData.issues.forEach((issue: any) => {
+            if (new Date(issue.updatedAt) >= thirtyDaysAgo) {
+              const fullName = issue.repository?.fullName || ""
+              const orgName = fullName.split("/")[0]
+              if (orgName) uniqueOrgs.add(orgName.toLowerCase())
+            }
+          })
+        }
+      }
+
+      contributingOrgsCount = uniqueOrgs.size
+    } catch (error) {
+      console.warn("Failed to calculate active orgs count:", error)
     }
 
     // Process sessions response (Upcoming Sessions)

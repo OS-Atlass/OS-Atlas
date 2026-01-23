@@ -18,8 +18,6 @@ export default function AdminSettingsPage() {
     }
     return token
   })
-  const [pendingCount] = useState(0)
-  const [pendingShowcaseCount] = useState(0)
   const warningState = useAdminInactivity()
 
   // Show inactivity warning if needed
@@ -41,10 +39,7 @@ export default function AdminSettingsPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900">
-      <AdminSidebar
-        pendingCount={pendingCount}
-        pendingShowcaseCount={pendingShowcaseCount}
-      />
+      <AdminSidebar />
       <div className="ml-64">
         <div className="max-w-[1600px] mx-auto px-6 py-8">
           {/* Header */}

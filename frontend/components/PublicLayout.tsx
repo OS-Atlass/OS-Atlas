@@ -1,8 +1,8 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { Navbar } from "@/app/landing/components/Navbar"
-import { Footer } from "@/app/landing/components/Footer"
+import { Navbar } from "@/components/landing_page/Navbar"
+import { Footer } from "@/components/landing_page/Footer"
 // import GalaxyWrapper from "@/app/landing/GalaxyWrapper"
 // import StarryNight from "@/app/landing/StarryNight"
 import ActiveProgramsBanner from "@/components/ActiveProgramsBanner"

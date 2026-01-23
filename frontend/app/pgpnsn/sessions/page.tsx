@@ -2,13 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import {
-  fetchAdminSessions,
-  fetchAdminSuggestions,
-  fetchAdminShowcaseProjects,
-  fetchMentorApplications,
-  Session,
-} from "@/lib/api"
+import { fetchAdminSessions, Session } from "@/lib/api"
 import { useAdminInactivity } from "@/hooks/useAdminInactivity"
 import {
   Card,
@@ -53,10 +47,6 @@ export default function AdminSessionsPage() {
   const [adminToken, setAdminToken] = useState<string | null>(null)
 
   // Sidebar counts
-  const [pendingCount, setPendingCount] = useState(0)
-  const [pendingShowcaseCount, setPendingShowcaseCount] = useState(0)
-  const [pendingMentorCount, setPendingMentorCount] = useState(0)
-  const [pendingBugReportCount, setPendingBugReportCount] = useState(0)
 
   // Monitor inactivity - logout after 10 seconds of no activity
   useAdminInactivity()
@@ -69,52 +59,6 @@ export default function AdminSessionsPage() {
     }
     setAdminToken(token)
   }, [router])
-
-  // Fetch Sidebar Counts
-  useEffect(() => {
-    if (!adminToken) return
-    const loadPendingCounts = async () => {
-      try {
-        const [
-          suggestionsData,
-          showcaseData,
-          mentorApplicationsData,
-          bugReportsData,
-        ] = await Promise.all([
-          fetchAdminSuggestions(adminToken, "pending").catch(() => ({
-            suggestions: [],
-          })),
-          fetchAdminShowcaseProjects(adminToken).catch(() => ({
-            projects: [],
-          })),
-          fetchMentorApplications(adminToken, "PENDING").catch(() => ({
-            applications: [],
-          })),
-          fetch(
-            `https://os-atlas-backend-689708011722.us-central1.run.app/api/bug-reports/admin?status=pending`,
-            {
-              headers: { Authorization: `Bearer ${adminToken}` },
-            }
-          )
-            .then((res) => res.json())
-            .catch(() => ({ success: false, data: { bugReports: [] } })),
-        ])
-
-        setPendingCount(suggestionsData.suggestions.length)
-        const pendingProjects = showcaseData.projects.filter(
-          (p: { status: string }) => p.status === "pending"
-        )
-        setPendingShowcaseCount(pendingProjects.length)
-        setPendingMentorCount(mentorApplicationsData.applications.length)
-        setPendingBugReportCount(
-          bugReportsData.success ? bugReportsData.data.bugReports.length : 0
-        )
-      } catch (err) {
-        console.error("Error loading pending counts:", err)
-      }
-    }
-    loadPendingCounts()
-  }, [adminToken])
 
   useEffect(() => {
     if (!adminToken) return
@@ -204,12 +148,7 @@ export default function AdminSessionsPage() {
   if (loading && sessions.length === 0) {
     return (
       <div className="flex min-h-screen bg-[#0A0416]">
-        <AdminSidebar
-          pendingCount={pendingCount}
-          pendingShowcaseCount={pendingShowcaseCount}
-          pendingMentorCount={pendingMentorCount}
-          pendingBugReportCount={pendingBugReportCount}
-        />
+        <AdminSidebar />
         <div className="flex-1 flex items-center justify-center ml-64">
           <CompassLoader size={48} className="mb-4" />
         </div>
@@ -219,12 +158,7 @@ export default function AdminSessionsPage() {
 
   return (
     <div className="flex min-h-screen bg-[#0A0416]">
-      <AdminSidebar
-        pendingCount={pendingCount}
-        pendingShowcaseCount={pendingShowcaseCount}
-        pendingMentorCount={pendingMentorCount}
-        pendingBugReportCount={pendingBugReportCount}
-      />
+      <AdminSidebar />
 
       <div className="flex-1 overflow-auto ml-64">
         <div className="max-w-[1600px] mx-auto px-6 py-8">
@@ -331,13 +265,13 @@ export default function AdminSessionsPage() {
                           <TableCell>
                             <div className="text-white">
                               {session.mentorId &&
-                              typeof session.mentorId === "object"
+                                typeof session.mentorId === "object"
                                 ? session.mentorId.username
                                 : "N/A"}
                             </div>
                             <div className="text-sm text-gray-400">
                               {session.mentorId &&
-                              typeof session.mentorId === "object"
+                                typeof session.mentorId === "object"
                                 ? session.mentorId.email
                                 : ""}
                             </div>
@@ -345,13 +279,13 @@ export default function AdminSessionsPage() {
                           <TableCell>
                             <div className="text-white">
                               {session.menteeId &&
-                              typeof session.menteeId === "object"
+                                typeof session.menteeId === "object"
                                 ? session.menteeId.username
                                 : "N/A"}
                             </div>
                             <div className="text-sm text-gray-400">
                               {session.menteeId &&
-                              typeof session.menteeId === "object"
+                                typeof session.menteeId === "object"
                                 ? session.menteeId.email
                                 : ""}
                             </div>

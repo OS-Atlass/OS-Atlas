@@ -29,20 +29,21 @@ export interface IUser extends Document {
   googleCalendarAccessToken?: string; // Encrypted Google Calendar OAuth token
   googleCalendarRefreshToken?: string; // Encrypted Google Calendar refresh token
   googleCalendarConnected?: boolean;
+  firstLogin?: boolean;
+  trialUsed?: boolean;
+  trialStartDate?: Date;
+  trialEndDate?: Date;
   subscriptionPlan?: "free" | "pro" | "premium";
   subscriptionStatus?:
     | "active"
-    | "created"
+    | "pending"
     | "cancelled"
     | "expired"
     | "halted"
-    | "pending"
-    | "inactive"
-    | "authenticated";
+    | "authenticated"
+    | "inactive";
   subscriptionExpiry?: Date;
   razorpayCustomerId?: string;
-  firstLogin?: boolean;
-  trialUsed?: boolean;
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -151,6 +152,12 @@ const userSchema = new Schema<IUser>(
       default: false,
     },
     firstLogin: { type: Boolean, default: true },
+    trialUsed: {
+      type: Boolean,
+      default: false,
+    },
+    trialStartDate: { type: Date },
+    trialEndDate: { type: Date },
     subscriptionPlan: {
       type: String,
       enum: ["free", "pro", "premium"],
@@ -158,24 +165,16 @@ const userSchema = new Schema<IUser>(
     },
     subscriptionStatus: {
       type: String,
-      enum: [
-        "active",
-        "inactive",
-        "cancelled",
-        "expired",
-        "halted",
-        "pending",
-        "created",
-        "authenticated",
-      ],
-      default: "inactive",
+      enum: ["active", "pending", "cancelled", "expired", "halted", "authenticated", "inactive"],
+      default: "active",
     },
-    trialUsed: {
-      type: Boolean,
-      default: false,
+    subscriptionExpiry: {
+      type: Date,
     },
-    subscriptionExpiry: { type: Date },
-    razorpayCustomerId: { type: String },
+    razorpayCustomerId: {
+      type: String,
+      sparse: true,
+    },
   },
   {
     timestamps: true,
