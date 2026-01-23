@@ -74,8 +74,8 @@ router.get("/stats", async (req: Request, res: Response) => {
     await loadSessionModel();
     const recentSessions = Session
       ? await Session.countDocuments({
-          createdAt: { $gte: sevenDaysAgo },
-        })
+        createdAt: { $gte: sevenDaysAgo },
+      })
       : 0;
 
     // Get chart data (last 30 days)
@@ -106,19 +106,19 @@ router.get("/stats", async (req: Request, res: Response) => {
     // Get session activity (last 30 days)
     const sessionActivity = Session
       ? await Session.aggregate([
-          {
-            $match: {
-              createdAt: { $gte: thirtyDaysAgo },
-            },
+        {
+          $match: {
+            createdAt: { $gte: thirtyDaysAgo },
           },
-          {
-            $group: {
-              _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
-              count: { $sum: 1 },
-            },
+        },
+        {
+          $group: {
+            _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
+            count: { $sum: 1 },
           },
-          { $sort: { _id: 1 } },
-        ])
+        },
+        { $sort: { _id: 1 } },
+      ])
       : [];
 
     // Merge data
@@ -328,15 +328,15 @@ router.get("/users/:id", async (req: Request, res: Response) => {
     await loadSessionModel();
     const sessions = Session
       ? await Session.find({
-          $or: [
-            { mentorId: new mongoose.Types.ObjectId(id) },
-            { menteeId: new mongoose.Types.ObjectId(id) },
-          ],
-        })
-          .populate("mentorId", "username email")
-          .populate("menteeId", "username email")
-          .sort({ createdAt: -1 })
-          .limit(10)
+        $or: [
+          { mentorId: new mongoose.Types.ObjectId(id) },
+          { menteeId: new mongoose.Types.ObjectId(id) },
+        ],
+      })
+        .populate("mentorId", "username email")
+        .populate("menteeId", "username email")
+        .sort({ createdAt: -1 })
+        .limit(10)
       : [];
 
     // Get user's wishlist
@@ -348,11 +348,11 @@ router.get("/users/:id", async (req: Request, res: Response) => {
     // Get sessions count
     const sessionsCount = Session
       ? await Session.countDocuments({
-          $or: [
-            { mentorId: new mongoose.Types.ObjectId(id) },
-            { menteeId: new mongoose.Types.ObjectId(id) },
-          ],
-        })
+        $or: [
+          { mentorId: new mongoose.Types.ObjectId(id) },
+          { menteeId: new mongoose.Types.ObjectId(id) },
+        ],
+      })
       : 0;
 
     res.json({
@@ -598,6 +598,161 @@ router.put("/users/:id", async (req: Request, res: Response) => {
     console.error("Error updating user:", error);
     res.status(500).json({
       error: "Error updating user",
+      message: error.message,
+    });
+  }
+});
+
+/**
+ * GET /api/admin/subscriptions
+ * Get all users with subscription details
+ */
+router.get("/subscriptions", async (req: Request, res: Response) => {
+  try {
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = parseInt(req.query.limit as string) || 50;
+    const search = (req.query.search as string) || "";
+    const plan = req.query.plan as string;
+    const status = req.query.status as string;
+
+    const skip = (page - 1) * limit;
+
+    const query: any = {
+      provider: "github",
+      isMentor: { $ne: true }
+    };
+
+    // Search by username or email
+    if (search) {
+      query.$or = [
+        { username: { $regex: search, $options: "i" } },
+        { email: { $regex: search, $options: "i" } },
+      ];
+    }
+
+    // Filter by plan
+    if (plan && plan !== "all") {
+      query.subscriptionPlan = plan;
+    }
+
+    // Filter by status
+    if (status && status !== "all") {
+      query.subscriptionStatus = status;
+    }
+
+    // Include users who have a specific plan/status OR have ever had a trial
+    // This makes the view focused on "subscribers" or "potential subscribers"
+    // If no filters are applied, maybe we want to show everyone? 
+    // For "Subscriptions" page, usually we want to see everyone so we can Upgrade them manually too.
+    // So we'll keep the base query open but respect filters.
+
+    const [users, total] = await Promise.all([
+      User.find(query)
+        .select("username email avatar subscriptionPlan subscriptionStatus subscriptionExpiry trialUsed trialEndDate createdAt totalActiveTime")
+        .sort({ subscriptionExpiry: -1, createdAt: -1 }) // Sort by expiry first (active ones top)
+        .skip(skip)
+        .limit(limit),
+      User.countDocuments(query),
+    ]);
+
+    res.json({
+      users,
+      pagination: {
+        page,
+        limit,
+        total,
+        pages: Math.ceil(total / limit),
+      },
+    });
+  } catch (error: any) {
+    console.error("Error fetching subscriptions:", error);
+    res.status(500).json({
+      error: "Error fetching subscriptions",
+      message: error.message,
+    });
+  }
+});
+
+/**
+ * PUT /api/admin/users/:id/subscription
+ * Update a user's subscription plan and status
+ */
+router.put("/users/:id/subscription", async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const { plan, status, expiryDate } = req.body;
+
+    const user = await User.findById(id);
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    if (plan) user.subscriptionPlan = plan;
+    if (status) user.subscriptionStatus = status;
+
+    // Handle expiry date
+    if (expiryDate) {
+      user.subscriptionExpiry = new Date(expiryDate);
+    } else if (expiryDate === null) {
+      // Allow clearing expiry date (e.g. for lifetime access)
+      user.subscriptionExpiry = undefined;
+    }
+
+    await user.save();
+
+    res.json({
+      message: "Subscription updated successfully",
+      user: {
+        _id: user._id,
+        subscriptionPlan: user.subscriptionPlan,
+        subscriptionStatus: user.subscriptionStatus,
+        subscriptionExpiry: user.subscriptionExpiry,
+      },
+    });
+  } catch (error: any) {
+    console.error("Error updating subscription:", error);
+    res.status(500).json({
+      error: "Error updating subscription",
+      message: error.message,
+    });
+  }
+});
+
+/**
+ * POST /api/admin/users/:id/cancel-subscription
+ * Cancel a user's subscription immediately
+ */
+router.post("/users/:id/cancel-subscription", async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+
+    const user = await User.findById(id);
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    // Set to cancelled/expired
+    user.subscriptionStatus = "cancelled";
+    // We might want to keep the expiry date effectively "now" or keep it as is until it runs out?
+    // Usually canceling means "cancel auto-renew", but if forcing cancel, maybe we want to expire it now.
+    // Let's expire it immediately for this admin action.
+    user.subscriptionExpiry = new Date(); // Expire now
+
+    await user.save();
+
+    res.json({
+      message: "Subscription cancelled successfully",
+      user: {
+        _id: user._id,
+        subscriptionPlan: user.subscriptionPlan,
+        subscriptionStatus: user.subscriptionStatus,
+        subscriptionExpiry: user.subscriptionExpiry,
+      },
+    });
+  } catch (error: any) {
+    console.error("Error cancelling subscription:", error);
+    res.status(500).json({
+      error: "Error cancelling subscription",
       message: error.message,
     });
   }

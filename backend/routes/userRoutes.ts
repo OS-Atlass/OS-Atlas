@@ -189,7 +189,7 @@ router.get(
       }
 
       const user = await User.findById(authReq.user.id).select(
-        "username fullName email avatar provider isEmailVerified isMentor googleCalendarConnected createdAt updatedAt totalActiveTime trialStartDate trialEndDate trialUsed"
+        "username fullName email avatar provider isEmailVerified isMentor googleCalendarConnected createdAt updatedAt totalActiveTime trialStartDate trialEndDate trialUsed subscriptionPlan subscriptionStatus subscriptionExpiry"
       );
 
       if (!user) {
@@ -486,7 +486,55 @@ router.post(
   }
 );
 
-// POST /user/continue-free - Continue with free plan (skip trial)
+// POST /user/activate-trial-payment - Activate trial after payment check
+router.post(
+  "/activate-trial-payment",
+  verifyToken as express.RequestHandler,
+  async (req: express.Request, res: Response) => {
+    try {
+      const authReq = req as AuthRequest;
+      const { razorpayPaymentId } = req.body;
+
+      if (!authReq.user) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      if (!razorpayPaymentId) {
+        return res.status(400).json({ message: "Payment ID required" });
+      }
+
+      const user = await User.findById(authReq.user.id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Activate 7-day Pro trial
+      const expiryDate = new Date();
+      expiryDate.setDate(expiryDate.getDate() + 7);
+
+      user.subscriptionPlan = "pro"; // Graded as Pro for trial
+      user.subscriptionStatus = "active";
+      user.subscriptionExpiry = expiryDate;
+      user.trialUsed = true; // Mark trial as used
+      user.firstLogin = false;
+
+      await user.save();
+
+      res.json({
+        message: "Trial activated successfully via payment",
+        subscriptionPlan: user.subscriptionPlan,
+        subscriptionExpiry: user.subscriptionExpiry
+      });
+    } catch (error: any) {
+      console.error("Error activating paid trial:", error);
+      res.status(500).json({
+        message: "Error activating trial",
+        error: error.message,
+      });
+    }
+  }
+);
+
 router.post(
   "/continue-free",
   verifyToken as express.RequestHandler,

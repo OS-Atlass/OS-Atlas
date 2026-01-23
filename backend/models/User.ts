@@ -33,6 +33,10 @@ export interface IUser extends Document {
   trialUsed?: boolean;
   trialStartDate?: Date;
   trialEndDate?: Date;
+  subscriptionPlan?: "free" | "pro" | "premium";
+  subscriptionStatus?: "active" | "pending" | "cancelled" | "expired" | "halted" | "authenticated";
+  subscriptionExpiry?: Date;
+  razorpayCustomerId?: string;
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -147,6 +151,23 @@ const userSchema = new Schema<IUser>(
     },
     trialStartDate: { type: Date },
     trialEndDate: { type: Date },
+    subscriptionPlan: {
+      type: String,
+      enum: ["free", "pro", "premium"],
+      default: "free",
+    },
+    subscriptionStatus: {
+      type: String,
+      enum: ["active", "pending", "cancelled", "expired", "halted", "authenticated"],
+      default: "active",
+    },
+    subscriptionExpiry: {
+      type: Date,
+    },
+    razorpayCustomerId: {
+      type: String,
+      sparse: true,
+    },
   },
   {
     timestamps: true,

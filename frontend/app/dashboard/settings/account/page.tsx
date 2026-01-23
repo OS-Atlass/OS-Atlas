@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { getEffectivePlan, isTrialActive as checkTrialActive } from "@/lib/featureAccess"
 
 import { CreditCardManager } from "@/components/CreditCardManager"
 import { PasswordChangeForm } from "@/components/PasswordChangeForm"
@@ -41,6 +42,9 @@ interface UserAccountData {
   trialStartDate?: string
   trialEndDate?: string
   trialUsed?: boolean
+  subscriptionPlan?: "free" | "pro" | "premium"
+  subscriptionStatus?: "active" | "pending" | "cancelled" | "expired"
+  subscriptionExpiry?: string
 }
 
 interface GitHubProfileData {
@@ -265,10 +269,7 @@ export default function AccountSettingsPage() {
   }
 
   const getCurrentPlan = () => {
-    if (isTrialActive()) {
-      return "pro";
-    }
-    return "free"; // Default to free for all users without active trial
+    return getEffectivePlan(accountData);
   }
 
   if (loading) {
@@ -695,24 +696,36 @@ export default function AccountSettingsPage() {
               </span>
               <div className="flex items-center gap-2 mt-1">
                 <p className="text-white font-semibold capitalize">
-                  {isTrialActive()
-                    ? "Pro (Trial)"
-                    : "Free"}{" "}
-                  Plan
+                  {getCurrentPlan()} Plan
                 </p>
-                {isTrialActive() && (
+                {isTrialActive() ? (
                   <Badge
                     variant="outline"
                     className="text-[10px] h-5 border-cyan-500/20 text-cyan-400 bg-cyan-500/10"
                   >
                     {calculateTrialDaysRemaining()} days left
                   </Badge>
+                ) : (
+                  accountData.subscriptionStatus === "active" && accountData.subscriptionExpiry && (
+                    <Badge
+                      variant="outline"
+                      className="text-[10px] h-5 border-cyan-500/20 text-cyan-400 bg-cyan-500/10"
+                    >
+                      Expires {new Date(accountData.subscriptionExpiry).toLocaleDateString()}
+                    </Badge>
+                  )
                 )}
               </div>
               {isTrialActive() && (
                 <p className="text-xs text-zinc-500 mt-1">
                   Trial ends on{" "}
                   {new Date(accountData.trialEndDate!).toLocaleDateString()}
+                </p>
+              )}
+              {accountData.subscriptionStatus === "active" && accountData.subscriptionExpiry && !isTrialActive() && (
+                <p className="text-xs text-zinc-500 mt-1">
+                  Renews on{" "}
+                  {new Date(accountData.subscriptionExpiry).toLocaleDateString()}
                 </p>
               )}
             </div>

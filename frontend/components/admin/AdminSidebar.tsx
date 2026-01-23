@@ -15,6 +15,7 @@ interface AdminSidebarProps {
   pendingShowcaseCount?: number
   pendingMentorCount?: number
   pendingBugReportCount?: number
+  pendingPaymentRequestCount?: number
 }
 
 export const AdminSidebar = memo(function AdminSidebar({
@@ -22,6 +23,7 @@ export const AdminSidebar = memo(function AdminSidebar({
   pendingShowcaseCount = 0,
   pendingMentorCount = 0,
   pendingBugReportCount = 0,
+  pendingPaymentRequestCount = 0,
 }: AdminSidebarProps) {
   const router = useRouter()
   const pathname = usePathname()
@@ -61,11 +63,10 @@ export const AdminSidebar = memo(function AdminSidebar({
       <nav className="flex-1 p-4 space-y-1">
         <button
           onClick={() => router.push("/pgpnsn")}
-          className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-            isActive("/pgpnsn")
-              ? "bg-[#b026ff]/10 text-[#b026ff] border border-[#b026ff]/20"
-              : "text-white/60 hover:bg-white/5 hover:text-white"
-          }`}
+          className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${isActive("/pgpnsn")
+            ? "bg-[#b026ff]/10 text-[#b026ff] border border-[#b026ff]/20"
+            : "text-white/60 hover:bg-white/5 hover:text-white"
+            }`}
         >
           <svg
             className="w-5 h-5"
@@ -85,11 +86,10 @@ export const AdminSidebar = memo(function AdminSidebar({
 
         <button
           onClick={() => router.push("/pgpnsn/users")}
-          className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-            isActive("/pgpnsn/users")
-              ? "bg-[#b026ff]/10 text-[#b026ff] border border-[#b026ff]/20"
-              : "text-white/60 hover:bg-white/5 hover:text-white"
-          }`}
+          className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${isActive("/pgpnsn/users")
+            ? "bg-[#b026ff]/10 text-[#b026ff] border border-[#b026ff]/20"
+            : "text-white/60 hover:bg-white/5 hover:text-white"
+            }`}
         >
           <svg
             className="w-5 h-5"
@@ -110,11 +110,10 @@ export const AdminSidebar = memo(function AdminSidebar({
         <div className="relative">
           <button
             onClick={() => router.push("/pgpnsn/suggestions")}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-              isActive("/pgpnsn/suggestions")
-                ? "bg-[#b026ff]/10 text-[#b026ff] border border-[#b026ff]/20"
-                : "text-white/60 hover:bg-white/5 hover:text-white"
-            }`}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${isActive("/pgpnsn/suggestions")
+              ? "bg-[#b026ff]/10 text-[#b026ff] border border-[#b026ff]/20"
+              : "text-white/60 hover:bg-white/5 hover:text-white"
+              }`}
           >
             <svg
               className="w-5 h-5"
@@ -141,11 +140,10 @@ export const AdminSidebar = memo(function AdminSidebar({
         <div className="relative">
           <button
             onClick={() => router.push("/pgpnsn/showcase")}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-              isActive("/pgpnsn/showcase")
-                ? "bg-[#b026ff]/10 text-[#b026ff] border border-[#b026ff]/20"
-                : "text-white/60 hover:bg-white/5 hover:text-white"
-            }`}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${isActive("/pgpnsn/showcase")
+              ? "bg-[#b026ff]/10 text-[#b026ff] border border-[#b026ff]/20"
+              : "text-white/60 hover:bg-white/5 hover:text-white"
+              }`}
           >
             <svg
               className="w-5 h-5"
@@ -171,11 +169,10 @@ export const AdminSidebar = memo(function AdminSidebar({
 
         <button
           onClick={() => router.push("/pgpnsn/sessions")}
-          className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-            isActive("/pgpnsn/sessions")
-              ? "bg-[#b026ff]/10 text-[#b026ff] border border-[#b026ff]/20"
-              : "text-white/60 hover:bg-white/5 hover:text-white"
-          }`}
+          className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${isActive("/pgpnsn/sessions")
+            ? "bg-[#b026ff]/10 text-[#b026ff] border border-[#b026ff]/20"
+            : "text-white/60 hover:bg-white/5 hover:text-white"
+            }`}
         >
           <svg
             className="w-5 h-5"
@@ -196,11 +193,10 @@ export const AdminSidebar = memo(function AdminSidebar({
         <div className="relative">
           <button
             onClick={() => router.push("/pgpnsn/mentors")}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-              isActive("/pgpnsn/mentors")
-                ? "bg-[#b026ff]/10 text-[#b026ff] border border-[#b026ff]/20"
-                : "text-white/60 hover:bg-white/5 hover:text-white"
-            }`}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${isActive("/pgpnsn/mentors")
+              ? "bg-[#b026ff]/10 text-[#b026ff] border border-[#b026ff]/20"
+              : "text-white/60 hover:bg-white/5 hover:text-white"
+              }`}
           >
             <svg
               className="w-5 h-5"
@@ -227,11 +223,10 @@ export const AdminSidebar = memo(function AdminSidebar({
         <div className="relative">
           <button
             onClick={() => router.push("/pgpnsn/bug-reports")}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-              isActive("/pgpnsn/bug-reports")
-                ? "bg-[#b026ff]/10 text-[#b026ff] border border-[#b026ff]/20"
-                : "text-white/60 hover:bg-white/5 hover:text-white"
-            }`}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${isActive("/pgpnsn/bug-reports")
+              ? "bg-[#b026ff]/10 text-[#b026ff] border border-[#b026ff]/20"
+              : "text-white/60 hover:bg-white/5 hover:text-white"
+              }`}
           >
             <svg
               className="w-5 h-5"
@@ -253,6 +248,84 @@ export const AdminSidebar = memo(function AdminSidebar({
               {pendingBugReportCount}
             </span>
           )}
+        </div>
+
+        <button
+          onClick={() => router.push("/pgpnsn/subscriptions")}
+          className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${isActive("/pgpnsn/subscriptions")
+            ? "bg-[#b026ff]/10 text-[#b026ff] border border-[#b026ff]/20"
+            : "text-white/60 hover:bg-white/5 hover:text-white"
+            }`}
+        >
+          <svg
+            className="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"
+            />
+          </svg>
+          <span className="text-sm font-medium">Subscriptions</span>
+        </button>
+
+        <div className="relative">
+          <button
+            onClick={() => router.push("/pgpnsn/payment-requests")}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${isActive("/pgpnsn/payment-requests")
+              ? "bg-[#b026ff]/10 text-[#b026ff] border border-[#b026ff]/20"
+              : "text-white/60 hover:bg-white/5 hover:text-white"
+              }`}
+          >
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"
+              />
+            </svg>
+            <span className="text-sm font-medium">Payment Requests</span>
+          </button>
+          {pendingPaymentRequestCount > 0 && (
+            <span className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-red-500 to-red-600 text-[10px] font-semibold text-white shadow-lg shadow-red-500/50">
+              {pendingPaymentRequestCount}
+            </span>
+          )}
+        </div>
+
+        <div className="relative">
+          <button
+            onClick={() => router.push("/pgpnsn/support")}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${isActive("/pgpnsn/support")
+              ? "bg-[#b026ff]/10 text-[#b026ff] border border-[#b026ff]/20"
+              : "text-white/60 hover:bg-white/5 hover:text-white"
+              }`}
+          >
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"
+              />
+            </svg>
+            <span className="text-sm font-medium">Support</span>
+          </button>
         </div>
       </nav>
 

@@ -63,6 +63,7 @@ export default function AdminDashboard() {
   const [pendingShowcaseCount, setPendingShowcaseCount] = useState(0)
   const [pendingMentorCount, setPendingMentorCount] = useState(0)
   const [pendingBugReportCount, setPendingBugReportCount] = useState(0)
+  const [pendingPaymentRequestCount, setPendingPaymentRequestCount] = useState(0)
 
   // Monitor inactivity - logout after 10 seconds of no activity
   useAdminInactivity()
@@ -87,6 +88,7 @@ export default function AdminDashboard() {
           showcaseData,
           mentorApplicationsData,
           bugReportsData,
+          paymentRequestsData,
         ] = await Promise.all([
           fetchAdminStats(adminToken),
           fetchAdminSuggestions(adminToken, "pending"),
@@ -110,6 +112,18 @@ export default function AdminDashboard() {
               console.error("Error fetching bug reports:", error)
               return { success: false, data: { bugReports: [] } }
             }),
+          fetch(
+            `https://os-atlas-backend-689708011722.us-central1.run.app/api/payment-requests/admin?status=pending`,
+            {
+              headers: { Authorization: `Bearer ${adminToken}` },
+              credentials: "include",
+            }
+          )
+            .then((res) => res.json())
+            .catch((error) => {
+              console.error("Error fetching payment requests:", error)
+              return { success: false, requests: [] }
+            }),
         ])
         setStats(statsData)
         setPendingCount(suggestionsData.suggestions.length)
@@ -121,6 +135,9 @@ export default function AdminDashboard() {
         setPendingMentorCount(mentorApplicationsData.applications.length)
         setPendingBugReportCount(
           bugReportsData.success ? bugReportsData.data.bugReports.length : 0
+        )
+        setPendingPaymentRequestCount(
+          paymentRequestsData.success ? paymentRequestsData.requests?.length || 0 : 0
         )
       } catch (err: unknown) {
         console.error("Error loading admin stats:", err)
@@ -176,6 +193,7 @@ export default function AdminDashboard() {
         pendingShowcaseCount={pendingShowcaseCount}
         pendingMentorCount={pendingMentorCount}
         pendingBugReportCount={pendingBugReportCount}
+        pendingPaymentRequestCount={pendingPaymentRequestCount}
       />
 
       <div className="flex-1 overflow-auto ml-64">
