@@ -161,20 +161,20 @@ const pricingData: Record<
 }
 
 const teamPricingData: Record<BillingPeriod, { pro: number; premium: number }> =
-  {
-    monthly: {
-      pro: 449,
-      premium: 1399,
-    },
-    quarterly: {
-      pro: 1199,
-      premium: 2999,
-    },
-    halfYearly: {
-      pro: 1899,
-      premium: 5499,
-    },
-  }
+{
+  monthly: {
+    pro: 449,
+    premium: 1399,
+  },
+  quarterly: {
+    pro: 1199,
+    premium: 2999,
+  },
+  halfYearly: {
+    pro: 1899,
+    premium: 5499,
+  },
+}
 
 function PricingPageContent() {
   const router = useRouter()
@@ -282,6 +282,16 @@ function PricingPageContent() {
           billingPeriod,
         }),
       })
+
+      // Check if response is JSON before parsing
+      const contentType = response.headers.get("content-type")
+      if (!contentType || !contentType.includes("application/json")) {
+        const textResponse = await response.text()
+        console.error("Non-JSON response:", textResponse.substring(0, 200))
+        throw new Error(
+          `Server error (${response.status}). Please check your internet connection and try again.`
+        )
+      }
 
       const data = await response.json()
 
@@ -640,7 +650,7 @@ function PricingPageContent() {
                           className={cn(
                             "w-6 h-6 transition-all duration-300",
                             i < teamSize &&
-                              "drop-shadow-[0_0_6px_rgba(6,182,212,0.5)]"
+                            "drop-shadow-[0_0_6px_rgba(6,182,212,0.5)]"
                           )}
                         />
                       </motion.div>
