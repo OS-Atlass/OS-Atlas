@@ -190,7 +190,12 @@ export interface User {
   provider: "github" | "google" | "local"
   createdAt: string
   updatedAt: string
+  trialStartDate?: string | Date
+  trialEndDate?: string | Date
+  trialUsed?: boolean
+  firstLogin?: boolean
   subscriptionPlan?: "free" | "pro" | "premium"
+  subscriptionStatus?: "active" | "pending" | "cancelled" | "expired"
   subscriptionExpiry?: string | Date
 }
 

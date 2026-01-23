@@ -7,6 +7,7 @@ import OrganizationGrid from "@/components/OrganizationGrid"
 import OrganizationsHeader from "@/components/organizations/OrganizationsHeader"
 import MobileFilterDrawer from "@/components/MobileFilterDrawer"
 import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar"
+import { Search } from "lucide-react"
 
 export default function OrganizationsPage() {
   const {
@@ -179,6 +180,25 @@ export default function OrganizationsPage() {
                     className="h-64 bg-zinc-900/50 rounded-2xl animate-pulse border border-zinc-800"
                   />
                 ))}
+              </div>
+            ) : !loading && organizations.length === 0 ? (
+              <div className="flex flex-col items-center justify-center min-h-[70vh] text-center">
+                <div className="w-20 h-20 rounded-full bg-zinc-900/50 border border-zinc-800 flex items-center justify-center mb-6">
+                  <Search className="w-10 h-10 text-zinc-600" />
+                </div>
+                <h2 className="text-xl font-semibold text-white mb-2">
+                  No organizations found
+                </h2>
+                <p className="text-zinc-500 max-w-sm text-center leading-relaxed">
+                  We couldn&apos;t find any organizations matching your filters.
+                  Try adjusting your search criteria.
+                </p>
+                <button
+                  onClick={handleClearAll}
+                  className="mt-8 px-8 py-2.5 bg-white text-black text-sm font-medium rounded-full hover:bg-zinc-200 transition-colors"
+                >
+                  Clear All Filters
+                </button>
               </div>
             ) : (
               <>

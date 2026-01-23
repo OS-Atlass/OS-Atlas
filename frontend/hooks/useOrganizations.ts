@@ -276,18 +276,26 @@ export function useOrganizations() {
   }
 
   // Handlers
+  const handleSearchQueryChange = (query: string) => {
+    setLoading(true)
+    setSearchQuery(query)
+  }
+
   const handleProgramToggle = (program: ProgramName) => {
+    setLoading(true)
     // Enforce single selection
     setSelectedPrograms([program])
   }
 
   const onYearToggle = (year: number) => {
+    setLoading(true)
     setSelectedYears((prev) =>
       prev.includes(year) ? prev.filter((y) => y !== year) : [...prev, year]
     )
   }
 
   const onCategoryToggle = (category: string) => {
+    setLoading(true)
     setSelectedCategories((prev) =>
       prev.includes(category)
         ? prev.filter((c) => c !== category)
@@ -296,6 +304,7 @@ export function useOrganizations() {
   }
 
   const onTechnologyToggle = (technology: string) => {
+    setLoading(true)
     setSelectedTechnologies((prev) =>
       prev.includes(technology)
         ? prev.filter((t) => t !== technology)
@@ -304,18 +313,21 @@ export function useOrganizations() {
   }
 
   const onTopicToggle = (topic: string) => {
+    setLoading(true)
     setSelectedTopics((prev) =>
       prev.includes(topic) ? prev.filter((t) => t !== topic) : [...prev, topic]
     )
   }
 
   const onContributionTypeToggle = (type: string) => {
+    setLoading(true)
     setSelectedContributionTypes((prev) =>
       prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]
     )
   }
 
   const onDifficultyToggle = (difficulty: string) => {
+    setLoading(true)
     setSelectedDifficulties((prev) =>
       prev.includes(difficulty)
         ? prev.filter((d) => d !== difficulty)
@@ -324,6 +336,7 @@ export function useOrganizations() {
   }
 
   const onEligibilityToggle = (eligibility: string) => {
+    setLoading(true)
     setSelectedEligibility((prev) =>
       prev.includes(eligibility)
         ? prev.filter((e) => e !== eligibility)
@@ -332,6 +345,7 @@ export function useOrganizations() {
   }
 
   const onCommunicationChannelToggle = (channel: string) => {
+    setLoading(true)
     setSelectedCommunicationChannels((prev) =>
       prev.includes(channel)
         ? prev.filter((c) => c !== channel)
@@ -340,10 +354,12 @@ export function useOrganizations() {
   }
 
   const onMinScoreChange = (score: number | null) => {
+    setLoading(true)
     setMinScore(score)
   }
 
   const handleClearAll = () => {
+    setLoading(true)
     setSelectedPrograms(["GSoC"])
     setSelectedYears([])
     setSelectedCategories([])
@@ -388,7 +404,7 @@ export function useOrganizations() {
     selectedCommunicationChannels,
     minScore,
     searchQuery,
-    setSearchQuery,
+    setSearchQuery: handleSearchQueryChange,
     handleLoadMore,
     handleProgramToggle,
     onYearToggle,

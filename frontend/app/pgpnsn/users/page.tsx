@@ -75,12 +75,9 @@ export default function AdminUsersPage() {
   })
   const [loadingUserDetail, setLoadingUserDetail] = useState(false)
   const [adminToken, setAdminToken] = useState<string | null>(null)
-  // Request token to prevent race conditions in async operations
   const loadUserDetailTokenRef = useRef(0)
   const updateUserTokenRef = useRef(0)
   const deleteUserTokenRef = useRef(0)
-  const [pendingCount, setPendingCount] = useState(0)
-  const [pendingShowcaseCount, setPendingShowcaseCount] = useState(0)
 
   // Monitor inactivity - logout after 10 seconds of no activity
   useAdminInactivity()
@@ -94,25 +91,7 @@ export default function AdminUsersPage() {
     setAdminToken(token)
   }, [router])
 
-  const loadPendingCounts = useCallback(async () => {
-    if (!adminToken) return
-    try {
-      const [suggestionsData, showcaseData] = await Promise.all([
-        fetchAdminSuggestions(adminToken, "pending").catch(() => ({
-          suggestions: [],
-        })),
-        fetchAdminShowcaseProjects(adminToken).catch(() => ({ projects: [] })),
-      ])
-      setPendingCount(suggestionsData.suggestions.length)
-      const pendingProjects = showcaseData.projects.filter(
-        (p: { status: string; revisionCount?: number }) =>
-          p.status === "pending" && (p.revisionCount || 0) === 0
-      )
-      setPendingShowcaseCount(pendingProjects.length)
-    } catch (err) {
-      console.error("Error loading pending counts:", err)
-    }
-  }, [adminToken])
+
 
   const loadUsers = useCallback(async () => {
     if (!adminToken) return
@@ -159,8 +138,7 @@ export default function AdminUsersPage() {
   useEffect(() => {
     if (!adminToken) return
     loadUsers()
-    loadPendingCounts()
-  }, [adminToken, page, search, provider, loadUsers, loadPendingCounts])
+  }, [adminToken, page, search, provider, loadUsers])
 
   // Helper to open edit dialog with immediate data seeding
   const handleOpenEditDialog = (user: AdminUser) => {
@@ -278,10 +256,7 @@ export default function AdminUsersPage() {
 
   return (
     <div className="flex min-h-screen bg-[#0A0416]">
-      <AdminSidebar
-        pendingCount={pendingCount}
-        pendingShowcaseCount={pendingShowcaseCount}
-      />
+      <AdminSidebar />
 
       <div className="flex-1 overflow-auto ml-64">
         {loading && users.length === 0 ? (

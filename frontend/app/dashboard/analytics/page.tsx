@@ -67,8 +67,12 @@ const CHART_COLORS = {
   issuesGradientEnd: "#06b6d4", // End of cyan gradient
 }
 
+import { hasFeatureAccess } from "@/lib/featureAccess"
+import { FeatureLocked } from "@/components/shared/FeatureLocked"
+
 export default function AnalyticsPage() {
-  const { token } = useAuth()
+  const { token, user, loading: authLoading } = useAuth()
+
   const searchParams = useSearchParams()
   const router = useRouter()
 
@@ -857,6 +861,14 @@ export default function AnalyticsPage() {
             </div>
           </div>
         ))}
+      </div>
+    )
+  }
+
+  if (!authLoading && !hasFeatureAccess(user, "analytics")) {
+    return (
+      <div className="pt-20 px-6">
+        <FeatureLocked featureName="Analytics" />
       </div>
     )
   }

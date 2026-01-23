@@ -10,6 +10,7 @@ import {
   getMentors,
   type MentorApplication,
   type MentorProfile,
+  API_BASE_URL,
 } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -41,6 +42,7 @@ import { AdminSidebar } from "@/components/admin/AdminSidebar"
 import { toast } from "sonner"
 import { CompassLoader } from "@/components/ui/compass-loader"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { useAdminNotifications } from "@/hooks/useAdminNotifications"
 
 export default function AdminMentorsPage() {
   const router = useRouter()
@@ -64,7 +66,8 @@ export default function AdminMentorsPage() {
   const [activeTab, setActiveTab] = useState<"ACTIVE" | "PENDING" | "REJECTED">(
     "ACTIVE"
   )
-  const [pendingCount, setPendingCount] = useState(0)
+  const { counts } = useAdminNotifications()
+  const pendingCount = counts.mentors
 
   useAdminInactivity()
 
@@ -80,7 +83,8 @@ export default function AdminMentorsPage() {
   useEffect(() => {
     if (!adminToken) return
     loadData()
-    loadPendingCounts()
+    if (!adminToken) return
+    loadData()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adminToken, activeTab])
 
@@ -106,16 +110,6 @@ export default function AdminMentorsPage() {
     }
   }
 
-  const loadPendingCounts = async () => {
-    if (!adminToken) return
-    try {
-      const pendingData = await fetchMentorApplications(adminToken, "PENDING")
-      setPendingCount(pendingData.applications.length)
-    } catch (err) {
-      console.error("Error loading pending counts:", err)
-    }
-  }
-
   const handleApprove = async () => {
     if (!adminToken || !selectedApplication) return
 
@@ -128,7 +122,7 @@ export default function AdminMentorsPage() {
       setReviewDialogOpen(false)
       setSelectedApplication(null)
       loadData()
-      loadPendingCounts()
+      loadData()
     } catch (err: unknown) {
       const errorMessage =
         err instanceof Error ? err.message : "Failed to approve application"
@@ -153,7 +147,7 @@ export default function AdminMentorsPage() {
       setReviewNotes("")
       setSelectedApplication(null)
       loadData()
-      loadPendingCounts()
+      loadData()
     } catch (err: unknown) {
       const errorMessage =
         err instanceof Error ? err.message : "Failed to reject application"
@@ -175,19 +169,13 @@ export default function AdminMentorsPage() {
 
   const getResumeUrl = (resumePath?: string) => {
     if (!resumePath) return null
-    const baseUrl =
-      process.env.NEXT_PUBLIC_API_BASE_URL ||
-      "https://os-atlas-backend-689708011722.us-central1.run.app"
+    const baseUrl = API_BASE_URL
     return `${baseUrl}${resumePath}`
   }
 
   return (
     <div className="flex min-h-screen bg-[#0A0416]">
-      <AdminSidebar
-        pendingCount={pendingCount}
-        pendingShowcaseCount={0}
-        pendingMentorCount={pendingCount}
-      />
+      <AdminSidebar />
 
       <div className="flex-1 overflow-auto ml-64">
         <div className="max-w-[1600px] mx-auto px-6 py-8">

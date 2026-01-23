@@ -307,4 +307,138 @@ export const emailTemplates = {
       </div>
     `,
   }),
+
+  paymentRequestAdminNotification: (
+    user: { username: string; email: string },
+    request: { planName: string; amount: number; utr: string; billingPeriod: string }
+  ) => ({
+    subject: `New Payment Request: ${request.planName} Plan - ${user.username}`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
+        <h2 style="color: #333; border-bottom: 2px solid #4F46E5; padding-bottom: 10px;">New Payment Request Received</h2>
+        
+        <p style="color: #666; font-size: 16px; margin-top: 20px;">
+          <strong>OS Atlas</strong> has received a new payment request that requires your review.
+        </p>
+        
+        <div style="background-color: #f9fafb; border-radius: 8px; padding: 20px; margin: 20px 0;">
+          <h3 style="color: #4F46E5; margin-top: 0;">User Details</h3>
+          <p style="margin: 5px 0;"><strong>Username:</strong> ${user.username}</p>
+          <p style="margin: 5px 0;"><strong>Email:</strong> ${user.email}</p>
+          
+          <h3 style="color: #4F46E5; margin-top: 20px;">Request Details</h3>
+          <p style="margin: 5px 0;"><strong>Plan:</strong> ${request.planName} (${request.billingPeriod})</p>
+          <p style="margin: 5px 0;"><strong>Amount:</strong> ₹${request.amount}</p>
+          <p style="margin: 5px 0;"><strong>Payment ID:</strong> <code style="background: #eee; padding: 2px 6px; border-radius: 4px;">${request.utr}</code></p>
+        </div>
+        
+        <div style="text-align: center; margin-top: 30px;">
+          <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}/pgpnsn/payment-requests" 
+             style="display: inline-block; padding: 12px 24px; background-color: #4F46E5; color: white; text-decoration: none; border-radius: 6px; font-weight: bold;">
+            Review in Admin Dashboard
+          </a>
+        </div>
+        
+        <p style="color: #999; font-size: 12px; margin-top: 30px; text-align: center;">
+          This is an automated notification for OS Atlas Admins.
+        </p>
+      </div>
+    `,
+  }),
+
+  ticketCreated: (
+    user: { username: string; email: string },
+    ticket: { id: string; subject: string; category: string }
+  ) => ({
+    subject: `[OS Atlas Support] New Ticket: ${ticket.subject} (#${ticket.id})`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
+        <h2 style="color: #333; border-bottom: 2px solid #06b6d4; padding-bottom: 10px;">New Support Ticket</h2>
+        <p><strong>User:</strong> ${user.username} (${user.email})</p>
+        <p><strong>Ticket ID:</strong> #${ticket.id}</p>
+        <p><strong>Category:</strong> ${ticket.category}</p>
+        <p><strong>Subject:</strong> ${ticket.subject}</p>
+        <div style="margin-top: 20px;">
+          <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}/pgpnsn/support/${ticket.id}" style="background-color: #06b6d4; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">View Ticket in Admin Panel</a>
+        </div>
+      </div>
+    `,
+  }),
+
+  ticketReply: (
+    recipient: "user" | "admin",
+    ticket: { id: string; subject: string },
+    reply: { sender: string; message: string }
+  ) => ({
+    subject: `[OS Atlas Support] New Reply on Ticket #${ticket.id}: ${ticket.subject}`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
+        <h2 style="color: #333; border-bottom: 2px solid #06b6d4; padding-bottom: 10px;">New Reply Received</h2>
+        <p><strong>Ticket ID:</strong> #${ticket.id}</p>
+        <p><strong>Subject:</strong> ${ticket.subject}</p>
+        <div style="background-color: #f9fafb; padding: 15px; border-radius: 5px; margin: 20px 0;">
+          <p><strong>${reply.sender}:</strong></p>
+          <p>${reply.message}</p>
+        </div>
+        <div style="margin-top: 20px;">
+          <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}/${recipient === "user" ? "dashboard/settings/support" : "pgpnsn/support"}/${ticket.id}" style="background-color: #06b6d4; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">View Ticket</a>
+        </div>
+      </div>
+    `,
+  }),
+
+  ticketStatusChanged: (
+    user: { username: string },
+    ticket: { id: string; subject: string; status: string }
+  ) => ({
+    subject: `[OS Atlas Support] Ticket #${ticket.id} Status Updated`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
+        <h2 style="color: #333; border-bottom: 2px solid #06b6d4; padding-bottom: 10px;">Ticket Status Updated</h2>
+        <p>Hello ${user.username},</p>
+        <p>The status of your ticket <strong>#${ticket.id}: ${ticket.subject}</strong> has been updated to:</p>
+        <h3 style="color: #06b6d4;">${ticket.status.toUpperCase()}</h3>
+        <div style="margin-top: 20px;">
+          <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}/dashboard/settings/support/${ticket.id}" style="background-color: #06b6d4; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">View Ticket</a>
+        </div>
+      </div>
+    `,
+  }),
+  paymentRequestApproved: (
+    user: { username: string },
+    request: { planName: string; expiryDate: Date }
+  ) => ({
+    subject: `Congratulations! Your ${request.planName} Plan is Active - OS Atlas`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
+        <h2 style="color: #333; border-bottom: 2px solid #4F46E5; padding-bottom: 10px;">Payment Accepted!</h2>
+        <p>Hello ${user.username},</p>
+        <p>Congratulations! Your payment request for the <strong>${request.planName}</strong> plan has been approved.</p>
+        <p>Your subscription is now active and valid until <strong>${new Date(request.expiryDate).toLocaleDateString()}</strong>.</p>
+        <p>Thank you for supporting OS Atlas!</p>
+        <div style="margin-top: 20px; text-align: center;">
+          <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}/dashboard" style="background-color: #4F46E5; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">Go to Dashboard</a>
+        </div>
+      </div>
+    `,
+  }),
+
+  paymentRequestRejected: (
+    user: { username: string },
+    request: { planName: string; adminNotes?: string }
+  ) => ({
+    subject: `Update regarding your ${request.planName} Plan Request - OS Atlas`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
+        <h2 style="color: #333; border-bottom: 2px solid #ef4444; padding-bottom: 10px;">Payment Request Rejected</h2>
+        <p>Hello ${user.username},</p>
+        <p>We regret to inform you that your payment request for the <strong>${request.planName}</strong> plan has been rejected.</p>
+        ${request.adminNotes ? `<p><strong>Reason:</strong> ${request.adminNotes}</p>` : ""}
+        <p>If you believe this is a mistake, please double-check your payment details and submit a new request, or contact support.</p>
+        <div style="margin-top: 20px; text-align: center;">
+          <a href="${process.env.FRONTEND_URL || "http://localhost:3000"}/pricing" style="background-color: #ef4444; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">View Pricing</a>
+        </div>
+      </div>
+    `,
+  }),
 };

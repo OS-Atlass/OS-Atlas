@@ -25,6 +25,8 @@ import {
   BookOpen,
 } from "lucide-react"
 import { logger } from "@/lib/logger"
+import { TrialPopup } from "@/components/TrialPopup"
+import { getEffectivePlan, isTrialActive } from "@/lib/featureAccess"
 
 interface DashboardStats {
   wishlistCount: number
@@ -36,6 +38,8 @@ interface DashboardStats {
 
 export default function DashboardPage() {
   const { user, isAuthenticated, loading: authLoading } = useAuth()
+  const [showTrialPopup, setShowTrialPopup] = useState(false)
+  // Unused state removed
   const [stats, setStats] = useState<DashboardStats>(() => {
     const cached = getCachedDashboardStats()
     if (cached) {
@@ -48,6 +52,22 @@ export default function DashboardPage() {
       upcomingSessionsCount: 0,
     }
   })
+
+  const [daysLeft, setDaysLeft] = useState(0)
+
+  useEffect(() => {
+    if (user && isTrialActive(user) && user.trialEndDate) {
+      setTimeout(() => {
+        setDaysLeft(
+          Math.ceil(
+            (new Date(user.trialEndDate!).getTime() - Date.now()) /
+              (1000 * 60 * 60 * 24)
+          )
+        )
+      }, 0)
+    }
+  }, [user])
+
   // Loading state removed as it was unused
 
   // Use ref to avoid callback recreation on stats changes
@@ -60,6 +80,18 @@ export default function DashboardPage() {
   useEffect(() => {
     if (authLoading || !isAuthenticated) {
       return
+    }
+
+    // Check if user should see trial popup
+    // Show to all users except those with premium plan, and only if trial hasn't been used
+    // Since we removed subscriptionPlan, all non-trial users are considered as free tier
+    // Show popup every time if trial hasn't been used (don't rely on localStorage)
+    if (user && !user.trialUsed) {
+      // Show popup after a short delay for better UX
+      const timer = setTimeout(() => {
+        setShowTrialPopup(true)
+      }, 1000)
+      return () => clearTimeout(timer)
     }
 
     const loadStats = async () => {
@@ -124,7 +156,7 @@ export default function DashboardPage() {
         )
       }
     }
-  }, [isAuthenticated, authLoading])
+  }, [isAuthenticated, authLoading, user])
 
   const quickLinks = [
     // ... kept same ...
@@ -179,6 +211,12 @@ export default function DashboardPage() {
     },
   ]
 
+  const handleCloseTrialPopup = () => {
+    setShowTrialPopup(false)
+    // Don't set dismissal flag since we want to show again if trialUsed is still false
+    // Only the activate-trial action should prevent showing again
+  }
+
   return (
     <div className="min-h-screen bg-black relative overflow-hidden font-sans text-white">
       {/* Background Elements */}
@@ -188,7 +226,7 @@ export default function DashboardPage() {
         <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-purple-500/10 blur-[120px] rounded-full opacity-30" />
       </div>
 
-      <div className="relative z-10 w-full px-6 lg:px-12 py-10">
+      <div className="relative z-[50] w-full px-6 lg:px-12 py-10">
         {!authLoading && !isAuthenticated ? (
           // ... login/signup block ...
           <div className="flex items-center justify-center min-h-[60vh]">
@@ -218,6 +256,9 @@ export default function DashboardPage() {
           </div>
         ) : (
           <>
+            {/* Trial Popup */}
+            <TrialPopup open={showTrialPopup} onClose={handleCloseTrialPopup} />
+
             {/* Header Section */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
               <div>
@@ -236,12 +277,24 @@ export default function DashboardPage() {
                 </p>
               </div>
 
-              {user?.subscriptionPlan && user.subscriptionPlan !== "free" && (
+              {user && getEffectivePlan(user) !== "free" && (
                 <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-blue-500/10 to-cyan-500/10 border border-blue-500/20 rounded-full backdrop-blur-md">
                   <Zap className="w-4 h-4 text-cyan-400" />
-                  <span className="text-sm font-bold text-cyan-300 uppercase tracking-wide">
-                    {user.subscriptionPlan} Plan
-                  </span>
+                  <div className="flex flex-col items-end">
+                    <span className="text-sm font-bold text-cyan-300 uppercase tracking-wide leading-none">
+                      {getEffectivePlan(user)}{" "}
+                      {isTrialActive(user) ? "(Trial)" : ""} Plan
+                    </span>
+                    {(user.subscriptionExpiry || isTrialActive(user)) && (
+                      <span className="text-[10px] text-zinc-400 font-medium">
+                        {isTrialActive(user)
+                          ? `${daysLeft} days left`
+                          : user.subscriptionExpiry
+                            ? `Expires ${new Date(user.subscriptionExpiry).toLocaleDateString()}`
+                            : ""}
+                      </span>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
@@ -274,7 +327,7 @@ export default function DashboardPage() {
 
               {/* Card 2: Active Contributing Orgs */}
               <Link
-                href="/dashboard/showcase"
+                href="/dashboard/analytics"
                 className="group relative overflow-hidden bg-neutral-900/50 backdrop-blur-xl border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:border-cyan-500/30 hover:bg-neutral-900/80"
               >
                 <div className="absolute top-0 right-0 p-20 bg-cyan-500/5 blur-[60px] rounded-full group-hover:bg-cyan-500/10 transition-colors" />

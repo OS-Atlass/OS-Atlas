@@ -1,14 +1,6 @@
 import { NextResponse } from "next/server"
-import type { NextRequest } from "next/server"
 
-export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl
-
-  // Redirect root to landing page
-  if (pathname === "/") {
-    return NextResponse.redirect(new URL("/landing", request.url))
-  }
-
+export function middleware() {
   return NextResponse.next()
 }
 

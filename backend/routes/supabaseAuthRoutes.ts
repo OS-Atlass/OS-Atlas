@@ -402,11 +402,6 @@ async function syncSupabaseUserToMongoDB(
           isMentor: !!mentorApp,
           mentorApplicationId: mentorApp?._id,
           githubRefreshToken: provider === "github" ? providerRefreshToken : undefined,
-          // Automagically give 7-day Pro trial to new users
-          subscriptionPlan: "pro",
-          subscriptionStatus: "active",
-          subscriptionExpiry: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-          trialUsed: true,
         });
 
         // Link the application to the user if it exists
@@ -455,30 +450,9 @@ async function syncSupabaseUserToMongoDB(
       }
     }
 
-    // Check if subscription has expired
-    if (
-      user &&
-      user.subscriptionStatus === "active" &&
-      user.subscriptionExpiry &&
-      new Date(user.subscriptionExpiry) < new Date()
-    ) {
-      user.subscriptionPlan = "free";
-      user.subscriptionStatus = "expired";
-      await user.save();
-      console.log(`⏰ Subscription expired for user ${user.email}, reverted to free.`);
-    }
-
-    // Check if existing user qualifies for a 7-day trial (if they haven't used it and have no plan)
+    // Check if existing user qualifies for a 7-day trial (if they haven't used it)
+    // Note: We no longer automatically grant trials on login/signup
     let trialJustGranted = false;
-    if (user && !user.trialUsed && (!user.subscriptionPlan || user.subscriptionPlan === "free")) {
-      user.subscriptionPlan = "pro";
-      user.subscriptionStatus = "active";
-      user.subscriptionExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-      user.trialUsed = true;
-      trialJustGranted = true;
-      await user.save();
-      console.log(`🎁 Granted 7-day Pro trial to user ${user.email}`);
-    }
 
     return { user, trialJustGranted };
   } catch (error: any) {

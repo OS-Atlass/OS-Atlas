@@ -39,7 +39,6 @@ const limitCategoryWords = (text: string, maxWords: number = 2): string => {
 const OrganizationCard = memo(function OrganizationCard({
   organization,
   onCompareToggle,
-  onOrgClick,
   isSelected = false,
   showWishlist = true,
   priority = false,
@@ -69,13 +68,6 @@ const OrganizationCard = memo(function OrganizationCard({
       return
     }
     onCompareToggle?.(organization.slug, !isSelected)
-  }
-
-  const handleMainClick = (e: React.MouseEvent) => {
-    if (onOrgClick) {
-      e.preventDefault()
-      onOrgClick(organization.slug)
-    }
   }
 
   return (
@@ -116,7 +108,8 @@ const OrganizationCard = memo(function OrganizationCard({
 
         <a
           href={getOrganizationHref(organization.slug)}
-          onClick={handleMainClick}
+          target="_blank"
+          rel="noopener noreferrer"
           className="flex-1 flex flex-col relative z-10"
         >
           {/* Header Section */}

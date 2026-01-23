@@ -1,4 +1,4 @@
-import GlobalFooter from "@/components/GlobalFooter"
+import { Footer } from "@/components/landing_page/Footer"
 
 export default function RefundPolicyLayout({
   children,
@@ -8,7 +8,7 @@ export default function RefundPolicyLayout({
   return (
     <div className="flex flex-col min-h-screen">
       <main className="flex-1">{children}</main>
-      <GlobalFooter />
+      <Footer />
     </div>
   )
 }

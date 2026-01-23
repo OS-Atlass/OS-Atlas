@@ -12,7 +12,6 @@ const connectDB = async () => {
       socketTimeoutMS: 45000, // How long a socket stays open
 
       // Buffering settings
-      bufferMaxEntries: 0, // Disable mongoose buffering
       bufferCommands: false, // Disable mongoose buffering
 
       // Heartbeat settings

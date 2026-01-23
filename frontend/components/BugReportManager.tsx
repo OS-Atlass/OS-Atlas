@@ -53,6 +53,7 @@ import {
   Trash2,
   Edit,
 } from "lucide-react"
+import { API_BASE_URL } from "@/lib/api"
 
 type BugReportStatus =
   | "pending"
@@ -112,11 +113,6 @@ export function BugReportManager() {
   const [adminNotes, setAdminNotes] = useState("")
   const [editingStatus, setEditingStatus] = useState<string | null>(null)
   const [newStatus, setNewStatus] = useState<BugReportStatus>("pending")
-
-  const API_BASE_URL =
-    process.env.NEXT_PUBLIC_API_BASE_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    "https://os-atlas-backend-689708011722.us-central1.run.app"
 
   // Get admin token from localStorage
   const getAdminToken = () => {
@@ -197,7 +193,7 @@ export function BugReportManager() {
         setLoading(false)
       }
     },
-    [API_BASE_URL, filters]
+    [filters]
   )
 
   const fetchStats = useCallback(async () => {
@@ -227,7 +223,7 @@ export function BugReportManager() {
     } catch (error) {
       console.error("Error fetching stats:", error)
     }
-  }, [API_BASE_URL])
+  }, [])
 
   useEffect(() => {
     fetchBugReports()
