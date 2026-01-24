@@ -242,7 +242,8 @@ export default function MentorPortalPage() {
                       <p className="text-zinc-400 text-sm mb-4">
                         Mentorship with{" "}
                         <span className="text-cyan-400">
-                          {typeof nextSession.menteeId === "object"
+                          {typeof nextSession.menteeId === "object" &&
+                          nextSession.menteeId !== null
                             ? nextSession.menteeId.username
                             : "Student"}
                         </span>
@@ -317,7 +318,8 @@ export default function MentorPortalPage() {
                   </h3>
                   <p className="text-zinc-400 text-sm">
                     <span className="text-white font-semibold">
-                      {typeof session.menteeId === "object"
+                      {typeof session.menteeId === "object" &&
+                      session.menteeId !== null
                         ? session.menteeId.username
                         : "Student"}
                     </span>{" "}
@@ -434,7 +436,8 @@ export default function MentorPortalPage() {
                 <div className="flex-1">
                   <p className="text-sm text-zinc-300 group-hover:text-white transition-colors">
                     Session with{" "}
-                    {typeof session.menteeId === "object"
+                    {typeof session.menteeId === "object" &&
+                    session.menteeId !== null
                       ? session.menteeId.username
                       : "Student"}
                   </p>
