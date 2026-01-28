@@ -14,6 +14,9 @@ interface NotificationData {
   messageId?: string
   senderId?: string
   senderName?: string
+  programName?: string
+  phaseName?: string
+  year?: number
 }
 
 export interface Notification {

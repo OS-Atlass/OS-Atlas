@@ -26,6 +26,10 @@ export interface CreateNotificationData {
     messageId?: string;
     senderId?: string | mongoose.Types.ObjectId;
     senderName?: string;
+    programName?: string;
+    phaseName?: string;
+    year?: number;
+    timelineEventType?: "start" | "end";
   };
 }
 

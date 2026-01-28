@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge"
-import { ScrollArea } from "@/components/ui/scroll-area"
+
 import { Separator } from "@/components/ui/separator"
 import { useAuth } from "@/contexts/AuthContext"
 import { useNotifications, type Notification } from "@/hooks/useNotifications"
@@ -72,6 +72,7 @@ export function NotificationBell() {
   // Get external link for notification
   const getExternalLink = (notification: Notification) => {
     const { data } = notification
+    if (notification.type === "program_update") return "/dashboard/timeline"
     if (data?.prUrl) return data.prUrl
     if (data?.issueUrl) return data.issueUrl
     if (data?.repositoryUrl) return data.repositoryUrl
@@ -126,16 +127,16 @@ export function NotificationBell() {
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className="w-80 max-h-96 bg-[#271E37]/95 backdrop-blur-md border-[#8A6FA0]/30"
+        className="w-96 max-h-[80vh] bg-popover/95 backdrop-blur-md border-border text-popover-foreground shadow-xl"
       >
-        <div className="flex items-center justify-between p-4 border-b border-[#8A6FA0]/20">
-          <h3 className="font-semibold text-white">Notifications</h3>
+        <div className="flex items-center justify-between p-4 border-b border-border">
+          <h3 className="font-semibold text-foreground">Notifications</h3>
           {unreadCount > 0 && (
             <Button
               variant="ghost"
               size="sm"
               onClick={markAllAsRead}
-              className="text-xs text-[#B899D6] hover:text-white hover:bg-white/10"
+              className="text-xs text-muted-foreground hover:text-foreground hover:bg-muted"
             >
               <CheckCheck className="h-3 w-3 mr-1" />
               Mark all read
@@ -143,14 +144,14 @@ export function NotificationBell() {
           )}
         </div>
 
-        <ScrollArea className="max-h-80">
+        <div className="max-h-[60vh] overflow-y-auto custom-scrollbar">
           {loading && notifications.length === 0 ? (
-            <div className="p-4 text-center text-white/70">
-              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#8A6FA0] mx-auto mb-2"></div>
+            <div className="p-4 text-center text-muted-foreground">
+              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mx-auto mb-2"></div>
               Loading notifications...
             </div>
           ) : error ? (
-            <div className="p-4 text-center text-red-400">
+            <div className="p-4 text-center text-destructive">
               {error}
               <Button
                 variant="ghost"
@@ -162,7 +163,7 @@ export function NotificationBell() {
               </Button>
             </div>
           ) : notifications.length === 0 ? (
-            <div className="p-4 text-center text-white/70">
+            <div className="p-4 text-center text-muted-foreground">
               <Bell className="h-8 w-8 mx-auto mb-2 opacity-50" />
               No notifications yet
             </div>
@@ -171,28 +172,28 @@ export function NotificationBell() {
               {notifications.map((notification, index) => (
                 <div key={notification._id}>
                   <div
-                    className={`p-3 hover:bg-white/5 transition-colors ${
-                      !notification.isRead ? "bg-[#8A6FA0]/10" : ""
+                    className={`p-3 hover:bg-muted/50 transition-colors ${
+                      !notification.isRead ? "bg-muted/20" : ""
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-sm">
+                        <div className="flex items-start gap-2 mb-1">
+                          <span className="text-sm mt-0.5 flex-shrink-0">
                             {getNotificationIcon(notification.type)}
                           </span>
-                          <h4 className="text-sm font-medium text-white truncate">
+                          <h4 className="text-sm font-medium text-foreground break-words leading-tight flex-1">
                             {notification.title}
                           </h4>
                           {!notification.isRead && (
-                            <div className="w-2 h-2 bg-[#8A6FA0] rounded-full flex-shrink-0" />
+                            <div className="w-2 h-2 bg-primary rounded-full flex-shrink-0 mt-1.5" />
                           )}
                         </div>
-                        <p className="text-xs text-white/70 mb-2 line-clamp-2">
+                        <p className="text-xs text-muted-foreground mb-2 line-clamp-2">
                           {notification.message}
                         </p>
                         <div className="flex items-center justify-between">
-                          <span className="text-xs text-white/50">
+                          <span className="text-xs text-muted-foreground/70">
                             {formatDistanceToNow(
                               new Date(notification.createdAt),
                               {
@@ -205,7 +206,7 @@ export function NotificationBell() {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="h-6 w-6 p-0 text-white/50 hover:text-white hover:bg-white/10"
+                                className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground hover:bg-muted"
                                 onClick={() => {
                                   const link = getExternalLink(notification)
                                   if (link) window.open(link, "_blank")
@@ -218,7 +219,7 @@ export function NotificationBell() {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="h-6 w-6 p-0 text-white/50 hover:text-white hover:bg-white/10"
+                                className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground hover:bg-muted"
                                 onClick={() => markAsRead(notification._id)}
                               >
                                 <Check className="h-3 w-3" />
@@ -227,7 +228,7 @@ export function NotificationBell() {
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="h-6 w-6 p-0 text-white/50 hover:text-red-400 hover:bg-white/10"
+                              className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                               onClick={() =>
                                 deleteNotification(notification._id)
                               }
@@ -240,7 +241,7 @@ export function NotificationBell() {
                     </div>
                   </div>
                   {index < notifications.length - 1 && (
-                    <Separator className="bg-[#8A6FA0]/20" />
+                    <Separator className="bg-border" />
                   )}
                 </div>
               ))}
@@ -252,7 +253,7 @@ export function NotificationBell() {
                     size="sm"
                     onClick={loadMore}
                     disabled={loading}
-                    className="text-xs text-[#B899D6] hover:text-white hover:bg-white/10"
+                    className="text-xs text-muted-foreground hover:text-foreground hover:bg-muted"
                   >
                     {loading ? "Loading..." : "Load more"}
                   </Button>
@@ -260,7 +261,7 @@ export function NotificationBell() {
               )}
             </div>
           )}
-        </ScrollArea>
+        </div>
       </DropdownMenuContent>
     </DropdownMenu>
   )

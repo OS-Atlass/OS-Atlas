@@ -6,7 +6,6 @@ import { useAdminInactivity } from "@/hooks/useAdminInactivity"
 import {
   fetchAdminSuggestions,
   updateSuggestionStatus,
-  fetchAdminShowcaseProjects,
   AuthError,
 } from "@/lib/api"
 import { Button } from "@/components/ui/button"
@@ -40,13 +39,13 @@ interface Suggestion {
   organization: string
   organizationName: string
   suggestionType:
-  | "add_technology"
-  | "add_mentor_link"
-  | "add_community_chat"
-  | "update_description"
-  | "add_logo"
-  | "update_github_link"
-  | "add_other"
+    | "add_technology"
+    | "add_mentor_link"
+    | "add_community_chat"
+    | "update_description"
+    | "add_logo"
+    | "update_github_link"
+    | "add_other"
   suggestedValue: string
   additionalInfo?: string
   links?: { url: string; label: string }[]
@@ -125,62 +124,48 @@ export default function AdminSuggestionsPage() {
     try {
       setLoading(true)
       // Fetch all suggestions (pending, approved, rejected) to filter client-side
-      const [pendingData, approvedData, rejectedData, showcaseData] =
-        await Promise.all([
-          fetchAdminSuggestions(adminToken, "pending").catch((err) => {
-            // Handle auth errors
-            const errorMessage =
-              err instanceof Error ? err.message : "Failed to fetch suggestions"
+      const [pendingData, approvedData, rejectedData] = await Promise.all([
+        fetchAdminSuggestions(adminToken, "pending").catch((err) => {
+          // Handle auth errors
+          const errorMessage =
+            err instanceof Error ? err.message : "Failed to fetch suggestions"
 
-            if (isAuthError(err)) {
-              localStorage.removeItem("admin_token")
-              localStorage.removeItem("admin_user")
-              router.push("/pgpnsn/login")
-              throw err // Re-throw to stop execution
-            }
-            console.warn("Error fetching pending suggestions:", errorMessage)
-            return { suggestions: [] }
-          }),
-          fetchAdminSuggestions(adminToken, "approved").catch((err) => {
-            const errorMessage =
-              err instanceof Error ? err.message : "Failed to fetch suggestions"
+          if (isAuthError(err)) {
+            localStorage.removeItem("admin_token")
+            localStorage.removeItem("admin_user")
+            router.push("/pgpnsn/login")
+            throw err // Re-throw to stop execution
+          }
+          console.warn("Error fetching pending suggestions:", errorMessage)
+          return { suggestions: [] }
+        }),
+        fetchAdminSuggestions(adminToken, "approved").catch((err) => {
+          const errorMessage =
+            err instanceof Error ? err.message : "Failed to fetch suggestions"
 
-            if (isAuthError(err)) {
-              localStorage.removeItem("admin_token")
-              localStorage.removeItem("admin_user")
-              router.push("/pgpnsn/login")
-              throw err
-            }
-            console.warn("Error fetching approved suggestions:", errorMessage)
-            return { suggestions: [] }
-          }),
-          fetchAdminSuggestions(adminToken, "rejected").catch((err) => {
-            const errorMessage =
-              err instanceof Error ? err.message : "Failed to fetch suggestions"
+          if (isAuthError(err)) {
+            localStorage.removeItem("admin_token")
+            localStorage.removeItem("admin_user")
+            router.push("/pgpnsn/login")
+            throw err
+          }
+          console.warn("Error fetching approved suggestions:", errorMessage)
+          return { suggestions: [] }
+        }),
+        fetchAdminSuggestions(adminToken, "rejected").catch((err) => {
+          const errorMessage =
+            err instanceof Error ? err.message : "Failed to fetch suggestions"
 
-            if (isAuthError(err)) {
-              localStorage.removeItem("admin_token")
-              localStorage.removeItem("admin_user")
-              router.push("/pgpnsn/login")
-              throw err
-            }
-            console.warn("Error fetching rejected suggestions:", errorMessage)
-            return { suggestions: [] }
-          }),
-          fetchAdminShowcaseProjects(adminToken).catch((err) => {
-            const errorMessage =
-              err instanceof Error ? err.message : "Failed to fetch projects"
-
-            if (isAuthError(err)) {
-              localStorage.removeItem("admin_token")
-              localStorage.removeItem("admin_user")
-              router.push("/pgpnsn/login")
-              throw err
-            }
-            console.warn("Error fetching showcase projects:", errorMessage)
-            return { projects: [] }
-          }),
-        ])
+          if (isAuthError(err)) {
+            localStorage.removeItem("admin_token")
+            localStorage.removeItem("admin_user")
+            router.push("/pgpnsn/login")
+            throw err
+          }
+          console.warn("Error fetching rejected suggestions:", errorMessage)
+          return { suggestions: [] }
+        }),
+      ])
       // Combine all suggestions and transform to Suggestion format
       const allSuggestions: Suggestion[] = [
         ...pendingData.suggestions,
@@ -190,10 +175,10 @@ export default function AdminSuggestionsPage() {
         ...suggestion,
         submittedBy: suggestion.submittedBy
           ? {
-            username: suggestion.submittedBy.username,
-            avatar: suggestion.submittedBy.avatar,
-            _id: suggestion.submittedBy._id,
-          }
+              username: suggestion.submittedBy.username,
+              avatar: suggestion.submittedBy.avatar,
+              _id: suggestion.submittedBy._id,
+            }
           : undefined,
       }))
       setSuggestions(allSuggestions)
@@ -322,10 +307,11 @@ export default function AdminSuggestionsPage() {
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${activeTab === tab
-                    ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
-                    : "text-white/50 hover:text-white/80 hover:bg-white/5"
-                    }`}
+                  className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${
+                    activeTab === tab
+                      ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
+                      : "text-white/50 hover:text-white/80 hover:bg-white/5"
+                  }`}
                 >
                   {tab.charAt(0).toUpperCase() + tab.slice(1)}
                   {activeTab === tab && (
@@ -393,10 +379,11 @@ export default function AdminSuggestionsPage() {
                                   {activeTab !== "pending" && (
                                     <Badge
                                       variant="outline"
-                                      className={`ml-auto border ${activeTab === "approved"
-                                        ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
-                                        : "bg-rose-500/20 text-rose-300 border-rose-500/30"
-                                        }`}
+                                      className={`ml-auto border ${
+                                        activeTab === "approved"
+                                          ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+                                          : "bg-rose-500/20 text-rose-300 border-rose-500/30"
+                                      }`}
                                     >
                                       {activeTab === "approved" ? (
                                         <Check className="w-3 h-3 mr-1" />
@@ -527,7 +514,7 @@ export default function AdminSuggestionsPage() {
                       Suggested Value
                     </label>
                     {selectedSuggestion?.suggestionType ===
-                      "update_description" ? (
+                    "update_description" ? (
                       <Textarea
                         value={editForm.suggestedValue}
                         onChange={(e) =>
