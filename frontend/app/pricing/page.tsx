@@ -161,20 +161,20 @@ const pricingData: Record<
 }
 
 const teamPricingData: Record<BillingPeriod, { pro: number; premium: number }> =
-  {
-    monthly: {
-      pro: 449,
-      premium: 1399,
-    },
-    quarterly: {
-      pro: 1199,
-      premium: 2999,
-    },
-    halfYearly: {
-      pro: 1899,
-      premium: 5499,
-    },
-  }
+{
+  monthly: {
+    pro: 449,
+    premium: 1399,
+  },
+  quarterly: {
+    pro: 1199,
+    premium: 2999,
+  },
+  halfYearly: {
+    pro: 1899,
+    premium: 5499,
+  },
+}
 
 function PricingPageContent() {
   const router = useRouter()
@@ -459,16 +459,10 @@ function PricingPageContent() {
               transition={{ duration: 0.5, delay: 0.1 }}
               className="h-full"
             >
-              <div className="h-full relative flex flex-col p-6 rounded-3xl border border-cyan-500/30 bg-zinc-900/60 backdrop-blur-xl hover:border-cyan-400 transition-all duration-300 hover:shadow-[0_0_40px_rgba(6,182,212,0.15)] group relative">
-                <div className="absolute -top-3 left-0 right-0 flex justify-center">
-                  <span className="bg-cyan-500 text-black text-[10px] uppercase font-black px-3 py-1 rounded-full tracking-widest shadow-lg shadow-cyan-500/20">
-                    Most Popular
-                  </span>
-                </div>
-
-                <div className="mb-6 mt-2">
+              <div className="h-full relative flex flex-col p-6 rounded-3xl border border-zinc-800 bg-black/40 backdrop-blur-xl hover:border-cyan-500/30 transition-all duration-300 hover:shadow-[0_0_30px_rgba(6,182,212,0.1)] group">
+                <div className="mb-6">
                   <h3 className="text-xl font-bold text-white mb-2">Pro</h3>
-                  <p className="text-sm text-cyan-400 font-medium">
+                  <p className="text-sm text-zinc-400 font-medium">
                     Artisan elite
                   </p>
                 </div>
@@ -489,22 +483,22 @@ function PricingPageContent() {
                   </div>
                 </div>
 
-                <div className="h-px bg-cyan-900/30 w-full mb-6" />
+                <div className="h-px bg-zinc-800 w-full mb-6" />
 
                 <ul className="flex-1 space-y-4 mb-8">
                   {plans[1].features.map((feature, index) => (
                     <li
                       key={index}
-                      className="flex items-start gap-3 text-sm text-zinc-300 group-hover:text-white transition-colors"
+                      className="flex items-start gap-3 text-sm text-zinc-400 group-hover:text-zinc-300 transition-colors"
                     >
-                      <Check className="w-5 h-5 text-cyan-400 shrink-0" />
+                      <Check className="w-5 h-5 text-cyan-500 shrink-0" />
                       <span className="leading-snug">{feature}</span>
                     </li>
                   ))}
                 </ul>
 
                 <Button
-                  className="w-full h-12 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold transition-all duration-300 hover:shadow-[0_0_20px_rgba(6,182,212,0.4)] disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full h-12 rounded-xl bg-zinc-900 border border-zinc-800 text-white hover:bg-zinc-800 hover:border-cyan-500/50 hover:text-cyan-400 transition-all duration-300 font-bold"
                   onClick={() => handleGetStarted("pro")}
                   disabled={
                     isLoading ||
@@ -531,14 +525,20 @@ function PricingPageContent() {
               transition={{ duration: 0.5, delay: 0.2 }}
               className="h-full"
             >
-              <div className="h-full relative flex flex-col p-6 rounded-3xl border border-zinc-800 bg-black/40 backdrop-blur-xl hover:border-cyan-500/30 transition-all duration-300 hover:shadow-[0_0_30px_rgba(6,182,212,0.1)] group">
-                <div className="mb-6">
+              <div className="h-full relative flex flex-col p-6 rounded-3xl border border-cyan-500/30 bg-zinc-900/60 backdrop-blur-xl hover:border-cyan-400 transition-all duration-300 hover:shadow-[0_0_40px_rgba(6,182,212,0.15)] group relative">
+                <div className="absolute -top-3 left-0 right-0 flex justify-center">
+                  <span className="bg-cyan-500 text-black text-[10px] uppercase font-black px-3 py-1 rounded-full tracking-widest shadow-lg shadow-cyan-500/20">
+                    Most Popular
+                  </span>
+                </div>
+
+                <div className="mb-6 mt-2">
                   <div className="flex justify-between items-start">
                     <div>
                       <h3 className="text-xl font-bold text-white mb-2">
                         Premium
                       </h3>
-                      <p className="text-sm text-cyan-600 font-medium">
+                      <p className="text-sm text-cyan-400 font-medium">
                         Sovereign authority
                       </p>
                     </div>
@@ -562,22 +562,22 @@ function PricingPageContent() {
                   </div>
                 </div>
 
-                <div className="h-px bg-zinc-800 w-full mb-6" />
+                <div className="h-px bg-cyan-900/30 w-full mb-6" />
 
                 <ul className="flex-1 space-y-4 mb-8">
                   {plans[2].features.map((feature, index) => (
                     <li
                       key={index}
-                      className="flex items-start gap-3 text-sm text-zinc-400 group-hover:text-zinc-300 transition-colors"
+                      className="flex items-start gap-3 text-sm text-zinc-300 group-hover:text-white transition-colors"
                     >
-                      <Check className="w-5 h-5 text-cyan-600 shrink-0" />
+                      <Check className="w-5 h-5 text-cyan-400 shrink-0" />
                       <span className="leading-snug">{feature}</span>
                     </li>
                   ))}
                 </ul>
 
                 <Button
-                  className="w-full h-12 rounded-xl bg-zinc-900 border border-zinc-800 text-white hover:bg-zinc-800 hover:border-cyan-500 hover:text-cyan-400 font-bold transition-all duration-300 hover:shadow-[0_0_20px_rgba(6,182,212,0.1)] disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full h-12 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold transition-all duration-300 hover:shadow-[0_0_20px_rgba(6,182,212,0.4)] disabled:opacity-50 disabled:cursor-not-allowed"
                   onClick={() => handleGetStarted("premium")}
                   disabled={
                     isLoading ||
@@ -640,7 +640,7 @@ function PricingPageContent() {
                           className={cn(
                             "w-6 h-6 transition-all duration-300",
                             i < teamSize &&
-                              "drop-shadow-[0_0_6px_rgba(6,182,212,0.5)]"
+                            "drop-shadow-[0_0_6px_rgba(6,182,212,0.5)]"
                           )}
                         />
                       </motion.div>

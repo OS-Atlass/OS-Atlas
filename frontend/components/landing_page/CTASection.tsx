@@ -30,7 +30,7 @@ export function CTASection() {
           </Button>
 
           <Button
-            onClick={() => router.push("/landing/organizations")}
+            onClick={() => router.push("/organizations")}
             className="rounded-full border border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white px-8 py-6 text-base font-medium backdrop-blur-sm transition-all hover:scale-105"
           >
             Explore organizations <ArrowRight className="ml-2 w-4 h-4" />

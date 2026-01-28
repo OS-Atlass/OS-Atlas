@@ -66,6 +66,7 @@ export const DashboardPreview = () => {
             src="/videos/DemoVdeo.mp4"
             autoPlay
             muted
+            loop
             playsInline
             className="w-full h-auto block"
           />
