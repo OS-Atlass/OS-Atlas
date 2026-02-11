@@ -9,8 +9,6 @@ import {
   updateAdminUser,
   deleteAdminUser,
   AdminUser,
-  fetchAdminSuggestions,
-  fetchAdminShowcaseProjects,
   AuthError,
 } from "@/lib/api"
 import { Button } from "@/components/ui/button"
@@ -90,8 +88,6 @@ export default function AdminUsersPage() {
     }
     setAdminToken(token)
   }, [router])
-
-
 
   const loadUsers = useCallback(async () => {
     if (!adminToken) return

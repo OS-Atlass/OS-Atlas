@@ -265,13 +265,13 @@ export default function AdminSessionsPage() {
                           <TableCell>
                             <div className="text-white">
                               {session.mentorId &&
-                                typeof session.mentorId === "object"
+                              typeof session.mentorId === "object"
                                 ? session.mentorId.username
                                 : "N/A"}
                             </div>
                             <div className="text-sm text-gray-400">
                               {session.mentorId &&
-                                typeof session.mentorId === "object"
+                              typeof session.mentorId === "object"
                                 ? session.mentorId.email
                                 : ""}
                             </div>
@@ -279,13 +279,13 @@ export default function AdminSessionsPage() {
                           <TableCell>
                             <div className="text-white">
                               {session.menteeId &&
-                                typeof session.menteeId === "object"
+                              typeof session.menteeId === "object"
                                 ? session.menteeId.username
                                 : "N/A"}
                             </div>
                             <div className="text-sm text-gray-400">
                               {session.menteeId &&
-                                typeof session.menteeId === "object"
+                              typeof session.menteeId === "object"
                                 ? session.menteeId.email
                                 : ""}
                             </div>

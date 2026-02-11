@@ -1,13 +1,12 @@
 "use client"
 
-import { useEffect, useState, useMemo } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useAdminInactivity } from "@/hooks/useAdminInactivity"
 import {
   fetchAdminShowcaseProjects,
   updateShowcaseStatus,
   ShowcaseProject,
-  fetchAdminSuggestions,
   getMentors,
   assignShowcaseMentor,
   MentorProfile,
@@ -82,8 +81,6 @@ export default function AdminShowcasePage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adminToken])
-
-
 
   const loadProjects = async () => {
     if (!adminToken) return
@@ -169,14 +166,6 @@ export default function AdminShowcasePage() {
     setMentorDialogOpen(true)
   }
 
-  // Calculate pending count for sidebar (only count new submissions, not revisions)
-  // Memoize to prevent recalculation on tab changes
-  const pendingShowcaseCount = useMemo(() => {
-    return projects.filter(
-      (p) => p.status === "pending" && (p.revisionCount || 0) === 0
-    ).length
-  }, [projects])
-
   return (
     <div className="flex min-h-screen bg-[#0A0416]">
       <AdminSidebar />
@@ -215,10 +204,11 @@ export default function AdminShowcasePage() {
             <div className="flex items-center gap-1 mt-8 mb-6 p-1 bg-white/5 rounded-xl border border-white/10 backdrop-blur-sm">
               <button
                 onClick={() => setActiveTab("pending")}
-                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${activeTab === "pending"
-                  ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
-                  : "text-white/50 hover:text-white/80 hover:bg-white/5"
-                  }`}
+                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${
+                  activeTab === "pending"
+                    ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
+                    : "text-white/50 hover:text-white/80 hover:bg-white/5"
+                }`}
               >
                 New Submissions
                 {activeTab === "pending" && (
@@ -227,10 +217,11 @@ export default function AdminShowcasePage() {
               </button>
               <button
                 onClick={() => setActiveTab("updated_submissions")}
-                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${activeTab === "updated_submissions"
-                  ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
-                  : "text-white/50 hover:text-white/80 hover:bg-white/5"
-                  }`}
+                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${
+                  activeTab === "updated_submissions"
+                    ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
+                    : "text-white/50 hover:text-white/80 hover:bg-white/5"
+                }`}
               >
                 Updated Submissions
                 {activeTab === "updated_submissions" && (
@@ -239,10 +230,11 @@ export default function AdminShowcasePage() {
               </button>
               <button
                 onClick={() => setActiveTab("changes_requested")}
-                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${activeTab === "changes_requested"
-                  ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
-                  : "text-white/50 hover:text-white/80 hover:bg-white/5"
-                  }`}
+                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${
+                  activeTab === "changes_requested"
+                    ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
+                    : "text-white/50 hover:text-white/80 hover:bg-white/5"
+                }`}
               >
                 Changes Requested
                 {activeTab === "changes_requested" && (
@@ -251,10 +243,11 @@ export default function AdminShowcasePage() {
               </button>
               <button
                 onClick={() => setActiveTab("approved")}
-                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${activeTab === "approved"
-                  ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
-                  : "text-white/50 hover:text-white/80 hover:bg-white/5"
-                  }`}
+                className={`relative flex-1 px-4 py-2.5 text-sm font-semibold transition-all duration-200 rounded-lg ${
+                  activeTab === "approved"
+                    ? "text-white bg-gradient-to-r from-[#b026ff]/20 to-[#26efff]/20 shadow-lg shadow-[#b026ff]/10"
+                    : "text-white/50 hover:text-white/80 hover:bg-white/5"
+                }`}
               >
                 Approved
                 {activeTab === "approved" && (
@@ -337,10 +330,10 @@ export default function AdminShowcasePage() {
                                 <User className="w-3 h-3" />
                                 {typeof project.assignedMentor === "object"
                                   ? (
-                                    project.assignedMentor as {
-                                      username: string
-                                    }
-                                  ).username
+                                      project.assignedMentor as {
+                                        username: string
+                                      }
+                                    ).username
                                   : "Mentor Assigned"}
                               </Badge>
                             )}

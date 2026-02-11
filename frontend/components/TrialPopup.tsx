@@ -163,7 +163,8 @@ export function TrialPopup({ open, onClose }: TrialPopupProps) {
               Unlock the Full Experience
             </h2>
             <p className="text-zinc-400 text-sm mb-8 max-w-sm mx-auto">
-              Get {trialDays} days of unrestricted access to professional features.
+              Get {trialDays} days of unrestricted access to professional
+              features.
               {trialDays === 14 && (
                 <span className="block mt-1 text-cyan-400 font-semibold">
                   🎉 Extended trial for early supporters!

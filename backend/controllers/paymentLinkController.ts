@@ -43,8 +43,8 @@ export const createPaymentLink = async (req: Request, res: Response) => {
       description: `${planName} Plan (${billingPeriodDisplay})`,
       customer: userEmail
         ? {
-          email: userEmail,
-        }
+            email: userEmail,
+          }
         : undefined,
       notify: {
         email: true,

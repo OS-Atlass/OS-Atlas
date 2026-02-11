@@ -3,8 +3,129 @@ import mongoose from "mongoose";
 import { verifyToken, AuthRequest } from "../middleware/authMiddleware.js";
 import Notification from "../models/Notification.js";
 import Activity from "../models/Activity.js";
+import ProgramTimeline from "../models/ProgramTimeline.js";
 
 const router = express.Router();
+
+// 30 days lookahead for deadline notifications
+const DEADLINE_NOTIFICATION_WINDOW_DAYS = 30;
+
+// Helper to check and create deadline notifications
+async function checkAndCreateDeadlineNotifications(userId: string) {
+  try {
+    const currentDate = new Date();
+    const lookaheadDate = new Date();
+    lookaheadDate.setDate(currentDate.getDate() + DEADLINE_NOTIFICATION_WINDOW_DAYS);
+
+    const timelines = await ProgramTimeline.find({
+      year: { $gte: currentDate.getFullYear() },
+    }).lean();
+
+    for (const timeline of timelines) {
+      for (const phase of timeline.phases) {
+        const startDate = new Date(phase.start_date);
+        const endDate = new Date(phase.end_date);
+
+        // --- 1. Announcement (Start Date) ---
+        // Notify if starting soon (within window) OR if it started recently (e.g., last 3 days) to ensure users don't miss "just started" events
+        const recentStartWindow = new Date(currentDate);
+        recentStartWindow.setDate(currentDate.getDate() - 3);
+
+        if (startDate >= recentStartWindow && startDate <= lookaheadDate) {
+          const exists = await Notification.findOne({
+            user: new mongoose.Types.ObjectId(userId),
+            type: "program_update",
+            "data.programName": timeline.program,
+            "data.phaseName": phase.name,
+            "data.year": timeline.year,
+            "data.timelineEventType": "start", // Distinct from deadline
+          });
+
+          if (!exists) {
+            const daysDiff = Math.ceil(
+              (startDate.getTime() - currentDate.getTime()) / (1000 * 60 * 60 * 24)
+            );
+            let titlePrefix = "📢 Announcement:";
+            let bodyText = "";
+
+            if (daysDiff > 0) {
+              titlePrefix = "⏳ Coming Soon:";
+              bodyText = `starts in ${daysDiff} days`;
+            } else if (daysDiff === 0) {
+              titlePrefix = "🚀 Happening Now:";
+              bodyText = `starts today`;
+            } else {
+              titlePrefix = "✅ Just Started:";
+              bodyText = `started recently`;
+            }
+
+            await Notification.create({
+              user: new mongoose.Types.ObjectId(userId),
+              type: "program_update",
+              title: `${titlePrefix} ${timeline.program} - ${phase.name}`,
+              message: `The ${phase.name} phase for ${timeline.program} ${bodyText} (${startDate.toLocaleDateString()}). ${phase.description || ""}`,
+              data: {
+                programName: timeline.program,
+                phaseName: phase.name,
+                year: timeline.year,
+                organizationName: timeline.program,
+                timelineEventType: "start",
+              },
+            });
+            console.log(
+              `✅ Created announcement notification for user ${userId}: ${timeline.program} ${phase.name}`
+            );
+          }
+        }
+
+        // --- 2. Deadline (End Date) ---
+        // Check if deadline is approaching (within window)
+        if (endDate >= currentDate && endDate <= lookaheadDate) {
+          // Check if notification already exists
+          const exists = await Notification.findOne({
+            user: new mongoose.Types.ObjectId(userId),
+            type: "program_update",
+            "data.programName": timeline.program,
+            "data.phaseName": phase.name,
+            "data.year": timeline.year,
+            "data.timelineEventType": "end", // Distinct from announcement
+          });
+
+          if (!exists) {
+            const daysRemaining = Math.max(
+              0,
+              Math.ceil((endDate.getTime() - currentDate.getTime()) / (1000 * 60 * 60 * 24))
+            );
+
+            const baseMessage = `The ${phase.name} phase for ${timeline.program} ends in ${daysRemaining} days (${endDate.toLocaleDateString()}).`;
+            const description = phase.description
+              ? ` ${phase.description}`
+              : " Make sure to complete your tasks!";
+
+            await Notification.create({
+              user: new mongoose.Types.ObjectId(userId),
+              type: "program_update",
+              title: `📅 Deadline Approaching: ${timeline.program} - ${phase.name}`,
+              message: `${baseMessage}${description}`,
+              data: {
+                programName: timeline.program,
+                phaseName: phase.name,
+                year: timeline.year,
+                organizationName: timeline.program,
+                timelineEventType: "end",
+              },
+            });
+            console.log(
+              `✅ Created deadline notification for user ${userId}: ${timeline.program} ${phase.name}`
+            );
+          }
+        }
+      }
+    }
+  } catch (error) {
+    console.error("Error creating deadline notifications:", error);
+  }
+}
 
 // Get user's notifications with pagination
 router.get(
@@ -18,6 +139,12 @@ router.get(
       }
 
       const userId = authReq.user.id || authReq.user._id;
+
+      // Check for deadline notifications (lazy creation)
+      if (userId) {
+        await checkAndCreateDeadlineNotifications(userId.toString());
+      }
+
       const page = parseInt(req.query.page as string) || 1;
       const limit = parseInt(req.query.limit as string) || 20;
       const skip = (page - 1) * limit;

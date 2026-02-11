@@ -22,6 +22,10 @@ export interface INotification extends Document {
     messageId?: string;
     senderId?: mongoose.Types.ObjectId;
     senderName?: string;
+    programName?: string;
+    phaseName?: string;
+    year?: number;
+    timelineEventType?: "start" | "end";
   };
   isRead: boolean;
   createdAt: Date;
@@ -76,6 +80,10 @@ const notificationSchema = new Schema<INotification>(
         ref: "User",
       },
       senderName: String,
+      programName: String,
+      phaseName: String,
+      year: Number,
+      timelineEventType: String, // 'start' or 'end'
     },
     isRead: {
       type: Boolean,

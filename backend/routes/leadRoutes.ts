@@ -48,12 +48,12 @@ router.get("/check/:email", async (req, res) => {
 
     // Check if lead exists (case-insensitive)
     const lead = await Lead.findOne({
-      email: { $regex: new RegExp(`^${email}$`, 'i') }
+      email: { $regex: new RegExp(`^${email}$`, "i") },
     });
 
     res.json({
       isLead: !!lead,
-      email: email.toLowerCase()
+      email: email.toLowerCase(),
     });
   } catch (error) {
     console.error("Error checking lead status:", error);
